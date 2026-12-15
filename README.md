@@ -1,0 +1,89 @@
+# CPU 3D preview from Python
+
+Two ways to render the bundled cpu3d chess scene on the CPU. **Preview** matches the original JavaScript fast mode on the measured camera path. **StaticView** keeps per-pixel lighting and reuses a shadow map when only the camera changes. Both prepare the scene once. No GPU, browser or Node installation is needed to use them.
+
+| Fast preview | Shaded view, supersampled |
+|---|---|
+| ![Fast preview](fast-view.png) | ![Shaded view](cpu3d-chess.png) |
+
+## Start here
+
+The fast preview requires a C compiler. The shaded renderer also runs with just NumPy and Pillow. The following commands were tested on Linux x86-64 with Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2.
+
+```sh
+git clone https://github.com/steveonw/cpu3d-phyon.git
+cd cpu3d-phyon
+python -m pip install -r requirements.txt
+python build_native.py
+python preview.py -o preview.png
+python cpu3d.py -o shaded.png
+python -m unittest -v
+python orbit.py
+```
+
+Compile the native backend once on each machine. With a GCC-compatible compiler that lacks OpenMP, try `python build_native.py --serial`. Use `--cc` to specify a compiler path. Run the build again after changing the C source and restart any Python interpreter that imported it. Without a compiler the shaded renderer works with `python cpu3d.py --backend numpy`. The preview requires the local library. OpenMP uses up to eight threads. Set `OMP_NUM_THREADS` before starting Python to request fewer.
+
+## Reuse a scene
+
+```python
+import json
+from pathlib import Path
+from PIL import Image
+from preview import Preview
+from cpu3d import StaticView
+
+scene = json.loads(Path("chess.json").read_text(encoding="utf-8"))
+preview = Preview(scene, 768, 512)
+shaded = StaticView(scene, 768, 512)
+
+for yaw in (20, 90, 160):
+    camera = dict(scene["camera"], yaw=yaw)
+    pixels = preview.frame(camera)  # borrowed RGB array, copy to keep past the next call
+    Image.fromarray(pixels).save(f"preview-{yaw}.png")
+    shaded.frame(camera).save(f"shaded-{yaw}.png")
+```
+
+The preview returns a NumPy array and exposes the corresponding float32 inverse depth in `preview.depth`. Both are overwritten on the next call. Use one instance per caller and copy any buffers you want to keep. The shaded method returns an independent Pillow image. Recreate either instance after changing geometry, materials, lights, background or output size. For one-off images, `cpu3d.py` also accepts `--supersample`, `--no-shadows`, `--yaw`, `--pitch` and `--distance`.
+
+## How it works
+
+- The preview prepares world coordinates, normals, diffuse lighting, material constants and a tone table once. Compiled code projects vertices, updates highlights, solves triangle spans and writes interpolated RGB and depth together into reusable buffers. Flat surfaces use face-centroid lighting. This mode skips shadows.
+- The shaded path computes lighting per pixel, including additional directional lights and a filtered 1024 × 1024 shadow map. The static view computes the map once. The original `cpu3d.render` function rebuilds it every frame.
+- The shaded renderer supports NumPy, hybrid (C rasterization and NumPy shading) and native (C rasterization and shading) backends. Run `python benchmark.py` to compare them with shadow rebuilding enabled.
+
+## Orbit timing and image checks
+
+All times below come from the same Linux machine. Each run used the original chess scene at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Each timing ends when the in-memory frame is ready. Scene setup, compilation, display and file encoding are excluded. Times vary by machine and load.
+
+| Fast mode | Worker limit | Median | 95th percentile |
+|---|---:|---:|---:|
+| Original JavaScript | 1 | 10.13 ms | 15.77 ms |
+| Python with compiled C | 1 | 3.42 ms | 4.97 ms |
+| Python with compiled C | 8 | 1.17 ms | 1.36 ms |
+
+The RGB values and float32 depth matched the JavaScript fast path at all 14,155,776 pixel positions in the 36 views. The Python preview specializes in fixed geometry and lights. The original also handles a broader range of scenes. Floating-point differences on other CPUs or compilers may affect exact checksums.
+
+| Python shaded mode | Worker limit | Median | 95th percentile |
+|---|---:|---:|---:|
+| Rebuild shadows | 8 | 18.78 ms | 22.66 ms |
+| Reuse shadows | 8 | 11.84 ms | 15.52 ms |
+
+The shaded images matched each other across all 36 views. The original JavaScript high mode took 20.17 ms in this test with eight workers and one sample per frame. It includes additional effects such as ambient occlusion and a different material model. These timings cannot establish equal high-quality performance.
+
+### Reproduce the comparison
+
+For the Python tests alone, use `python -m unittest -v`. Three camera angles have reference checksums for preview RGB and depth. To compare all 36 views, install Node 18.17 or newer and use a separate checkout of [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). From this Python project directory run the commands below, replacing the example checkout path. The reference buffers use about 108 MiB in the specified output folder.
+
+```sh
+node reference.mjs /path/to/cpu3d reference-buffers
+OMP_NUM_THREADS=1 python orbit.py --preview-only --reference reference-buffers
+OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
+```
+
+## Limits
+
+This is a rendering prototype for static scenes with boxes, cylinders, full lathes and simple extrusions. It ignores animation fields. It has no browser editor, MCP server, texture mapping, procedural material patterns, two-sided rendering, ground grid, fog, ambient occlusion, temporal filtering or general frustum clipping. Keep geometry in front of the near plane. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+
+## Credits
+
+The scene, geometry, fast lighting, rasterization and tests draw on [alparn/cpu3d](https://github.com/alparn/cpu3d). See [LICENSE-cpu3d](LICENSE-cpu3d). The C interface and horizontal division of screen space draw on [steveonw/map-on-video](https://github.com/steveonw/map-on-video/blob/1aee96c57cf5ef13e9c15db270003ef794b47e0a/tools/terrain_raster.c). See [LICENSE](LICENSE).

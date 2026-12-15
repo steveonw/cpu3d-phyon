@@ -1,0 +1,16 @@
+# Python and local build outputs
+__pycache__/
+*.py[cod]
+.venv/
+_cpu3d.so
+_cpu3d.dll
+_cpu3d.dylib
+.pytest_cache/
+
+# Local benchmark data and example outputs
+/reference-buffers/
+/preview.png
+/render.png
+/shaded.png
+/preview-*.png
+/shaded-*.png

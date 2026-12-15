@@ -1,0 +1,109 @@
+"""Typed NumPy interface to the optional C backend."""
+import ctypes as ct
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+
+
+_EXT = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
+_PATH = Path(__file__).resolve().with_name("_cpu3d" + _EXT)
+_LIB = None
+_ERROR = "Run python build_native.py first."
+try:
+    if _PATH.is_file():
+        _LIB = ct.CDLL(str(_PATH))
+except OSError as exc:
+    _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
+
+
+def pointer(dtype):
+    return np.ctypeslib.ndpointer(dtype=dtype, flags=("C_CONTIGUOUS", "ALIGNED"))
+
+
+_D, _I, _J = pointer(np.float64), pointer(np.int64), pointer(np.int32)
+if _LIB:
+    _LIB.thread_count.argtypes = []
+    _LIB.thread_count.restype = ct.c_int
+    _LIB.raster.argtypes = [ct.c_int] * 3 + [_I, _I, _D, _D, _J]
+    _LIB.raster.restype = None
+
+
+def threads():
+    return _LIB.thread_count() if _LIB else 0
+
+
+def resolve(backend):
+    if backend == "auto":
+        return "native" if _LIB else "numpy"
+    if backend not in ("native", "hybrid", "numpy"):
+        raise ValueError(f"Unknown backend {backend}")
+    if backend != "numpy" and not _LIB:
+        raise RuntimeError(_ERROR)
+    return backend
+
+
+def _array(a, shape, dtype=np.float64):
+    a = np.require(a, dtype=dtype, requirements=["C", "A"])
+    if a.shape != shape:
+        raise ValueError(f"Expected array of shape {shape}, got {a.shape}")
+    return a
+
+
+def _indices(a, shape, upper, dtype=np.int64):
+    arr = _array(a, shape, dtype)
+    if arr.size and (arr.min() < 0 or arr.max() >= upper):
+        raise ValueError("Out-of-range mesh index")
+    return arr
+
+
+def raster(grid, z, faces, w, h):
+    if not (1 <= w <= 16384 and 1 <= h <= 16384 and 0 < len(faces) < 2**29):
+        raise ValueError("Invalid raster dimensions or face count")
+    grid = _array(grid, (len(z), 2), np.int64)
+    if grid.size and (grid.min() < -10**8 or grid.max() > 10**8):
+        raise ValueError("Projected coordinates out of range")
+    faces = _indices(faces, (len(faces), 3), len(z))
+    z = _array(z, (len(grid),))
+    depth = np.empty(w*h, dtype=np.float64)
+    winner = np.empty(w*h, dtype=np.int32)
+    _LIB.raster(w, h, len(faces), faces, grid, z, depth, winner)
+    return grid, depth, winner
+
+
+if _LIB:
+    _U = pointer(np.uint8)
+    _LIB.shade.argtypes = [ct.c_int, ct.c_int, _I, _I, _D, _J, _D, _D, _I, _D, _D,
+                           ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _U]
+    _LIB.shade.restype = None
+
+
+def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient):
+    v, faces, normals, ids, materials = mesh
+    n, nf = len(v), len(faces)
+    v = _array(v, (n, 3))
+    normals = _array(normals, (n, 3))
+    faces = _indices(faces, (nf, 3), n)
+    ids = _indices(ids, (nf,), len(materials))
+    m = _array(materials, (len(materials), 6)).copy()
+    m[:, :3] **= 2.2
+    eye = _array(eye, (3,))
+    grid = _array(grid, (n, 2), np.int64)
+    inv = _array(inv, (n,))
+    winner = _array(winner, (width*height,), np.int32)
+    if winner.max() >= nf:
+        raise ValueError("Out-of-range face index")
+    lights = _array(lights, (len(lights), 6))
+    if shadow is None:
+        size = 0
+        params = depths = np.zeros(1)
+    else:
+        matrix, center, scale, depths, size = shadow
+        params = _array(np.r_[matrix.T.ravel(), center, scale], (12,))
+        depths = _array(depths, (size*size,))
+    sky = _array(np.rint(gradient*255), (height, 3), np.uint8)
+    rgb = np.empty((height, width, 3), dtype=np.uint8)
+    _LIB.shade(width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
+               len(lights), lights, int(studio), size, params, depths, sky, rgb)
+    return rgb

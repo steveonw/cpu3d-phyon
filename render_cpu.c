@@ -1,0 +1,301 @@
+/*
+ * CPU kernels for cpu3d.py. The Python/C interface and row partitioning
+ * follow steveonw/map-on-video (tools/terrain_raster.c). Coverage follows
+ * alparn/cpu3d. See LICENSE-cpu3d and LICENSE for the MIT notices.
+ */
+#include <stdint.h>
+#include <math.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+#ifdef _WIN32
+#define API __declspec(dllexport)
+#else
+#define API
+#endif
+
+typedef int64_t I;
+static inline I imin(I a, I b) { return a < b ? a : b; }
+static inline I imax(I a, I b) { return a > b ? a : b; }
+static inline I floor_div(I n, I d) { return n / d - (n % d < 0); }
+
+API int thread_count(void) {
+#ifdef _OPENMP
+    int n = omp_get_max_threads();
+    return n < 8 ? n : 8;
+#else
+    return 1;
+#endif
+}
+
+/* Explicit floor division with a positive divisor gives the same inclusive edge
+ * decisions as Python's //, even for triangles partly outside the view. */
+static inline void trim(I ax, I ay, I bx, I by, I sy, I *lo, I *hi) {
+    I dx = bx-ax, dy = by-ay;
+    I e = dx * (sy-ay) - dy * (8-ax) - (dy > 0 || (dy == 0 && dx < 0));
+    if (dy < 0) *lo = imax(*lo, -floor_div(e, -16*dy));
+    else if (dy > 0) *hi = imin(*hi, floor_div(e, 16*dy));
+    else if (e < 0) *hi = -1;
+}
+
+/* The same pass computes inverse depth for the camera and signed depth
+ * for the shadow map. Threads own disjoint bands, so depth writes need no locks. */
+API void raster(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                double *depth, int32_t *winner) {
+#ifdef _OPENMP
+    #pragma omp parallel num_threads(thread_count())
+#endif
+    {
+        int start = 0, stop = h;
+#ifdef _OPENMP
+        int id = omp_get_thread_num(), count = omp_get_num_threads();
+        start = id*h/count;
+        stop = (id+1)*h/count;
+#endif
+        for (int i = start*w; i < stop*w; ++i) {
+            depth[i] = -INFINITY;
+            winner[i] = -1;
+        }
+        for (int t=0; t<n; ++t) {
+            I a = faces[3*t+2], b = faces[3*t+1], c = faces[3*t];
+            I ay = xy[2*a+1], by = xy[2*b+1], cy = xy[2*c+1];
+            I low = imin(ay, imin(by,cy)), high = imax(ay, imax(by,cy));
+            if (high < 16*start+8 || low > 16*(stop-1)+8) continue;
+            I ax = xy[2*a], bx = xy[2*b], cx = xy[2*c];
+            I ux = bx-ax, uy = by-ay, vx = cx-ax, vy = cy-ay;
+            I area = ux*vy-vx*uy;
+            if (area <= 0) continue;
+            I first = imax(start, floor_div(low+7,16));
+            I last = imin(stop-1, floor_div(high-8,16));
+            for (I y=first; y<=last; ++y) {
+                I sy = 16*y+8, lo=0, hi=w-1;
+                trim(ax,ay,bx,by,sy,&lo,&hi);
+                trim(bx,by,cx,cy,sy,&lo,&hi);
+                trim(cx,cy,ax,ay,sy,&lo,&hi);
+                I dy = sy-ay;
+                for (I x=lo; x<=hi; ++x) {
+                    I dx = 16*x+8-ax, p = y*w+x;
+                    double u = (double)(dx*vy-dy*vx)/area;
+                    double v = (double)(dy*ux-dx*uy)/area;
+                    double d = (1-u-v)*z[a] + u*z[b] + v*z[c];
+                    if (d >= depth[p]) {
+                        depth[p] = d;
+                        winner[p] = t;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Fuse interpolation, lighting, shadow filtering and display conversion.
+ * The inputs are the same NumPy arrays as the reference renderer uses. */
+typedef struct { double x,y,z; } Vec;
+static inline Vec vec(const double *p) {
+    return (Vec){p[0],p[1],p[2]};
+}
+static inline Vec add(Vec a, Vec b) {
+    return (Vec){a.x+b.x,a.y+b.y,a.z+b.z};
+}
+static inline Vec mul(Vec a, double b) {
+    return (Vec){a.x*b,a.y*b,a.z*b};
+}
+static inline double dot(Vec a, Vec b) {
+    return a.x*b.x + a.y*b.y + a.z*b.z;
+}
+static inline Vec unit(Vec a) {
+    double d = sqrt(dot(a,a));
+    if (d < 1.e-12) d = 1.e-12;
+    return (Vec){a.x/d, a.y/d, a.z/d};
+}
+static inline Vec blend(const double *src, I a, I b, I c, double u, double v, double w) {
+    return add(add(mul(vec(src+3*a),u),mul(vec(src+3*b),v)),mul(vec(src+3*c),w));
+}
+static inline double clip(double x) {
+    return x>1 ? 1 : x>0 ? x : 0;
+}
+
+static inline double visibility(Vec point, Vec normal, int size, const double *params,
+                                const double *shadow) {
+    const double scale = params[11];
+    Vec p = add(point, mul(normal,1.1/scale));
+    double sx = (dot(p,vec(params))-params[9])*scale + size*.5;
+    double sy = (params[10]-dot(p,vec(params+3)))*scale + size*.5;
+    if (!(sx >= 1 && sx < size-1 && sy >= 1 && sy < size-1)) return 1.;
+    int x = (int)sx, y = (int)sy, lit = 0;
+    double d = dot(p,vec(params+6)) + .55/scale;
+    for (int dy=-1; dy<=1; ++dy) {
+        int offset = (y+dy)*size + x;
+        lit += (d >= shadow[offset-1]) + (d >= shadow[offset]) + (d >= shadow[offset+1]);
+    }
+    return lit/9.;
+}
+
+API void shade(int width, int height, const I *tri, const I *grid, const double *inv,
+               const int32_t *winner, const double *vertices, const double *normals,
+               const I *ids, const double *materials, const double *eye,
+               int nlights, const double *lights, int studio, int shadow_size,
+               const double *params, const double *shadow, const uint8_t *sky, uint8_t *rgb) {
+    const Vec camera = vec(eye);
+    const double rim_tint[] = {.76, .86, 1.};
+    const double panel_tint[] = {.88, .95, 1.};
+#ifdef _OPENMP
+    #pragma omp parallel for schedule(static, 4) num_threads(thread_count())
+#endif
+    for (int y=0; y<height; ++y) {
+        for (int x=0; x<width; ++x) {
+            int index = y*width+x, face = winner[index];
+            uint8_t *dst = rgb + 3*index;
+            if (face < 0) {
+                for (int k=0; k<3; ++k) dst[k] = sky[3*y+k];
+                continue;
+            }
+
+            I a=tri[3*face], b=tri[3*face+1], c=tri[3*face+2];
+            I ax=grid[2*a], ay=grid[2*a+1];
+            I ux=grid[2*b]-ax, uy=grid[2*b+1]-ay;
+            I vx=grid[2*c]-ax, vy=grid[2*c+1]-ay;
+            I dx=16*x+8-ax, dy=16*y+8-ay;
+            double area = (double)(ux*vy-vx*uy);
+            double b1 = (dx*vy-dy*vx)/area, b2 = (dy*ux-dx*uy)/area;
+            double u = (1-b1-b2)*inv[a], v = b1*inv[b], w = b2*inv[c];
+            double total = u+v+w;
+            u /= total; v /= total; w /= total;
+            Vec point = blend(vertices,a,b,c,u,v,w);
+            Vec normal = unit(blend(normals,a,b,c,u,v,w));
+            Vec view = unit(add(camera,mul(point,-1)));
+
+            const double *m = materials + 6*ids[face];
+            double ambient = .10 + .18*clip(normal.y*.5+.5) + m[5];
+            double color[3] = {ambient*m[0], ambient*m[1], ambient*m[2]};
+            for (int j=0; j<nlights; ++j) {
+                const double *light = lights+6*j;
+                Vec dir = vec(light);
+                double diffuse = dot(normal,dir);
+                if (diffuse <= 0) continue;
+                double vis = (j==0 && shadow_size) ?
+                    visibility(point,normal,shadow_size,params,shadow) : 1.;
+                if (!vis) continue;
+                double gloss = dot(normal,unit(add(view,dir)));
+                double spec = m[3]*pow(gloss>0 ? gloss : 0,m[4]);
+                for (int k=0; k<3; ++k)
+                    color[k] += (m[k]*diffuse + spec)*light[3+k]*vis;
+            }
+            double nv = dot(normal,view), f = 1-clip(nv);
+            double rim = .13*(f*f*f*f)*m[3], panel = 0;
+            if (studio) {
+                Vec r = add(mul(normal,2*nv),mul(view,-1));
+                double t = (r.x+.67)/.13;
+                panel = .22*exp(-t*t)*clip((r.y-.02)*4)*clip((r.z+.1)*4)*m[3];
+            }
+            for (int k=0; k<3; ++k) {
+                double light = color[k] + rim*rim_tint[k] + panel*panel_tint[k];
+                double excess = light-.62;
+                double tone = excess > 0 ? .62+.38*excess/(.38+excess) : light;
+                dst[k] = (uint8_t)nearbyint(255*pow(clip(tone),1./2.2));
+            }
+        }
+    }
+}
+
+/*
+ * Preview: projected vertices and Gouraud colours are produced once, then
+ * interpolated together with inverse depth while writing each visible span.
+ * The screen-space colour interpolation mirrors cpu3d's fast path.
+ */
+static inline float display(const double *lut, double x) {
+    return (float)lut[x >= 16 ? 65535 : x > 0 ? (int)(x*(65535./16.)) : 0];
+}
+
+API int preview(int w, int h, int nv, int nf, const I *faces,
+                const double *vertices, const double *attributes,
+                const double *view, const double *light, const double *lut,
+                const uint8_t *sky, I *xy, double *inv, float *colors,
+                float *depth, uint8_t *rgb) {
+    Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
+    Vec sun = vec(light);
+    int invalid = 0;
+#ifdef _OPENMP
+    #pragma omp parallel for num_threads(thread_count()) reduction(|:invalid)
+#endif
+    for (int i=0; i<nv; ++i) {
+        Vec rel = add(eye, mul(vec(vertices+3*i),-1));
+        double dist = dot(rel,back);
+        if (!(dist > view[13])) { invalid=1; continue; }
+        double iw = 1./dist, scale = view[12]*iw;
+        double sx = w*8.-scale*dot(rel,right), sy = h*8.+scale*dot(rel,up);
+        if (!(fabs(sx)<1e8 && fabs(sy)<1e8)) { invalid=1; continue; }
+        xy[2*i] = (I)floor(sx+.5);
+        xy[2*i+1] = (I)floor(sy+.5);
+        inv[i] = iw;
+        const double *a = attributes+11*i;
+        double spec = 0;
+        if (a[9]>0) {
+            Vec v = add(eye, mul(vec(a),-1));
+            Vec halfway = add(sun,unit(v));
+            double c = dot(vec(a+3),unit(halfway));
+            if (c>0) spec = a[9]*pow(c,a[10]);
+        }
+        for (int k=0; k<3; ++k)
+            colors[3*i+k] = display(lut,a[6+k]+spec*light[3+k]);
+    }
+    if (invalid) return 1;
+#ifdef _OPENMP
+    #pragma omp parallel num_threads(thread_count())
+#endif
+    {
+        int y0=0, y1=h;
+#ifdef _OPENMP
+        int rank=omp_get_thread_num(), workers=omp_get_num_threads();
+        y0=h*rank/workers; y1=h*(rank+1)/workers;
+#endif
+        for (int y=y0; y<y1; ++y) {
+            const uint8_t *bg = sky+3*y;
+            for (int p=y*w; p<(y+1)*w; ++p) {
+                depth[p]=0;
+                rgb[p*3]=bg[0]; rgb[p*3+1]=bg[1]; rgb[p*3+2]=bg[2];
+            }
+        }
+        for (int t=0; t<nf; ++t) {
+            I a=faces[3*t], b=faces[3*t+2], c=faces[3*t+1];
+            I ay=xy[2*a+1], by=xy[2*b+1], cy=xy[2*c+1];
+            I low=imin(ay,imin(by,cy)), high=imax(ay,imax(by,cy));
+            if (high<y0*16+8 || low>(y1-1)*16+8) continue;
+            I ax=xy[2*a], bx=xy[2*b], cx=xy[2*c];
+            I ux=bx-ax, uy=by-ay, vx=cx-ax, vy=cy-ay;
+            I area=ux*vy-vx*uy;
+            if (area<=0) continue;
+            I first=imax(y0,floor_div(low+7,16)), last=imin(y1-1,floor_div(high-8,16));
+            if (first>last) continue;
+            double f=16./area, ox=.5-ax/16., oy=.5-ay/16.;
+            double dx[4], dy[4], base[4];
+            for (int k=0; k<4; ++k) {
+                double va=k==3 ? inv[a] : colors[3*a+k];
+                double vb=k==3 ? inv[b] : colors[3*b+k];
+                double vc=k==3 ? inv[c] : colors[3*c+k];
+                dx[k]=((vb-va)*vy-(vc-va)*uy)*f;
+                dy[k]=((vc-va)*ux-(vb-va)*vx)*f;
+                base[k]=va+dx[k]*ox+dy[k]*oy;
+            }
+            for (I y=first; y<=last; ++y) {
+                I sy=16*y+8, lo=0, hi=w-1;
+                trim(ax,ay,bx,by,sy,&lo,&hi);
+                trim(bx,by,cx,cy,sy,&lo,&hi);
+                trim(cx,cy,ax,ay,sy,&lo,&hi);
+                if (lo>hi) continue;
+                double r=base[0]+dx[0]*lo+dy[0]*y, g=base[1]+dx[1]*lo+dy[1]*y;
+                double bl=base[2]+dx[2]*lo+dy[2]*y, z=base[3]+dx[3]*lo+dy[3]*y;
+                for (I p=y*w+lo; p<=y*w+hi; ++p) {
+                    if (z > depth[p]) {
+                        depth[p]=(float)z;
+                        rgb[3*p]=(uint8_t)(int)r;
+                        rgb[3*p+1]=(uint8_t)(int)g;
+                        rgb[3*p+2]=(uint8_t)(int)bl;
+                    }
+                    z+=dx[3]; r+=dx[0]; g+=dx[1]; bl+=dx[2];
+                }
+            }
+        }
+    }
+    return 0;
+}

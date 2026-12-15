@@ -1,0 +1,386 @@
+"""A small CPU renderer for a subset of cpu3d v1 scene JSON. See README.md.
+
+Geometry and rasterization adapted from alparn/cpu3d, MIT license (see LICENSE-cpu3d).
+Optional native backend inspired by steveonw/map-on-video (LICENSE).
+Run python cpu3d.py for a PNG of the bundled chess scene.
+"""
+import argparse
+from copy import deepcopy
+from itertools import product
+import json
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+from PIL import Image
+
+import native_backend as native
+
+
+def unit(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def dot(a, b):
+    return np.einsum("...i,...i->...", a, b)
+
+
+def rgb(s):
+    return np.array(list(bytes.fromhex(s.lstrip("#")))) / 255.
+
+
+def turn(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def extrude(points, depth):
+    """Ear-clip a simple polygon and give the walls separate, sharp normals."""
+    if not isinstance(points, list) or len(points) < 3:
+        raise ValueError("extrude needs a simple list of [x, y] points")
+    if sum(turn([0, 0], a, b) for a, b in zip(points, points[1:] + points[:1])) < 0:
+        points = points[::-1]
+    n = len(points)
+    z = depth / 2
+    verts = [(x, y, t) for t in (z, -z) for x, y in points]
+    faces = []
+    ids = list(range(n))
+    cursor = 0
+    while len(ids) >= 3:
+        for step in range(len(ids)):
+            i = (cursor + step) % len(ids)
+            b = ids[i]
+            a, c = ids[i - 1], ids[(i + 1) % len(ids)]
+            if turn(points[a], points[b], points[c]) <= 0:
+                continue
+            if any(min(turn(points[u], points[v], points[p])
+                       for u, v in ((a, b), (b, c), (c, a))) >= 0
+                   for p in ids if p not in (a, b, c)):
+                continue
+            faces.extend([(a, b, c), (a + n, c + n, b + n)])
+            ids.pop(i)
+            cursor = i + 1 if i < len(ids) else 1
+            break
+        else:
+            raise ValueError("Cannot triangulate this polygon")
+    for a, b in zip(points, points[1:] + points[:1]):
+        i = len(verts)
+        verts.extend([(*a, -z), (*b, -z), (*b, z), (*a, z)])
+        faces.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+    return np.array(verts, float), np.array(faces)
+
+
+def geometry(s):
+    kind = s["type"]
+    if s.get("holes") or s.get("noise") or s.get("phiLength", 360) != 360 or s.get("phiStart", 0):
+        raise ValueError("Holes, displacement and partial revolutions are unsupported")
+    if kind == "box":
+        half = np.array([s.get(key, 1) for key in ("width", "height", "depth")]) / 2
+        verts, faces = [], []
+        # Cyclic axes preserve winding. Keep cpu3d's diagonal on each quad.
+        for axis in range(3):
+            n, u, v = np.roll(np.eye(3), -axis, axis=0)
+            for normal, a, b in [(n, u, v), (-n, v, u)]:
+                i = len(verts)
+                verts.extend((normal + sx * a + sy * b) * half
+                             for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+                faces.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+        return np.array(verts), np.array(faces)
+    if kind == "extrude":
+        return extrude(s["shape"], s.get("depth", .2))
+    if kind == "lathe":
+        profile = s["profile"]
+    elif kind == "cylinder":
+        h = s.get("height", 1) / 2
+        profile = [(s.get("radiusBottom", .5), -h), (s.get("radiusTop", .5), h)]
+    else:
+        raise ValueError(f"Unsupported shape {kind!r}")
+    n = s.get("segments", 48 if kind == "lathe" else 32)
+    if not 3 <= n <= 512 or len(profile) < 2:
+        raise ValueError("Expected 3 to 512 segments and at least two profile points")
+    angles = np.arange(n) * (2 * np.pi / n)
+    ring = np.stack([np.cos(angles), np.zeros(n), np.sin(angles)], axis=1)
+    verts = np.vstack([ring * r + [0, y, 0] for r, y in profile])
+    a = np.arange((len(profile) - 1) * n)
+    b = a - a % n + (a + 1) % n
+    faces = np.stack([a, a + n, b, b, a + n, b + n], axis=1).reshape(-1, 3)
+    if kind == "cylinder" and s.get("caps", True):
+        for top, (r, y) in enumerate(profile):
+            if r <= 0:
+                continue
+            start = len(verts)
+            verts = np.vstack([verts, ring * r + [0, y, 0], [0, y, 0]])
+            tri = np.column_stack([np.full(n, n), np.arange(n), (np.arange(n) + 1) % n])
+            faces = np.vstack([faces, start + (tri[:, ::-1] if top else tri)])
+    return verts, faces
+
+
+def rotation(angles):
+    x, y, z = np.deg2rad(angles)
+    cx, cy, cz = np.cos([x, y, z])
+    sx, sy, sz = np.sin([x, y, z])
+    return (np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @
+            np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @
+            np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
+
+
+def build(scene):
+    vertices, faces, ids, materials = [], [], [], []
+    cache = {}
+    offset = 0
+    for obj in scene["objects"]:
+        if not obj.get("visible", True):
+            continue
+        key = json.dumps(obj["shape"], sort_keys=True)
+        if key not in cache:
+            cache[key] = geometry(obj["shape"])
+        v, f = cache[key]
+        # Match cpu3d's float32 model coordinates and float64 transforms.
+        local = v.astype(np.float32).astype(float) * obj.get("scale", 1)
+        v = local @ rotation(obj.get("rotation", [0, 0, 0])).T
+        vertices.append(v + obj.get("position", [0, 0, 0]))
+        faces.append(f + offset)
+        ids.append(np.full(len(f), len(materials)))
+        m = obj.get("material", {})
+        materials.append([*rgb(m.get("color", "#cccccc")), m.get("specular", .25),
+                          m.get("shininess", 24), m.get("emissive", 0)])
+        offset += len(v)
+    if not vertices:
+        raise ValueError("This demo requires at least one visible object")
+    v, f = np.vstack(vertices), np.vstack(faces)
+    a, b, c = v[f].transpose(1, 0, 2)
+    normals = np.zeros_like(v)
+    face_n = np.cross(b - a, c - a)
+    for column in f.T:
+        np.add.at(normals, column, face_n)
+    return v, f, unit(normals), np.concatenate(ids), np.array(materials)
+
+
+def expand(first, stop):
+    """Expand parallel half-open integer ranges, retaining the source row."""
+    counts = np.maximum(0, stop - first)
+    index = np.repeat(np.arange(len(counts)), counts)
+    values = np.arange(len(index)) + (first + counts - counts.cumsum())[index]
+    return index, values
+
+
+def spans(tri, w, h):
+    """Positive-area triangles in 1/16-pixel units. Solve three edge inequalities per row."""
+    lo = np.maximum(0, (tri[:, :, 1].min(1) + 7) // 16)
+    hi = np.minimum(h, (tri[:, :, 1].max(1) - 8) // 16 + 1)
+    t, y = expand(lo, hi)
+    left, right = np.zeros_like(t), np.full_like(t, w)
+    for i in range(3):
+        ax, ay = tri[t, i].T
+        bx, by = tri[t, (i + 1) % 3].T
+        dx, dy = bx - ax, by - ay
+        # Include top and left edges. Other edges belong to the adjacent triangle.
+        e = dx * (16 * y + 8 - ay) - dy * (8 - ax) - ((dy > 0) | ((dy == 0) & (dx < 0)))
+        bound = e // np.maximum(16 * np.abs(dy), 1)
+        left = np.where(dy < 0, np.maximum(left, -bound), left)
+        right = np.where(dy > 0, np.minimum(right, bound + 1), right)
+        right[(dy == 0) & (e < 0)] = 0
+    row, x = expand(left, right)
+    return t[row], x, y[row]
+
+
+def barycentric(tri, x, y):
+    a, b, c = tri.transpose(1, 0, 2)
+    u, v = b - a, c - a
+    dx, dy = 16 * x + 8 - a[:, 0], 16 * y + 8 - a[:, 1]
+    area = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
+    b1 = (dx * v[:, 1] - dy * v[:, 0]) / area
+    b2 = (dy * u[:, 0] - dx * u[:, 1]) / area
+    return np.column_stack((1 - b1 - b2, b1, b2))
+
+
+def rasterize(xy, z, faces, w, h, backend="auto"):
+    """Front faces only. Larger depth is nearer. Keep the visible face per pixel."""
+    grid = np.floor(xy * 16 + .5).astype(np.int64)
+    if native.resolve(backend) != "numpy":
+        return native.raster(grid, z, faces, w, h)
+    depth = np.full(w * h, -np.inf)
+    winner = np.full(w * h, -1, dtype=np.int32)
+    # Batching bounds temporary arrays for typical scenes with many small faces.
+    for start in range(0, len(faces), 1024):
+        batch = faces[start:start + 1024, ::-1]
+        tri = grid[batch]
+        a, b, c = tri.transpose(1, 0, 2)
+        area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        front = np.flatnonzero(area > 0)
+        t, x, y = spans(tri[front], w, h)
+        t = front[t]
+        p = y * w + x
+        d = dot(barycentric(tri[t], x, y), z[batch[t]])
+        np.maximum.at(depth, p, d)
+        keep = d == depth[p]
+        winner[p[keep]] = start + t[keep]
+    return grid, depth, winner
+
+
+def basis(back):
+    axis = [0, 1, 0] if abs(back[1]) < .9999 else [0, 0, 1]
+    right = unit(np.cross(axis, back))
+    return np.stack([right, np.cross(back, right), back], axis=1)
+
+
+def camera_pass(mesh, camera, w, h, backend="auto"):
+    v, faces, *_ = mesh
+    yaw, pitch = np.deg2rad([camera["yaw"], camera["pitch"]])
+    back = np.array([np.sin(yaw) * np.cos(pitch), np.sin(pitch), np.cos(yaw) * np.cos(pitch)])
+    eye = camera["target"] + camera["distance"] * back
+    view = (v - eye) @ basis(back)
+    if np.any(view[:, 2] >= -max(.01, camera["distance"] / 500)):
+        raise ValueError("Demo has no near-plane clipping. Increase the camera distance.")
+    inv = -1 / view[:, 2]
+    focal = .5 * h / np.tan(np.deg2rad(55 / 2))
+    xy = view[:, :2] * inv[:, None] * [focal, -focal] + [w / 2, h / 2]
+    grid, depth, face = rasterize(xy, inv, faces, w, h, backend)
+    return eye, inv, grid, depth, face
+
+
+def shadow_pass(mesh, direction, resolution, backend="numpy"):
+    v, faces, *_ = mesh
+    matrix = basis(direction)
+    world = v @ matrix
+    center = (world.max(0) + world.min(0))[:2] / 2
+    scale = (resolution - 8) / np.ptp(world[:, :2], axis=0).max()
+    xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
+    _, depth, _ = rasterize(xy, world[:, 2], faces, resolution, resolution, backend)
+
+    if native.resolve(backend) == "native":
+        return matrix, center, scale, depth, resolution
+
+    def visibility(points, normals):
+        local = (points + normals * (1.1 / scale)) @ matrix
+        uv = (local[:, :2] - center) * [scale, -scale] + resolution / 2
+        x, y = uv.astype(int).T
+        lit = np.zeros(len(x))
+        for dx, dy in product((-1, 0, 1), repeat=2):
+            lit += local[:, 2] + .55 / scale >= depth[(y + dy) * resolution + (x + dx)]
+        return lit / 9
+    return visibility
+
+
+def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto"):
+    """Render one static RGB frame. The shading model is specific to this demo."""
+    backend = native.resolve(backend)
+    shadow = _shadow_for(mesh, env, backend) if shadows else None
+    return _draw(mesh, camera, env, width, height, backend, shadow)
+
+
+def _shadow_for(mesh, env, backend):
+    direction = env.get("light", {}).get("direction", [.5, .85, .45])
+    return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend)
+
+
+class StaticView:
+    """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
+
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto"):
+        self._mesh = build(scene)
+        self._env = deepcopy(scene.get("environment", {}))
+        self._camera = deepcopy(scene["camera"])
+        self._backend = native.resolve(backend)
+        self._width, self._height = width, height
+        self._shadow = _shadow_for(self._mesh, self._env, self._backend) if shadows else None
+
+    def frame(self, camera=None):
+        """Return an independent Pillow RGB image."""
+        cam = self._camera if camera is None else camera
+        return _draw(self._mesh, cam, self._env, self._width, self._height,
+                     self._backend, self._shadow)
+
+
+def _draw(mesh, camera, env, width, height, backend, shadow):
+    v, faces, normals, ids, materials = mesh
+    eye, inv, grid, _, face = camera_pass(mesh, camera, width, height, backend)
+    bg = env.get("background", {})
+    grad = np.linspace(rgb(bg.get("top", "#171a21")), rgb(bg.get("bottom", "#545a66")), height)
+    key = env.get("light", {"direction":[.5, .85, .45]})
+    lights = [key] + env.get("lights", [])
+    if backend == "native":
+        packed = [np.r_[unit(np.array(light["direction"])),
+                        light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2]
+                  for light in lights]
+        frame = native.shade(mesh, width, height, eye, inv, grid, face, packed,
+                             env.get("reflections") == "studio", shadow, grad)
+        return Image.fromarray(frame)
+    out = np.repeat(grad, width, axis=0)
+    hits = np.flatnonzero(face >= 0)
+    for i in range(0, len(hits), 65536):
+        p = hits[i:i + 65536]
+        idx = faces[face[p]]
+        weights = barycentric(grid[idx], p % width, p // width) * inv[idx]
+        weights /= weights.sum(axis=1, keepdims=True)
+        point = np.einsum("ij,ijk->ik", weights, v[idx])
+        normal = unit(np.einsum("ij,ijk->ik", weights, normals[idx]))
+        view = unit(eye - point)
+        m = materials[ids[face[p]]]
+        albedo = m[:, :3]**2.2
+        linear = albedo * (.10 + .18 * np.clip(normal[:, 1:2] * .5 + .5, 0, 1) + m[:, 5:6])
+        for j, light in enumerate(lights):
+            light_dir = unit(np.array(light["direction"]))
+            diffuse = np.maximum(0, dot(normal, light_dir))
+            gloss = np.maximum(0, dot(normal, unit(view + light_dir)))**m[:, 4]
+            spec = m[:, 3] * gloss * (diffuse > 0)
+            visibility = shadow(point, normal) if j == 0 and shadow else 1.
+            energy = light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2
+            linear += ((albedo * diffuse[:, None] + spec[:, None]) * energy *
+                       np.asarray(visibility)[..., None])
+        fresnel = (1 - np.clip(dot(normal, view), 0, 1))**4
+        linear += (.13 * fresnel * m[:, 3])[:, None] * [.76, .86, 1.]
+        if env.get("reflections") == "studio":
+            # A broad strip light in the reflection helps dark curved surfaces read.
+            reflected = 2 * dot(view, normal)[:, None] * normal - view
+            panel = np.exp(-((reflected[:, 0] + .67) / .13)**2)
+            panel *= np.clip((reflected[:, 1] - .02) * 4, 0, 1)
+            panel *= np.clip((reflected[:, 2] + .1) * 4, 0, 1)
+            linear += (.22 * panel * m[:, 3])[:, None] * [.88, .95, 1.]
+        # Roll off highlights gradually to keep shape detail in light materials.
+        excess = np.maximum(0, linear - .62)
+        tone = np.minimum(.62, linear) + .38 * excess / (.38 + excess)
+        out[p] = np.clip(tone, 0, 1)**(1 / 2.2)
+    return Image.fromarray(np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scene", type=Path, nargs="?", default=Path(__file__).with_name("chess.json"))
+    parser.add_argument("-o", "--output", type=Path, default=Path("render.png"))
+    parser.add_argument("--width", type=int, default=768)
+    parser.add_argument("--height", type=int, default=512)
+    parser.add_argument("--yaw", type=float)
+    parser.add_argument("--pitch", type=float)
+    parser.add_argument("--distance", type=float)
+    parser.add_argument("--no-shadows", action="store_true")
+    parser.add_argument("--supersample", action="store_true",
+                        help="Render at double resolution then filter for smoother edges")
+    parser.add_argument("--backend", choices=("auto", "numpy", "hybrid", "native"), default="auto")
+    opts = parser.parse_args()
+    try:
+        backend = native.resolve(opts.backend)
+    except RuntimeError as exc:
+        parser.error(str(exc))
+    k = 2 if opts.supersample else 1
+    if not (1 <= k * opts.width <= 2048 and 1 <= k * opts.height <= 2048):
+        parser.error("Internal render size must be between 1 and 2048 pixels per axis")
+    scene = json.loads(opts.scene.read_text(encoding="utf-8"))
+    camera = scene["camera"].copy()
+    for name in ("yaw", "pitch", "distance"):
+        if getattr(opts, name) is not None:
+            camera[name] = getattr(opts, name)
+    start = perf_counter()
+    mesh = build(scene)
+    ready = perf_counter()
+    image = render(mesh, camera, scene.get("environment", {}),
+                   opts.width * k, opts.height * k, not opts.no_shadows, backend)
+    if opts.supersample:
+        image = image.resize((opts.width, opts.height), Image.Resampling.LANCZOS)
+    end = perf_counter()
+    image.save(opts.output, format="PNG")
+    print(f"{backend} backend, {len(mesh[4])} objects, {len(mesh[1]):,} triangles. "
+          f"Build {ready - start:.3f}s, render {end - ready:.3f}s. Saved {opts.output}")
+
+
+if __name__ == "__main__":
+    main()
