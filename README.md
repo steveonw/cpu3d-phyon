@@ -1,5 +1,7 @@
 # CPU 3D preview from Python
 
+[Development plan](docs/ROADMAP.md) · [Technical specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+
 Two ways to render the bundled cpu3d chess scene on the CPU. **Preview** matches the original JavaScript fast mode on the measured camera path. **StaticView** keeps per-pixel lighting and reuses a shadow map when only the camera changes. Both prepare the scene once. No GPU, browser or Node installation is needed to use them.
 
 | Fast preview | Shaded view, supersampled |

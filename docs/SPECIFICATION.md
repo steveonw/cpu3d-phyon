@@ -1,0 +1,127 @@
+# CPU3D Python technical specification
+
+**Proposal v1.0 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf)
+
+## Renderer spec sheet
+
+The Python interface owns scene data and edits. Compiled C handles projection, rasterization and shading. Preserve the NumPy implementation as an independent check and a way to render shaded stills without a compiler.
+
+| Component | Required behavior |
+|---|---|
+| Reference system | Start with the tested Linux x86-64 setup, Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2. Measure one and eight workers. Node 18.17+ is needed only for upstream comparisons. |
+| Runtime | Keep NumPy 1.24+ and Pillow 9.1+ as declared dependencies. Verify the lower bounds before advertising support. Build C11 with OpenMP or serial mode. No GPU or browser required for rendering. |
+| Scene input | Accept `cpu3d-scene` version 1 JSON. Preserve object IDs, order, visibility, material, camera, environment and animation fields. Reject invalid data with the affected object ID and field path. |
+| Coordinates | Y up, ground at Y = 0, right-handed coordinates. Use degrees and seconds. Wind faces counterclockwise. Apply scale, X/Y/Z rotations and translation in order. Use a 55-degree vertical field of view by default. |
+| Geometry | Validate finite coordinates, dimensions, indices and expansion cost before native calls. Mirror the reference limits of 512 general segments, 20,000 points per list and 1,000,000 triangles per object. Retain lower limits where the recipe requires them. |
+| Rasterization | Transform, clip, divide and snap to a 1/16-pixel grid. Use top-left coverage and inverse depth, with nearer values larger. Preserve primitive order for depth ties. Keep color and depth bounded by the output dimensions. |
+| Existing outputs | `Preview.frame(camera)` returns a borrowed H × W × 3 uint8 RGB array. `Preview.depth` is H × W float32. Copy both before the next draw. `StaticView.frame(camera)` returns an independent Pillow RGB image. |
+| Proposed API | Add `Renderer(scene, width, height, backend)` and `frame(camera=None, *, time=0, quality="fast")`. Return an owned RGB image by default. Keep both existing classes working. Validate a batch of edits before changing the active scene. |
+
+### Failure behavior
+
+A malformed recipe must not partially replace a valid scene. Return a specific error for unsupported features. A missing native library should leave NumPy shading usable and explain how to build the fast path. Keep repeated geometry and frame allocations bounded. Record peak memory during the stress tests.
+
+**Reference contracts.** [Document](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/document.js), [recipes](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/recipes.js), [rasterizer](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/raster.js) and [current Python API](https://github.com/steveonw/cpu3d-phyon/blob/0d6d1b1c2d23254d4bafe00ae53bd2bf2374dfe3/cpu3d.py).
+
+## Gallery coverage
+
+**One complete geometry build out of 16.** The four supported recipe families are box, cylinder, full lathe and simple polygon extrusion. The table counts each top-level object once. Nested shapes count as part of their parent. The last column highlights work needed for a convincing result, including some features that do not block geometry construction.
+
+| Scene | Built / total | Triangles | Key work to verify |
+|---|---:|---:|---|
+| Chess | 109 / 109 | 40,224 | Retain the camera match. Animate the 108 orbiting objects. |
+| Castle | 114 / 156 | 4,703 | Plane, cones, two-sided flags, swing and fog. |
+| Station | 29 / 37 | 18,876 | Spheres, torus, cone and raw mesh indices. |
+| City | 282 / 319 | 17,694 | Rounded boxes, radial copies, spheres and plane. |
+| Phone | 42 / 65 | 25,188 | Rounded boxes, 2D profiles, torus, sphere and PNGs. |
+| Showcase | 2 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
+| Lighthouse | 7 / 11 | 52,246 | Terrain, plane, tube, cone and fog. |
+| Garden | 24 / 83 | 73,316 | Seeded terrain, tapered sweeps and cones. |
+| Watch | 115 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
+| Engine | 9 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
+| Fair | 174 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
+| Plush | 8 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
+| Neon | 355 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
+| Desk | 22 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
+| Garage | 76 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
+| Seagrass | 0 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
+
+### Reproduce the audit
+
+At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254d4bafe00ae53bd2bf2374dfe3), read each ID in the [pinned gallery index](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Load its JSON and call `cpu3d.build(scene)` once. Then call `cpu3d.geometry(obj["shape"])` for every object separately, counting successful returns. The triangle totals match both the index and a fresh build in JavaScript. They are targets for the complete scene.
+
+**M3 order.** After plane and cone, start with sphere, torus, mesh, roundedBox and radial. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
+
+## Motion, lighting and speed
+
+**Keep static work reusable.** Store a local mesh per recipe and object ranges per instance. Sample the timeline at an explicit time. Update transforms, bounds, lighting and shadow data only for objects affected by that time or by an edit.
+
+| What changed | Reuse | Recompute or discard |
+|---|---|---|
+| Camera only | Meshes and world-space shadows | Projection, visible objects and highlights. Reset temporal history on cuts. |
+| Transform or visibility | Local mesh and unaffected objects | World bounds, visible ranges and affected shadow casters. Remove old shadows. |
+| Material or texture | Mesh and bounds for unchanged shape | Material data and lighting. Rebuild shadows if casting changes. |
+| Shape, noise or wind | Other meshes and static casters | Changed vertices, normals, bounds and caster depths. Rebuild topology only if it changes. |
+| Light or output size | Unchanged geometry | Refresh light-dependent values. Invalidate shadows if direction or map layout changes. Resize frame buffers and reset history. |
+
+### M4 · Motion and scale
+
+1. Evaluate position, rotation, scale and emissive keys with step, linear, smooth and spline interpolation. Apply spin, swing, orbit, bob and flow in the reference order. Resolve pulse and wind separately. Respect local axes, world pivots, camera paths and loop duration.
+2. Test time zero, key boundaries, a backward seek and a loop. At 15 seconds, the chess orbit at 6 degrees per second should have turned 90 degrees. Compare animated matrices within 0.00001 per element.
+3. Time each stage before optimizing. Cull off-screen bounds after accounting for wind. If workers spend time scanning unrelated triangles, bin them into screen bands in draw order. Keep a scalar fallback and add SIMD only after profiling and output checks.
+
+### M5 · Visual quality
+
+Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 procedural patterns. Add metalness, roughness, emissive materials, reflections, the key light and up to four fill lights. Then add soft shadows, ambient occlusion, atmosphere and tone mapping. Use temporal filtering in motion and progressive sampling when still.
+
+**Review set.** Phone tests texture alignment, Desk tests material relief, Watch tests thin edges, and Seagrass tests wind and light shafts. Compare matched exposure, resolution, sample count, camera and time. Disable adaptive resolution in comparison runs.
+
+**Sources.** [Motion](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js), [threads](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/pool.js), [lighting](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/lighting.js) and [patterns](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/patterns.js).
+
+## Agent tools and editor
+
+**M6 proposal.** Put all 19 tools behind one Python scene document and command dispatcher. Use that dispatcher from Python, HTTP and the Model Context Protocol (MCP). Both the human editor and the agent should see the same object IDs, revision and undo history.
+
+| Purpose | Required tool names | Contract check |
+|---|---|---|
+| Inspect | `get_shape_reference`, `get_scene`, `probe_height` | Return recipes, IDs and bounds. Probe 1-200 X/Z pairs and report the highest hit or a miss. |
+| Edit | `add_objects`, `update_object`, `remove_objects`, `clear_scene`, `load_scene` | Apply a batch as one change. Reject an invalid batch without altering state or history. |
+| View | `set_camera`, `set_environment`, `render_view` | A temporary camera override leaves the stored camera intact. Return a PNG image block and view details. |
+| Animate | `set_animation`, `set_keyframe`, `render_animation`, `export_gif` | Seek, render a 2-16 frame contact sheet, then decode the GIF and verify duration, size and frame count. |
+| Exchange | `import_obj`, `export_obj` | Round-trip world geometry and winding. Keep JSON as the editable recipe format. |
+| History | `undo`, `redo` | Share 100 history entries. A new edit after undo clears redo. |
+
+### Interfaces to preserve
+
+- Serve the tool list at `GET /api/tools`, accept `POST /api/tools/{name}` and expose `GET /api/scene` and `GET /api/health`. Send the initial scene and change notifications over `/events`. Support MCP over standard input/output and streamable HTTP at `/mcp`.
+- Match the reference tool schemas and response envelopes. For `render_view` default to 768 × 512, clamp to 64-1600 by 64-1200 and return base64 PNG data. Preserve time, focus, effects, wireframe and highlight options.
+- Bind locally by default. Check Host and Origin, bound payloads and decoded image sizes, and keep paths inside allowed directories. Treat recipes as data. Reject unsupported input before allocating native buffers.
+
+### M7 · Editor acceptance exercise
+
+Reuse the upstream browser editor initially. Its local JavaScript viewport and Python server render are separate paths. Check both. Connect an agent, add a tower, focus it, drag it in the editor, add a keyframe, request a PNG, undo from the agent, redo in the editor, save and reload. Verify synchronized state, picking, timeline and export. Reconnect mid-session and confirm the latest revision.
+
+**Sources.** [Tool schemas](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/tools.js), [HTTP and events](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/server/http.js), [MCP](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/server/mcp.js) and [editor](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/editor/editor.js).
+
+## Release tests and targets
+
+These are proposed targets. The 95th percentile (p95) captures slower frames. Record a baseline on the designated machine before enforcing timing limits. A correct image is required for a speed comparison.
+
+| Test | Workload | Proposed pass condition |
+|---|---|---|
+| Chess regression | 36 poses at 768 × 512. One and eight workers. | Zero RGB and float32 depth differences on the reference host. Preview p95 at most 6 ms on one worker and 3 ms on eight. |
+| Shaded cache | Same orbit, 1024² shadow map, eight workers | Cached RGB equals fresh RGB at every pose. Cached p95 at most 16.7 ms. |
+| Motion | Castle, Fair and Seagrass at 960 × 540, eight workers | At 120 fixed times per scene, preview p95 at most 16.7 ms and shaded p95 at most 33.3 ms. No stale shadows. |
+| Matched speed | Same build host, scenes, frames, features and samples | For each scene and mode, report Python median divided by upstream median. Claim equal or faster only at 1.00 or below, with both p95 values shown. |
+| Quality | Phone, Desk, Watch and Seagrass, eight samples, fixed views | Mean absolute RGB difference at most 3 per channel on a 0-255 scale. Inspect silhouettes, texture seams, ghosting and disocclusion. Record exceptions. |
+| Stress | Seeded 100k, 250k and 1M triangle scenes, including off-screen objects | Log peak resident memory and stage times. After warmup, no crash or sustained growth above 5% over 1,000 frames at fixed size. |
+
+### Run and record
+
+Use the [comparison instructions](../README.md#reproduce-the-comparison) and the pinned JavaScript checkout. For static scenes, warm up for one lap and time three laps. For motion, sample 120 times evenly over one duration, excluding the duplicate endpoint. Use one warmup and three measured passes. Repeat the whole test three times and report the median run and the slowest p95.
+
+Record both commits, CPU, OS, compiler and flags, Python and Node versions, thread limits, dimensions, sample count, memory and pixel differences. Report preparation, rendering, encoding and editor latency separately. Keep reference buffers outside Git.
+
+### Release decision
+
+Block a release on crashes, dropped geometry, stale frames or unexplained image regressions. If a speed target fails, publish the measurements and profile the slow stage before optimizing. Require a clean Linux install with NumPy, serial C and OpenMP. Advertise macOS or Windows only after the same checks pass there. Keep both MIT notices and document unsupported features.
