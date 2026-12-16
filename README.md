@@ -2,7 +2,11 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 03A is complete.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The normal renderer is unchanged. See the [runner and results](tests/astra/README.md).
+**Step 03B is complete.** The [walking robot experiment](docs/SHADOWS.md) matched full redraws for 12 recorded poses, four seeks and 21 edits. With eight workers allowed, updating just the robot’s shadow region reduced median time to build and render by 8.29%. The worst trial p95 rose from 14.28 to 15.52 ms. The optimization stays in the [test suite](tests/robot/README.md).
+
+![Walking robot and dynamic shadows at three recorded poses](docs/robot-shadow.png)
+
+**Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The normal renderer is unchanged. See the [runner and results](tests/astra/README.md).
 
 **Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is Step 04, clipping triangles at the near and far planes.
 

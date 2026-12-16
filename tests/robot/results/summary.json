@@ -1,0 +1,209 @@
+{
+  "checked_poses": 12,
+  "seeks": 4,
+  "controls": 21,
+  "stationary_changes": 3646,
+  "stale_shadow_rgb_errors": 7794,
+  "footprint_min_median_max_pct": [
+    0.23193,
+    0.29917,
+    0.41828
+  ],
+  "shadow_buffer_bytes": 16777216,
+  "times": {
+    "1": {
+      "shadow": {
+        "full": {
+          "median_ms": 3.18171,
+          "worst_p95_ms": 4.55679,
+          "trial_medians_ms": [
+            3.18171,
+            2.85826,
+            3.2648
+          ]
+        },
+        "split": {
+          "median_ms": 2.1321,
+          "worst_p95_ms": 3.40924,
+          "trial_medians_ms": [
+            2.1321,
+            2.26731,
+            2.11968
+          ],
+          "reduction_pct": 32.99
+        },
+        "region": {
+          "median_ms": 0.52129,
+          "worst_p95_ms": 1.41507,
+          "trial_medians_ms": [
+            0.52129,
+            0.47247,
+            0.55366
+          ],
+          "reduction_pct": 83.62
+        }
+      },
+      "prepared_frame": {
+        "full": {
+          "median_ms": 20.69818,
+          "worst_p95_ms": 31.11708,
+          "trial_medians_ms": [
+            21.78798,
+            20.05146,
+            20.69818
+          ]
+        },
+        "split": {
+          "median_ms": 19.82328,
+          "worst_p95_ms": 24.98577,
+          "trial_medians_ms": [
+            20.40284,
+            19.66965,
+            19.82328
+          ],
+          "reduction_pct": 4.23
+        },
+        "region": {
+          "median_ms": 18.00693,
+          "worst_p95_ms": 22.94527,
+          "trial_medians_ms": [
+            18.50049,
+            17.69825,
+            18.00693
+          ],
+          "reduction_pct": 13.0
+        }
+      },
+      "build_frame": {
+        "full": {
+          "median_ms": 27.71826,
+          "worst_p95_ms": 33.81378,
+          "trial_medians_ms": [
+            27.45768,
+            27.71826,
+            29.10989
+          ]
+        },
+        "split": {
+          "median_ms": 27.64894,
+          "worst_p95_ms": 32.15838,
+          "trial_medians_ms": [
+            26.2202,
+            27.82833,
+            27.64894
+          ],
+          "reduction_pct": 0.25
+        },
+        "region": {
+          "median_ms": 25.15757,
+          "worst_p95_ms": 32.29873,
+          "trial_medians_ms": [
+            24.52369,
+            25.53869,
+            25.15757
+          ],
+          "reduction_pct": 9.24
+        }
+      }
+    },
+    "8": {
+      "shadow": {
+        "full": {
+          "median_ms": 2.33673,
+          "worst_p95_ms": 4.19015,
+          "trial_medians_ms": [
+            2.18642,
+            2.33673,
+            2.36473
+          ]
+        },
+        "split": {
+          "median_ms": 2.2955,
+          "worst_p95_ms": 4.01865,
+          "trial_medians_ms": [
+            2.2955,
+            2.19683,
+            2.43641
+          ],
+          "reduction_pct": 1.76
+        },
+        "region": {
+          "median_ms": 0.70768,
+          "worst_p95_ms": 1.02174,
+          "trial_medians_ms": [
+            0.68267,
+            0.72851,
+            0.70768
+          ],
+          "reduction_pct": 69.71
+        }
+      },
+      "prepared_frame": {
+        "full": {
+          "median_ms": 4.87402,
+          "worst_p95_ms": 7.8457,
+          "trial_medians_ms": [
+            5.4502,
+            4.87402,
+            4.80182
+          ]
+        },
+        "split": {
+          "median_ms": 5.71789,
+          "worst_p95_ms": 9.53532,
+          "trial_medians_ms": [
+            6.10544,
+            5.71789,
+            5.49355
+          ],
+          "reduction_pct": -17.31
+        },
+        "region": {
+          "median_ms": 4.02179,
+          "worst_p95_ms": 5.15161,
+          "trial_medians_ms": [
+            4.21268,
+            4.02179,
+            4.00445
+          ],
+          "reduction_pct": 17.49
+        }
+      },
+      "build_frame": {
+        "full": {
+          "median_ms": 11.31939,
+          "worst_p95_ms": 14.27671,
+          "trial_medians_ms": [
+            11.31939,
+            11.27634,
+            11.52718
+          ]
+        },
+        "split": {
+          "median_ms": 11.84709,
+          "worst_p95_ms": 16.45998,
+          "trial_medians_ms": [
+            11.87541,
+            11.84709,
+            11.71273
+          ],
+          "reduction_pct": -4.66
+        },
+        "region": {
+          "median_ms": 10.3812,
+          "worst_p95_ms": 15.52395,
+          "trial_medians_ms": [
+            10.3812,
+            10.36339,
+            10.4891
+          ],
+          "reduction_pct": 8.29
+        }
+      }
+    }
+  },
+  "peak_rss_kib_linux": {
+    "1": 108996,
+    "8": 110504
+  }
+}

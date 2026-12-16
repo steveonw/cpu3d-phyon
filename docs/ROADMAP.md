@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.4 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.5 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–03A are complete.** We can identify the visible object at a pixel and test shading optimizations against a full draw. Step 04 clips triangles crossing the camera planes. Castle’s flags will test motion and shadows.
+**Steps 01–03B are complete.** The robot walk now checks moving shadows against full redraws. Step 04 clips triangles crossing the camera planes. Castle’s flags will test motion and shadows.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -23,13 +23,13 @@
 
 A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
 
-**Version 1.4.** [Astra’s last-face cache](ASTRA.md) reduced shaded Chess time by 0.91% to 2.67%. All six strategies stay experimental. The default renderer remains unchanged.
+**Version 1.5.** [Regional shadows](SHADOWS.md) cut median time to build and render the robot by 8.29% at eight workers. The worst trial p95 rose from 14.28 to 15.52 ms. Keep the default renderer.
 
 **Baseline.** [Python 30e043a](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296) supplies the stock shader. [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) supplies the preview comparison. See the [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 41 tests passed with serial C and OpenMP. The [experiment controls](../test_astra.py) supplement the [identity](../test_identity.py), [orbit](../test_orbit.py) and [depth](../test_depth.py) checks.
+All 50 tests passed with serial C and OpenMP. The [robot](../test_robot.py) and [Astra](../test_astra.py) tests supplement the [identity](../test_identity.py), [orbit](../test_orbit.py) and [depth](../test_depth.py) checks.
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -43,6 +43,7 @@ All 41 tests passed with serial C and OpenMP. The [experiment controls](../test_
 
 | Experiment | Measured result | Adoption rule |
 |---|---|---|
+| Robot shadows | Regional updates cut median shadow time by 69.71% at eight workers. Using the old map caused 7,794 RGB errors. | Keep full shading. [Retest](../tests/robot/README.md) with larger movers, two-sided flags and variable light. Check memory and p95. |
 | Last-face cache | On Chess the median paired lap reduction ranged from 0.91% to 2.67%. | Keep the [shader trials](ASTRA.md) separate. Repeat on Castle after clipping. |
 | Local compiler target | With `-march=native`, one worker went from 3.481 to 3.006 ms and eight went from 1.175 to 1.024 ms. | Offer an opt-in local build after the 36-view checks. Preserve the portable default and disable floating-point contraction. |
 | PNG level 1 | Median encoding fell from 22.46 to 10.98 ms. Median file size rose from 81,178 to 102,662 bytes. Decoded pixels matched. | Evaluate interactive requests with actual transfer costs. Keep compression configurable and time rendering separately. |
@@ -89,8 +90,9 @@ Continue with item 04. Keep the [depth](../tests/depth-02.json) and [identity](.
 | 02 · Complete | C and NumPy use the reference camera depth rule. Shadow depth stays signed. | Passed all 12 cases, batch splits, shared edges, preclipped faces and the 36-view depth check. |
 | 03 · Complete | Shared records retain scene IDs, transforms, ranges, bounds and revisions. Both renderers capture the winner during the draw. | Passed shared-material, hide, delete, reorder, empty-scene and 36-view Chess tests. |
 | 03A · Complete | Tested six shading strategies on Chess and five generated workloads. | 18,432 matching candidate draws. Keep the default. Recheck with animated shadows. |
+| 03B · Complete | Compared full, split and regional shadows on a 22-part robot. | Exact depth, RGB and IDs for 12 poses and four seeks. All 21 edits passed. [Results](SHADOWS.md). |
 | 04 · Clip | Clip before division. Interpolate attributes. Retain source IDs, piece order and the top-left fill rule. | Test 0–3 vertices outside each plane, shared edges and split fans. No cracks, invalid values or frame abort. |
-| 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Separate static and moving shadow casters. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |
+| 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Retest regional shadows on thin flags. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |
 | 06 · Motion | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |
 
 ### A motion test with a known answer

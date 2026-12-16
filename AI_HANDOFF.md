@@ -1,12 +1,12 @@
 # CPU3D Python handoff
 
-**Plan v1.4 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#identity-depth-and-visibility) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.5 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#identity-depth-and-visibility) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
 **Next is Step 04, near and far clipping.** Both Python camera paths currently reject a near-plane crossing. Clip before perspective division, carry interpolated attributes and preserve the source object and local face of every generated piece. Static Chess is the regression baseline. Castle and animated Chess follow clipping.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the linked Step 03 and 03A guides. Review the current Python code and the pinned JavaScript rasterizer. Propose a focused Step 04 patch with tests for near and far clipping in both Python renderers. Preserve the original source ID, submission order, depth rule and shared edges. If you have GitHub read access only, give a proposed diff and commands. Separate tests you ran from tests you recommend. Keep the experimental shaders separate and leave saved evidence intact.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the linked Step 03, 03A and 03B guides. Review the current Python code and the pinned JavaScript rasterizer. Propose a focused Step 04 patch with tests for near and far clipping in both Python renderers. Preserve the original source ID, submission order, depth rule and shared edges. If you have GitHub read access only, give a proposed diff and commands. Separate tests you ran from tests you recommend. Keep the experimental shaders and shadow cache separate and leave saved evidence intact.
 
 ## What passed
 
@@ -15,6 +15,14 @@
 | 01 · Comparison | Orbit reports the view and channel. Exit codes are 0 for equality, 1 for differences and 2 for invalid inputs. Reject empty comparisons and trailing bytes. | [Tests](test_orbit.py) and [results](tests/orbit-01.json) cover independent corruptions and nearest-rank p95 with 4, 36 and 120 poses. |
 | 02 · Depth | Native and NumPy matched all 12 box winners and depths. Both matched JS fast depth at all 14,155,776 Chess positions. | [Tests](test_depth.py) and [results](tests/depth-02.json) cover the 1,024-face split, ties, shared edges, preclipped fans and signed shadow depth. |
 | 03 · Identity | All 109 Chess objects appeared in each of 36 views. Preview and shaded face maps agreed everywhere. Both retained IDs through shared recipes and edits. | [Tests](test_identity.py), [live check](tests/check_identity.py) and [results](tests/identity-03.json) include ten box masks, 24 steep camera angles and two sky cases. |
+
+## Step 03B decision
+
+**Keep the stock shadow pass.** The [robot experiment](docs/SHADOWS.md) compares full redraw, a full-size split and a regional update. Both candidates matched full shadow depth, projection, RGB, inverse depth, faces and stable IDs at 12 recorded poses and four seeks. The regional path passed 21 edit and fallback checks. Deliberately using the previous shadow caused 7,794 RGB errors across 11 transitions.
+
+With eight workers allowed, regional updates reduced median shadow time from 2.337 to 0.708 ms. Including mesh construction and shading, the median fell from 11.319 to 10.381 ms while the worst p95 rose from 14.277 to 15.524 ms. Each cache keeps 16 MiB of depth buffers. This small robot uses recorded poses. The benchmark excludes animation evaluation, cold starts and file I/O.
+
+Use the [runner](tests/robot/README.md), [unit tests](test_robot.py), [full trace](tests/robot/results/workers-8.json) and [summary](tests/robot/results/summary.json). The [cache](tests/robot/regional.py) relies on fixed objects preceding the robot and a stable light projection. It restores old footprints, redraws the new rectangle and shades the whole image. Preserve the full fallback. After clipping, check two-sided Castle flags, larger areas and moving Chess objects before considering adoption.
 
 ## Step 03A decision
 
@@ -33,17 +41,20 @@ All 18,432 candidate draws matched. Reusing pixels helped most on a fixed camera
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after pulling Step 03. The preview C interface changed.
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python when upgrading from before Step 03. The preview C interface changed.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_native.py
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
 python -m unittest -v
+python tests/robot/verify.py
+python tests/robot/report_robot.py tests/robot/results --check
 python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All 41 tests passed on serial C and OpenMP at one and eight workers. Without C, five native tests skip. The saved-results tests do not compile the experimental shaders. Use [these instructions](tests/astra/README.md) for live draws. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All 50 tests passed on serial C and OpenMP at one and eight workers. Without C, eight native tests skip. The saved-results tests do not compile the experimental shaders. Use [these instructions](tests/astra/README.md) for live draws. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.4 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.5 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -137,6 +137,32 @@ Each range spans one and eight workers and both test orders. Positive means fast
 **Acceptance.** Compare RGB, depth, face indices and scene IDs. A moving shadow changed 3,478 pixel observations on stationary faces. Use fresh shading when lighting or shadow validity is uncertain. Include snapshot and shadow construction in future animation timings.
 
 **Sources.** [Test protocol](../tests/astra/README.md), [first series](../tests/astra/results/summary.json) and [reversed series](../tests/astra/reverse/summary.json). No timeline playback was measured.
+
+## Step 03B dynamic shadows
+
+**Use full redraw as the reference.** The [robot experiment](SHADOWS.md) exercises 12 recorded poses of 22 moving parts in a fixed room. It updates a 1024 × 1024 shadow map and shades every pixel of a 384 × 256 view. Both candidates remain experimental.
+
+| Change | Required action | Verification |
+|---|---|---|
+| Fixed geometry or light | Rebuild the clean room map on changes to static shape, pose, ID, visibility, order, light direction or map size. | Compare projection and signed float64 depth to a fresh draw. Track rebuilds independently. |
+| Pose or seek | Restore the old area. Snap all moving vertices on the global 1/16-pixel grid. Pad the new rectangle by one texel. Merge by maximum depth. | Check overlaps and jumps. Removing or hiding all movers must restore the room without a trace. |
+| Camera or color | Keep eligible shadow depth. Recompute the full camera image and lighting. | Compare RGB, inverse depth, face and object ID. Stationary surfaces can change color. |
+| Unsupported case | Redraw if movers change the light fit, fixed casters are absent or interleaved, or the region exceeds the trial 25% limit. | Test the next valid update after a fallback. An empty scene has no shadow map. |
+
+### Median time by scope, milliseconds
+
+| Scope and worker limit | Full | Split | Regional | Saved |
+|---|---:|---:|---:|---:|
+| Shadow · 1 | 3.182 | 2.132 | 0.521 | 83.62% |
+| Prepared frame · 1 | 20.698 | 19.823 | 18.007 | 13.00% |
+| Build and render · 1 | 27.718 | 27.649 | 25.158 | 9.24% |
+| Shadow · 8 | 2.337 | 2.296 | 0.708 | 69.71% |
+| Prepared frame · 8 | 4.874 | 5.718 | 4.022 | 17.49% |
+| Build and render · 8 | 11.319 | 11.847 | 10.381 | 8.29% |
+
+Split draws the robot into a full-size map. Regional draws a median 0.299% of the map plus restoration. Savings compare regional to full. Both frame scopes include shadows. Each cell uses three trial medians of 72 samples. Timings exclude cold setup, pose evaluation and file I/O.
+
+**Decision.** The 12 poses, four seeks and 21 edit checks matched. Reusing stale shadows gave 7,794 RGB errors. Each cache keeps 16 MiB of depth buffers. At eight workers the worst build-and-render p95 rose from 14.28 to 15.52 ms. Retest memory and p95 on Castle and animated Chess before adoption. [Run the tests](../tests/robot/README.md) or [inspect results](../tests/robot/results/summary.json).
 
 ## Motion, lighting and speed
 
