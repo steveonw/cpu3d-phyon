@@ -80,20 +80,76 @@ def _light(data, base, field, main):
     return out
 
 
-def camera(data):
-    """Fill a scene camera like upstream: defaults, pitch within +/-89, distance at least 0.1."""
+def _cross(a, b):
+    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+
+def _direction(v, field):
+    length = math.hypot(*v)
+    if not length or not math.isfinite(length):
+        raise ValueError(f"camera.{field}: expected a finite nonzero direction")
+    return tuple(x/length for x in v)
+
+
+def camera_frame(data):
+    """Return a filled camera, explicit eye and basis (or None), near and far."""
     if data is None:
         data = {}
     if not isinstance(data, dict):
         raise ValueError("camera: expected an object")
     out = dict(data)
-    for name in ("yaw", "pitch", "distance"):
-        out[name] = number(data[name], f"camera.{name}") if name in data else DEFAULT_CAMERA[name]
-    out["pitch"] = max(-89, min(89, out["pitch"]))
-    out["distance"] = max(.1, out["distance"])
-    out["target"] = (_vec3(data["target"], "camera.target") if "target" in data
-                     else list(DEFAULT_CAMERA["target"]))
-    return out
+    if "pos" in data:
+        if "position" in data:
+            raise ValueError("camera: choose position or pos")
+        out["position"] = out.pop("pos")
+    orbit = ("yaw", "pitch", "distance")
+    basis = None
+    if "position" in out:
+        if any(k in out for k in orbit):
+            raise ValueError("camera.position conflicts with yaw, pitch or distance")
+        eye = out["position"] = _vec3(out["position"], "camera.position")
+        target = out["target"] = _vec3(out.get("target", [0, 0, 0]), "camera.target")
+        up = out["up"] = _vec3(out.get("up", [0, 1, 0]), "camera.up")
+        delta = tuple(float(a)-float(b) for a, b in zip(eye, target))
+        back = _direction(delta, "position - target")
+        # Keep even a very small horizontal component (the kit's top view).
+        # Exactly parallel up vectors do not determine a roll angle.
+        if not any(_cross(up, delta)):
+            raise ValueError("camera.up must be nonzero and not parallel to the view")
+        right = _direction(_cross(up, back), "up")
+        basis = (*eye, *right, *_cross(back, right), *back)
+        near, far = .1, 200.
+    else:
+        if "up" in data:
+            raise ValueError("camera.up requires position")
+        for name in orbit:
+            out[name] = number(data[name], f"camera.{name}") if name in data else DEFAULT_CAMERA[name]
+        out["pitch"] = max(-89, min(89, out["pitch"]))
+        out["distance"] = max(.1, out["distance"])
+        out["target"] = _vec3(data.get("target", DEFAULT_CAMERA["target"]), "camera.target")
+        near, far = max(.01, out["distance"]/500), max(200., float(out["distance"])*20)
+
+    fov = number(out.get("fov", 55), "camera.fov")
+    if not 0 < fov < 180:
+        raise ValueError("camera.fov must be a usable vertical angle between 0 and 180 degrees")
+    # Inverse camera depths are stored in float32.
+    near = number(out.get("near", near), "camera.near", 1/MAX_FLOAT32)
+    far = number(out.get("far", far), "camera.far", 0, MAX_FLOAT32)
+    if near >= far:
+        raise ValueError("camera.near must be less than camera.far")
+    # Ensure the subpixel scale is finite even at the nearest depth and
+    # largest supported preview height.
+    tangent = math.tan(math.radians(fov/2))
+    if not tangent or not math.isfinite(8192*8/tangent/near):
+        raise ValueError("camera.fov is too small for the near plane")
+    if basis is not None:
+        out.update(fov=fov, near=near, far=far)
+    return out, basis, near, far
+
+
+def camera(data):
+    """Validate a camera without adding orbit keys to a position camera."""
+    return camera_frame(data)[0]
 
 
 def environment(data):

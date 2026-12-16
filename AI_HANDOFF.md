@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.20 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07d-desk) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.21 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07e-model-kit-camera) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 07D is complete. Next is Step 07E, the model-kit camera.** Start with [Desk results](tests/desk/README.md), [gallery coverage](tests/gallery/README.md), [build matrix](tests/desk/results/suite.json) and [camera checks](#step-07e-checks).
+**Step 07E is complete. Next is Step 07F, Fair.** Start with [Fair checks](#step-07f-checks), the [blocked IDs](tests/gallery/results/audit.json), [camera results](tests/camera/README.md) and [current matrix](tests/camera/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 07E. Support a camera specified by position, target and vertical field of view for the model kit. First inspect its camera convention. Compare both Kai meshes against the Camera in alparn/cpu3d at 122de8a. Preserve all existing 55-degree orbit views, six complete gallery scenes and clipping and picking tests. With read-only access, return a proposed diff, commands, results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 07F. Use the unchanged Fair scene from alparn/cpu3d at 122de8a. Close the five geometry and five flow gaps. Check all 339 objects, the 202 animated objects and upright gondolas. Preserve six complete scenes and both Kai camera comparisons. Update tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, results and untested assumptions.
+
+## Step 07E findings
+
+- Both renderers accept a fixed `position` or `pos`, `target`, `up`, vertical `fov` in degrees and positive `near` and `far`. Keep orbit fields and camera tracks separate. The [CLI](README.md#camera-controls) supports the same options. Keep the tiny Z offset in the kit’s overhead view. Exactly parallel up and back vectors are invalid.
+- [Round 2](tests/camera/render_kit.py) turns the orthographic measurements into distant perspective shots. The [kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/tree/f9df5f8c6984ce4cc0b0965e3bb4317f70a2948b) uses near 1 and far 200. Use `dict(shot, near=1, far=200)` on an exported shot. The Python sample needs the compiled preview and two input files per model. Reconstruction is unchanged.
+- [Small](tests/camera/results/small.json) and [full](tests/camera/results/full.json) each matched the original JS Camera in 26 kit views and eight controls with one and eight Python workers. Compare RGB, float32 inverse depth and face IDs exactly. Native and NumPy shaded RGB agreed on five views per mesh. The [offline tests](test_camera.py) replay the saved matrices. Use [live checks](tests/camera/README.md#reproduce-the-comparison) for the full models.
+- The earlier [Kai 36-angle orbits](tests/camera/results/kai/) retained their color and depth hashes. Keep the 55° default for both modes and the ±89° pitch clamp for orbits only. Position cameras can look straight down with `up=[0,0,-1]`.
 
 ## Step 07D findings
 
@@ -103,13 +110,13 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 07E checks
+## Step 07F checks
 
-1. Inspect [the model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and [the existing Kai adapter](tests/kai/run_kai.py). Record handedness, up direction, FOV units, aspect ratio and near/far conventions before changing code.
-2. Compare [Python camera vectors and projection](cpu3d.py) with the original [JavaScript Camera](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/renderer.js). Keep 55° orbit cameras and all existing camera paths backward compatible. Make conflicting inputs explicit.
-3. Check multiple aspect ratios and fields of view, near-vertical views, zero look direction and clipping. Verify RGB, depth and source IDs in preview. Compare shaded draws separately.
-4. Use both [Kai mesh fixtures](tests/kai/README.md). Verify a Python-only sample directly from kit parameters. Keep Node for independent reference generation. Do not claim the full kit can drop Node until that integration has been tested.
-5. Keep all [gallery controls](tests/gallery/README.md) and rerun [Desk](tests/desk/README.md), Phone, City, Station, Chess, Castle and the four build jobs.
+1. Read [Fair](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/fair.json) and the [gallery audit](tests/gallery/README.md). The current counts are 334 shapes, 329 complete objects and 197 matching tracks.
+2. Compare partial revolutions on `obj_96` and `obj_97` and tubes on `obj_177` through `obj_179`. Preserve source order, seams, normals and caps. Test unsupported inputs and rerun every affected gallery row.
+3. Add flow to `obj_242` through `obj_246`. Match the original motion order and check all 202 animated objects at the audit times. Include a fixed camera and check the gondolas stay upright.
+4. Verify the original camera, orbit angles, close-ups, full loop, exact key boundaries and a backward seek. Compare fast RGB, depth and picking against JavaScript. Compare the shaded path with fresh Python frames.
+5. Preserve the six finished scenes and [Kai](tests/camera/README.md). Rerun the four builds. Refresh the gallery results, plan, spec and handoff.
 
 ## Step 04 results and constraints
 
@@ -165,6 +172,8 @@ python preview.py city.json --camera-path --time 12 --width 960 --height 540 -o 
 python preview.py station.json --width 960 --height 540 -o preview-station.png
 # Use a pinned checkout for the live comparison
 python tests/gallery/audit.py --upstream /path/to/cpu3d
+python tests/camera/render_kit.py /path/to/kit kai-output --model full --views 2 10
+python tests/camera/check_camera.py /path/to/cpu3d /path/to/kit --workers 8
 python tests/desk/check_desk.py /path/to/cpu3d --workers 8
 python tests/phone/check_phone.py /path/to/cpu3d --workers 8
 python tests/city/check_city.py /path/to/cpu3d --workers 8
@@ -182,10 +191,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [277 tests](tests/desk/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 209 passed with exactly 68 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [295 tests](tests/camera/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 224 passed with exactly 71 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
-Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
+Both views clamp orbit pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Six of 16 gallery scenes build completely. [The shape census](tests/castle/gallery.json) counts 1,978 successful object recipes out of 2,126. Continue with camera support. Kai tests imported geometry separately from the gallery.
+Six of 16 gallery scenes build completely. [The shape census](tests/castle/gallery.json) counts 1,978 successful object recipes out of 2,126. Continue with Fair. Kai tests imported geometry separately from the gallery.

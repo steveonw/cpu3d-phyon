@@ -22,7 +22,7 @@ The cyan box crosses the near plane. Its surviving fragments keep their original
 
 ## How it works
 
-1. [Camera setup](../cpu3d.py) follows the scene camera. For camera distance `d`, use `max(0.01, d/500)` for near and `max(200, 20*d)` for far. Both boundaries are inclusive. The vertical field of view remains 55 degrees.
+1. [Camera setup](../cpu3d.py) follows the scene camera. For orbit distance `d`, use `max(0.01, d/500)` for near and `max(200, 20*d)` for far. Both boundaries are inclusive. The vertical field of view defaults to 55 degrees. [Position cameras](../tests/camera/README.md) default to near 0.1 and far 200. Either mode accepts explicit clip distances and vertical FOV.
 2. [Clipping](../clipping.py) works on undivided coordinates. A triangle completely inside passes through. A shared outside bit rejects it. Crossing edges are cut in near, far, left, right, bottom and top order. The side guard is eight times the normalized view extent, as in the reference. The rasterizer handles the viewport edges.
 3. A shared edge uses the same endpoint order in both directions. A vertex on a plane is kept once. Each surviving polygon becomes an ordered triangle fan. Divide by depth and snap to the 1/16-pixel grid only after the cut.
 4. The [native preview](../render_cpu.c) lights the original vertices. Uncut frames stay in C. As of [Step 04B](../tests/selective/README.md), outside vertices trigger a range check. Only crossing faces enter the shared polygon cutter. Valid projections stay in place. Shaded paths interpolate world positions and normals, then do perspective correction in the pixel shader. The light still sees the full original mesh.

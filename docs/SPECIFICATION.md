@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.20 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.21 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** Check model-kit cameras, Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-desk).
+**M3 order.** The kit camera passed. Continue with Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-the-camera).
 
 ## Identity, depth and visibility
 
@@ -174,7 +174,7 @@ Split draws the robot into a full-size map. Regional draws a median 0.299% of th
 
 | Stage | Required behavior | Acceptance check |
 |---|---|---|
-| Camera | For distance d, near is max(0.01, d/500) and far is max(200, 20d). Include points on either plane. | Exercise 0–3 outside vertices, both windings, the eye plane and fully rejected scenes. |
+| Camera | Orbit defaults to near max(0.01, d/500) and far max(200, 20d). Position defaults to 0.1 and 200. Include both planes. | Exercise 0–3 outside vertices, both windings, the eye plane and fully rejected scenes. |
 | Cut | Clip before division, near then far, then the four side guards at ±8 normalized coordinates. Use the same endpoint order on a shared edge. | Both diagonals of a cut rectangle must cover every expected pixel exactly once. |
 | Interpolate | Carry lit preview colors or world positions and normals. Normalize shaded normals after perspective correction. | Compare to a hand-cut triangle. Changing the camera must preserve the light map. |
 | Rasterize | Fan in source order. Snap to 1/16 pixel and apply the top-left rule. Give each piece its own rank for depth ties. | Check a fan across ranks 1023 and 1024. All pieces retain the original material, local face and object ID. |
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/desk/results/suite.json) show 277 passes per native build. NumPy passed 209 with 68 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/camera/results/suite.json) show 295 passes per native build. NumPy passed 224 with 71 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject flow, wind, world-pivot swing and malformed patterns with a ValueError na
 
 Of 2,126 authored objects, 1,904 now prepare intact. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. There are 130 unsupported animation tracks, including four objects combining spin with flow. The audit checks all 72 open sweeps and all 72 pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/desk/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/camera/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -508,9 +508,27 @@ Of 2,126 authored objects, 1,904 now prepare intact. The [blocked IDs](../tests/
 
 **Acceptance.** At one and eight workers, all 166 views matched JavaScript fast RGB, depth and source face IDs. The inner lens element and ring passed separate visibility checks. Six shaded poses matched fresh Python draws.
 
-**Next, Step 07E.** Compare position, target and vertical field of view on both Kai meshes. Keep the 55-degree orbit default and existing camera paths unchanged.
+[Checks](../tests/desk/README.md) · [Results](../tests/desk/results/desk.json) · [Tests](../test_desk.py) · [Movie script](../tests/desk/animate.py) · [Builds](../tests/camera/results/suite.json)
 
-[Checks](../tests/desk/README.md) · [Results](../tests/desk/results/desk.json) · [Tests](../test_desk.py) · [Movie script](../tests/desk/animate.py) · [Builds](../tests/desk/results/suite.json)
+## Step 07E Model-kit camera
+
+Two views of the same calibrated Kai mesh at 45° azimuth. The head view raises the target and narrows the lens.
+
+| Body · 2.24248° | Head · 0.45585° |
+|---|---|
+| ![Body](kai-body.png) | ![Head](kai-head.png) |
+
+| Input | Contract |
+|---|---|
+| Orbit | Preserve yaw, pitch within ±89°, distance, target and all existing camera tracks. Keep the 55° vertical default. |
+| Position | Use `position` or `pos`. Default to the origin as target and +Y up. Reject mixed orbit controls, zero look direction and parallel up. Use −Z up for an eye directly above the target. |
+| Projection | Normalize eye minus target for back. Right is normalized up cross back. Screen up is back cross right. Use height divided by twice the tangent of half the vertical FOV in radians for focal length in pixels. |
+| Limits | Use finite FOV strictly between 0° and 180° and representable depth. Include both positive clip planes, with near below far. Position defaults to near 0.1 and far 200. |
+| Round 2 | Convert the 1280² calibration to the kit’s 640² perspective shots. Adjust the target for the image center. Move the eye 30 units toward the camera. Set near 1 and far 200. |
+
+**Acceptance.** At one and eight workers, 34 views on each mesh matched JavaScript fast color, inverse depth and source IDs exactly. Five shaded views per mesh matched between native and NumPy. The sample renders without Node. The original reconstruction workflow is unchanged.
+
+[Sample and checks](../tests/camera/README.md) · [Matrices](../tests/camera/results/cameras.json) · [Tests](../test_camera.py) · [Builds](../tests/camera/results/suite.json)
 
 ## Motion, lighting and speed
 

@@ -472,15 +472,21 @@ def sky_rows(env, height):
     return (255 * (top + (bottom - top) * t)).astype(np.uint8)
 
 
-def camera_vectors(camera):
-    """Match the scene document's pitch limits and use a yaw-defined right vector."""
+def _orbit_vectors(camera):
+    """Preserve the original orbit arithmetic and pitch limit."""
     yaw = math.radians(camera["yaw"])
     pitch = math.radians(min(max(camera["pitch"], -89), 89))
     sy, cy, sp, cp = math.sin(yaw), math.cos(yaw), math.sin(pitch), math.cos(pitch)
     x, y, z = camera["target"]
     d = float(camera["distance"])
     return (x+d*cp*sy, y+d*sp, z+d*cp*cy,
-            cy, 0, -sy, -sp*sy, cp, -sp*cy, cp*sy, sp, cp*cy), max(.01, d/500)
+            cy, 0, -sy, -sp*sy, cp, -sp*cy, cp*sy, sp, cp*cy)
+
+
+def camera_vectors(camera):
+    """Return eye, right, up, back and the near distance for either camera."""
+    cam, basis, near, _ = validation.camera_frame(camera)
+    return basis or _orbit_vectors(cam), near
 
 
 def expand(first, stop):
@@ -607,10 +613,10 @@ def basis(back):
 
 def camera_view(camera, height):
     """Eye, three basis vectors, focal length in subpixels, near and far."""
-    camera = validation.camera(camera)
-    vectors, near = camera_vectors(camera)
-    focal = height*8/math.tan(math.radians(55/2))
-    far = max(200., float(camera["distance"])*20)
+    cam, basis, near, far = validation.camera_frame(camera)
+    vectors = basis or _orbit_vectors(cam)
+    # One focal length in sixteenths of a pixel. Width sets the horizontal extent.
+    focal = height*8/math.tan(math.radians(cam.get("fov", 55)/2))
     view = np.array((*vectors, focal, near, far), dtype=np.float64)
     if not np.isfinite(view).all():
         raise ValueError("Nonfinite camera")
@@ -873,6 +879,31 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     return Image.fromarray(np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8))
 
 
+def camera_options(parser):
+    """Use the same view overrides for shaded stills and fast preview."""
+    parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
+    for key in ("yaw", "pitch", "distance", "near", "far"):
+        parser.add_argument("--"+key, type=float)
+    parser.add_argument("--fov", type=float, help="Vertical field of view in degrees")
+    parser.add_argument("--position", type=float, nargs=3, help="Replace the scene camera (looks at origin by default)")
+    parser.add_argument("--target", type=float, nargs=3)
+    parser.add_argument("--up", type=float, nargs=3, help="Up direction for a position camera")
+
+
+def camera_override(records, args):
+    if args.position is not None:
+        if args.camera_path:
+            raise ValueError("--position conflicts with --camera-path")
+        camera = {"position": args.position}
+    else:
+        camera = camera_at(records, args.time) if args.camera_path else records.document["camera"]
+    for key in ("target", "up", "yaw", "pitch", "distance", "fov", "near", "far"):
+        value = getattr(args, key)
+        if value is not None:
+            camera[key] = value
+    return validation.camera(camera)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", type=Path, nargs="?", default=Path(__file__).with_name("chess.json"))
@@ -880,11 +911,8 @@ def main():
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
-    parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
-    parser.add_argument("--yaw", type=float)
+    camera_options(parser)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
-    parser.add_argument("--pitch", type=float)
-    parser.add_argument("--distance", type=float)
     parser.add_argument("--no-shadows", action="store_true")
     parser.add_argument("--supersample", action="store_true",
                         help="Render at double resolution then filter for smoother edges")
@@ -909,11 +937,11 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     ready = perf_counter()
-    doc = mesh.records.document  # Camera and environment with defaults filled in.
-    camera = camera_at(mesh.records, opts.time) if opts.camera_path else doc["camera"]
-    for name in ("yaw", "pitch", "distance"):
-        if getattr(opts, name) is not None:
-            camera[name] = getattr(opts, name)
+    doc = mesh.records.document
+    try:
+        camera = camera_override(mesh.records, opts)
+    except ValueError as exc:
+        parser.error(str(exc))
     image = render(mesh, camera, doc["environment"],
                    opts.width * k, opts.height * k, not opts.no_shadows, backend)
     if opts.supersample:

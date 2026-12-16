@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
-                   ground_mesh, camera_at)
+                   ground_mesh, camera_at, camera_options, camera_override)
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
@@ -81,9 +81,9 @@ def _normals(v, faces):
     return (normal / np.where(length == 0, 1., length)).astype("f4").astype(float)
 
 
-def _vertex_light(n, albedo, emit, specular, direction, energy):
+def _vertex_light(n, albedo, emit, specular, direction, energy, ambient=None):
     """View-independent part of the reference fast shade(). albedo is sRGB 0..1."""
-    sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
+    sky, ground = ambient if ambient is not None else (np.array([.30, .33, .40]), np.array([.12, .10, .09]))
     hemi = n[:, 1:2]*.5+.5
     diffuse = np.maximum(0, dot(n, direction))[:, None]
     light = ground + (sky-ground)*hemi + energy*diffuse
@@ -109,7 +109,7 @@ def _ground_block(direction, energy, fog_on, two):
     return v, faces, np.hstack(row)
 
 
-def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None):
+def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None, ambient=None):
     """Build one object in preview layout, including duplicated flat corners."""
     local, faces = records.geometries[obj.geometry_id]
     if colors is None:
@@ -146,7 +146,7 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
     emit = obj.pulse if obj.pulse is not None else float(mat.get("emissive", 0))
 
     def lighting(n):
-        return _vertex_light(n, albedo, emit, mat.get("specular", .25), direction, energy)
+        return _vertex_light(n, albedo, emit, mat.get("specular", .25), direction, energy, ambient)
 
     shin = np.full((len(v), 1), mat.get("shininess", 24))
     row = [point, normal, *lighting(normal), shin]
@@ -426,8 +426,7 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
-    parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
-    parser.add_argument("--yaw", type=float)
+    camera_options(parser)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))
     args = parser.parse_args()
@@ -440,9 +439,7 @@ if __name__ == "__main__":
     try:
         renderer = Preview(doc, args.width, args.height, time=args.time,
                            texture_root=args.scene.resolve().parent)
-        camera = camera_at(renderer.records, args.time) if args.camera_path else renderer._camera.copy()
-        if args.yaw is not None:
-            camera["yaw"] = args.yaw
+        camera = camera_override(renderer.records, args)
         Image.fromarray(renderer.frame(camera)).save(args.output)
     except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))

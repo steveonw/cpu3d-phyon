@@ -2,6 +2,21 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 07E · Model-kit camera.** Use a position, target, up direction and vertical field of view in both preview and shaded renders. Both Kai meshes matched JavaScript fast RGB, depth and source face IDs across 26 kit shots and eight camera controls each, at one and eight workers.
+
+| Body at 2.24° | Head at 0.46° |
+|---|---|
+| ![Kai body from the kit's second camera](docs/kai-body.png) | ![Kai head from the kit's tenth camera](docs/kai-head.png) |
+
+[Render Kai from Python](tests/camera/README.md) · [Camera tests](test_camera.py) · [Reference matrices](tests/camera/results/cameras.json) · [Next, Fair](docs/ROADMAP.md#proposed-order-after-the-camera)
+
+Try a position camera on a bundled scene. The Kai example above uses the separate model checkout.
+
+```sh
+python build_native.py
+python preview.py desk.json --position 0 1 3 --target 0 .5 0 --fov 40 --width 512 --height 320 -o preview-camera.png
+```
+
 **Step 07D · Desk.** The [original camera scene](desk.json) loads all **49 objects and 28,308 triangles**. At one and eight workers, 166 fast views matched JavaScript exactly in RGB, depth and winning face ID. Two parts behind the glass also matched in isolation.
 
 [Desk results](tests/desk/README.md) · [Dial close-up](docs/desk-dial.png) · [Strap close-up](docs/desk-strap.png) · [Movie generator](tests/desk/animate.py) · [Tests](test_desk.py)
@@ -25,7 +40,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | 1,904 objects prepare individually. Chess, Castle, Station, City, Phone and Desk load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Missing features by object ID](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/desk/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Missing features by object ID](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/camera/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -40,8 +55,6 @@ python tests/phone/animate.py phone-turntable.mp4
 ```
 
 The [fast preview](docs/phone.png) uses the PNG's average color, just like upstream fast mode. The movie above uses a separate [planar screen experiment](tests/phone/screen.py) to show the artwork. Its display samples agreed with JS before lighting to within one color level out of 255. The movie requires FFmpeg.
-
-[Step 07E](docs/ROADMAP.md#proposed-order-after-desk) targets a position, target and field-of-view camera for the model kit.
 
 **Step 07B · City.** Python renders the original [City scene](city.json) with **319 objects and 17,694 triangles**. It samples both the blimp flight and camera path from the scene. All 162 views matched JavaScript fast in color, depth and original face IDs at one and eight workers.
 
@@ -105,7 +118,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/desk/results/suite.json) cover 277 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/camera/results/suite.json) cover 295 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -119,7 +132,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views.
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 07D uses the Step 07A native interface, including `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 07E uses the Step 07A native interface, including `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -308,6 +321,25 @@ node reference.mjs /path/to/cpu3d reference-buffers
 OMP_NUM_THREADS=1 python orbit.py --preview-only --reference reference-buffers
 OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 ```
+
+## Camera controls
+
+Both Python renderers accept a camera dictionary in the scene or for a single frame. The same flags work in `preview.py` and `cpu3d.py`.
+
+```python
+import json
+from pathlib import Path
+from preview import Preview
+
+player = Preview(json.loads(Path("desk.json").read_text()), 512, 320)
+camera = dict(position=[0, 1, 3], target=[0, .5, 0], up=[0, 1, 0], fov=40, near=.1, far=200)
+rgb, visible = player.frame_with_ids(camera)
+print(visible.at(256, 160))
+```
+
+- Orbit cameras use `yaw`, `pitch`, `distance` and `target`. Pitch stays within ±89°. The default field of view is 55° vertically. Camera paths use this mode.
+- `position` or its alias `pos` selects a fixed eye. The default target is the origin, up is +Y and clip distances default to 0.1 and 200. For a straight-down view, set `up=[0, 0, -1]`. The eye and target must differ. The up direction must be nonzero and nonparallel to the view.
+- Both modes accept `fov` in degrees and positive `near` and `far` distances in increasing order. Width and height set the aspect ratio. Never combine position with orbit angles, distance or a camera path. The command-line `--position` replaces the stored view for that render.
 
 ## Scene defaults
 

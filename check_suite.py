@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_camera.CameraDraw.test_both_renderers_across_clipped_views",
+    "test_camera.CameraDraw.test_override_does_not_change_snapshot",
+    "test_camera.CameraDraw.test_equivalent_orbit_and_position",
     "test_desk.DeskDraw.test_saved_views_and_seeks",
     "test_desk.DeskDraw.test_fixed_tick_and_pattern_controls",
     "test_desk.DeskDraw.test_internal_lens_elements",

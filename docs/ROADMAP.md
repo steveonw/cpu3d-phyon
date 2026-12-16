@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.20 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.21 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07D are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4), [Phone](phone.mp4) and [Desk](../tests/desk/README.md) pass. Camera support for the model kit is next.
+**Steps 01–07E are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4), [Phone](phone.mp4) and [Desk](../tests/desk/README.md) pass. Both [Kai meshes](../tests/camera/README.md) match the kit camera. Fair is next.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 277 tests passed in three native configurations. NumPy passed 209 with 68 native-only skips. See [the test matrix](../tests/desk/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 295 tests passed in three native configurations. NumPy passed 224 with 71 native-only skips. See [the test matrix](../tests/camera/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -108,13 +108,14 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
 | 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 18,616 current pose samples and 416 camera samples. |
 | 07D · Complete | Desk straps, spin, pivots and fast pattern color. | [49 objects and 28,308 faces](../tests/desk/README.md). All 166 fast views matched. |
-| 07E · Next | Model-kit camera with position, target and field of view. | Verify projection, clipping and picking on both Kai meshes. Keep existing orbit views exact. |
+| 07E · Complete | Position, target, up and vertical field of view. | [34 views on each Kai mesh](../tests/camera/README.md). Exact fast RGB, depth and face IDs. |
+| 07F · Next | Fair tubes, partial revolutions and flow. | Close [10 gaps](../tests/gallery/results/audit.json) and check the gondolas. |
 
-## Proposed order after Desk
+## Proposed order after the camera
 
-**07E · Camera.** Accept position, target and vertical field of view for the model kit. Preserve the existing 55-degree orbit camera. Compare both Kai meshes with the reference camera at matched views. Test near-vertical views, near-plane clipping, invalid directions and backward compatibility with all six scenes.
+**07E · Camera complete.** Python reproduced all 26 kit shots and eight controls on both meshes. Preserve the [reference matrices](../tests/camera/results/cameras.json), 55° orbit defaults, six working scenes and [Kai orbit hashes](../tests/camera/results/kai/). Keep Node for independent comparisons.
 
-**07F · Fair.** Reuse the sweep for tubes. Add flow, partial revolutions and mixed motion. Check all 339 objects, including the upright gondolas.
+**07F · Fair.** Start at 329 of 339 objects ready. Check partial revolutions on objects 96 and 97, tubes on 177–179 and flow on 242–246. Verify all 202 animated objects. Check that the gondolas stay upright through a full loop and a backward seek.
 
 **07G · Profiles and pivots.** Add missing outlines, holes and world-pivot swing. Check Watch and Showcase. Rerun every gallery row that uses each feature.
 

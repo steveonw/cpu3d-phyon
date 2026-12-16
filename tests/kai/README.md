@@ -1,6 +1,6 @@
 # Kai · Colored character mesh benchmark
 
-[Comparison video](../../docs/kai-mesh-test.mp4) · [Raw trials](results/) · [Summary](../playback/results/summary.json) · [Shaded playback](../playback/README.md)
+[Step 07E kit cameras](../camera/README.md) · [Comparison video](../../docs/kai-mesh-test.mp4) · [Raw trials](results/) · [Summary](../playback/results/summary.json) · [Shaded playback](../playback/README.md)
 
 Kai tests dense indexed meshes with vertex colors. The camera circles a **fixed pose**. The benchmark adapter accepts two specific compressed files from the [model repository](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/tree/f9df5f8c6984ce4cc0b0965e3bb4317f70a2948b/results/round2). It checks the Git blob hashes before decoding them. General OBJ import and skeletal animation are outside the scope of this test.
 
