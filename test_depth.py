@@ -40,7 +40,9 @@ class TestDepth(unittest.TestCase):
                     self.assertEqual(case["order"][mesh[3][owner[center]]], ref["winner"])
                     self.assertEqual(float(depth[center]), ref["depth"])
                     view = cpu3d.StaticView(scene, 64, 64, shadows=False, backend=backend)
-                    red, green, _ = view.frame().getpixel((32, 32))
+                    image, visibility = view.frame_with_ids()
+                    self.assertEqual(visibility.at(32, 32), ref["winner"])
+                    red, green, _ = image.getpixel((32, 32))
                     self.assertGreater(red if ref["winner"] == "red" else green,
                                        green if ref["winner"] == "red" else red)
 
@@ -95,6 +97,19 @@ class TestDepth(unittest.TestCase):
             cpu3d._camera_winners(depth, winner, p, face, draws[start:end].ravel())
         np.testing.assert_array_equal(depth, expected)
         np.testing.assert_array_equal(winner, owner)
+
+        # A shuffled batch is valid if it retains each candidate's original rank.
+        # Deliberately replacing ranks with descending object IDs is a negative
+        # control. The depth image still passes, but the visible surfaces change.
+        perm = np.array([3, 1, 4, 0, 2])
+        for ranks, errors in ((perm, 0), (4-perm, 21594)):
+            depth.fill(0)
+            winner.fill(-1)
+            cpu3d._camera_winners(depth, winner, np.tile(np.arange(n), 5),
+                                  np.repeat(ranks, n), draws[perm].ravel())
+            np.testing.assert_array_equal(depth, expected)
+            decoded = perm[np.argsort(ranks)][winner]
+            self.assertEqual(np.count_nonzero(decoded != owner), errors)
 
     def test_preclipped_fan(self):
         # Input to rasterization after a near-plane cut. Two vertices lie on

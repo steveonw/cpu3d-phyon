@@ -1,46 +1,42 @@
 # CPU3D Python handoff
 
-**Plan v1.2 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#comparison-and-depth-tests) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.3 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#identity-depth-and-visibility) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Next is item 03, stable object identity.** Preserve scene IDs through [mesh construction](cpu3d.py). Keep geometry, material and instance IDs distinct. Record face and vertex ranges, transforms and bounds for each instance. Map visible faces back to scene objects. Test the 109 Chess objects, hiding instances and sharing a material. Preserve existing callers.
-
-**Item 02 is complete.** C and NumPy shading match all 12 box winners and stored depths. Both camera passes matched JavaScript fast depth at all 14,155,776 Chess pixel positions. The two Python paths also agreed on every winning triangle. See the [depth tests](test_depth.py), [new results](tests/depth-02.json) and [timings](tests/timing-02.json).
-
-**Item 01 is complete.** The [orbit command](orbit.py) now rejects a bad comparison and computes p95 from the actual sample count. See [the tests](test_orbit.py), [before](tests/round2/results/compare.json) and [after](tests/orbit-01.json).
-
-**Goal.** Render animated Castle correctly from Python, then test motion on Chess. The Python API, NumPy fallback and C/OpenMP renderer already exist. Static Chess is the regression baseline. Its fast preview matched the JavaScript RGB and float32 inverse depth at 36 angles, 768 × 512. Only Chess builds completely out of 16 gallery examples. The measurements do not establish animated or full-quality speed parity.
+**Next is Step 04, near and far clipping.** Both Python camera paths currently reject a near-plane crossing. Clip before perspective division, carry interpolated attributes and preserve the source object and local face of every generated piece. Static Chess is the regression baseline. Castle and animated Chess follow clipping.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and its linked tests. Check the latest code against the recorded findings. Start with the first unresolved roadmap item. Give a focused patch and live regression tests. If you only have read access, give a proposed diff and the exact commands to validate it. Preserve the historical results. Say which tests you ran and which you could not run.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the linked Step 03 guide. Review the current Python code and the pinned JavaScript rasterizer. Propose a focused Step 04 patch with tests for near and far clipping in both Python renderers. Preserve the original source ID, submission order, depth rule and shared edges. If you have GitHub read access only, give a proposed diff and commands. Separate tests you ran from tests you recommend. Leave saved evidence intact.
 
-## What to preserve and what to fix
+## What passed
 
-| Item | Result | Required behavior |
+| Step | Result | Regression evidence |
 |---|---|---|
-| 01 · Comparison complete | Clean orbits matched all 14,155,776 pixels at one and eight workers. Each separate corruption of view 7 returned 1. | Keep 0 for success, 1 for mismatches and 2 for missing or malformed files. Preserve per-view diagnostics. |
-| 01 · Timing complete | Synthetic runs with 4, 36 and 120 poses gave p95 values of 16, 139 and 462 ms. | Exclude warmup. Select rank `ceil(0.95 * n)` after sorting. Reject empty input. |
-| 02 · Depth complete | The [old one-worker](tests/round2/results/depth-1.json) and [eight-worker](tests/round2/results/depth-8.json) results had six wrong winners per shaded path. The corrected code has zero. | Keep both draw orders, the 1,024-face batch boundary, preclipped fans and signed shadow depth covered. |
-| 03 · Identity open | The current camera pass reports triangle indices. A per-face material slot can change when an object is hidden. | Preserve IDs across visibility changes and shared geometry. Distinguish hidden objects from background pixels. |
+| 01 · Comparison | Orbit reports the view and channel. Exit codes are 0 for equality, 1 for differences and 2 for invalid inputs. Reject empty comparisons and trailing bytes. | [Tests](test_orbit.py) and [results](tests/orbit-01.json) cover independent corruptions and nearest-rank p95 with 4, 36 and 120 poses. |
+| 02 · Depth | Native and NumPy matched all 12 box winners and depths. Both matched JS fast depth at all 14,155,776 Chess positions. | [Tests](test_depth.py) and [results](tests/depth-02.json) cover the 1,024-face split, ties, shared edges, preclipped fans and signed shadow depth. |
+| 03 · Identity | All 109 Chess objects appeared in each of 36 views. Preview and shaded face maps agreed everywhere. Both retained IDs through shared recipes and edits. | [Tests](test_identity.py), [live check](tests/check_identity.py) and [results](tests/identity-03.json) include ten box masks, 24 steep camera angles and two sky cases. |
 
-The [upstream rasterizer](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/raster.js) compares the unrounded candidate to the stored float32 inverse depth using strict `>`. It rounds on a successful write. Equal stored depths can hide different winners. Preserve draw order.
+### Start with these files
 
-## Check the code or read the evidence
+- [Scene records](scene_records.py) and [examples](docs/IDENTITY.md) explain `prepare`, `edit_copy`, `frame_with_ids`, picking, bounds and reports. An ID identifies an object. The packed face index orders the current draw. Material slots can shift when a piece is hidden.
+- [Shaded projection and NumPy](cpu3d.py), [preview setup](preview.py), [native interface](native_backend.py) and [C loops](render_cpu.c) are the integration points. Use the pinned [upstream rasterizer](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/raster.js) as the reference.
+- Compare unrounded inverse depth to the stored float32 using strict `>`. Round only after a successful write. Deliberately using reverse IDs for rank got 21,594 owners wrong in 59,049 sequences even though every depth matched. Keep source identity separate from emitted triangle order.
+- Check 0, 1, 2 and 3 vertices outside each plane, both windings, shared edges, fans crossing batch boundaries, fully clipped scenes and near-plane camera motion. Require finite output, no cracks, correct IDs and unchanged unclipped orbits. Keep signed light-space shadows separate.
 
-From the project root on Linux, use Python 3.12 and a compiler with OpenMP.
+## Run the checks
+
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after pulling Step 03. The preview C interface changed.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_native.py
 python -m unittest -v
-python tests/round2/verify.py
 ```
 
-The first three commands build and test your checkout. All 25 unit tests passed with serial and OpenMP builds. Rebuild the native library and restart Python after upgrading. The last command checks saved JSON and **expects the original defects**, including the old comparison and depth behavior. Use [fresh comparisons](tests/round2/README.md#testing-a-fix) for changes to the renderer.
+All 35 tests passed on serial C and OpenMP at one and eight workers. Without C, five native tests skip. For fresh comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). The live checker requires the requested worker limit. The [earlier review](docs/ROUND2.md) and [historical verifier](tests/round2/verify.py) intentionally retain old failures.
 
-- **GitHub access only.** Read the [second review](docs/ROUND2.md) and [raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original experiments](tests/review/README.md) explain the gallery and performance baseline.
-- **Reproduce the review.** Use the [round two guide](tests/round2/README.md) with [Python project 391c296](https://github.com/steveonw/cpu3d-phyon/tree/391c296e60079396b9d8d7b311362656769a55f9) and [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). Work on the latest branch for fixes.
+## Limits and next decisions
 
-## After correctness
+Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [last-face cache](tests/last_face/README.md) remains an isolated experiment.
 
-Retain distinct instance, geometry and material IDs. Clip near and far crossings. Build Castle with 156 objects, 4,703 triangles and four swinging flags. Check flag angles, shadows and seeking backward, then animate Chess. Compare every reused frame to a full draw. Stationary objects may change brightness. The [redraw and PNG experiments](docs/SPECIFICATION.md#redraw-and-output-experiments) identify work to measure before adopting optimizations.
+Only Chess currently builds completely out of 16 gallery scenes. After clipping, build Castle’s 156 objects and 4,703 triangles. Verify all four flag IDs, motion, two-sided shadows, individual removals and backward seeks. Then animate Chess and compare any reused frame to a full draw. Animated performance remains unmeasured.

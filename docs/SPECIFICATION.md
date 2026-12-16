@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.2 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Tests](../tests/round2/README.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.3 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Step 03 checks](IDENTITY.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -14,14 +14,15 @@ The Python interface owns scene data and edits. Compiled C handles projection, r
 | Coordinates | Y up, ground at Y = 0, right-handed coordinates. Use degrees and seconds. Wind faces counterclockwise. Apply scale, X/Y/Z rotations and translation in order. Use a 55-degree vertical field of view by default. |
 | Geometry | Validate finite coordinates, dimensions, indices and expansion cost before native calls. Mirror the reference limits of 512 general segments, 20,000 points per list and 1,000,000 triangles per object. Retain lower limits where the recipe requires them. |
 | Rasterization | Transform, clip, divide and snap to a 1/16-pixel grid. Use top-left coverage and inverse depth, with nearer values larger. Preserve draw order, compare strictly and store float32 inverse depth for camera parity. Keep color and depth bounded by the output dimensions. |
-| Existing outputs | `Preview.frame(camera)` returns a borrowed H × W × 3 uint8 RGB array. `Preview.depth` is H × W float32. Copy both before the next draw. `StaticView.frame(camera)` returns an independent Pillow RGB image. |
+| Existing outputs | `Preview.frame(camera)` returns borrowed H × W × 3 uint8 RGB. `Preview.depth` is H × W float32. Copy both before the next draw. `StaticView.frame(camera)` returns an independent Pillow RGB image. |
+| Step 03 outputs | Both views accept `prepare(scene)`. Use `frame_with_ids(camera)` for an image and an owned int32 face map with lookup and reporting. Empty and all-hidden scenes return sky, zero camera depth and no owner. |
 | Proposed API | Add `Renderer(scene, width, height, backend)` and `frame(camera=None, *, time=0, quality="fast")`. Return an owned RGB image by default. Keep both existing classes working. Validate a batch of edits before changing the active scene. |
 
 ### Failure behavior
 
 A malformed recipe must not partially replace a valid scene. Return a specific error for unsupported features. A missing native library should leave NumPy shading usable and explain how to build the fast path. Keep repeated geometry and frame allocations bounded. Record peak memory during the stress tests.
 
-**Reference contracts.** [Document](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/document.js), [recipes](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/recipes.js), [rasterizer](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/raster.js) and [current Python API](https://github.com/steveonw/cpu3d-phyon/blob/0d6d1b1c2d23254d4bafe00ae53bd2bf2374dfe3/cpu3d.py).
+**Reference contracts.** [Document](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/document.js), [recipes](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/recipes.js), [rasterizer](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/raster.js) and [current Python API](../cpu3d.py).
 
 ## Gallery coverage
 
@@ -54,27 +55,29 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 
 ## Identity, depth and visibility
 
-**Proposed contract for M1 and M2.** Preserve the identity of each object from its JSON recipe through the final visible pixel. This lets tests and AI tools detect a missing object even when most of a frame looks correct.
+**Step 03 implemented.** `prepare(scene, previous=prior)` builds a shared snapshot. Use `prior.edit_copy()` to keep generated IDs. Recreate the views after editing. [Examples and tests](IDENTITY.md) cover picking, hiding and removal.
 
 | Record | Required behavior | Test |
 |---|---|---|
-| Instance | Keep a stable scene ID, local mesh reference, vertex and face ranges, transform, material, world bounds, visibility and revision. | Share meshes for repeated recipes. Editing a transform changes only that instance and dependent data. |
-| Pixel owner | Resolve face to instance to scene ID in the pass that drew the image. Exclude background pixels. | Two objects sharing a material keep distinct IDs. A hidden object cannot reassign another object's ID. |
+| Instance | Unique nonempty string or integer ID, geometry and material keys, half-open ranges, transform, world bounds and revision. | Identical recipes share resources. Hiding clears current bounds. Deletion retires the ID in that history. |
+| Pixel owner | The submitted face maps to an instance and a local face. `at(x, y)` returns the ID or `None` for face −1. | Shared materials and reordered objects retain identity. Use draw rank for ties. |
 | Camera depth | Follow the reference order. Compare candidate inverse depth to stored float32 depth using strict greater-than. Round on storage. | Check every case in the depth table. The stored depth alone cannot identify the winner. |
-| Visibility | Return object ID, count of visible pixels and a screen bounding box in an optional diagnostic report. | Use top-left origin with exclusive upper bounds. For zero hits return count 0 and a null box. Compare against a known view. |
-| Reuse | Track previous and current bounds. Include revealed surfaces, changed shadow receivers and accumulated history. | Compare a full draw with reused data. Fall back to full rendering for uncertain dependencies, camera cuts and size changes. |
+| Visibility | `report()` gives the visibility flag, pixel count and box per ID. `object_ids()` expands the map on demand. | Top-left origin, exclusive upper bounds. For zero hits return count 0 and a null box. |
+| Edits | Track previous bounds, visibility, transform, geometry, material and emission changes. | Track camera, environment and order separately. Future partial draws must equal a full draw. |
 
-### Required missing-object control
+**Camera policy.** Clamp pitch to ±89° in both paths. Truncate the gradient to bytes. Test empty scenes, one-row output and the 24 near-vertical poses. Signed shadow depth clears to negative infinity.
+
+### Required missing-object control for Castle
 
 1. Hold the Castle camera at its saved pose, 960 × 540. Check the four flag IDs, transforms and visible regions at each time in the roadmap. Test with each flag hidden separately at time zero and with all hidden together.
 2. Measure whole-image error, maximum channel delta and the largest mean RGB error in a 16 × 16 block. Average only actual pixels in partial blocks. Report affected blocks and object IDs.
 3. Fail when an expected object disappears, even below the image-wide limit. At time zero all four missing flags produced a peak block error of 19.38 in eight-sample high mode. Calibrate local thresholds separately for each fixture.
 
-**Sources.** See the [two-box test](../tests/review/ties.py), [reference result](../tests/review/results/reference-ties.json) and [Castle controls](../tests/review/flags.mjs). The measured Python camera pass still lacks an explicit scene-ID map.
+**Sources.** [Live 64 × 64 masks](../tests/check_identity.py), [results](../tests/identity-03.json) and [Castle controls](../tests/review/flags.mjs). At yaw 30°, exchanging the two boxes swapped the 76 and 210 winning pixel counts.
 
 ## Comparison and depth tests
 
-**Item 01 verified.** Clean orbits returned 0 with one and eight workers. Changing one RGB or float32 depth value in separate copies of view 7 identified the view and channel and returned 1. Missing, short or oversized buffers must name the file and return 2. See the [tests](../test_orbit.py) and [results](../tests/orbit-01.json).
+**Item 01 verified.** Clean orbits returned 0 with one and eight workers. Corrupting RGB or depth in view 7 returned 1. Missing, short or oversized files return 2. Reject empty comparisons and partial trailing floats. See [tests](../test_orbit.py) and [results](../tests/orbit-01.json).
 
 ### Timing at different pose counts
 
@@ -99,7 +102,9 @@ Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance
 | -1e-9 | -1e-9 | Red | Green |
 | 0 | +5e-7 | Green | Green |
 
-**Item 02 verified.** Both shaded paths matched all 12 winners and depths at one and eight workers. [Tests](../test_depth.py) cover the 1,024-face boundary, 59,049 candidate sequences, shared edges and faces already clipped into a fan. Near and far clipping remains item 04. The [36-view check](../tests/depth-02.json) found zero differences in camera depth or in triangle choice between C and NumPy.
+**Item 02 verified.** Both shaded paths matched all 12 winners and depths at one and eight workers. [Tests](../test_depth.py) cover the 1,024-face boundary, 59,049 sequences, shared edges and preclipped fans. [Chess depth](../tests/depth-02.json) and face choices agree between C and NumPy.
+
+**Item 04 next.** Clip each crossing triangle before division. Interpolate every active attribute, keep the original source face and assign ordered ranks to emitted pieces. Check both windings and edges shared by adjacent clipped faces.
 
 **Sources.** [Original timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
 

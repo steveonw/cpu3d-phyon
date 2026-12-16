@@ -8,6 +8,7 @@ import argparse
 from copy import deepcopy
 from itertools import product
 import json
+import math
 from pathlib import Path
 from time import perf_counter
 
@@ -15,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 import native_backend as native
+from scene_records import Mesh, Visibility, prepare_scene
 
 
 def unit(v):
@@ -123,36 +125,49 @@ def rotation(angles):
             np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
 
 
+def prepare(scene, *, previous=None):
+    """Prepare shared scene records. Use previous.edit_copy() to retain generated IDs."""
+    return prepare_scene(scene, previous, geometry, rotation)
+
+
 def build(scene):
-    vertices, faces, ids, materials = [], [], [], []
-    cache = {}
-    offset = 0
-    for obj in scene["objects"]:
-        if not obj.get("visible", True):
-            continue
-        key = json.dumps(obj["shape"], sort_keys=True)
-        if key not in cache:
-            cache[key] = geometry(obj["shape"])
-        v, f = cache[key]
-        # Match cpu3d's float32 model coordinates and float64 transforms.
-        local = v.astype(np.float32).astype(float) * obj.get("scale", 1)
-        v = local @ rotation(obj.get("rotation", [0, 0, 0])).T
-        vertices.append(v + obj.get("position", [0, 0, 0]))
-        faces.append(f + offset)
-        ids.append(np.full(len(f), len(materials)))
-        m = obj.get("material", {})
-        materials.append([*rgb(m.get("color", "#cccccc")), m.get("specular", .25),
-                          m.get("shininess", 24), m.get("emissive", 0)])
-        offset += len(v)
-    if not vertices:
-        raise ValueError("This demo requires at least one visible object")
-    v, f = np.vstack(vertices), np.vstack(faces)
+    """Return the five legacy arrays, with full identity metadata on mesh.records."""
+    records = prepare(scene)
+    v, f = records.vertices, records.faces
+    # Preserve the legacy material-per-visible-instance ABI, even for shared materials.
+    materials, indices = [], np.full(len(records.instances), -1, dtype=np.int64)
+    for slot, instance in enumerate(records.instances):
+        if instance.visible:
+            m = records.materials[instance.material_id]
+            indices[slot] = len(materials)
+            materials.append([*rgb(m.get("color", "#cccccc")), m.get("specular", .25),
+                              m.get("shininess", 24), m.get("emissive", 0)])
     a, b, c = v[f].transpose(1, 0, 2)
     normals = np.zeros_like(v)
     face_n = np.cross(b - a, c - a)
     for column in f.T:
         np.add.at(normals, column, face_n)
-    return v, f, unit(normals), np.concatenate(ids), np.array(materials)
+    return Mesh((v, f, unit(normals), indices[records.face_instance],
+                 np.asarray(materials, dtype=float).reshape(-1, 6)), records)
+
+
+def sky_rows(env, height):
+    """Use the reference's truncating display conversion, including height one."""
+    bg = env.get("background", {})
+    top, bottom = rgb(bg.get("top", "#171a21")), rgb(bg.get("bottom", "#545a66"))
+    t = np.arange(height)[:, None] / max(height - 1, 1)
+    return (255 * (top + (bottom - top) * t)).astype(np.uint8)
+
+
+def camera_vectors(camera):
+    """Match the scene document's pitch limits and use a yaw-defined right vector."""
+    yaw = math.radians(camera["yaw"])
+    pitch = math.radians(min(max(camera["pitch"], -89), 89))
+    sy, cy, sp, cp = math.sin(yaw), math.cos(yaw), math.sin(pitch), math.cos(pitch)
+    x, y, z = camera["target"]
+    d = float(camera["distance"])
+    return (x+d*cp*sy, y+d*sp, z+d*cp*cy,
+            cy, 0, -sy, -sp*sy, cp, -sp*cy, cp*sy, sp, cp*cy), max(.01, d/500)
 
 
 def expand(first, stop):
@@ -219,6 +234,7 @@ def _camera_samples(tri, values, t, x, y):
 
 def _camera_winners(depth, winner, p, face, d):
     """Reduce one batch exactly as sequential strict tests against float32 storage."""
+    # face is the original submission rank. Never substitute an instance or material ID.
     # Discard candidates that cannot beat the depth left by earlier batches.
     eligible = d > depth[p]
     p, face, d = p[eligible], face[eligible], d[eligible]
@@ -236,6 +252,7 @@ def _camera_winners(depth, winner, p, face, d):
 
 def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False):
     """Rasterize positive camera inverse depth or signed light-space shadow depth."""
+    native.validate_size(w, h)
     grid = np.floor(xy * 16 + .5).astype(np.int64)
     if native.resolve(backend) != "numpy":
         return native.raster(grid, z, faces, w, h, shadow=shadow)
@@ -276,15 +293,20 @@ def basis(back):
 
 def camera_pass(mesh, camera, w, h, backend="auto"):
     v, faces, *_ = mesh
-    yaw, pitch = np.deg2rad([camera["yaw"], camera["pitch"]])
-    back = np.array([np.sin(yaw) * np.cos(pitch), np.sin(pitch), np.cos(yaw) * np.cos(pitch)])
-    eye = camera["target"] + camera["distance"] * back
-    view = (v - eye) @ basis(back)
-    if np.any(view[:, 2] >= -max(.01, camera["distance"] / 500)):
+    vectors, near = camera_vectors(camera)
+    eye, right, up, back = np.array(vectors).reshape(4, 3)
+    rel = eye - v
+
+    def project(axis):
+        # Keep the native preview's addition order near grid and rounding boundaries.
+        return rel[:, 0]*axis[0] + rel[:, 1]*axis[1] + rel[:, 2]*axis[2]
+
+    dist = project(back)
+    if np.any(dist <= near):
         raise ValueError("Demo has no near-plane clipping. Increase the camera distance.")
-    inv = -1 / view[:, 2]
-    focal = .5 * h / np.tan(np.deg2rad(55 / 2))
-    xy = view[:, :2] * inv[:, None] * [focal, -focal] + [w / 2, h / 2]
+    inv = 1 / dist
+    scale = (h * 8 / math.tan(math.radians(55/2))) * inv
+    xy = np.column_stack((w*8 - scale*project(right), h*8 + scale*project(up))) / 16
     grid, depth, face = rasterize(xy, inv, faces, w, h, backend)
     return eye, inv, grid, depth, face
 
@@ -293,8 +315,12 @@ def shadow_pass(mesh, direction, resolution, backend="numpy"):
     v, faces, *_ = mesh
     matrix = basis(direction)
     world = v @ matrix
-    center = (world.max(0) + world.min(0))[:2] / 2
-    scale = (resolution - 8) / np.ptp(world[:, :2], axis=0).max()
+    center, scale = np.zeros(2), 1.
+    if len(world):
+        center = (world.max(0) + world.min(0))[:2] / 2
+        extent = np.ptp(world[:, :2], axis=0).max()
+        if extent > 0 and resolution > 8:
+            scale = (resolution - 8) / extent
     xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
     _, depth, _ = rasterize(xy, world[:, 2], faces, resolution, resolution, backend, shadow=True)
 
@@ -304,22 +330,28 @@ def shadow_pass(mesh, direction, resolution, backend="numpy"):
     def visibility(points, normals):
         local = (points + normals * (1.1 / scale)) @ matrix
         uv = (local[:, :2] - center) * [scale, -scale] + resolution / 2
-        x, y = uv.astype(int).T
-        lit = np.zeros(len(x))
+        inside = np.all((uv >= 1) & (uv < resolution - 1), axis=1)
+        x, y = uv[inside].astype(int).T
+        lit = np.full(len(uv), 9.)
+        lit[inside] = 0
+        d = local[inside, 2] + .55 / scale
         for dx, dy in product((-1, 0, 1), repeat=2):
-            lit += local[:, 2] + .55 / scale >= depth[(y + dy) * resolution + (x + dx)]
+            lit[inside] += d >= depth[(y + dy) * resolution + (x + dx)]
         return lit / 9
     return visibility
 
 
 def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto"):
     """Render one static RGB frame. The shading model is specific to this demo."""
+    native.validate_size(width, height)
     backend = native.resolve(backend)
     shadow = _shadow_for(mesh, env, backend) if shadows else None
     return _draw(mesh, camera, env, width, height, backend, shadow)
 
 
 def _shadow_for(mesh, env, backend):
+    if not len(mesh[1]):
+        return None
     direction = env.get("light", {}).get("direction", [.5, .85, .45])
     return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend)
 
@@ -328,7 +360,10 @@ class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto"):
+        native.validate_size(width, height)
         self._mesh = build(scene)
+        self.records = self._mesh.records
+        scene = self.records.document
         self._env = deepcopy(scene.get("environment", {}))
         self._camera = deepcopy(scene["camera"])
         self._backend = native.resolve(backend)
@@ -341,12 +376,24 @@ class StaticView:
         return _draw(self._mesh, cam, self._env, self._width, self._height,
                      self._backend, self._shadow)
 
+    def frame_with_ids(self, camera=None):
+        """Return (image, visibility) using the very same camera pass."""
+        cam = self._camera if camera is None else camera
+        return _draw(self._mesh, cam, self._env, self._width, self._height,
+                     self._backend, self._shadow, capture=True)
 
-def _draw(mesh, camera, env, width, height, backend, shadow):
-    v, faces, normals, ids, materials = mesh
+
+def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False):
     eye, inv, grid, _, face = camera_pass(mesh, camera, width, height, backend)
-    bg = env.get("background", {})
-    grad = np.linspace(rgb(bg.get("top", "#171a21")), rgb(bg.get("bottom", "#545a66")), height)
+    image = _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face)
+    if capture:
+        return image, Visibility(mesh.records, face.reshape(height, width))
+    return image
+
+
+def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
+    v, faces, normals, ids, materials = mesh
+    grad = sky_rows(env, height).astype(float) / 255
     key = env.get("light", {"direction":[.5, .85, .45]})
     lights = [key] + env.get("lights", [])
     if backend == "native":

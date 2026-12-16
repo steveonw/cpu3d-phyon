@@ -10,7 +10,8 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from cpu3d import geometry, rotation, rgb, unit, dot
+from cpu3d import prepare, rotation, rgb, unit, dot, camera_vectors, sky_rows
+from scene_records import Visibility
 import native_backend as native
 
 
@@ -28,34 +29,28 @@ def tone_tables():
     return lut.astype(float), inverse.astype(float)
 
 
-def _local(shape):
+def _normals(v, faces):
     """Match the reference's order of float32 normal accumulation."""
-    v, faces = geometry(shape)
-    v = v.astype("f4").astype(float)
     a, b, c = v[faces].transpose(1, 0, 2)
     normal = np.zeros_like(v, dtype="f4")
     np.add.at(normal, faces.ravel(), np.repeat(np.cross(b-a, c-a), 3, axis=0))
     normal = unit(normal.astype(float)).astype("f4").astype(float)
-    return v, faces, normal
+    return normal
 
 
-def _prepare(scene, direction, energy):
+def _prepare(records, direction, energy):
     positions, triangles, attrs, cache = [], [], [], {}
     offset = 0
     sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
-    for obj in scene["objects"]:
-        if not obj.get("visible", True):
+    for obj in records.instances:
+        if not obj.visible:
             continue
-        key = json.dumps(obj["shape"], sort_keys=True)
-        if key not in cache:
-            cache[key] = _local(obj["shape"])
-        local, faces, normal = cache[key]
-        mat = obj.get("material", {})
-        rot = rotation(obj.get("rotation", [0, 0, 0]))
-        scale = np.asarray(obj.get("scale", 1))
+        local, faces = records.geometries[obj.geometry_id]
+        mat = records.materials[obj.material_id]
+        scale = np.asarray(obj.scale)
         if np.any(scale <= 0):
-            raise ValueError("Preview requires positive scale")
-        v = (local * scale) @ rot.T + obj.get("position", [0, 0, 0])
+            raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
+        v = records.vertices[slice(*obj.vertex_range)]
         if mat.get("flat", False):
             # Use the face centroid for lighting, with three distinct positions.
             a, b, c = v[faces].astype("f4").astype(float).transpose(1, 0, 2)
@@ -64,7 +59,9 @@ def _prepare(scene, direction, energy):
             v = v[faces.ravel()]
             faces = np.arange(len(v)).reshape(-1, 3)
         else:
-            normal = unit((normal / scale) @ rot.T)
+            if obj.geometry_id not in cache:
+                cache[obj.geometry_id] = _normals(local, faces)
+            normal = unit((cache[obj.geometry_id] / scale) @ rotation(obj.rotation).T)
             point = v
         albedo = rgb(mat.get("color", "#cccccc"))
         emit = float(mat.get("emissive", 0))
@@ -81,7 +78,7 @@ def _prepare(scene, direction, energy):
         triangles.append(faces+offset)
         offset += len(v)
     if not positions:
-        raise ValueError("Expected visible geometry")
+        return records.vertices, records.faces, np.empty((0, 11))
     return np.vstack(positions), np.vstack(triangles), np.vstack(attrs)
 
 
@@ -93,12 +90,14 @@ class Preview:
         w, h = int(width), int(height)
         if not (0 < w <= 8192 and 0 < h <= 8192):
             raise ValueError("Preview dimensions must be in 1..8192")
+        self.records = prepare(scene)
+        scene = self.records.document
         env = scene.get("environment", {})
         key = env.get("light", {})
         direction = unit(np.asarray(key.get("direction", [.5, .85, .45]), float))
         energy = linear(rgb(key.get("color", "#ffffff"))) * 1.4 * key.get("intensity", 1)
         light = native._array(np.r_[direction, energy], (6,))
-        vertices, faces, attrs = _prepare(scene, direction, energy)
+        vertices, faces, attrs = _prepare(self.records, direction, energy)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
@@ -107,10 +106,7 @@ class Preview:
         faces = native._indices(faces, (nf, 3), n)
         if not all(np.isfinite(a).all() for a in (vertices, attrs, light)):
             raise ValueError("Nonfinite scene data")
-        bg = env.get("background", {})
-        top, bottom = rgb(bg.get("top", "#171a21")), rgb(bg.get("bottom", "#545a66"))
-        t = np.arange(h)[:, None] / max(h-1, 1)
-        sky = (255*(top+(bottom-top)*t)).astype("u1")
+        sky = sky_rows(env, h)
         self._camera = deepcopy(scene["camera"])
         self._view = np.zeros(14)
         self._view[12] = h*8/math.tan(math.radians(55/2))
@@ -119,22 +115,25 @@ class Preview:
         self._args = (w, h, n, nf, faces, vertices, attrs, self._view, light, tone_tables()[0],
                       sky, np.empty((n, 2), "i8"), np.empty(n), np.empty((n, 3), "f4"),
                       self.depth, self._pixels)
-        self._draw = native._LIB.preview
+        self._draw = native._LIB.preview_v2
         i64, f64, f32, u8 = [native.pointer(d) for d in ("i8", "f8", "f4", "u1")]
-        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f32, f32, u8]
+        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f32, f32, u8, ct.POINTER(ct.c_int32)]
         self._draw.restype = ct.c_int
 
     def frame(self, camera=None):
         """Return a borrowed RGB array. Copy it before rendering again to retain it."""
+        return self._frame(camera, None)
+
+    def frame_with_ids(self, camera=None):
+        """Return borrowed RGB and an owned same-pass face map."""
+        faces = np.empty(self.depth.shape, dtype=np.int32)
+        pixels = self._frame(camera, faces.ctypes.data_as(ct.POINTER(ct.c_int32)))
+        return pixels, Visibility(self.records, faces)
+
+    def _frame(self, camera, winner):
         cam = self._camera if camera is None else camera
-        yaw, pitch = math.radians(cam["yaw"]), math.radians(cam["pitch"])
-        sy, cy, sp, cp = math.sin(yaw), math.cos(yaw), math.sin(pitch), math.cos(pitch)
-        x, y, z = cam["target"]
-        d = float(cam["distance"])
-        self._view[:12] = (x+d*cp*sy, y+d*sp, z+d*cp*cy,
-                           cy, 0, -sy, -sp*sy, cp, -sp*cy, cp*sy, sp, cp*cy)
-        self._view[13] = max(.01, d/500)
-        if self._draw(*self._args):
+        self._view[:12], self._view[13] = camera_vectors(cam)
+        if self._draw(*self._args, winner):
             raise ValueError("Geometry crossed the near plane or projection limit. Move the camera back.")
         return self._pixels
 

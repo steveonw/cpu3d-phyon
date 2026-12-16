@@ -1,7 +1,7 @@
 """Time camera orbits. Optionally check all views against reference.mjs output."""
 import argparse
 import json
-from math import ceil, prod
+from math import prod
 from pathlib import Path
 from time import perf_counter
 from statistics import median
@@ -24,7 +24,7 @@ def time_orbit(cameras, draw):
             ms = (perf_counter()-start)*1000
             if lap:
                 times.append(ms)
-    p95 = sorted(times)[ceil(0.95 * len(times)) - 1]
+    p95 = sorted(times)[((95 * len(times) + 99) // 100) - 1]
     return f"{median(times):.2f} ms median, {p95:.2f} ms p95"
 
 
@@ -40,6 +40,9 @@ def _read_buffer(path, dtype, shape):
 
 def compare(directory, preview, cameras):
     """Report every mismatched view and return True only for an exact match."""
+    cameras = tuple(cameras)
+    if not cameras:
+        raise ValueError("A comparison needs at least one camera")
     changed = depth_changes = worst = 0
     total = 0
     for i, cam in enumerate(cameras):
@@ -68,16 +71,14 @@ def main():
     args = parser.parse_args()
     scene = json.loads(Path(__file__).with_name("chess.json").read_text(encoding="utf-8"))
     cameras = [dict(scene["camera"], yaw=scene["camera"]["yaw"]+i*10) for i in range(36)]
-    preview = Preview(scene)
-    print(f"768 × 512 chess orbit, worker limit {cpu3d.native.threads()}")
-    print("Preview", time_orbit(cameras, preview.frame))
-    if args.reference:
-        try:
-            matches = compare(args.reference, preview, cameras)
-        except (OSError, ValueError) as exc:
-            parser.error(str(exc))
-        if not matches:
+    try:
+        preview = Preview(scene)
+        print(f"768 × 512 chess orbit, worker limit {cpu3d.native.threads()}")
+        print("Preview", time_orbit(cameras, preview.frame))
+        if args.reference and not compare(args.reference, preview, cameras):
             return 1
+    except (RuntimeError, OSError, ValueError) as exc:
+        parser.error(str(exc))
     if not args.preview_only:
         mesh = cpu3d.build(scene)
         env = scene["environment"]

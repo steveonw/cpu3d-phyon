@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.2 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Tests](../tests/round2/README.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.3 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Step 03 checks](IDENTITY.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Items 01 and 02 are complete.** The orbit command fails on mismatches and both shaded paths match the reference depth tests. Next, preserve scene IDs and clip faces before projection. Castle’s four swinging flags will test motion, visibility and shadows.
+**Steps 01–03 are complete.** Both renderers can identify the object at a pixel. Next, clip triangles that cross the camera’s near and far planes. Keep each new piece linked to its original triangle. Castle’s four swinging flags will test motion and shadows.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -15,43 +15,45 @@
 | Check | Verified result | What it establishes |
 |---|---|---|
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
-| One worker | 3.42 ms vs 10.13 ms in JavaScript | The preview already meets the speed goal on this workload. |
-| Eight workers | 1.17 ms preview, 11.84 ms shaded with cached shadows | These are median render times. They exclude setup, encoding and display. |
+| Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
+| Eight workers | 1.21 and 1.20 ms median preview across two series | Worst p95 reached 4.16 ms, above the 3 ms goal. See the [timing data](../tests/timing-03.json). |
 | Gallery audit | 1 of 16 scenes builds. 1,368 of 2,126 object recipes build separately. | Geometry coverage is the first constraint. A successful build says nothing about lighting or motion. |
 
 ### What counts as success
 
 A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
 
-**Version 1.2.** The [second review](ROUND2.md) adds live tests for timing and depth, compares five ways to predict redraw regions and evaluates lossless PNG output. The Python renderer still supports static scenes only.
+**Version 1.3.** [Step 03](IDENTITY.md) adds shared scene records, visibility reports, empty scenes and camera tests. The [second review](ROUND2.md) covers redraw regions and PNG output. Rendering is still static.
 
-**Baseline.** [Python 391c296](https://github.com/steveonw/cpu3d-phyon/tree/391c296e60079396b9d8d7b311362656769a55f9) and [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) pin the new experiments. The table above records the original benchmark. See the [first review](REVIEW.md) and [handoff](../AI_HANDOFF.md).
+**Baseline.** Compare [Python 16b745e](https://github.com/steveonw/cpu3d-phyon/tree/16b745eebc93b6066a2a15cc8fc8daf006a4550f) and [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) with the [Step 03 results](../tests/identity-03.json). See the [first review](REVIEW.md) and [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 25 tests passed, including [orbit](../test_orbit.py) and [depth](../test_depth.py) checks. The [first review](REVIEW.md) and [second review](ROUND2.md) record the earlier behavior.
+All 35 tests passed with serial C and OpenMP. The [identity tests](../test_identity.py) supplement the [orbit](../test_orbit.py) and [depth](../test_depth.py) checks.
 
 | Priority | Evidence | Decision |
 |---|---|---|
 | M1 · Compare | The [new run](../tests/orbit-01.json) identified view 7 and returned 1 for each corruption. Clean runs returned 0 at one and eight workers. | Complete. The 4, 36 and 120 pose timing tests pass. Missing and malformed files return 2. |
 | M1 · Depth | Each shaded path went from 6 to 12 correct winners out of 12. Both matched all stored depths. | Complete. Preserve submission order across batches. See the [results](../tests/depth-02.json). |
+| M1 · Identity | Substituting reverse IDs for draw order changed 21,594 of 59,049 winners with zero depth changes. | Complete. Use draw order to resolve ties and the source map to recover IDs. Test both color and ownership. |
 | M2 · Visibility | Hiding four flags changed 351 pixels in Castle. The largest channel mean was only 0.037 out of 255. | Check expected objects and local errors along with the global limit of 3. |
 | M4 · Redraw | At 16 × 16, selecting only moving objects missed 1,497,704 changed pixel observations over 1,920 transitions. | Include stationary objects that change brightness. Compare every update to a full redraw. |
 
-### Two optimizations to evaluate
+### Optimizations to evaluate
 
 | Experiment | Measured result on Chess | Adoption rule |
 |---|---|---|
+| Last-face cache | Across 1,152 paired draws, RGB stayed identical. Median lap gains were 1.29% and 1.04%. | Keep this [experiment](../tests/last_face/README.md) separate. Repeat on a second scene and a moving workload. |
 | Local compiler target | With `-march=native`, one worker went from 3.481 to 3.006 ms and eight went from 1.175 to 1.024 ms. | Offer an opt-in local build after the 36-view checks. Preserve the portable default and disable floating-point contraction. |
 | PNG level 1 | Median encoding fell from 22.46 to 10.98 ms. Median file size rose from 81,178 to 102,662 bytes. Decoded pixels matched. | Evaluate interactive requests with actual transfer costs. Keep compression configurable and time rendering separately. |
 
-The compiler results are medians of three run medians on one Linux AMD EPYC host. A [second run](../tests/review/results/checks-rerun.json) cut preview time by 5.2% and 4.6%, versus 13.6% and 12.9% initially. PNG encoding fell from 19.69 to 10.66 ms on the rerun. Retest both options on the target machine.
+Local compiler gains varied between runs. Retest on the target CPU and keep the portable build as the comparison.
 
-**Sources.** Read the [measured results](../tests/review/results/checks.json), [flag controls](../tests/review/results/flags.json) and [motion survey](../tests/review/results/motion.json). The survey measured differences after full JavaScript renders with fixed cameras. It cannot predict an equivalent time saving.
+**Sources.** [Build tests](../tests/review/results/checks.json), [flag controls](../tests/review/results/flags.json), [motion survey](../tests/review/results/motion.json) and [PNG results](../tests/round2/results/png.json). The motion survey used fixed cameras and full JavaScript renders.
 
-### Other measurements
+### Remaining risks
 
-Direct PNG encoding with filter 0 took 3.17 ms for preview and 4.06 ms for shaded Chess on this host. Keep it experimental until end-to-end measurements include transfer costs. See the [encoding results](../tests/round2/results/png.json).
+Bound NumPy memory by generated fragments. Keep each span’s interpolation origin. Check both shadow windings before animating thin flags. Profile preview and shading latency on the target CPU.
 
 ## Milestones and effort
 
@@ -79,14 +81,14 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue with item 03. Preserve the [depth results](../tests/depth-02.json) and add tests for identity when objects share geometry or change visibility.
+Continue with item 04. Keep the [depth](../tests/depth-02.json) and [identity](../tests/identity-03.json) results intact for all scenes that need no clipping.
 
 | Item | Change | Acceptance test |
 |---|---|---|
 | 01 · Complete | `orbit.py` reports RGB and depth failures and calculates p95 from the sample count. | Passed both corruption tests, 4, 36 and 120 poses and clean orbits on one and eight workers. |
 | 02 · Complete | C and NumPy use the reference camera depth rule. Shadow depth stays signed. | Passed all 12 cases, batch splits, shared edges, preclipped faces and the 36-view depth check. |
-| 03 · Records | Keep geometry, material and instance IDs distinct. Retain ranges, transforms, bounds and change history. | All 109 Chess objects map to the correct IDs. Hiding an object or sharing a material preserves other IDs. |
-| 04 · Clip | Clip near and far crossings before division. Interpolate attributes and retain the top-left fill rule. | Test zero, one, two and three vertices outside a plane. No cracks, invalid values or frame abort. |
+| 03 · Complete | Shared records retain scene IDs, transforms, ranges, bounds and revisions. Both renderers capture the winner during the draw. | Passed shared-material, hide, delete, reorder, empty-scene and 36-view Chess tests. |
+| 04 · Clip | Clip before division. Interpolate attributes. Retain source IDs, piece order and the top-left fill rule. | Test 0–3 vertices outside each plane, shared edges and split fans. No cracks, invalid values or frame abort. |
 | 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Separate static and moving shadow casters. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |
 | 06 · Motion | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |
 

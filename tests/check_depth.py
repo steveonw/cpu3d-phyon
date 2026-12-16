@@ -9,6 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import cpu3d
+from orbit import _read_buffer
 
 
 def check_boxes(out):
@@ -40,7 +41,7 @@ def check_orbit(out):
     count = 0
     for i in range(36):
         cam = dict(scene["camera"], yaw=scene["camera"]["yaw"] + 10 * i)
-        ref = np.fromfile(out / "buffers" / f"{i}.depth", dtype=np.float32)
+        ref = _read_buffer(out / "buffers" / f"{i}.depth", "f4", (768 * 512,))
         *_, depth, face = cpu3d.camera_pass(mesh, cam, 768, 512, "native")
         *_, other, owner = cpu3d.camera_pass(mesh, cam, 768, 512, "numpy")
         np.testing.assert_array_equal(depth, ref, err_msg=f"Native depth, view {i}")

@@ -16,7 +16,7 @@ try:
         _LIB = ct.CDLL(str(_PATH))
 except OSError as exc:
     _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
-if _LIB and not hasattr(_LIB, "raster_camera"):
+if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v2")):
     _LIB = None
     _ERROR = "Outdated native renderer. Run python build_native.py and restart Python."
 
@@ -63,9 +63,15 @@ def _indices(a, shape, upper, dtype=np.int64):
     return arr
 
 
+def validate_size(w, h):
+    if not all(isinstance(v, (int, np.integer)) and 1 <= v <= 16384 for v in (w, h)):
+        raise ValueError("Raster dimensions must be integers in 1..16384")
+
+
 def raster(grid, z, faces, w, h, *, shadow=False):
-    if not (1 <= w <= 16384 and 1 <= h <= 16384 and 0 < len(faces) < 2**29):
-        raise ValueError("Invalid raster dimensions or face count")
+    validate_size(w, h)
+    if len(faces) >= 2**29:
+        raise ValueError("Invalid face count")
     grid = _array(grid, (len(z), 2), np.int64)
     if grid.size and (grid.min() < -10**8 or grid.max() > 10**8):
         raise ValueError("Projected coordinates out of range")
@@ -86,6 +92,7 @@ if _LIB:
 
 
 def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient):
+    validate_size(width, height)
     v, faces, normals, ids, materials = mesh
     n, nf = len(v), len(faces)
     v = _array(v, (n, 3))
@@ -98,7 +105,7 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     grid = _array(grid, (n, 2), np.int64)
     inv = _array(inv, (n,))
     winner = _array(winner, (width*height,), np.int32)
-    if winner.max() >= nf:
+    if winner.min() < -1 or winner.max() >= nf:
         raise ValueError("Out-of-range face index")
     lights = _array(lights, (len(lights), 6))
     if shadow is None:

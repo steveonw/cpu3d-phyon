@@ -242,11 +242,11 @@ static inline float display(const double *lut, double x) {
     return (float)lut[x >= 16 ? 65535 : x > 0 ? (int)(x*(65535./16.)) : 0];
 }
 
-API int preview(int w, int h, int nv, int nf, const I *faces,
+API int preview_v2(int w, int h, int nv, int nf, const I *faces,
                 const double *vertices, const double *attributes,
                 const double *view, const double *light, const double *lut,
                 const uint8_t *sky, I *xy, double *inv, float *colors,
-                float *depth, uint8_t *rgb) {
+                float *depth, uint8_t *rgb, int32_t *winner) {
     Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
     Vec sun = vec(light);
     int invalid = 0;
@@ -288,6 +288,7 @@ API int preview(int w, int h, int nv, int nf, const I *faces,
             const uint8_t *bg = sky+3*y;
             for (int p=y*w; p<(y+1)*w; ++p) {
                 depth[p]=0;
+                if (winner) winner[p]=-1;
                 rgb[p*3]=bg[0]; rgb[p*3+1]=bg[1]; rgb[p*3+2]=bg[2];
             }
         }
@@ -323,6 +324,7 @@ API int preview(int w, int h, int nv, int nf, const I *faces,
                 for (I p=y*w+lo; p<=y*w+hi; ++p) {
                     if (z > depth[p]) {
                         depth[p]=(float)z;
+                        if (winner) winner[p]=t;
                         rgb[3*p]=(uint8_t)(int)r;
                         rgb[3*p+1]=(uint8_t)(int)g;
                         rgb[3*p+2]=(uint8_t)(int)bl;

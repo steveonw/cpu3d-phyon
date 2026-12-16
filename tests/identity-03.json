@@ -1,0 +1,102 @@
+{
+  "js_reference": "122de8a48c802065fd8a606f075f2939429d155e",
+  "configurations": [
+    "serial",
+    "OpenMP 1",
+    "OpenMP 8"
+  ],
+  "boxes": {
+    "coincident": [
+      {
+        "yaw": 0,
+        "pitch": 0,
+        "first": "obj_1",
+        "red": 256,
+        "green": 0
+      },
+      {
+        "yaw": 0,
+        "pitch": 0,
+        "first": "obj_2",
+        "red": 0,
+        "green": 256
+      },
+      {
+        "yaw": 30,
+        "pitch": 0,
+        "first": "obj_1",
+        "red": 76,
+        "green": 210
+      },
+      {
+        "yaw": 30,
+        "pitch": 0,
+        "first": "obj_2",
+        "red": 210,
+        "green": 76
+      },
+      {
+        "yaw": 30,
+        "pitch": 17,
+        "first": "obj_1",
+        "red": 146,
+        "green": 156
+      },
+      {
+        "yaw": 30,
+        "pitch": 17,
+        "first": "obj_2",
+        "red": 156,
+        "green": 146
+      },
+      {
+        "yaw": 45,
+        "pitch": 30,
+        "first": "obj_1",
+        "red": 166,
+        "green": 158
+      },
+      {
+        "yaw": 45,
+        "pitch": 30,
+        "first": "obj_2",
+        "red": 158,
+        "green": 166
+      },
+      {
+        "yaw": 83,
+        "pitch": -22,
+        "first": "obj_1",
+        "red": 134,
+        "green": 132
+      },
+      {
+        "yaw": 83,
+        "pitch": -22,
+        "first": "obj_2",
+        "red": 132,
+        "green": 134
+      }
+    ],
+    "pitch_cases": 24,
+    "sky_cases": 2,
+    "pixels_per_backend": 147456,
+    "js_fast_vs_high_owner_differences": 0,
+    "preview_native_numpy_vs_js_owner_differences": 0,
+    "depth_differences_vs_fast": 0,
+    "foreground_color_winner_differences": 0,
+    "sky_rgb_differences": 0
+  },
+  "chess": {
+    "views": 36,
+    "pixels": 14155776,
+    "objects": 109,
+    "geometries": 13,
+    "materials": 8,
+    "minimum_visible": 109,
+    "maximum_visible": 109,
+    "preview_vs_native_face_differences": 0,
+    "preview_vs_js_fast_rgb_differences": 0,
+    "preview_vs_js_fast_depth_differences": 0
+  }
+}

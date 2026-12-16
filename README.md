@@ -2,9 +2,9 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Roadmap items 01 and 02 are complete.** The [orbit command](orbit.py) catches comparison failures and computes p95 from the sample count. Shaded C and NumPy now match all 12 reference winners and stored depths. See the [live tests](test_depth.py), [depth results](tests/depth-02.json) and [orbit results](tests/orbit-01.json). Next is stable object identity.
+**Steps 01–03 are complete.** Both renderers can now identify the object visible at any pixel. All 109 Chess objects retained their IDs across 36 views. See the [Step 03 guide](docs/IDENTITY.md), [unit tests](test_identity.py), [live comparison](tests/check_identity.py) and [results](tests/identity-03.json). Step 04 will clip triangles at the near and far planes.
 
-**Upgrading from an earlier build?** Run `python build_native.py` and restart Python. The native library has a new camera entry point. An outdated library triggers the NumPy fallback in automatic mode.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 03 adds a native preview entry point for optional face capture. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -38,20 +38,30 @@ import json
 from pathlib import Path
 from PIL import Image
 from preview import Preview
-from cpu3d import StaticView
+from cpu3d import StaticView, prepare
 
-scene = json.loads(Path("chess.json").read_text(encoding="utf-8"))
+scene = prepare(json.loads(Path("chess.json").read_text(encoding="utf-8")))
 preview = Preview(scene, 768, 512)
 shaded = StaticView(scene, 768, 512)
 
 for yaw in (20, 90, 160):
-    camera = dict(scene["camera"], yaw=yaw)
+    camera = dict(scene.document["camera"], yaw=yaw)
     pixels = preview.frame(camera)  # borrowed RGB array, copy to keep past the next call
     Image.fromarray(pixels).save(f"preview-{yaw}.png")
     shaded.frame(camera).save(f"shaded-{yaw}.png")
 ```
 
 The preview returns a NumPy array and exposes the corresponding float32 inverse depth in `preview.depth`. Both are overwritten on the next call. Use one instance per caller and copy any buffers you want to keep. The shaded method returns an independent Pillow image. Recreate either instance after changing geometry, materials, lights, background or output size. For one-off images, `cpu3d.py` also accepts `--supersample`, `--no-shadows`, `--yaw`, `--pitch` and `--distance`.
+
+## Identify a visible object
+
+```python
+pixels, visibility = preview.frame_with_ids(camera)
+print(visibility.at(384, 256))  # scene ID or None for the sky
+print(visibility.report())      # pixel count, bounds and visibility flag per object
+```
+
+The face map belongs to that draw and survives the next frame. Call `frame()` for ordinary rendering. [Step 03](docs/IDENTITY.md) explains how to hide or edit a piece, preserve IDs and compare both views. Both views now clamp pitch to ±89° and truncate sky colors like the JS reference. Empty and all-hidden scenes return the sky.
 
 ## How it works
 
@@ -67,7 +77,7 @@ Run `python -m unittest -v test_depth` to check the pinned JavaScript winners, b
 
 ## Orbit timing and image checks
 
-All times below come from the same Linux machine. Each run used the original chess scene at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Each timing ends when the in-memory frame is ready. Scene setup, compilation, display and file encoding are excluded. Times vary by machine and load.
+The tables below record the original Linux benchmark. For current results see the [Step 03 timing runs](docs/IDENTITY.md#timing-and-limits). Each run used static Chess at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Setup, compilation, display and file encoding are excluded. Times vary by machine and load.
 
 | Fast mode | Worker limit | Median | 95th percentile |
 |---|---:|---:|---:|
