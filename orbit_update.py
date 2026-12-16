@@ -31,7 +31,7 @@ class OrbitPlan:
         moving = [records.instances[i] for i in records.motion_slots]
         if (not available() or len(moving) < 2 or records.swing_slots or
                 any(not o.visible or o.track is not None or o.bob is not None or o.pulse is not None
-                    or o.orbit is None or o.orbit != moving[0].orbit for o in moving)):
+                    or o.spin is not None or o.orbit is None or o.orbit != moving[0].orbit for o in moving)):
             return None
         return cls(records, moving, rotation)
 

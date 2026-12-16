@@ -1,10 +1,10 @@
 {
-  "complete": 5,
-  "recipes": 1906,
+  "complete": 6,
+  "recipes": 1978,
   "total": 2126,
   "scenes": {
     "showcase": {
-      "recipes": 5,
+      "recipes": 6,
       "total": 9,
       "built_faces": null
     },
@@ -14,12 +14,12 @@
       "built_faces": 25188
     },
     "watch": {
-      "recipes": 148,
+      "recipes": 150,
       "total": 170,
       "built_faces": null
     },
     "engine": {
-      "recipes": 35,
+      "recipes": 64,
       "total": 69,
       "built_faces": null
     },
@@ -39,9 +39,9 @@
       "built_faces": null
     },
     "desk": {
-      "recipes": 47,
+      "recipes": 49,
       "total": 49,
-      "built_faces": null
+      "built_faces": 28308
     },
     "garage": {
       "recipes": 118,
@@ -74,7 +74,7 @@
       "built_faces": 17694
     },
     "garden": {
-      "recipes": 44,
+      "recipes": 82,
       "total": 83,
       "built_faces": null
     },

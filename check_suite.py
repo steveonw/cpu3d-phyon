@@ -7,6 +7,11 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_desk.DeskDraw.test_saved_views_and_seeks",
+    "test_desk.DeskDraw.test_fixed_tick_and_pattern_controls",
+    "test_desk.DeskDraw.test_internal_lens_elements",
+    "test_desk.DeskDraw.test_orbit_optimization_excludes_spin",
+    "test_desk.DeskDraw.test_retained_mesh",
     "test_phone.PhoneDraw.test_fast_saved_frames",
     "test_phone.PhoneDraw.test_remove_display_and_island",
     "test_phone.PhoneDraw.test_texture_disabled_control",

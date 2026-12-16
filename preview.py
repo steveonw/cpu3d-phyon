@@ -10,7 +10,7 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from cpu3d import (prepare, rotation, rgb, unit, dot, camera_view, fog_params, sky_rows,
+from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
                    ground_mesh, camera_at)
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
@@ -42,14 +42,16 @@ def _preview_materials(records, texture_root):
     for key in {o.material_id for o in records.instances if o.visible}:
         mat = materials[key]
         src = mat.get("texture")
-        if src is None or src == "":
-            continue
-        if not isinstance(src, str):
-            raise ValueError("texture: expected a project-relative PNG path")
-        if src not in averages:
-            averages[src] = _png_average(Path(texture_root).resolve(), src)
-        color = np.floor(rgb(mat["color"])*averages[src]*255 + .5).astype("u1")
-        mat["color"] = "#" + color.tobytes().hex()
+        if src is not None and src != "":
+            if not isinstance(src, str):
+                raise ValueError("texture: expected a project-relative PNG path")
+            if src not in averages:
+                averages[src] = _png_average(Path(texture_root).resolve(), src)
+            color = np.floor(rgb(mat["color"])*averages[src]*255 + .5).astype("u1")
+            mat["color"] = "#" + color.tobytes().hex()
+        if mat.get("pattern"):
+            # The pattern overrides the tint, but the PNG must still be valid.
+            mat["color"] = pattern_color(mat["pattern"])
     return materials
 
 
@@ -132,6 +134,8 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
         if obj.local_turn is not None:
             local_normal = local_normal @ np.asarray(obj.local_turn).T
         orient = rotation(obj.rotation)
+        if obj.pivot_turn is not None:
+            orient = np.asarray(obj.pivot_turn) @ orient
         if obj.world_turn is not None:
             orient = np.asarray(obj.world_turn) @ orient
         normal = unit((local_normal / scale) @ orient.T)
@@ -192,7 +196,7 @@ def _orbit_batches(records, offsets, materials, normals, two):
         for slot in records.motion_slots:
             obj = records.instances[slot]
             mat = materials[obj.material_id]
-            if (not obj.visible or slot in swinging or obj.orbit is None
+            if (not obj.visible or slot in swinging or obj.orbit is None or obj.spin is not None
                     or obj.bob is not None or obj.pulse is not None or obj.track is not None
                     or obj.geometry_id in records.vertex_colors
                     or mat.get("flat") or mat.get("emissive")):

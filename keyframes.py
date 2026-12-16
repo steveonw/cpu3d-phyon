@@ -12,6 +12,7 @@ _CAMERA = ("yaw", "pitch", "distance", "target")
 _OBJECT = ("position", "rotation", "scale", "emissive")
 _WAVE = ("axis", "amplitude", "period", "phase")
 _MOTION_FIELDS = {
+    "spin": ("axis", "speed", "step", "pivot"),
     "swing": (*_WAVE, "pivot"),  # _swing_turn reports the specific pivot error.
     "bob": _WAVE,
     "orbit": ("axis", "center", "speed"),
@@ -81,8 +82,8 @@ def compile_track(spec, path, *, camera=False):
         return None
     if not isinstance(spec, dict):
         raise ValueError(f"{path}: expected an object")
-    # Check even when there are no keys. Returning early here used to drop
-    # spin, flow and wind without ever adding the object to motion_slots.
+    # Check even when there are no keys. Unsupported tracks must never
+    # silently drop out of motion_slots.
     validation.check_fields(spec, path, ("keys", "ease") if camera else
                             ("keys", "ease", *_MOTION_FIELDS))
     if not camera:

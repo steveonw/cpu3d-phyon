@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.19 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.20 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,7 +26,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Five complete geometry builds out of 16.** Eleven supported types cover 1,906 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 1,625 objects that prepare intact and 545 motion tracks that match.
+**Six complete geometry builds out of 16.** Twelve supported types cover 1,978 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 1,904 objects that prepare intact and 716 motion tracks that match.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
@@ -35,15 +35,15 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 | Station | 37 / 37 | 18,876 | Preserve rings, shuttle motion and stars. |
 | City | 319 / 319 | 17,694 | Blimp fins and gondola use radial rounded boxes. |
 | Phone | 65 / 65 | 25,188 | Preserve the island, display and separate PNG checks. |
-| Showcase | 5 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
+| Showcase | 6 / 9 | 20,844 | Tubes, star extrusion, curves and ground grid. |
 | Lighthouse | 9 / 11 | 52,246 | Terrain, tubes and fog. |
-| Garden | 44 / 83 | 73,316 | Seeded terrain and tapered sweeps. |
-| Watch | 148 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
-| Engine | 35 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
+| Garden | 82 / 83 | 73,316 | Seeded terrain remains. All 38 tapered stems match. |
+| Watch | 150 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
+| Engine | 64 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
 | Fair | 334 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
 | Plush | 49 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
 | Neon | 429 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
-| Desk | 47 / 49 | 28,308 | Two swept straps, stepped spin and material patterns. |
+| Desk | 49 / 49 | 28,308 | Both straps, stepped pivot and fast pattern colors match. |
 | Garage | 118 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
 | Seagrass | 2 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** Complete Desk with two straps, stepped spin and fast pattern colors. Next check model-kit cameras, Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-desk).
+**M3 order.** Check model-kit cameras, Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-desk).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/gallery/results/suite.json) show 258 passes per native build. NumPy passed 195 with 63 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/desk/results/suite.json) show 277 passes per native build. NumPy passed 209 with 68 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -478,22 +478,39 @@ Run `python tests/gallery/audit.py` to replay all 16 examples offline. The [refe
 
 | Layer | Acceptance rule |
 |---|---|
-| Local mesh | Compare all 1,906 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,781 objects here. |
-| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 545 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
+| Local mesh | Compare all 1,978 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,817 objects here. |
+| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 716 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
 | Camera | At the same 26 samples compare yaw, pitch, distance and target within 1e-12. All 416 checks passed, including ten camera paths and six fixed views. |
-| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the five that load. Keep rendered color, depth and picking comparisons separate. |
+| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the six that load. Keep rendered color, depth and picking comparisons separate. |
 
 ### Failure behavior
 
-Reject spin, flow, wind, world-pivot swing and non-null material patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
+Reject flow, wind, world-pivot swing and malformed patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
 
-Of 1,881 objects previously accepted, 191 used spin or flow, 68 used patterns and three used both. Reporting these gaps leaves 1,625 intact objects. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. The 301 blocked animation tracks are separate from the 545 compared tracks.
+### Coverage after Step 07D
 
-### Step 07D acceptance
+Of 2,126 authored objects, 1,904 now prepare intact. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. There are 130 unsupported animation tracks, including four objects combining spin with flow. The audit checks all 72 open sweeps and all 72 pattern tints. Texture resolution and rendered comparisons run separately.
 
-Desk currently builds 47 shapes and prepares 18 whole objects. Sweep both straps and match all 49 objects and 28,308 triangles. Check local spin and the index’s world pivot at 1.999, 2 and 2.001 seconds. Match the mean of the first two pattern colors in fast mode. Keep full relief shading in M5.
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/desk/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/gallery/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+## Step 07D Desk
+
+[Desk](../desk.json) loads 49 objects, 47 distinct recipes, 35 materials, 18,325 vertices and 28,308 triangles. The shaded frame below uses the original camera spline at 3 seconds.
+
+| ![Shaded Desk view](desk-shaded.png) |
+|---|
+
+| Feature | Contract |
+|---|---|
+| Open sweep | Transport a profile along a point list or line. Accept rounded rectangles, circles, stars and explicit outlines. Apply twist and end scale. Reject repeated points, degenerate frames and excessive expansion. Each strap has 226 vertices and 336 triangles. |
+| Spin | Sample absolute seconds. Compose local spin before swing in matrix order. With a pivot, turn in world space before orbit and bob. Preserve the dial’s two-second steps and test all eight states in close-up. |
+| Pattern color | Use the mean of the first two sRGB colors. Without patterns, 277,662 opening pixels change. Depth and face IDs stay fixed. Both Python paths use the tint. Surface relief remains open. |
+
+**Acceptance.** At one and eight workers, all 166 views matched JavaScript fast RGB, depth and source face IDs. The inner lens element and ring passed separate visibility checks. Six shaded poses matched fresh Python draws.
+
+**Next, Step 07E.** Compare position, target and vertical field of view on both Kai meshes. Keep the 55-degree orbit default and existing camera paths unchanged.
+
+[Checks](../tests/desk/README.md) · [Results](../tests/desk/results/desk.json) · [Tests](../test_desk.py) · [Movie script](../tests/desk/animate.py) · [Builds](../tests/desk/results/suite.json)
 
 ## Motion, lighting and speed
 

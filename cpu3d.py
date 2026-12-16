@@ -129,6 +129,78 @@ def _rounded_rect(half_w, half_h, radius, curve):
     return (centers[:, None, :] + radius*curve).reshape(-1, 2)
 
 
+def _profile(profile):
+    if not isinstance(profile, dict):
+        return np.asarray(profile, dtype=float)
+    if profile["type"] == "roundedRect":
+        curve = _corner_curve(profile.get("segments", 6), profile.get("smooth", False))
+        return _rounded_rect(profile.get("width", 1)/2, profile.get("height", 1)/2,
+                             profile.get("radius", .1), curve)
+    if profile["type"] == "circle":
+        n = profile.get("points", 32)
+        angles = math.tau*np.arange(n)/n
+        radius = profile.get("radius", .5)
+    else:
+        n = profile.get("points", 5)
+        angles = math.pi*np.arange(2*n)/n + math.pi/2
+        radius = np.tile([profile.get("outer", 1), profile.get("inner", .5)], n)[:, None]
+    return radius * np.column_stack((np.cos(angles), np.sin(angles)))
+
+
+def _sweep(s):
+    """Transport a profile along an open path. Retain the reference rim order."""
+    path = s["path"]
+    if isinstance(path, dict):
+        start = np.asarray(path.get("from", [0, 0, 0]), dtype=float)
+        steps = path.get("steps", 1)
+        path = start + (path.get("to", [0, 1, 0])-start) * (np.arange(steps+1)/steps)[:, None]
+    else:
+        path = np.asarray(path, dtype=float)
+    section = _profile(s["shape"])
+    count, width = len(path), len(section)
+    chords = np.vstack((path[1]-path[0], path[2:]-path[:-2], path[-1]-path[-2]))
+    lengths = np.linalg.norm(chords, axis=1)
+    if np.any(lengths == 0):
+        raise ValueError("path: zero tangent at a reversal")
+    tangent = chords / lengths[:, None]
+    normal = np.empty_like(tangent)
+    prev = np.array([0., 1., 0.] if abs(tangent[0, 1]) < .9 else [1., 0., 0.])
+    for i, axis in enumerate(tangent):
+        projected = prev - axis*np.dot(axis, prev)
+        length = math.hypot(*projected)
+        if length < 1e-12:
+            raise ValueError(f"path[{i}]: degenerate sweep frame")
+        prev = normal[i] = projected/length
+    side = np.cross(tangent, normal)
+    t = np.arange(count)[:, None] / (count-1)
+    angle = math.radians(s.get("twist", 0))*t
+    scale = 1 + (s.get("scaleEnd", 1)-1)*t
+    co, si = np.cos(angle), np.sin(angle)
+    x, y = section.T
+    u, v = (x*co-y*si)*scale, (x*si+y*co)*scale
+    rims = path[:, None] + normal[:, None]*u[:, :, None] + side[:, None]*v[:, :, None]
+    if np.max(np.abs(rims)) > validation.MAX_FLOAT32:
+        raise ValueError("sweep: vertices must fit float32")
+    vertices = rims.reshape(-1, 3)
+    faces = _rim_faces(count, width)
+    if s.get("caps", True):
+        # Duplicate the rims to keep the cap normals independent of the walls.
+        j = np.arange(width)
+        fan = np.column_stack((np.full(width, width), j, (j+1) % width))
+        base = len(vertices)
+        vertices = np.vstack((vertices, rims[0], rims[0].mean(0), rims[-1], rims[-1].mean(0)))
+        faces = np.vstack((faces, base+fan, base+width+1+fan[:, [0, 2, 1]]))
+        # As in Geometry.orientOutward, use the stored float32 corners.
+        stored = vertices.astype("f4").astype(float)
+        volume = 0.
+        for start in range(0, len(faces), 32768):
+            a, b, c = stored[faces[start:start+32768]].transpose(1, 0, 2)
+            volume += (a*np.cross(b, c)).sum()
+        if volume < 0:
+            faces = faces[:, [0, 2, 1]]
+    return vertices, faces
+
+
 def _rounded_box(s):
     """Stack XY rims from back to front, then duplicate both cap rims."""
     w, h, d = (s.get(k, 1)/2 for k in ("width", "height", "depth"))
@@ -188,6 +260,8 @@ def _radial(s):
 def _geometry(s):
     """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
+    if kind == "sweep":
+        return _sweep(s)
     if kind == "roundedBox":
         return _rounded_box(s)
     if kind == "radial":
@@ -223,9 +297,7 @@ def _geometry(s):
         profile = s["shape"]
         rounded = isinstance(profile, dict)
         if rounded:
-            curve = _corner_curve(profile.get("segments", 6), profile.get("smooth", False))
-            profile = _rounded_rect(profile.get("width", 1)/2, profile.get("height", 1)/2,
-                                    profile.get("radius", .1), curve).tolist()
+            profile = _profile(profile).tolist()
         return extrude(profile, s.get("depth", .2), rounded=rounded)
     if kind == "sphere":
         # Keep a full rim at both poles. Welding it would change normals and IDs.
@@ -314,6 +386,12 @@ def camera_at(scene, time):
     return camera
 
 
+def pattern_color(spec):
+    """CPU3D fast mode replaces the base color with the mean of two sRGB colors."""
+    a, b = (rgb(validation.color(c, "pattern.colors")) for c in spec["colors"][:2])
+    return "#" + np.floor(((a+b)/2)*255 + .5).astype("u1").tobytes().hex()
+
+
 def build(scene, *, time=None):
     """Return the five legacy arrays, with full identity metadata on mesh.records."""
     records = prepare(scene, time=time)
@@ -325,7 +403,8 @@ def build(scene, *, time=None):
         if instance.visible:
             m = by_id[instance.material_id]
             indices[slot] = len(materials)
-            materials.append([*rgb(m["color"]), m.get("specular", .25),
+            tint = pattern_color(m["pattern"]) if m.get("pattern") else m["color"]
+            materials.append([*rgb(tint), m.get("specular", .25),
                               m.get("shininess", 24),
                               instance.pulse if instance.pulse is not None else m.get("emissive", 0)])
     ids = indices[records.face_instance]

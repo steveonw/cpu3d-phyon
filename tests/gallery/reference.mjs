@@ -36,7 +36,13 @@ for (const {id, objects, triangles} of read('index')) {
     // Keep blocked tracks too, so implementing spin or flow needs no new oracle.
     const samples = o.animation ? times.map(t =>
       [[...animatedMatrix(o, t)], animatedEmissive(o, t)]) : null;
-    rows.push({id: o.id, mesh, samples});
+    // Fast mode uses the first two pattern colors only (renderer.js).
+    const row = {id: o.id, mesh, samples};
+    if (o.material.pattern) {
+      const [a, b] = o.material.pattern.colors.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i+2), 16)/255));
+      row.tint = '#' + Buffer.from(a.map((c, i) => Math.round((c+b[i])/2*255))).toString('hex');
+    }
+    rows.push(row);
   }
   if (rows.length !== objects || faces !== triangles) throw Error(id + ': unexpected gallery totals');
   const cameras = times.map(t => cameraAt(doc.data, t));

@@ -22,20 +22,20 @@ def scene(**fields):
 
 class SceneGuards(unittest.TestCase):
     def test_unavailable_motion(self):
-        for name in ("spin", "flow", "wind"):
+        for name in ("flow", "wind"):
             for visible in (True, False):
                 with self.subTest(name=name, visible=visible), self.assertRaisesRegex(
                         ValueError, rf"dial\.animation\.{name}: unsupported"):
                     cpu3d.prepare(scene(animation={name: {}}, visible=visible))
 
     def test_mixed_motion_and_keys(self):
-        for spec in (dict(orbit={}, spin={"step": 2}), dict(pulse={}, flow={}),
+        for spec in (dict(orbit={}, spin={"step": 2}, wind={}), dict(pulse={}, flow={}),
                      dict(keys=[dict(t=0, rotation=[0, 30, 0])], wind={})):
             with self.assertRaisesRegex(ValueError, r"dial\.animation\.(spin|flow|wind)"):
                 cpu3d.build(scene(animation=spec), time=2)
 
     def test_motion_typos(self):
-        for spec in (dict(spni={}), dict(bob=dict(amplitdue=1)), dict(pulse=dict(blnk=True)),
+        for spec in (dict(spni={}), dict(spin=dict(steps=2)), dict(bob=dict(amplitdue=1)), dict(pulse=dict(blnk=True)),
                      dict(swing=dict(pivto=[0, 0, 0])), dict(orbit=dict(step=2)),
                      dict(keys=[dict(t=1, position=[0, 1, 2], spin=90)])):
             with self.subTest(spec=spec), self.assertRaisesRegex(ValueError, r"dial\.animation\."):
@@ -48,7 +48,7 @@ class SceneGuards(unittest.TestCase):
                 cpu3d.prepare(dict(scene(), animation=spec))
 
     def test_pattern_without_fallback(self):
-        for value in ({}, False, dict(type="wood", colors=["#000", "#fff"])):
+        for value in ({}, False, dict(type="unknown", colors=["#000", "#fff"])):
             with self.assertRaisesRegex(ValueError, r"dial\.material\.pattern"):
                 cpu3d.build(scene(material=dict(pattern=value), visible=False))
         cpu3d.build(scene(material=dict(pattern=None)))
@@ -65,7 +65,7 @@ class SceneGuards(unittest.TestCase):
     def test_guard_precedes_mesh_allocation(self):
         with patch.object(cpu3d, "_geometry", side_effect=AssertionError("allocated")):
             with self.assertRaisesRegex(ValueError, r"dial\.animation\.spin"):
-                cpu3d.prepare(scene(animation=dict(spin={})))
+                cpu3d.prepare(scene(animation=dict(spin=dict(step=0))))
 
     def test_failed_edit_preserves_snapshot(self):
         r = cpu3d.prepare(scene(animation=dict(orbit=dict(speed=30))))
@@ -81,12 +81,12 @@ class SceneGuards(unittest.TestCase):
     def test_command_line_error_preserves_output(self):
         with TemporaryDirectory() as folder:
             src, dst = Path(folder)/"input.json", Path(folder)/"frame.png"
-            src.write_text(json.dumps(scene(animation=dict(spin=dict(step=2)))))
+            src.write_text(json.dumps(scene(animation=dict(flow=dict(speed=2)))))
             dst.write_bytes(b"previous")
             p = subprocess.run([sys.executable, ROOT/"cpu3d.py", src, "--backend", "numpy",
                                 "--time", "2", "-o", dst], capture_output=True, text=True)
             self.assertEqual(p.returncode, 2)
-            self.assertIn("dial.animation.spin", p.stderr)
+            self.assertIn("dial.animation.flow", p.stderr)
             self.assertEqual(dst.read_bytes(), b"previous")
 
 

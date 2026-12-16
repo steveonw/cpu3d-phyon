@@ -2,18 +2,30 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 07C.1 · Gallery checks.** Run `python tests/gallery/audit.py` to check all 2,126 objects against saved JavaScript data. The offline test covers geometry, animation, cameras and expected errors. Node is only needed to refresh the reference.
+**Step 07D · Desk.** The [original camera scene](desk.json) loads all **49 objects and 28,308 triangles**. At one and eight workers, 166 fast views matched JavaScript exactly in RGB, depth and winning face ID. Two parts behind the glass also matched in isolation.
+
+[Desk results](tests/desk/README.md) · [Dial close-up](docs/desk-dial.png) · [Strap close-up](docs/desk-strap.png) · [Movie generator](tests/desk/animate.py) · [Tests](test_desk.py)
+
+![Python shaded Desk frame at three seconds](docs/desk-shaded.png)
+
+The shaded frame above uses cast shadows. Both Python paths use upstream fast mode’s single tint for each pattern. Full surface texture and relief remain open.
+
+```sh
+python build_native.py
+python preview.py desk.json --width 960 --height 540 -o preview-desk.png
+python tests/desk/animate.py desk.mp4
+```
+
+**Step 07C.1 · Gallery checks, refreshed for Desk.** Run `python tests/gallery/audit.py` offline to check all 2,126 objects against saved JavaScript data. Node is only needed to refresh the reference.
 
 | Check | Result |
 |---|---|
-| Local geometry | 1,906 shapes matched ordered faces, vertices and smooth normals within the documented limits. |
-| Object motion | 545 of 846 animated objects matched at 26 samples each. The other 301 use unsupported motion. |
-| Cameras | All 416 samples matched across ten paths and six fixed views. |
-| Whole inputs | 1,625 objects prepare individually. Chess, Castle, Station, City and Phone load unchanged. |
+| Local geometry | 1,978 shapes matched ordered faces, vertices and smooth normals within the documented limits, including all 72 sweeps. |
+| Object motion | 716 of 846 animated objects matched at 26 samples each. The other 130 still need flow, wind or world-pivot swing. |
+| Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
+| Whole inputs | 1,904 objects prepare individually. Chess, Castle, Station, City, Phone and Desk load unchanged. |
 
-**Behavior change.** A scene that uses spin, flow, wind or a procedural pattern now raises a specific error such as `dial.animation.spin: unsupported field`. The previous loader accepted 256 individual objects while ignoring part of their input. Those features still need implementation.
-
-[Gallery guide](tests/gallery/README.md) · [Missing features by object ID](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/gallery/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Missing features by object ID](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/desk/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -29,7 +41,7 @@ python tests/phone/animate.py phone-turntable.mp4
 
 The [fast preview](docs/phone.png) uses the PNG's average color, just like upstream fast mode. The movie above uses a separate [planar screen experiment](tests/phone/screen.py) to show the artwork. Its display samples agreed with JS before lighting to within one color level out of 255. The movie requires FFmpeg.
 
-[Step 07D](docs/ROADMAP.md#first-work-queue) will use Phone’s rounded rectangles for the two Desk straps and verify the stepped dial and patterned materials.
+[Step 07E](docs/ROADMAP.md#proposed-order-after-desk) targets a position, target and field-of-view camera for the model kit.
 
 **Step 07B · City.** Python renders the original [City scene](city.json) with **319 objects and 17,694 triangles**. It samples both the blimp flight and camera path from the scene. All 162 views matched JavaScript fast in color, depth and original face IDs at one and eight workers.
 
@@ -93,7 +105,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/gallery/results/suite.json) cover 258 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/desk/results/suite.json) cover 277 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -107,7 +119,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views.
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 07C uses the Step 07A native interface, including `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 07D uses the Step 07A native interface, including `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -305,8 +317,8 @@ The [defaults tests](test_defaults.py) compare preview color and depth in 128 vi
 
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes, point-list and rounded rectangle extrusions, spheres, tori, indexed meshes, rounded boxes and radial copies. Time sampling supports local swing, world-space orbit, bob, pulse, object keyframes and camera paths. World-pivot swing, spin, wind and flow remain future work. Fast preview supports the mean color of project-relative PNGs. The planar movie demo applies only to Phone. General shaded texture mapping, patterns, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes, point-list and rounded rectangle extrusions, spheres, tori, indexed meshes, rounded boxes, open sweeps and radial copies. Time sampling supports continuous or stepped spin with an optional world pivot, local swing, world-space orbit, bob, pulse, object keyframes and camera paths. World-pivot swing, wind and flow raise explicit errors. Fast preview supports the mean color of project-relative PNGs. The planar movie demo applies only to Phone. General shaded texture mapping, procedural relief, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 
-The [gallery fixture](tests/gallery/results/reference.json.xz), Chess, Castle, Station, City and Phone scenes, [screen image](examples/textures/screen.png), geometry, fast lighting, rasterization and tests draw on [alparn/cpu3d](https://github.com/alparn/cpu3d). See [LICENSE-cpu3d](LICENSE-cpu3d). The C interface and horizontal division of screen space draw on [steveonw/map-on-video](https://github.com/steveonw/map-on-video/blob/1aee96c57cf5ef13e9c15db270003ef794b47e0a/tools/terrain_raster.c). See [LICENSE](LICENSE).
+The [gallery fixture](tests/gallery/results/reference.json.xz), Chess, Castle, Station, City, Phone and Desk scenes, [screen image](examples/textures/screen.png), geometry, fast lighting, rasterization and tests draw on [alparn/cpu3d](https://github.com/alparn/cpu3d). See [LICENSE-cpu3d](LICENSE-cpu3d). The C interface and horizontal division of screen space draw on [steveonw/map-on-video](https://github.com/steveonw/map-on-video/blob/1aee96c57cf5ef13e9c15db270003ef794b47e0a/tools/terrain_raster.c). See [LICENSE](LICENSE).

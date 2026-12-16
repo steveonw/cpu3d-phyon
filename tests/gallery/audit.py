@@ -30,7 +30,7 @@ def shape_gap(shape):
     while shape["type"] == "radial":
         shape = shape["shape"]
     kind = shape["type"]
-    if kind in ("sweep", "tube", "scatter", "terrain"):
+    if kind in ("tube", "scatter", "terrain"):
         return kind
     if shape.get("holes"):
         return "holes"
@@ -45,7 +45,7 @@ def shape_gap(shape):
 
 def motion_gaps(obj):
     a = obj.get("animation", {})
-    fields = ["animation." + k for k in a if k in ("spin", "flow", "wind")]
+    fields = ["animation." + k for k in a if k in ("flow", "wind")]
     if "pivot" in a.get("swing", {}):
         fields.append("animation.swing.pivot")
     return fields
@@ -174,8 +174,11 @@ def check_scene(name, scene):
         motion = motion_gaps(obj)
         pattern = obj["material"].get("pattern") is not None
         if pattern:
-            blocked["material.pattern"].append(key)
-            reject(label, dict(id=key, shape=BASIS, material=obj["material"]), "material.pattern")
+            material = obj["material"]
+            cpu3d.prepare({"objects": [dict(id=key, shape=BASIS, material=material)]})
+            if cpu3d.pattern_color(material["pattern"]) != row["tint"]:
+                raise AssertionError(label + " fast pattern color mismatch")
+            stats["patterns_checked"] += 1
         if ("animation" in obj) != (row["samples"] is not None):
             raise AssertionError(label + " missing or unexpected motion reference")
         if "animation" in obj:
@@ -194,8 +197,8 @@ def check_scene(name, scene):
         # Exercise the untouched object too. A matching shape alone is insufficient.
         if motion:
             reject(label, obj, motion[0])
-        elif pattern or gap:
-            reject(label, obj, "material.pattern" if pattern else "shape")
+        elif gap:
+            reject(label, obj, "shape")
         else:
             cpu3d.prepare(dict(objects=[obj]))
             stats["prepared"] += 1
