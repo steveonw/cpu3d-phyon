@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BASE = "30e043a1d5d1c7ce833e5c359021a1539dc02296"
 SOURCE = "0a03108311b427a730934eb51a62fc897c51764a398574a0874a017d60ab1095"
+# The shader ABI and lighting segment are byte-identical to the Step 03 source.
+CLIP_SOURCE = "8b3d995b09b1dee8c04013a19c6d3a1b19e2fe432593cd60855444319aaae5f6"
 MODES = ("stock", "last", "material", "table", "runs", "simd", "reuse")
 FLAGS = ["-std=c11", "-O3", "-ffp-contract=off", "-fno-math-errno", "-Wall",
          "-Wextra", "-shared", "-fPIC", "-fopenmp"]
@@ -26,8 +28,8 @@ def digest(path):
 def build(tmp):
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         raise SystemExit("This experimental harness requires Linux x86-64 with GCC and SSE2.")
-    sources = ["render_cpu.c", "native_backend.py", "cpu3d.py", "scene_records.py", "chess.json"]
-    if digest(ROOT / "render_cpu.c") != SOURCE:
+    sources = ["clipping.py", "render_cpu.c", "native_backend.py", "cpu3d.py", "scene_records.py", "chess.json"]
+    if digest(ROOT / "render_cpu.c") != CLIP_SOURCE:
         raise SystemExit("Native source changed. Review the Step 03A ABI and lighting extraction first.")
     for name in sources:
         shutil.copyfile(ROOT / name, tmp / name)
@@ -50,7 +52,7 @@ def build(tmp):
         out = "_cpu3d.so" if mode == "stock" else mode+".so"
         subprocess.run(["gcc", *FLAGS, *src, "-lm", "-o", out], cwd=tmp, check=True)
         binaries[mode] = digest(tmp / out)
-    return dict(commit=BASE, source_sha256={f: digest(ROOT / f) for f in sources},
+    return dict(commit=None, renderer="step04", source_sha256={f: digest(ROOT / f) for f in sources},
                 binary_sha256=binaries, flags=FLAGS,
                 gcc=subprocess.check_output(["gcc", "-dumpfullversion"], text=True).strip(),
                 platform=platform.platform(), python=platform.python_version(),

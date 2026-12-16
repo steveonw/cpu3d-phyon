@@ -2,7 +2,7 @@
 
 [Findings and images](../../docs/SHADOWS.md) · [Test cases](../../test_robot.py) · [Raw results](results/) · [Plan](../../docs/ROADMAP.md#first-work-queue)
 
-Run from the repository root on Linux. The recorded runs used an AMD EPYC 9V74, Python 3.12.16, NumPy 2.3.5, Pillow 13.0.0, GCC 14.2 and the default OpenMP build. [Step 03A](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657) is the reference renderer. Step 03B adds test code only to the rendering workflow.
+Run from the repository root on Linux. The recorded runs used an AMD EPYC 9V74, Python 3.12.16, NumPy 2.3.5, Pillow 13.0.0, GCC 14.2 and the default OpenMP build. [Step 03A](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657) is the reference renderer. Use the [Step 03B checkout](https://github.com/steveonw/cpu3d-phyon/tree/d8790cbc09374f45faccbad03a0beeb889ca1116) to reproduce the recorded code hashes. Current live checks use the Step 04 camera and retain the original test poses.
 
 ## Check the numbers without a compiler
 

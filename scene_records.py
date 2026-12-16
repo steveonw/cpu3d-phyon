@@ -40,7 +40,7 @@ class SceneRecords:
     changes: frozenset
 
     def source(self, face):
-        """The face index is its submission rank, independent of object/material ID."""
+        """Look up a submitted source face, independent of clipped draw order."""
         if face < 0 or face >= len(self.faces):
             raise IndexError("Expected a submitted face")
         obj = self.instances[self.face_instance[face]]

@@ -27,8 +27,10 @@ def compare_map(reference, candidate):
 
 
 def buffers(mesh, doc, shadow, size):
-    eye, inv, grid, depth, face = cpu3d.camera_pass(mesh, doc["camera"], *size, "native")
-    rgb = cpu3d._shade(mesh, doc["environment"], *size, "native", shadow, eye, inv, grid, face)
+    result = cpu3d.camera_pass(mesh, doc["camera"], *size, "native")
+    eye, inv, grid, depth, face = result
+    rgb = cpu3d._shade(result.draw_mesh, doc["environment"], *size, "native", shadow,
+                       eye, inv, grid, result.pieces)
     owners = cpu3d.Visibility(mesh.records, face.reshape(size[::-1]))
     return np.asarray(rgb), depth, owners.faces, owners.object_ids()
 

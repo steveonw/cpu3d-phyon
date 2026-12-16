@@ -38,8 +38,10 @@ class TestOrbit(unittest.TestCase):
         view = Preview(self.doc, 257, 169)
         first = view.frame().copy()
         self.assertEqual(first.shape, (169, 257, 3))
-        with self.assertRaises(ValueError):
-            view.frame(dict(self.doc["camera"], distance=.01))
+        close, owners = view.frame_with_ids(dict(self.doc["camera"], distance=.01))
+        self.assertEqual(close.shape, first.shape)
+        self.assertTrue(np.isfinite(view.depth).all())
+        np.testing.assert_array_equal(view.depth > 0, owners.faces >= 0)
         self.assertFalse(np.array_equal(first, view.frame(dict(self.doc["camera"], yaw=73))))
         np.testing.assert_array_equal(first, view.frame())
 

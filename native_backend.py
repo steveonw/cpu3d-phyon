@@ -16,7 +16,8 @@ try:
         _LIB = ct.CDLL(str(_PATH))
 except OSError as exc:
     _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
-if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v2")):
+if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v3")
+                 and hasattr(_LIB, "preview_projected")):
     _LIB = None
     _ERROR = "Outdated native renderer. Run python build_native.py and restart Python."
 

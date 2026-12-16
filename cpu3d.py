@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 import native_backend as native
+from clipping import project
 from scene_records import Mesh, Visibility, prepare_scene
 
 
@@ -234,7 +235,7 @@ def _camera_samples(tri, values, t, x, y):
 
 def _camera_winners(depth, winner, p, face, d):
     """Reduce one batch exactly as sequential strict tests against float32 storage."""
-    # face is the original submission rank. Never substitute an instance or material ID.
+    # face is the emitted triangle rank. Never substitute an instance or material ID.
     # Discard candidates that cannot beat the depth left by earlier batches.
     eligible = d > depth[p]
     p, face, d = p[eligible], face[eligible], d[eligible]
@@ -291,24 +292,47 @@ def basis(back):
     return np.stack([right, np.cross(back, right), back], axis=1)
 
 
-def camera_pass(mesh, camera, w, h, backend="auto"):
-    v, faces, *_ = mesh
+def camera_view(camera, height):
+    """Eye, three basis vectors, focal length in subpixels, near and far."""
     vectors, near = camera_vectors(camera)
-    eye, right, up, back = np.array(vectors).reshape(4, 3)
-    rel = eye - v
+    focal = height*8/math.tan(math.radians(55/2))
+    far = max(200., float(camera["distance"])*20)
+    view = np.array((*vectors, focal, near, far), dtype=np.float64)
+    if not np.isfinite(view).all():
+        raise ValueError("Nonfinite camera")
+    return view
 
-    def project(axis):
-        # Keep the native preview's addition order near grid and rounding boundaries.
-        return rel[:, 0]*axis[0] + rel[:, 1]*axis[1] + rel[:, 2]*axis[2]
 
-    dist = project(back)
-    if np.any(dist <= near):
-        raise ValueError("Demo has no near-plane clipping. Increase the camera distance.")
-    inv = 1 / dist
-    scale = (h * 8 / math.tan(math.radians(55/2))) * inv
-    xy = np.column_stack((w*8 - scale*project(right), h*8 + scale*project(up))) / 16
-    grid, depth, face = rasterize(xy, inv, faces, w, h, backend)
-    return eye, inv, grid, depth, face
+class CameraPass(tuple):
+    """Keep the five camera outputs. Shading uses piece indices, picking uses source faces."""
+    def __new__(cls, eye, inv, grid, depth, pieces, draw_mesh, sources):
+        face = pieces
+        if sources is not None:
+            # The final slot handles the -1 background, even if the entire scene vanished.
+            face = np.r_[sources.astype(np.int32), np.int32(-1)][pieces]
+        result = super().__new__(cls, (eye, inv, grid, depth, face))
+        result.draw_mesh = draw_mesh
+        result.pieces = pieces
+        result.sources = sources
+        return result
+
+
+def camera_pass(mesh, camera, w, h, backend="auto"):
+    """Project and rasterize with source IDs in the fifth output, as before."""
+    native.validate_size(w, h)
+    view = camera_view(camera, h)
+    v, faces = mesh[:2]
+    attributes = (v, mesh[2]) if len(mesh) == 5 else (v,)
+    xy, inv, triangles, sources, payload = project(v, faces, attributes, view, w, h)
+    draw_mesh = mesh
+    if sources is not None:
+        draw_mesh = (payload[:, :3], triangles)
+        if len(mesh) == 5:
+            # Normalize the interpolated normals only after the perspective
+            # correction in the pixel shader. Look up materials by source.
+            draw_mesh += (payload[:, 3:], mesh[3][sources], mesh[4])
+    grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend)
+    return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources)
 
 
 def shadow_pass(mesh, direction, resolution, backend="numpy"):
@@ -384,8 +408,10 @@ class StaticView:
 
 
 def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False):
-    eye, inv, grid, _, face = camera_pass(mesh, camera, width, height, backend)
-    image = _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face)
+    result = camera_pass(mesh, camera, width, height, backend)
+    eye, inv, grid, _, face = result
+    image = _shade(result.draw_mesh, env, width, height, backend, shadow, eye, inv, grid,
+                   result.pieces)
     if capture:
         return image, Visibility(mesh.records, face.reshape(height, width))
     return image

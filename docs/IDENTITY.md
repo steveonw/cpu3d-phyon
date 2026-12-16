@@ -102,4 +102,4 @@ The live checker fails if the requested native worker limit is unavailable. The 
 
 The worst ordinary p95 exceeded the proposed 6 ms, 3 ms and 16.7 ms budgets respectively. The misses varied by series. Profile on the target host before claiming a speed change. The separate [last-face experiment](../tests/last_face/README.md) remains outside the production renderer.
 
-**Next is clipping.** Carry the original face and scene ID into each generated triangle, assign each piece its own submission rank and interpolate attributes before perspective division. Keep full-frame drawing as the comparison for later reuse experiments.
+**Step 04 completed.** [Camera clipping](CLIPPING.md) preserves each original face and scene ID, assigns each piece its own draw rank and interpolates attributes before division.

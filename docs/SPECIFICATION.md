@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.5 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.6 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -104,7 +104,7 @@ Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance
 
 **Item 02 verified.** Both shaded paths matched all 12 winners and depths at one and eight workers. [Tests](../test_depth.py) cover the 1,024-face boundary, 59,049 sequences, shared edges and preclipped fans. [Chess depth](../tests/depth-02.json) and face choices agree between C and NumPy.
 
-**Item 04 next.** Clip each crossing triangle before division. Interpolate every active attribute, keep the original source face and assign ordered ranks to emitted pieces. Check both windings and edges shared by adjacent clipped faces.
+**Item 04 verified.** Both camera paths now preserve original object IDs and local faces through clipping. The [clipping tests](../test_clipping.py) cover windings, shared edges and split fans.
 
 **Sources.** [Original timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
 
@@ -163,6 +163,28 @@ Each range spans one and eight workers and both test orders. Positive means fast
 Split draws the robot into a full-size map. Regional draws a median 0.299% of the map plus restoration. Savings compare regional to full. Both frame scopes include shadows. Each cell uses three trial medians of 72 samples. Timings exclude cold setup, pose evaluation and file I/O.
 
 **Decision.** The 12 poses, four seeks and 21 edit checks matched. Reusing stale shadows gave 7,794 RGB errors. Each cache keeps 16 MiB of depth buffers. At eight workers the worst build-and-render p95 rose from 14.28 to 15.52 ms. Retest memory and p95 on Castle and animated Chess before adoption. [Run the tests](../tests/robot/README.md) or [inspect results](../tests/robot/results/summary.json).
+
+## Step 04 camera clipping
+
+**Implemented.** All camera paths preserve the visible part of a triangle when the camera crosses its surface. Keep the whole original object in the light pass, including casters behind the camera.
+
+| Four close views from the Chess comparison |
+|---|
+| ![Fast preview among the Chess pieces](close-chess.png) |
+
+| Stage | Required behavior | Acceptance check |
+|---|---|---|
+| Camera | For distance d, near is max(0.01, d/500) and far is max(200, 20d). Include points on either plane. | Exercise 0–3 outside vertices, both windings, the eye plane and fully rejected scenes. |
+| Cut | Clip before division, near then far, then the four side guards at ±8 normalized coordinates. Use the same endpoint order on a shared edge. | Both diagonals of a cut rectangle must cover every expected pixel exactly once. |
+| Interpolate | Carry lit preview colors or world positions and normals. Normalize shaded normals after perspective correction. | Compare to a hand-cut triangle. Changing the camera must preserve the light map. |
+| Rasterize | Fan in source order. Snap to 1/16 pixel and apply the top-left rule. Give each piece its own rank for depth ties. | Check a fan across ranks 1023 and 1024. All pieces retain the original material, local face and object ID. |
+| Output | Return original faces in `frame_with_ids` and `camera_pass`. Clear empty pixels to sky, depth zero and face −1. | Rebuild C for `preview_v3`. Test the NumPy path separately, including fully clipped frames. |
+
+### Results at one and eight workers
+
+The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](../tests/clipping/close-chess.json) matched JavaScript fast RGB and camera depth at 600,391 pixel positions per worker setting. The ordinary Chess orbit still matched at 14,155,776 positions. Python views agreed on source faces. The box tests also checked object IDs against an independent color mask.
+
+**Performance.** At eight workers ordinary preview took 1.184 ms median. The 256 × 160 close preview took 9.203 ms median, compared with 7.404 ms at one worker. Profile the temporary arrays and the shared NumPy clipping pass before optimizing. [Measurements](CLIPPING.md) and [reproduction commands](../tests/clipping/README.md).
 
 ## Motion, lighting and speed
 

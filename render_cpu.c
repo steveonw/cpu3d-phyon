@@ -242,39 +242,11 @@ static inline float display(const double *lut, double x) {
     return (float)lut[x >= 16 ? 65535 : x > 0 ? (int)(x*(65535./16.)) : 0];
 }
 
-API int preview_v2(int w, int h, int nv, int nf, const I *faces,
-                const double *vertices, const double *attributes,
-                const double *view, const double *light, const double *lut,
-                const uint8_t *sky, I *xy, double *inv, float *colors,
-                float *depth, uint8_t *rgb, int32_t *winner) {
-    Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
-    Vec sun = vec(light);
-    int invalid = 0;
-#ifdef _OPENMP
-    #pragma omp parallel for num_threads(thread_count()) reduction(|:invalid)
-#endif
-    for (int i=0; i<nv; ++i) {
-        Vec rel = add(eye, mul(vec(vertices+3*i),-1));
-        double dist = dot(rel,back);
-        if (!(dist > view[13])) { invalid=1; continue; }
-        double iw = 1./dist, scale = view[12]*iw;
-        double sx = w*8.-scale*dot(rel,right), sy = h*8.+scale*dot(rel,up);
-        if (!(fabs(sx)<1e8 && fabs(sy)<1e8)) { invalid=1; continue; }
-        xy[2*i] = (I)floor(sx+.5);
-        xy[2*i+1] = (I)floor(sy+.5);
-        inv[i] = iw;
-        const double *a = attributes+11*i;
-        double spec = 0;
-        if (a[9]>0) {
-            Vec v = add(eye, mul(vec(a),-1));
-            Vec halfway = add(sun,unit(v));
-            double c = dot(vec(a+3),unit(halfway));
-            if (c>0) spec = a[9]*pow(c,a[10]);
-        }
-        for (int k=0; k<3; ++k)
-            colors[3*i+k] = display(lut,a[6+k]+spec*light[3+k]);
-    }
-    if (invalid) return 1;
+/* For clipped frames, Python supplies the projected triangle list and the
+ * original face of each fan piece. Uncut frames enter here directly from C. */
+API void preview_projected(int w, int h, int nf, const I *faces, const I *source,
+                           const I *xy, const double *inv, const double *colors,
+                           const uint8_t *sky, float *depth, uint8_t *rgb, int32_t *winner) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
 #endif
@@ -293,7 +265,7 @@ API int preview_v2(int w, int h, int nv, int nf, const I *faces,
             }
         }
         for (int t=0; t<nf; ++t) {
-            I a=faces[3*t], b=faces[3*t+2], c=faces[3*t+1];
+            I a=faces[3LL*t], b=faces[3LL*t+2], c=faces[3LL*t+1];
             I ay=xy[2*a+1], by=xy[2*b+1], cy=xy[2*c+1];
             I low=imin(ay,imin(by,cy)), high=imax(ay,imax(by,cy));
             if (high<y0*16+8 || low>(y1-1)*16+8) continue;
@@ -324,7 +296,7 @@ API int preview_v2(int w, int h, int nv, int nf, const I *faces,
                 for (I p=y*w+lo; p<=y*w+hi; ++p) {
                     if (z > depth[p]) {
                         depth[p]=(float)z;
-                        if (winner) winner[p]=t;
+                        if (winner) winner[p]=source ? source[t] : t;
                         rgb[3*p]=(uint8_t)(int)r;
                         rgb[3*p+1]=(uint8_t)(int)g;
                         rgb[3*p+2]=(uint8_t)(int)bl;
@@ -334,5 +306,44 @@ API int preview_v2(int w, int h, int nv, int nf, const I *faces,
             }
         }
     }
+}
+
+API int preview_v3(int w, int h, int nv, int nf, const I *faces,
+                const double *vertices, const double *attributes,
+                const double *view, const double *light, const double *lut,
+                const uint8_t *sky, I *xy, double *inv, double *colors,
+                float *depth, uint8_t *rgb, int32_t *winner) {
+    Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
+    Vec sun = vec(light);
+    int needs_clip = 0;
+    const double gx=64.*w/view[12], gy=64.*h/view[12];
+#ifdef _OPENMP
+    #pragma omp parallel for num_threads(thread_count()) reduction(|:needs_clip)
+#endif
+    for (int i=0; i<nv; ++i) {
+        Vec rel = add(eye, mul(vec(vertices+3*i),-1));
+        double dist=dot(rel,back), x=dot(rel,right), y=dot(rel,up);
+        if (dist>=view[13] && dist<=view[14] && fabs(x)<=gx*dist && fabs(y)<=gy*dist) {
+            double iw = 1./dist, scale = view[12]*iw;
+            xy[2*i] = (I)floor(w*8.-scale*x+.5);
+            xy[2*i+1] = (I)floor(h*8.+scale*y+.5);
+            inv[i] = iw;
+        } else {
+            needs_clip = 1;
+        }
+        /* Colors are needed even for outside vertices that define a cut edge. */
+        const double *a = attributes+11*i;
+        double spec = 0;
+        if (a[9]>0) {
+            Vec v = add(eye, mul(vec(a),-1));
+            Vec halfway = add(sun,unit(v));
+            double c = dot(vec(a+3),unit(halfway));
+            if (c>0) spec = a[9]*pow(c,a[10]);
+        }
+        for (int k=0; k<3; ++k)
+            colors[3*i+k] = display(lut,a[6+k]+spec*light[3+k]);
+    }
+    if (needs_clip) return 1;
+    preview_projected(w,h,nf,faces,0,xy,inv,colors,sky,depth,rgb,winner);
     return 0;
 }

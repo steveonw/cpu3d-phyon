@@ -3,15 +3,15 @@ import ctypes as ct
 from copy import deepcopy
 from functools import lru_cache
 import json
-import math
 from pathlib import Path
 import argparse
 
 import numpy as np
 from PIL import Image
 
-from cpu3d import prepare, rotation, rgb, unit, dot, camera_vectors, sky_rows
+from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, sky_rows
 from scene_records import Visibility
+from clipping import project
 import native_backend as native
 
 
@@ -108,17 +108,22 @@ class Preview:
             raise ValueError("Nonfinite scene data")
         sky = sky_rows(env, h)
         self._camera = deepcopy(scene["camera"])
-        self._view = np.zeros(14)
-        self._view[12] = h*8/math.tan(math.radians(55/2))
+        self._view = np.empty(15)
+        self._vertices, self._faces, self._sky = vertices, faces, sky
+        self._colors = np.empty((n, 3), "f8")
         self.depth = np.empty((h, w), "f4")
         self._pixels = np.empty((h, w, 3), "u1")
         self._args = (w, h, n, nf, faces, vertices, attrs, self._view, light, tone_tables()[0],
-                      sky, np.empty((n, 2), "i8"), np.empty(n), np.empty((n, 3), "f4"),
+                      sky, np.empty((n, 2), "i8"), np.empty(n), self._colors,
                       self.depth, self._pixels)
-        self._draw = native._LIB.preview_v2
+        self._draw = native._LIB.preview_v3
         i64, f64, f32, u8 = [native.pointer(d) for d in ("i8", "f8", "f4", "u1")]
-        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f32, f32, u8, ct.POINTER(ct.c_int32)]
+        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f64, f32, u8, ct.POINTER(ct.c_int32)]
         self._draw.restype = ct.c_int
+        self._projected = native._LIB.preview_projected
+        self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, i64, f64, f64, u8, f32, u8,
+                                                   ct.POINTER(ct.c_int32)])
+        self._projected.restype = None
 
     def frame(self, camera=None):
         """Return a borrowed RGB array. Copy it before rendering again to retain it."""
@@ -132,9 +137,20 @@ class Preview:
 
     def _frame(self, camera, winner):
         cam = self._camera if camera is None else camera
-        self._view[:12], self._view[13] = camera_vectors(cam)
+        h, w = self.depth.shape
+        self._view[:] = camera_view(cam, h)
         if self._draw(*self._args, winner):
-            raise ValueError("Geometry crossed the near plane or projection limit. Move the camera back.")
+            # Interpolate the lit, float32-rounded display colors, not the
+            # material parameters. The ordinary preview stays entirely in C.
+            xy, inv, faces, sources, colors = project(
+                self._vertices, self._faces, (self._colors,), self._view, w, h)
+            if sources is None:
+                sources = np.arange(len(faces), dtype=np.int64)
+                colors = self._colors
+            grid = np.floor(xy*16+.5).astype(np.int64)
+            self._projected(w, h, len(faces), faces, sources, grid, inv,
+                            np.ascontiguousarray(colors), self._sky, self.depth,
+                            self._pixels, winner)
         return self._pixels
 
 

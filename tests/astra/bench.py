@@ -57,6 +57,8 @@ class Draw:
 
         def capture(*args):
             result = original(*args)
+            if result.sources is not None:
+                raise ValueError("Astra requires original face indices for its reuse table")
             self.depth = result[3]
             return result
         cpu3d.camera_pass = capture

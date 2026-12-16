@@ -2,15 +2,19 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 03B is complete.** The [walking robot experiment](docs/SHADOWS.md) matched full redraws for 12 recorded poses, four seeks and 21 edits. With eight workers allowed, updating just the robot’s shadow region reduced median time to build and render by 8.29%. The worst trial p95 rose from 14.28 to 15.52 ms. The optimization stays in the [test suite](tests/robot/README.md).
+**Step 04 is complete.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
+
+![Four close-up Chess frames moving between the pieces](docs/close-chess.png)
+
+**Step 03B.** The [walking robot experiment](docs/SHADOWS.md) matched full redraws for 12 recorded poses, four seeks and 21 edits. With eight workers allowed, updating just the robot’s shadow region reduced median time to build and render by 8.29%. The worst trial p95 rose from 14.28 to 15.52 ms. The optimization stays in the [test suite](tests/robot/README.md).
 
 ![Walking robot and dynamic shadows at three recorded poses](docs/robot-shadow.png)
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The normal renderer is unchanged. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is Step 04, clipping triangles at the near and far planes.
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05, Castle and its moving flags](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 03 adds a native preview entry point for optional face capture. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 04 requires the new native preview entry points for clipping. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -77,13 +81,15 @@ The face map belongs to that draw and survives the next frame. Call `frame()` fo
 
 ### Camera and shadow depth
 
+The [clipper](clipping.py) cuts crossing faces before the perspective divide. The output face map identifies each original face even when several pieces are drawn. Camera clipping leaves the light’s view intact.
+
 The shaded camera compares each unrounded candidate against the stored float32 inverse depth with strict `>`. A successful write updates the triangle and rounds the stored value. The low-level `camera_pass` and default `rasterize` now return float32 depth with zero background and face index -1 for uncovered pixels. Use `rasterize(..., shadow=True)` for signed float64 light-space depth and negative-infinity background.
 
 Run `python -m unittest -v test_depth` to check the pinned JavaScript winners, batch boundaries, shared edges and preclipped input. The [live guide](tests/round2/README.md#testing-a-fix) compares fresh JavaScript and Python frames. The [paired timing runs](tests/timing-02.json) include results before and after this change.
 
 ## Orbit timing and image checks
 
-The tables below record the original Linux benchmark. For current results see the [Step 03 timing runs](docs/IDENTITY.md#timing-and-limits). Each run used static Chess at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Setup, compilation, display and file encoding are excluded. Times vary by machine and load.
+The tables below record the original Linux benchmark. For current results see the [Step 04 timing runs](docs/CLIPPING.md#measured-cost). Each run used static Chess at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Setup, compilation, display and file encoding are excluded. Times vary by machine and load.
 
 | Fast mode | Worker limit | Median | 95th percentile |
 |---|---:|---:|---:|
@@ -114,7 +120,7 @@ OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 
 ## Limits
 
-This is a rendering prototype for static scenes with boxes, cylinders, full lathes and simple extrusions. It ignores animation fields. It has no browser editor, MCP server, texture mapping, procedural material patterns, two-sided rendering, ground grid, fog, ambient occlusion, temporal filtering or general frustum clipping. Keep geometry in front of the near plane. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for static scenes with boxes, cylinders, full lathes and simple extrusions. It ignores animation fields. It has no browser editor, MCP server, texture mapping, procedural material patterns, two-sided rendering, ground grid, fog, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 
