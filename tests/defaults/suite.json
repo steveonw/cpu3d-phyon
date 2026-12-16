@@ -1,0 +1,64 @@
+{
+  "numpy": {
+    "worker_limit": 0,
+    "discovered": 165,
+    "passed": 128,
+    "skipped": [
+      "test_castle.Castle.test_native_preview_and_individual_removal",
+      "test_cpu3d.TestRenderer.test_invalid_index",
+      "test_cpu3d.TestRenderer.test_native_and_numpy",
+      "test_cpu3d.TestRenderer.test_native_triangles",
+      "test_defaults.PreviewMatchesUpstream.test_coplanar_clipped_and_direct_picking",
+      "test_defaults.PreviewMatchesUpstream.test_preview_and_shaded_agree_on_objects",
+      "test_defaults.PreviewMatchesUpstream.test_reference_views",
+      "test_defaults.PreviewMatchesUpstream.test_shadow_cache_with_floor",
+      "test_fog.PreviewFog.test_camera_change_and_return",
+      "test_fog.PreviewFog.test_one_sided_and_two_sided_layouts",
+      "test_fog.PreviewFog.test_reference_probes",
+      "test_fog.PreviewFog.test_sweep_color_depth_and_face_ids",
+      "test_lighting.CastleLighting.test_full_preview_sweep",
+      "test_lighting.CastleLighting.test_shadow_map_against_full_redraw",
+      "test_motion.MotionPreview.test_flat_and_smooth_blocks_match_fresh_clipped_draws",
+      "test_motion.MotionPreview.test_fresh_shadow_maps_and_shaded_frames",
+      "test_motion.MotionPreview.test_full_sweep",
+      "test_motion.MotionPreview.test_removal_masks",
+      "test_motion.MotionPreview.test_seek_is_atomic_and_retains_old_visibility",
+      "test_preview.TestOrbit.test_against_cpu3d_fast",
+      "test_preview.TestOrbit.test_preview_reuse_and_near_plane",
+      "test_robot.LiveShadows.test_alternating_area_fallback",
+      "test_robot.LiveShadows.test_scene_edits",
+      "test_robot.LiveShadows.test_walk_and_seeks",
+      "test_scene_orbit.OrbitRendering.test_cache_area_and_recovery",
+      "test_scene_orbit.OrbitRendering.test_pinned_preview_loop_and_backwards",
+      "test_scene_orbit.OrbitRendering.test_shaded_numpy_and_native",
+      "test_scene_orbit.OrbitRendering.test_shared_lighting_and_mixed_fallback",
+      "test_scene_orbit.OrbitRendering.test_undeclared_orbit_invalidates_static_layer",
+      "test_selective.Selective.test_native_reuse_and_source_order",
+      "test_shadow_cache.CachedShadows.test_disappearance_and_return",
+      "test_shadow_cache.CachedShadows.test_draw_api_and_capture",
+      "test_shadow_cache.CachedShadows.test_edit_fallback_and_recovery",
+      "test_shadow_cache.CachedShadows.test_off_camera",
+      "test_shadow_cache.CachedShadows.test_partial_cast_switch_and_id_types",
+      "test_shadow_cache.CachedShadows.test_saved_castle_poses",
+      "test_shadow_cache.CachedShadows.test_undeclared_mover_rebuilds"
+    ]
+  },
+  "serial": {
+    "worker_limit": 1,
+    "discovered": 165,
+    "passed": 165,
+    "skipped": []
+  },
+  "openmp-1": {
+    "worker_limit": 1,
+    "discovered": 165,
+    "passed": 165,
+    "skipped": []
+  },
+  "openmp-8": {
+    "worker_limit": 8,
+    "discovered": 165,
+    "passed": 165,
+    "skipped": []
+  }
+}

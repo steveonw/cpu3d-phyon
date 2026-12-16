@@ -32,7 +32,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/motion/results/suite.json) cover 151 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/defaults/suite.json) cover 165 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -224,9 +224,15 @@ OMP_NUM_THREADS=1 python orbit.py --preview-only --reference reference-buffers
 OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 ```
 
+## Scene defaults
+
+A scene can contain just an `objects` list. The loader supplies the camera, background, lighting and default material color (`#c8c8c8`). Missing fog enables the 16–45 distance range. Missing ground adds a 40 × 40 checkerboard. To disable both, use `"environment": {"fog": null, "ground": false}`. The floor has depth and receives shadows. It has no selectable object ID.
+
+The [defaults tests](test_defaults.py) compare preview color and depth in 128 views with the upstream [scene loader](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/document.js). See [the reference generator](tests/defaults/reference.mjs) and [input rules](tests/safeguards/README.md). Invalid camera and light values can raise a validation error even when upstream substitutes a default.
+
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling supports local swing and world-space orbit. World-pivot swing, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling supports local swing and world-space orbit. World-pivot swing, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

@@ -86,7 +86,7 @@ def compare(doc, ref):
     initial = cpu3d.prepare(doc)
     p = Preview(initial, *SIZE)
     clear_doc = initial.edit_copy()
-    del clear_doc["environment"]["fog"]
+    clear_doc["environment"]["fog"] = None
     clear = Preview(clear_doc, *SIZE)
     shape = SIZE[::-1]
     hashes = {key: sha256() for key in ("rgb", "clear", "faces", "depth")}

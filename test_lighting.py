@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 LAB = ROOT/"tests/castle"
 BACKENDS = ("numpy", "native", "hybrid") if cpu3d.native.threads() else ("numpy",)
 CAMERA = dict(yaw=0, pitch=0, target=[0, 0, 0], distance=4)
-ENV = dict(light=dict(direction=[1, 0, 1]))
+ENV = dict(light=dict(direction=[1, 0, 1], color="#ffffff"), ground=False, fog=None)
 
 
 def sheet(key, x=0, z=0, angle=90, size=2, **material):

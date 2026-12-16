@@ -200,7 +200,7 @@ def off_camera():
                     rotation=[90, 0, 0], position=[x, 0, z], material=dict(color="#eeeeee"))
 
     doc = dict(camera=dict(yaw=0, pitch=0, target=[0, 0, 0], distance=4),
-               environment=dict(light=dict(direction=[1, 0, 1])),
+               environment=dict(light=dict(direction=[1, 0, 1], color="#ffffff"), ground=False, fog=None),
                objects=[panel("receiver", 0, 0, 5), panel("caster", 2, 2, .8)])
     caches = pair(["caster"])
     caster = doc["objects"][1]

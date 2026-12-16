@@ -28,6 +28,105 @@ def boolean(value, field):
     return value
 
 
+# Defaults from alparn/cpu3d 122de8a, src/document.js (createEmptyScene and
+# SceneDocument.load). Missing fields get these values. Invalid fields still
+# raise ValueError, where upstream would silently substitute the default.
+DEFAULT_CAMERA = {"yaw": 35, "pitch": 25, "distance": 9, "target": [0, 0.8, 0]}
+DEFAULT_BACKGROUND = {"top": "#171a21", "bottom": "#545a66"}
+DEFAULT_FOG = {"near": 16, "far": 45}
+DEFAULT_LIGHT = {"direction": [0.55, 0.85, 0.4], "color": "#fff5e6", "intensity": 1, "softness": 0.1}
+DEFAULT_EXTRA_LIGHT = {"direction": [0, 1, 0], "color": "#ffffff", "intensity": 0.5}
+MAX_EXTRA_LIGHTS = 4
+
+
+def color(value, field):
+    """Return #rrggbb like upstream parseColor: #rgb, #rrggbb or [r, g, b] in 0..1 or 0..255.
+
+    A bare rrggbb without # is also accepted, as before this change.
+    """
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if re.fullmatch(r"#[0-9a-f]{3}", text):
+            text = "#" + "".join(ch * 2 for ch in text[1:])
+        if re.fullmatch(r"#?[0-9a-f]{6}", text):
+            return text if text.startswith("#") else "#" + text
+    elif isinstance(value, (list, tuple)) and len(value) == 3:
+        channels = [number(v, f"{field}[{i}]") for i, v in enumerate(value)]
+        k = 1 if any(v > 1 for v in channels) else 255
+        # JavaScript Math.round rounds halves up, unlike Python's round.
+        return "#" + "".join(f"{max(0, min(255, math.floor(v * k + .5))):02x}" for v in channels)
+    raise ValueError(f"{field}: expected a hex color like #ff8800 or [r, g, b]")
+
+
+def _vec3(value, field):
+    if not isinstance(value, (list, tuple)) or len(value) != 3:
+        raise ValueError(f"{field}: expected [x, y, z]")
+    return [number(v, f"{field}[{i}]") for i, v in enumerate(value)]
+
+
+def _light(data, base, field, main):
+    if not isinstance(data, dict):
+        raise ValueError(f"{field}: expected an object")
+    out = {
+        "direction": _vec3(data["direction"], f"{field}.direction") if "direction" in data
+        else list(base["direction"]),
+        "color": color(data["color"], f"{field}.color") if "color" in data else base["color"],
+        "intensity": number(data["intensity"], f"{field}.intensity", 0, 20) if "intensity" in data
+        else base.get("intensity", 1),
+    }
+    if main:
+        out["softness"] = (number(data["softness"], f"{field}.softness", 0, 1)
+                           if "softness" in data else base.get("softness", .1))
+    return out
+
+
+def camera(data):
+    """Fill a scene camera like upstream: defaults, pitch within +/-89, distance at least 0.1."""
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        raise ValueError("camera: expected an object")
+    out = dict(data)
+    for name in ("yaw", "pitch", "distance"):
+        out[name] = number(data[name], f"camera.{name}") if name in data else DEFAULT_CAMERA[name]
+    out["pitch"] = max(-89, min(89, out["pitch"]))
+    out["distance"] = max(.1, out["distance"])
+    out["target"] = (_vec3(data["target"], "camera.target") if "target" in data
+                     else list(DEFAULT_CAMERA["target"]))
+    return out
+
+
+def environment(data):
+    """Return a filled copy of an environment, matching upstream's defaults."""
+    if data is None:
+        data = {}
+    if not isinstance(data, dict):
+        raise ValueError("environment: expected an object")
+    out = dict(data)
+    background = data.get("background", {})
+    if not isinstance(background, dict):
+        raise ValueError("environment.background: expected an object")
+    out["background"] = dict(background, **{
+        side: color(background[side], f"environment.background.{side}") if side in background
+        else DEFAULT_BACKGROUND[side] for side in ("top", "bottom")})
+    # A missing fog key means upstream's default fog. null or false turns it off.
+    out["fog"] = dict(DEFAULT_FOG) if "fog" not in data else data["fog"]
+    if out["fog"] is False:
+        out["fog"] = None
+    out["ground"] = data.get("ground") is not False
+    out["light"] = _light(data.get("light", {}), DEFAULT_LIGHT, "environment.light", True)
+    lights = data.get("lights", [])
+    if not isinstance(lights, list):
+        raise ValueError("environment.lights: expected a list")
+    # Upstream keeps the first four extra lights and ignores the rest.
+    out["lights"] = [_light(l, DEFAULT_EXTRA_LIGHT, f"environment.lights[{i}]", False)
+                     for i, l in enumerate(lights[:MAX_EXTRA_LIGHTS])]
+    reflections = data.get("reflections", "sky")
+    out["reflections"] = reflections if reflections in ("sky", "studio", "none") else "sky"
+    fog(out)  # Check the fog distances in the filled copy.
+    return out
+
+
 def fog(environment):
     """Return the scene's distance limits and display color, or None."""
     if not isinstance(environment, dict):
@@ -52,9 +151,7 @@ def material(data, path):
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected an object")
     if "color" in data:
-        color = data["color"]
-        if not isinstance(color, str) or not re.fullmatch(r"#?[0-9a-fA-F]{6}", color):
-            raise ValueError(f"{path}.color: expected six hex digits, for example #cc8844")
+        color(data["color"], f"{path}.color")
     for name, lo, hi in (("specular", 0, 2), ("shininess", 1, 256),
                          ("emissive", 0, 10), ("metalness", 0, 1), ("roughness", 0, 1)):
         if name in data and not (name == "roughness" and data[name] is None):

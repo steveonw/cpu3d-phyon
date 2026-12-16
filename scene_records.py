@@ -328,12 +328,20 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         time = previous.time if previous is not None else 0.
     if not isinstance(scene, dict) or not isinstance(scene.get("objects"), list):
         raise ValueError("scene.objects: expected a list")
-    validation.fog(scene.get("environment", {}))
     doc = deepcopy(scene)
+    # Fill missing camera and environment fields with upstream's defaults, so
+    # a short agent-written scene renders like alparn/cpu3d. Idempotent.
+    doc["camera"] = validation.camera(doc.get("camera"))
+    doc["environment"] = validation.environment(doc.get("environment"))
     objects = doc["objects"]
     for i, obj in enumerate(objects):
         if not isinstance(obj, dict):
             raise ValueError(f"objects[{i}]: expected an object")
+        mat = obj.setdefault("material", {})
+        if isinstance(mat, dict):
+            # Canonicalize before hashing so implicit and explicit gray share a material.
+            mat["color"] = validation.color(mat.get("color", "#c8c8c8"),
+                                            f"objects[{i}].material.color")
     old = {r.object_id: r for r in previous.instances} if previous else {}
     retired = previous.retired if previous else frozenset()
     # Allocate anonymous IDs outside both the current and the previous namespace.

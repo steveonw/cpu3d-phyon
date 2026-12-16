@@ -9,7 +9,7 @@ MOVING = frozenset(PARTS)
 CAMERA = dict(yaw=0, pitch=16, distance=6.25, target=[0, -.75, .2])
 ENV = dict(light=dict(direction=[-.5, .9, .6], intensity=1.05, color="#fff0dc"),
            lights=[dict(direction=[.35, .45, -.9], color="#cfe0ff", intensity=.55)],
-           reflections="studio")
+           reflections="studio", ground=False, fog=None)
 
 
 def block(key, position, size, color, angle=0):

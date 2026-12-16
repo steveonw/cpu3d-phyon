@@ -7,6 +7,10 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_defaults.PreviewMatchesUpstream.test_coplanar_clipped_and_direct_picking",
+    "test_defaults.PreviewMatchesUpstream.test_preview_and_shaded_agree_on_objects",
+    "test_defaults.PreviewMatchesUpstream.test_reference_views",
+    "test_defaults.PreviewMatchesUpstream.test_shadow_cache_with_floor",
     "test_scene_orbit.OrbitRendering.test_cache_area_and_recovery",
     "test_scene_orbit.OrbitRendering.test_pinned_preview_loop_and_backwards",
     "test_scene_orbit.OrbitRendering.test_shaded_numpy_and_native",

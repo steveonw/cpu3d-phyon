@@ -8,7 +8,7 @@ COLORS = ("#bb553a", "#80b8c2", "#d5a445", "#447363")
 CAMERA = dict(yaw=0, pitch=16, distance=9., target=[0, 0, 0])
 ENV = dict(light=dict(direction=[-.5, .9, .6], intensity=1.05, color="#fff0dc"),
            lights=[dict(direction=[.35, .45, -.9], color="#cfe0ff", intensity=.55)],
-           reflections="studio")
+           reflections="studio", ground=False, fog=None)
 
 
 def box(key, xyz, size, color=0, angle=0):

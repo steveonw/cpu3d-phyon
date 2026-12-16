@@ -6,6 +6,7 @@ Run python cpu3d.py for a PNG of the bundled chess scene.
 """
 import argparse
 from copy import deepcopy
+from functools import lru_cache
 from itertools import product
 import json
 import math
@@ -138,6 +139,37 @@ def _geometry(s):
     return verts, faces
 
 
+GROUND_DARK = np.float32([.33, .33, .35]).astype(float)
+GROUND_LIGHT = np.float32([.42, .42, .44]).astype(float)
+
+
+@lru_cache(maxsize=1)
+def ground_mesh():
+    """Upstream's floor: grid(40, 40, 40, 40), unwelded, with checkerboard face colors.
+
+    Matches alparn/cpu3d src/scene.js ground() and src/geometry.js grid(),
+    unweld() and setFaceColors(). Returns float32-rounded vertices, faces and
+    per-vertex colors. Drawn when environment.ground is not false.
+    """
+    n, size = 40, 40
+    steps = np.arange(n + 1)
+    coords = (steps / n - .5) * size
+    x, z = np.meshgrid(coords, coords)  # Row-major: z outer, x inner, as upstream.
+    welded = np.column_stack((x.ravel(), np.zeros(x.size), z.ravel())).astype(np.float32)
+    a = (np.arange(n)[:, None] * (n + 1) + np.arange(n)).ravel()
+    b, c = a + 1, a + n + 1
+    order = np.column_stack((a, c, b, b, c, c + 1)).ravel()
+    vertices = welded[order].astype(float)
+    faces = np.arange(len(order)).reshape(-1, 3)
+    # Face color from the float32 centroid, like setFaceColors.
+    centroid = vertices[faces].sum(axis=1) / 3
+    odd = (np.floor(centroid[:, 0]) + np.floor(centroid[:, 2])).astype(np.int64) & 1
+    colors = np.repeat(np.where(odd[:, None] == 1, GROUND_LIGHT, GROUND_DARK), 3, axis=0)
+    for array in (vertices, faces, colors):
+        array.flags.writeable = False
+    return vertices, faces, colors
+
+
 def rotation(angles):
     x, y, z = np.deg2rad(angles)
     cx, cy, cz = np.cos([x, y, z])
@@ -163,17 +195,28 @@ def build(scene, *, time=None):
         if instance.visible:
             m = by_id[instance.material_id]
             indices[slot] = len(materials)
-            materials.append([*rgb(m.get("color", "#cccccc")), m.get("specular", .25),
+            materials.append([*rgb(m["color"]), m.get("specular", .25),
                               m.get("shininess", 24), m.get("emissive", 0)])
+    ids = indices[records.face_instance]
+    modes = records.face_modes()
+    if records._document["environment"]["ground"]:
+        # Keep the authored ranges and static shadow indices intact. camera_pass
+        # submits the floor first, just like the preview and upstream renderer.
+        gv, gf, gc = ground_mesh()
+        light = (gc[gf[:, 0]] == GROUND_LIGHT).all(axis=1)
+        ids = np.r_[ids, len(materials) + light]
+        materials += [[*GROUND_DARK, 0, 24, 0], [*GROUND_LIGHT, 0, 24, 0]]
+        f = np.vstack((f, gf + len(v)))
+        v = np.vstack((v, gv))
+        modes = np.r_[modes, np.zeros(len(gf), modes.dtype)]
     a, b, c = v[f].transpose(1, 0, 2)
     normals = np.zeros_like(v)
     face_n = np.cross(b - a, c - a)
     for column in f.T:
         np.add.at(normals, column, face_n)
-    modes = records.face_modes()
     # Preserve each original plane normal through clipping, even for tiny cut fans.
     flat = unit(face_n) if np.any(modes & FLAT) else None
-    return Mesh((v, f, unit(normals), indices[records.face_instance],
+    return Mesh((v, f, unit(normals), ids,
                  np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat)
 
 
@@ -339,6 +382,7 @@ def basis(back):
 
 def camera_view(camera, height):
     """Eye, three basis vectors, focal length in subpixels, near and far."""
+    camera = validation.camera(camera)
     vectors, near = camera_vectors(camera)
     focal = height*8/math.tan(math.radians(55/2))
     far = max(200., float(camera["distance"])*20)
@@ -350,11 +394,15 @@ def camera_view(camera, height):
 
 class CameraPass(tuple):
     """Keep the five camera outputs. Shading uses piece indices, picking uses source faces."""
-    def __new__(cls, eye, inv, grid, depth, pieces, draw_mesh, sources):
+    def __new__(cls, eye, inv, grid, depth, pieces, draw_mesh, sources, scene_faces=None):
         face = pieces
         if sources is not None:
             # The final slot handles the -1 background, even if the entire scene vanished.
-            face = np.r_[sources.astype(np.int32), np.int32(-1)][pieces]
+            lookup = np.r_[sources.astype(np.int32), np.int32(-1)]
+            if scene_faces is not None:
+                # Only the public picking map treats the floor like the sky.
+                lookup[lookup >= scene_faces] = -1
+            face = lookup[pieces]
         result = super().__new__(cls, (eye, inv, grid, depth, face))
         result.draw_mesh = draw_mesh
         result.pieces = pieces
@@ -368,21 +416,31 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
     view = camera_view(camera, h)
     v, faces = mesh[:2]
     attributes = (v, mesh[2]) if len(mesh) == 5 else (v,)
+    scene_faces = order = None
+    if isinstance(mesh, Mesh) and len(faces) > len(mesh.records.faces):
+        # Ground geometry is stored last. Submit it first for exact depth ties,
+        # then map clipped (or direct) triangles back to the storage indices.
+        scene_faces = len(mesh.records.faces)
+        order = np.r_[scene_faces:len(faces), :scene_faces]
+        faces = faces[order]
     xy, inv, triangles, sources, payload = project(v, faces, attributes, view, w, h)
+    if order is not None:
+        sources = order if sources is None else order[sources]
     draw_mesh = mesh
     if sources is not None:
-        draw_mesh = (payload[:, :3], triangles)
+        draw_mesh = (v if payload is None else payload[:, :3], triangles)
         if len(mesh) == 5:
             # Normalize the interpolated normals only after the perspective
             # correction in the pixel shader. Look up materials by source.
-            draw_mesh += (payload[:, 3:], mesh[3][sources], mesh[4])
+            normals = mesh[2] if payload is None else payload[:, 3:]
+            draw_mesh += (normals, mesh[3][sources], mesh[4])
             if isinstance(mesh, Mesh):
                 flat = mesh.flat_normals
                 draw_mesh = Mesh(draw_mesh, mesh.records, mesh.modes[sources],
                                  None if flat is None else flat[sources])
     grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend,
                                     modes=getattr(draw_mesh, "modes", None))
-    return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources)
+    return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
 
 
 def _shadow_projection(v, direction, resolution):
@@ -428,6 +486,7 @@ def shadow_pass(mesh, direction, resolution, backend="numpy"):
 def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto"):
     """Render one static RGB frame. The shading model is specific to this demo."""
     native.validate_size(width, height)
+    env = validation.environment(env)  # Missing lights and fog get upstream defaults.
     backend = native.resolve(backend)
     shadow = _shadow_for(mesh, env, backend) if shadows else None
     return _draw(mesh, camera, env, width, height, backend, shadow)
@@ -436,7 +495,7 @@ def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto
 def _shadow_for(mesh, env, backend):
     if not len(mesh[1]):
         return None
-    direction = env.get("light", {}).get("direction", [.5, .85, .45])
+    direction = validation.environment(env)["light"]["direction"]
     return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend)
 
 
@@ -479,9 +538,10 @@ def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False):
 
 def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     v, faces, normals, ids, materials = mesh
+    env = validation.environment(env)
     fog = fog_params(env)
     grad = sky_rows(env, height).astype(float) / 255
-    key = env.get("light", {"direction":[.5, .85, .45]})
+    key = env["light"]
     lights = [key] + env.get("lights", [])
     if backend == "native":
         packed = [np.r_[unit(np.array(light["direction"])),
@@ -564,18 +624,22 @@ def main():
         parser.error("Internal render size must be between 1 and 2048 pixels per axis")
     scene = json.loads(opts.scene.read_text(encoding="utf-8"))
     if opts.no_fog:
-        scene.get("environment", {}).pop("fog", None)
-    camera = scene["camera"].copy()
-    for name in ("yaw", "pitch", "distance"):
-        if getattr(opts, name) is not None:
-            camera[name] = getattr(opts, name)
+        # A missing fog key now means upstream's default fog, so set it to null.
+        if scene.get("environment") is None:
+            scene["environment"] = {}
+        scene["environment"]["fog"] = None
     start = perf_counter()
     try:
         mesh = build(scene, time=opts.time)
     except ValueError as exc:
         parser.error(str(exc))
     ready = perf_counter()
-    image = render(mesh, camera, scene.get("environment", {}),
+    doc = mesh.records.document  # Camera and environment with defaults filled in.
+    camera = doc["camera"]
+    for name in ("yaw", "pitch", "distance"):
+        if getattr(opts, name) is not None:
+            camera[name] = getattr(opts, name)
+    image = render(mesh, camera, doc["environment"],
                    opts.width * k, opts.height * k, not opts.no_shadows, backend)
     if opts.supersample:
         image = image.resize((opts.width, opts.height), Image.Resampling.LANCZOS)

@@ -97,7 +97,7 @@ class CachedShadows(unittest.TestCase):
             self.assertIs(vis.records, mesh.records)
             self.assertEqual(c.path, "region")
         self.assertEqual(c.rebuilds, 1)
-        self.assertIsNone(c.update(cpu3d.build(dict(objects=[])), {}))
+        self.assertIsNone(c.update(cpu3d.build(dict(objects=[], environment=dict(ground=False))), {}))
 
     def test_undeclared_mover_rebuilds(self):
         # A moving object accidentally classified as static must cause a miss.

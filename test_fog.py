@@ -29,7 +29,7 @@ def panel(fog, *, flat=False, two=False):
     bg = dict(top="#abcdef", bottom="#113355")
     obj = dict(id="wall", shape=dict(type="plane", width=3, depth=3), rotation=[90, 0, 0],
                material=dict(color="#faf5ed", specular=0, doubleSided=two, flat=flat))
-    return dict(camera=camera, objects=[obj], environment=dict(background=bg, fog=fog))
+    return dict(camera=camera, objects=[obj], environment=dict(background=bg, fog=fog, ground=False))
 
 
 class SceneFog(unittest.TestCase):
@@ -40,7 +40,10 @@ class SceneFog(unittest.TestCase):
             if option == "missing":
                 del doc["environment"]["fog"]
             rec = cpu3d.prepare(doc)
-            self.assertEqual(rec.document, doc)
+            # Upstream fills a missing fog key with near 16, far 45. Beyond 4 units it has no effect here.
+            self.assertEqual(rec.document["environment"]["fog"],
+                             dict(near=16, far=45) if option == "missing" else None)
+            self.assertEqual(rec.document["objects"], doc["objects"])
             image = cpu3d.StaticView(rec, 65, 65, backend="numpy", shadows=False).frame()
             if expected is None:
                 expected = np.asarray(image)

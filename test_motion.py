@@ -143,7 +143,7 @@ class MotionPreview(unittest.TestCase):
     def test_full_sweep(self):
         p = Preview(DOC, *SIZE)
         copy = p.records.edit_copy()
-        del copy["environment"]["fog"]
+        copy["environment"]["fog"] = None
         clear = Preview(copy, *SIZE)
         hashes = {k: sha256() for k in RESULT["sweep_sha256"]}
         for t in [i*1.5/120 for i in range(120)] + [1.5, 3, .375]:

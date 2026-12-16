@@ -70,7 +70,7 @@ class TestScene(unittest.TestCase):
         doc = records.edit_copy()
         doc["objects"][0].update(position=[1, 2, 3], scale=2)
         doc["objects"][1]["material"]["emissive"] = .5
-        doc.update(environment={"lights": []})
+        doc.update(environment={"lights": [], "fog": None})
         doc["camera"]["yaw"] = 90
         moved = cpu3d.prepare(doc, previous=records)
         a, b = moved.instances

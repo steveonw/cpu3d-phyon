@@ -62,7 +62,7 @@ def audit(root):
     neutral = (v, f, np.zeros((nv, 11)), ranges, {})
     with (patch.object(preview, "_prepare", return_value=neutral),
           patch.object(SceneRecords, "face_modes", return_value=np.zeros(nf, "u1"))):
-        p = preview.Preview(dict(doc, objects=[], environment={}), 960, 540)
+        p = preview.Preview(dict(doc, objects=[], environment=dict(ground=False, fog=None)), 960, 540)
     saved, summary = None, {}
     for distance in (29, 20, 10):
         straddling = []

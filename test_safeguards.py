@@ -34,9 +34,12 @@ class InputChecks(unittest.TestCase):
         cpu3d.prepare(scene(material=dict(roughness=None)))
 
     def test_color(self):
-        for color in ("#ffcc55", "00aaBB"):
+        for color in ("#ffcc55", "00aaBB", "#fc5", [1, .8, .2], [255, 204, 51]):
             cpu3d.build(scene(material=dict(color=color)))
-        for color in (None, "#fff", "#aaZZbb", "##ababab", [1, 1, 1]):
+        same = [cpu3d.prepare(scene(material=dict(color=c))).instances[0].material_id
+                for c in ("#fc5", "#FFCC55", [255, 204, 85])]
+        self.assertEqual(len(set(same)), 1)
+        for color in (None, "#ffff", "#aaZZbb", "##ababab", [1, 1], ["1", 1, 1], [1, 1, float("nan")]):
             with self.assertRaisesRegex(ValueError, "material.color"):
                 cpu3d.prepare(scene(material=dict(color=color)))
 

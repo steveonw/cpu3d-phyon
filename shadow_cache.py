@@ -36,19 +36,21 @@ class ShadowCache:
             self.path = "empty"
             return None
 
-        direction = env.get("light", {}).get("direction", [.5, .85, .45])
-        light = cpu3d.unit(np.asarray(direction))
+        env = cpu3d.validation.environment(env)
+        light = cpu3d.unit(np.asarray(env["light"]["direction"], float))
         records = mesh.records
         # Flags in Castle are interleaved with towers. Split light-space faces
         # by object slot without changing camera order or local face numbers.
-        moving = np.array([o.object_id in self.moving_ids for o in records.instances])
-        dynamic = moving[records.face_instance]
+        moving = np.array([o.object_id in self.moving_ids for o in records.instances], bool)
+        # Faces after the scene's own (the ground floor) are always static.
+        dynamic = np.zeros(len(faces), bool)
+        dynamic[:len(records.faces)] = moving[records.face_instance]
         casts = (mesh.modes & NO_SHADOW) == 0
         fixed = tuple((o.object_id, o.geometry_id, o.position, o.rotation, o.scale, o.local_turn,
                        o.orbit, o.world_turn,
                        bool(o.face_range[0] < o.face_range[1] and casts[o.face_range[0]]))
                       for i, o in enumerate(records.instances) if not moving[i] and o.visible)
-        key = resolution, tuple(light), fixed
+        key = resolution, tuple(light), fixed, len(faces) - len(records.faces)
 
         def fallback(reason):
             # Leave the last backup intact for a subsequent return to this fit.
@@ -135,5 +137,6 @@ class ShadowCache:
     def render(self, mesh, camera, env, width=768, height=512, *, capture=False):
         """Opt-in native shaded draw. Return an image, plus Visibility if requested."""
         cpu3d.native.validate_size(width, height)
+        env = cpu3d.validation.environment(env)
         shadow = self.update(mesh, env)
         return cpu3d._draw(mesh, camera, env, width, height, "native", shadow, capture=capture)

@@ -2,7 +2,7 @@
 
 Use [check_suite.py](../../check_suite.py) to require a particular backend. A missing library can otherwise let native tests skip while the rest of the suite passes. The runner rejects unexpected skips, missing native code, a worker-limit mismatch, empty discovery and test failures. The NumPy job also rejects a leftover native binary.
 
-**Current matrix.** [Step 06](../motion/results/suite.json) added fifteen motion and benchmark tests. Native jobs require 151 passes. NumPy passes 118 and skips 33 named tests.
+**Current matrix.** The [defaults checks](../../test_defaults.py) add 14 tests to [Step 06](../motion/results/suite.json). [Native jobs](../defaults/suite.json) pass 165 tests. NumPy passes 128 and skips 37 named tests.
 
 ## Local results after 04B
 
@@ -35,7 +35,7 @@ Use `--record filename.json` to save a successful result. The matrix checks loca
 [Tests](../../test_safeguards.py) cover visible and hidden instances. [Validation](../../validation.py) applies the following rules to the supported subset. It does not implement the entire upstream schema.
 
 - Position and rotation have three finite components. Scale also accepts a single finite number. Preview requires positive scale. Supply actual booleans for visibility, caps, flat, doubleSided and castShadow.
-- Use six hexadecimal digits for material color with an optional leading `#`. Specular is 0–2, shininess 1–256, emissive 0–10, metalness 0–1 and roughness 0–1 or null. Limits are inclusive. Validating a parameter gives no guarantee that the current renderer implements its visual effect.
+- Colors accept `#rgb`, `#rrggbb`, six bare hex digits or a three-number RGB array in the 0–1 or 0–255 range. Specular is 0–2, shininess 1–256, emissive 0–10, metalness 0–1 and roughness 0–1 or null. Limits are inclusive. Validating a parameter gives no guarantee that the current renderer implements its visual effect.
 - Box and plane dimensions, cylinder height, cone radius and height, and extrusion depth are 0.0001–1,000,000. Cylinder radii allow zero through 1,000,000. Use an integer from 3 through 512 for segments. The Python subset rejects fractional counts instead of rounding them. Profiles and extrusion outlines accept at most 20,000 pairs. Reject lathe expansions over 1,000,000 triangles before allocation. These are per-recipe bounds.
 - A local mesh needs finite float32-representable vertices and valid indices. Hidden recipes undergo validation and can share the local cache while contributing no packed faces. Nonzero cap triangles must point outward. Keep degenerate apex slots in source order.
 - The public document and material properties return copies. Local meshes and packed geometry are marked read-only. Use `edit_copy()` to begin an edit. Export `visible.report_rows()` for JSON when integer `1` and string `"1"` may coexist. The original `report()` remains a dictionary for Python callers.

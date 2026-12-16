@@ -9,7 +9,8 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, fog_params, sky_rows
+from cpu3d import (prepare, rotation, rgb, unit, dot, camera_view, fog_params, sky_rows,
+                   ground_mesh)
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
@@ -38,9 +39,36 @@ def _normals(v, faces):
     return normal
 
 
+def _vertex_light(n, albedo, emit, specular, direction, energy):
+    """View-independent part of the reference fast shade(). albedo is sRGB 0..1."""
+    sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
+    hemi = n[:, 1:2]*.5+.5
+    diffuse = np.maximum(0, dot(n, direction))[:, None]
+    light = ground + (sky-ground)*hemi + energy*diffuse
+    base = linear(albedo)*max(0, 1-emit)*light
+    if emit:
+        base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
+    return base, (diffuse > 0)*specular
+
+
+def _ground_block(direction, energy, fog_on, two):
+    """Upstream's floor in preview layout: vertex colors, no specular, one-sided."""
+    v, faces, colors = ground_mesh()
+    normal = _normals(v, faces)
+    # The reference looks up linear color from round(c * 255), as for hex colors.
+    albedo = np.floor(colors*255 + .5) / 255
+    base, spec = _vertex_light(normal, albedo, 0, 0, direction, energy)
+    shin = np.full((len(v), 1), 24.)
+    row = [v, normal, base, spec, shin]
+    if two:
+        row.append(np.zeros((len(v), 5)))
+    if fog_on:
+        row.append(np.zeros_like(shin))
+    return v, faces, np.hstack(row)
+
+
 def _block(records, obj, mat, cache, direction, energy, fog_on, two):
     """Build one object in preview layout, including duplicated flat corners."""
-    sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
     local, faces = records.geometries[obj.geometry_id]
     scale = np.asarray(obj.scale)
     if np.any(scale <= 0):
@@ -64,17 +92,11 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two):
             orient = np.asarray(obj.world_turn) @ orient
         normal = unit((local_normal / scale) @ orient.T)
         point = v
-    albedo = rgb(mat.get("color", "#cccccc"))
+    albedo = rgb(mat["color"])
     emit = float(mat.get("emissive", 0))
 
     def lighting(n):
-        hemi = n[:, 1:2]*.5+.5
-        diffuse = np.maximum(0, dot(n, direction))[:, None]
-        light = ground + (sky-ground)*hemi + energy*diffuse
-        base = linear(albedo)*max(0, 1-emit)*light
-        if emit:
-            base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
-        return base, (diffuse > 0)*mat.get("specular", .25)
+        return _vertex_light(n, albedo, emit, mat.get("specular", .25), direction, energy)
 
     shin = np.full((len(v), 1), mat.get("shininess", 24))
     row = [point, normal, *lighting(normal), shin]
@@ -89,16 +111,24 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two):
     return v, faces, np.hstack(row)
 
 
-def _prepare(records, block, stride):
+def _prepare(records, block, stride, lead=None):
+    """Pack visible objects in submission order, after an optional lead block (the floor)."""
     positions, triangles, attrs, offsets = [], [], [], {}
-    offset = 0
+    offset = shift = 0
     ranges = []
+    if lead is not None:
+        v, faces, row = lead
+        ranges.append((0, 0, len(faces)))
+        positions.append(v)
+        attrs.append(row)
+        triangles.append(faces)
+        offset, shift = len(v), len(faces)
     for slot, obj in enumerate(records.instances):
         if not obj.visible:
             continue
         v, faces, row = block(records, obj)
         offsets[slot] = slice(offset, offset + len(v))
-        ranges.append((offset, *obj.face_range))
+        ranges.append((offset, obj.face_range[0] + shift, obj.face_range[1] + shift))
         positions.append(v)
         attrs.append(row)
         triangles.append(faces+offset)
@@ -132,7 +162,7 @@ def _orbit_batches(records, offsets, materials, normals, two):
             local.append(n)
             src.append(np.arange(*obj.vertex_range))
             dst.append(np.arange(offsets[slot].start, offsets[slot].stop))
-            albedo.append(np.broadcast_to(linear(rgb(mat.get("color", "#cccccc"))), n.shape))
+            albedo.append(np.broadcast_to(linear(rgb(mat["color"])), n.shape))
             spec.append(np.full((len(n), 1), mat.get("specular", .25)))
         covered.update(slots)
         batches.append((slots[0], rotation(angles), np.concatenate(src), np.concatenate(dst),
@@ -152,7 +182,7 @@ class Preview:
         scene = self.records.document
         env = scene.get("environment", {})
         key = env.get("light", {})
-        direction = unit(np.asarray(key.get("direction", [.5, .85, .45]), float))
+        direction = unit(np.asarray(key["direction"], float))
         energy = linear(rgb(key.get("color", "#ffffff"))) * 1.4 * key.get("intensity", 1)
         light = native._array(np.r_[direction, energy], (6,))
         fog = fog_params(env)
@@ -162,7 +192,12 @@ class Preview:
         stride = (16 if two else 11) + int(fog_on)
         self._materials = self.records.materials
         self._lighting = ({}, direction, energy, fog_on, two)
-        vertices, faces, attrs, ranges, self._offsets = _prepare(self.records, self._block, stride)
+        # Upstream draws the floor before every object. Its faces come first.
+        lead = _ground_block(direction, energy, fog_on, two) if env["ground"] else None
+        self._ground_faces = 0 if lead is None else len(lead[1])
+        modes = np.r_[np.zeros(self._ground_faces, np.uint8), modes]
+        vertices, faces, attrs, ranges, self._offsets = _prepare(self.records, self._block,
+                                                                 stride, lead)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
@@ -244,6 +279,10 @@ class Preview:
             self.seek(time)
         faces = np.empty(self.depth.shape, dtype=np.int32)
         pixels = self._frame(camera, faces.ctypes.data_as(ct.POINTER(ct.c_int32)))
+        if self._ground_faces:
+            # Map back to scene faces. The floor is not an object: report it like the sky.
+            faces -= self._ground_faces
+            faces[faces < 0] = -1
         return pixels, Visibility(self.records, faces)
 
     def _frame(self, camera, winner):
@@ -274,8 +313,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     doc = json.loads(args.scene.read_text(encoding="utf-8"))
     if args.no_fog:
-        doc.get("environment", {}).pop("fog", None)
+        # A missing fog key now means upstream's default fog, so set it to null.
+        if doc.get("environment") is None:
+            doc["environment"] = {}
+        doc["environment"]["fog"] = None
     if args.yaw is not None:
+        if doc.get("camera") is None:
+            doc["camera"] = {}
         doc["camera"]["yaw"] = args.yaw
     try:
         renderer = Preview(doc, args.width, args.height, time=args.time)

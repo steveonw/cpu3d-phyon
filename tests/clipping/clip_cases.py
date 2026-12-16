@@ -13,7 +13,7 @@ def box(key, size, position, rotation=(0, 0, 0), *, flat=False):
 
 def document(objects, distance=4, target=(0, 0, 0)):
     return dict(camera=dict(yaw=0, pitch=0, distance=distance, target=target),
-                environment=dict(ground=False, background=dict(top="#171a21", bottom="#545a66"),
+                environment=dict(ground=False, fog=None, background=dict(top="#171a21", bottom="#545a66"),
                                  light=dict(direction=[.35, .45, .9], color="#ffffff", intensity=1)),
                 objects=objects)
 
