@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--strip", type=Path, help="Save frames at 0, 7.5 and 15 seconds")
     args = parser.parse_args()
     doc = json.loads((ROOT/"chess.json").read_text())
-    base = cpu3d.prepare(doc)
+    player = cpu3d.AnimatedView(doc, 960, 540, backend="native")
     panels = []
     args_ffmpeg = ["ffmpeg", "-v", "error", "-n", "-f", "rawvideo", "-pix_fmt", "rgb24",
                    "-s", "960x540", "-r", "30", "-i", "-", "-an", "-c:v", "libx264",
@@ -28,9 +28,7 @@ def main():
     with subprocess.Popen(args_ffmpeg, stdin=subprocess.PIPE) as encoder:
         with encoder.stdin:
             for i in range(240):
-                mesh = cpu3d.build(base, time=i/4)
-                image = cpu3d.render(mesh, doc["camera"], doc["environment"], 960, 540,
-                                     backend="native")
+                image = player.frame(i/4)
                 encoder.stdin.write(image.tobytes())
                 if args.strip and i in (0, 30, 60):
                     panels.append(np.asarray(image.resize((384, 216), Image.Resampling.LANCZOS)))

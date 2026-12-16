@@ -10,7 +10,10 @@ from tempfile import TemporaryDirectory
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--serial", action="store_true", help="Build without OpenMP")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--dynamic-shading", action="store_true",
+                      help="Let OpenMP workers claim two shader rows at a time")
+    mode.add_argument("--serial", action="store_true", help="Build without OpenMP")
     p.add_argument("--cc", default=os.getenv("CC") or shutil.which("gcc") or "cc")
     args = p.parse_args()
     here = Path(__file__).resolve().parent
@@ -22,6 +25,8 @@ def main():
         flags.append("-fPIC")
     if not args.serial:
         flags.append("-fopenmp")
+    if args.dynamic_shading:
+        flags.append("-DCPU3D_DYNAMIC_SHADING")
     with TemporaryDirectory(dir=here) as tmp:
         out = Path(tmp) / dst.name
         try:
@@ -33,7 +38,10 @@ def main():
         except subprocess.CalledProcessError:
             p.error("Build failed. Try --serial if this compiler lacks OpenMP.")
         os.replace(out, dst)
-    print("Built", dst.name, "with", "one thread" if args.serial else "OpenMP")
+    label = "one thread" if args.serial else "OpenMP"
+    if args.dynamic_shading:
+        label += " and dynamic pixel shading"
+    print("Built", dst.name, "with", label)
 
 
 if __name__ == "__main__":

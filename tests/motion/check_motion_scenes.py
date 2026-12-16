@@ -50,6 +50,9 @@ def verify_pose(player, geometry, matrices):
 def verify(example, doc, ref):
     base = cpu3d.prepare(doc)
     player = Preview(base, *SIZE)
+    playback = cpu3d.AnimatedView(base, *SIZE, backend="native")
+    if playback._plan is None:
+        raise AssertionError("Rebuild the native playback kernel")
     movers = [base.instances[i].object_id for i in base.motion_slots]
     caches = {"region": ShadowCache(movers)}
     if example == "chess":
@@ -80,10 +83,18 @@ def verify(example, doc, ref):
         if i < 120:
             warmup.update(raw)
             warmup.update(z)
-        mesh = cpu3d.build(player.records)
+        preview_mesh = cpu3d.build(player.records)
+        mesh = playback.mesh_at(t)
         fresh = cpu3d.build(base, time=t)
-        equal("world vertices", mesh[0], fresh[0])
-        equal("shaded normals", mesh[2], fresh[2])
+        equal("world vertices", preview_mesh[0], fresh[0])
+        equal("shaded normals", preview_mesh[2], fresh[2])
+        if mesh.records.instances != fresh.records.instances:
+            raise AssertionError("Playback changed object records")
+        for name, x, y in zip(("vertices", "faces", "normals", "material IDs", "materials"),
+                              mesh, fresh, strict=True):
+            equal(name, x, y)
+        equal("flat normals", mesh.flat_normals, fresh.flat_normals)
+        equal("modes", mesh.modes, fresh.modes)
         camera, env = doc["camera"], doc["environment"]
         full = cpu3d._shadow_for(fresh, env, "native")
         shaded, owners = cpu3d._draw(fresh, camera, env, *SIZE, "native", full, capture=True)
@@ -128,6 +139,9 @@ def verify(example, doc, ref):
             equal("fresh preview", one, rgb)
             equal("fresh depth", direct.depth, z)
             equal("fresh faces", original.faces, face)
+            animated, visibility = playback.frame_with_ids(t)
+            equal("public playback RGB", np.asarray(animated), np.asarray(shaded))
+            equal("public playback faces", visibility.faces, face)
             snapshot = cpu3d.StaticView(doc, *SIZE, time=t, backend="native")
             equal("fresh shade", np.asarray(snapshot.frame()), np.asarray(shaded))
             checkpoints.append(dict(time=t, visible=sum(v["pixels"] > 0 for v in vis.report().values()),

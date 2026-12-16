@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.14 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.15 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/profile/results/suite.json) show 175 passes per native build. NumPy passed 132 with 43 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/playback/results/suite.json) show 189 passes per native build. NumPy passed 138 with 51 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -377,9 +377,41 @@ At eight workers, pose time fell from 4.86 to 1.37 ms. Lighting fell from 3.90 t
 
 Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.46 of 16.65 on Castle. Keep full redraws as the default.
 
-**Step 06B.** Test pixel shading and mesh reuse separately. Target 33.3 ms p95 at eight workers. Compare full images, camera and shadow depths, IDs and backward seeks. Retain only changes that improve complete frames.
+**Decision.** Measure mesh reuse and pixel scheduling separately. The following page gives the paired results and introduces Kai as the third benchmark.
 
 [Raw trials and method](../tests/profile/README.md) · [Summary](../tests/profile/results/summary.json) · [Tests](../test_profile.py). Three trials of 360 timed frames per case on a shared CPU. Preview stage timings use a separate lap. Repeat on the deployment host.
+
+## Step 06B Shaded playback and Kai
+
+Use one `AnimatedView` for a fixed document. Each `mesh_at(time)` starts from the authored pose. Keep topology, material indices, face flags and static normals. Resample the movers and recompute their normals in the original accumulation order. Recreate the view after edits. Keep full shadow redraws by default.
+
+### Shaded frames with eight workers
+
+Times are median / worst trial p95 in ms at 960 × 540. Fresh rebuilds the mesh. Retained uses the new mesh path. Dynamic also assigns two rows at a time during pixel shading. The last column shows retained mesh time alone.
+
+| Scene | Fresh | Retained | Dynamic | Mesh |
+|---|---|---|---|---|
+| Chess | 39.16 / 63.33 | 24.90 / 48.39 | 23.93 / 41.14 | 1.95 |
+| Castle | 22.29 / 56.07 | 20.06 / 52.49 | 19.03 / 45.26 | 1.12 |
+
+**Keep scheduling optional.** Both medians improved, but neither worst p95 met 33.3 ms. The additional arrays cost 2.32 MiB on Chess and 0.28 MiB on Castle. Three trials per case on a shared host. Repeat locally.
+
+**Acceptance.** At 122 times per scene, match the original mesh arrays, revisions, camera depth, stable face IDs, signed shadow map and RGB. Test backward seeks and clipped objects. Preserve the NumPy fallback.
+
+### Kai as a third benchmark
+
+The camera circles a fixed pose. Compare vertex-colored previews against JS fast. Both models matched RGB and depth at 36 angles with one and eight workers. These timing pairs use eight workers.
+
+| Reconstruction | Vertices | Triangles | Python + C | JS fast |
+|---|---|---|---|---|
+| Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
+| Calibrated | 334,644 | 668,896 | 11.44 / 33.93 | 20.48 / 34.38 |
+
+The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
+
+**Next, Step 07A.** Add sphere, torus and indexed mesh recipes for Station. Preserve winding, vertex colors and face order. Keep the shaded p95 goal open.
+
+[Shaded trials](../tests/playback/README.md) · [Kai tests](../tests/kai/README.md) · [Unit tests](../test_playback.py) · [Test matrix](../tests/playback/results/suite.json)
 
 ## Motion, lighting and speed
 

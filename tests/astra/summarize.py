@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from run import BASE, MODES, SOURCE, CLIP_SOURCE, PREVIEW_SOURCE, LIGHTING_SOURCE, FOG_SOURCE
+from run import BASE, MODES, SOURCE, CLIP_SOURCE, PREVIEW_SOURCE, LIGHTING_SOURCE, FOG_SOURCE, PLAYBACK_SOURCE
 from scenes import NAMES
 
 
@@ -35,7 +35,8 @@ def summarize(folder):
     selective = build.get("renderer") == "step04b" and source == PREVIEW_SOURCE
     lighting = build.get("renderer") == "step05b" and source == LIGHTING_SOURCE
     fog = build.get("renderer") == "step05c" and source == FOG_SOURCE
-    require(historical or current or selective or lighting or fog, "unexpected renderer revision")
+    playback = build.get("renderer") == "step06b" and source == PLAYBACK_SOURCE
+    require(historical or current or selective or lighting or fog or playback, "unexpected renderer revision")
     require(len(set(build["binary_sha256"].values())) == len(MODES), "missing or duplicate binary")
     require(set(build["binary_sha256"]) == set(MODES) and not build["smoke"], "incomplete build")
     inputs, times, memory = {}, {}, {}

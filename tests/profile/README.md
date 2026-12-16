@@ -4,6 +4,8 @@
 
 At 960 × 540 with eight workers, grouping the 108 moving Chess objects cut median frame time **61.0%**, from **12.32 to 4.81 ms**. JavaScript fast took **4.69 ms**. Castle uses swing and stays on the existing path. The figures describe this host and these two scenes.
 
+[Step 06B](../playback/README.md) tested the shaded mesh and worker schedule separately. The following tables preserve the Step 06A baseline.
+
 ## Complete preview frames
 
 The pairs are **median / worst trial p95** in milliseconds. The ratio compares the current Python median with JS fast. Lower is better. “Original” runs the prior update algorithm in the same build with `optimize_orbit=False`. The [earlier Step 06 numbers](../motion/README.md#timing-results) came from a different run.

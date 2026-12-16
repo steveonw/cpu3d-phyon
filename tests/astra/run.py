@@ -20,6 +20,8 @@ PREVIEW_SOURCE = "b4bba9422a63ea553353c02d4b4cbbacb5241a5e3efc4eb38221a06220b183
 # Step 05B adds face modes and source normals before the output arguments.
 LIGHTING_SOURCE = "2f6111d766e7de07ca3edfde07822da2f86137d979ab6841462fde129fb5362b"
 FOG_SOURCE = "ad49aeed1d41e689692cd453dbb24575777e01df1a8a3d3c34fd28227cbe4c93"
+# The new optional row schedule leaves the stock shade ABI and arithmetic intact.
+PLAYBACK_SOURCE = "6c6b910201af524a1395cfec6a418450318d184c27c1fe3764c570b554b62493"
 MODES = ("stock", "last", "material", "table", "runs", "simd", "reuse")
 FLAGS = ["-std=c11", "-O3", "-ffp-contract=off", "-fno-math-errno", "-Wall",
          "-Wextra", "-shared", "-fPIC", "-fopenmp"]
@@ -33,7 +35,7 @@ def build(tmp):
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         raise SystemExit("This experimental harness requires Linux x86-64 with GCC and SSE2.")
     sources = ["clipping.py", "render_cpu.c", "native_backend.py", "cpu3d.py", "scene_records.py", "validation.py", "chess.json"]
-    if digest(ROOT / "render_cpu.c") != FOG_SOURCE:
+    if digest(ROOT / "render_cpu.c") != PLAYBACK_SOURCE:
         raise SystemExit("Native source changed. Review the Step 03A ABI and lighting extraction first.")
     for name in sources:
         shutil.copyfile(ROOT / name, tmp / name)
@@ -56,7 +58,7 @@ def build(tmp):
         out = "_cpu3d.so" if mode == "stock" else mode+".so"
         subprocess.run(["gcc", *FLAGS, *src, "-lm", "-o", out], cwd=tmp, check=True)
         binaries[mode] = digest(tmp / out)
-    return dict(commit=None, renderer="step05c", source_sha256={f: digest(ROOT / f) for f in sources},
+    return dict(commit=None, renderer="step06b", source_sha256={f: digest(ROOT / f) for f in sources},
                 binary_sha256=binaries, flags=FLAGS,
                 gcc=subprocess.check_output(["gcc", "-dumpfullversion"], text=True).strip(),
                 platform=platform.platform(), python=platform.python_version(),

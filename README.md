@@ -2,6 +2,10 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 06B · Faster shaded animation.** At 960 × 540 with eight workers, reusing the mesh cut median frame time from **39.16 to 24.90 ms on Chess** and **22.29 to 20.06 ms on Castle**. Optional dynamic scheduling lowered those medians to 23.93 and 19.03 ms. The worst trial p95 still exceeded 33.3 ms in both scenes. [Run it](#animate-chess) · [Timings and checks](tests/playback/README.md) · [Raw measurements](tests/playback/results/)
+
+**Kai is the third benchmark.** Two colored meshes, 111,084 and 668,896 triangles, matched JS fast RGB and depth across all 36 camera angles at one and eight workers. Kai holds a fixed pose. [Watch the comparison](docs/kai-mesh-test.mp4) · [Reproduce the test](tests/kai/README.md)
+
 **Step 06A · Faster animated Chess.** At eight workers, animated Chess preview fell from **12.32 to 4.81 ms** median at 960 × 540. JavaScript fast took **4.69 ms** on the same poses. The update groups objects that share a rotation and uses 2.75 MiB more array storage per Chess player. Both previews met the 16.7 ms p95 goal. Shaded p95 still exceeded 33.3 ms on both scenes. [Frame timings and reproduction](tests/profile/README.md) · [Raw samples](tests/profile/results/) · [Tests](test_profile.py)
 
 **Step 06 · Animated Chess.** The board and pieces now turn around a fixed table. All 122 poses per scene matched JavaScript fast RGB, depth and face IDs on Chess and Castle. [Watch the 8-second turn](docs/chess-orbit.mp4) · [Run it](#animate-chess) · [Compare timings](tests/motion/README.md#timing-results) · [Tests and raw data](tests/motion/results/)
@@ -34,7 +38,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/profile/results/suite.json) cover 175 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/playback/results/suite.json) cover 189 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -46,9 +50,9 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06B, reducing slow shaded frames](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 07A, Station geometry](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 06A adds two optional orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 06B adds `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -124,7 +128,16 @@ for t in (0, 15, 30, 45, 60, 15):
 
 Keep one `Preview` instance across frames to reuse the new orbit data. Use `Preview(base, 960, 540, optimize_orbit=False)` to compare against the original update. The shaded renderer keeps full shadow redraws by default.
 
-Use `base.motion_slots` to find the 108 movers. For shaded frames, sample a new `cpu3d.build(base, time=t)` or construct a new `StaticView` at each time. The [motion guide](tests/motion/README.md) covers rotation order, backward seeks, shadow reuse, memory and timing. The older `orbit.py` moves the camera around a stationary board.
+For shaded playback, construct one `AnimatedView` per document. Samples use absolute seconds, so reverse seeks cost the same kind of update as forward seeks. Mesh snapshots share read-only buffers. Recreate the view after edits. Older compatible libraries and the NumPy backend use the original mesh builder.
+
+```python
+shaded = cpu3d.AnimatedView(base, 960, 540)
+for t in (0, 15, 30, 60, 15):
+    image, visibility = shaded.frame_with_ids(t)
+image.save("chess-quarter-turn.png")
+```
+
+Use `base.motion_slots` to find the 108 movers. Use `StaticView` when only the camera changes. The [motion guide](tests/motion/README.md) covers rotation order, backward seeks, shadow reuse, memory and timing. The older `orbit.py` moves the camera around a stationary board.
 
 ## Animate the Castle flags
 
@@ -161,9 +174,10 @@ from shadow_cache import ShadowCache
 
 doc = json.loads(Path("castle.json").read_text())
 base = cpu3d.prepare(doc)
+player = cpu3d.AnimatedView(base, 960, 540, backend="native")
 cache = ShadowCache(base.instances[i].object_id for i in base.swing_slots)
 for t in (0, 0.375, 0.75, 1.125, 3, 0.375):
-    mesh = cpu3d.build(base, time=t)
+    mesh = player.mesh_at(t)
     image, ids = cache.render(mesh, doc["camera"], doc["environment"], 960, 540, capture=True)
     print(t, cache.path, cache.drawn, ids.report()["obj_71"]["pixels"])
 image.save("shaded-castle.png")

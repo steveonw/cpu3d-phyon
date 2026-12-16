@@ -499,6 +499,48 @@ def _shadow_for(mesh, env, backend):
     return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend)
 
 
+class AnimatedView:
+    """Shaded playback in absolute seconds. Construct again after document edits.
+
+    Mesh snapshots share read-only geometry and materials. Every frame performs
+    a fresh camera pass and, when enabled, a full shadow pass. Reuse one view
+    for sequential calls. NumPy and older libraries use the original builder.
+    """
+
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto"):
+        native.validate_size(width, height)
+        self._backend = native.resolve(backend)
+        self._base = prepare(scene)
+        doc = self._base.document
+        self._camera, self._env = doc["camera"], doc["environment"]
+        self._width, self._height, self._shadows = width, height, shadows
+        self._plan = None
+        if self._backend == "native" and hasattr(native._LIB, "motion_normals_v1"):
+            from animated_mesh import MeshPlan
+            self._plan = MeshPlan(build(self._base), rotation)
+
+    def mesh_at(self, time):
+        """Return a snapshot suitable for render() or a separate ShadowCache."""
+        if self._plan is None:
+            return build(self._base, time=time)
+        return self._plan.sample(time, prepare)
+
+    def _frame(self, time, camera, capture):
+        mesh = self.mesh_at(time)
+        cam = self._camera if camera is None else camera
+        shadow = _shadow_for(mesh, self._env, self._backend) if self._shadows else None
+        return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
+                     shadow, capture=capture)
+
+    def frame(self, time, camera=None):
+        """Return an independent Pillow image."""
+        return self._frame(time, camera, False)
+
+    def frame_with_ids(self, time, camera=None):
+        """Return the image and original-face visibility from the same pass."""
+        return self._frame(time, camera, True)
+
+
 class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 

@@ -6,6 +6,8 @@
 
 The camera and table stay put. The board and pieces turn 45° between these images. The shaded video shows the 60-second orbit in eight seconds at 30 fps. It uses a fresh shadow map at each sample. Playback speed is independent of rendering speed.
 
+[Step 06B](../playback/README.md) extends the live checker. Each new shaded snapshot must match a fresh build of the same prepared scene, including face order, vertex and face normals, material assignments, flags, bounds and revision history. The cache checks now consume the retained mesh. At six checkpoints the public animated draw must also match a fresh full render and face map. The Step 06 evidence below remains the original baseline.
+
 ## What passed
 
 We checked both scenes at 960 × 540 with the original camera, materials and fog. Each sweep has 120 evenly spaced times, the endpoint and a jump back to the first quarter. The one-worker and eight-worker checks compare against the same saved results.

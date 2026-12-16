@@ -7,6 +7,14 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_playback.Playback.test_castle_sparse_swing",
+    "test_playback.Playback.test_chess_shared_orbit",
+    "test_playback.Playback.test_ground_clipping_and_visibility",
+    "test_playback.Playback.test_kai_adapter_uses_vertex_colors",
+    "test_playback.Playback.test_no_flat_and_hidden_mover",
+    "test_playback.Playback.test_old_native_library",
+    "test_playback.Playback.test_snapshots_and_failed_seek",
+    "test_playback.Playback.test_static_empty_and_no_shadows",
     "test_profile.SharedOrbit.test_entire_chess_orbit_and_seek",
     "test_profile.SharedOrbit.test_fallbacks",
     "test_profile.SharedOrbit.test_missing_optional_library_symbols",

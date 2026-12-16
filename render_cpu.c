@@ -187,6 +187,11 @@ static inline double visibility(Vec point, Vec normal, int size, const double *p
     return lit/9.;
 }
 
+#if defined(_OPENMP) && defined(CPU3D_DYNAMIC_SHADING)
+/* Lets benchmark tools distinguish this build from the fixed-row control. */
+API int dynamic_shading_v1(void) { return 2; }
+#endif
+
 API void shade(int width, int height, const I *tri, const I *grid, const double *inv,
                const int32_t *winner, const double *vertices, const double *normals,
                const I *ids, const double *materials, const double *eye,
@@ -197,7 +202,12 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
 #ifdef _OPENMP
+    /* Only pixel shading can redistribute rows. Each pixel is independent. */
+    #ifdef CPU3D_DYNAMIC_SHADING
+    #pragma omp parallel for schedule(dynamic, 2) num_threads(thread_count())
+    #else
     #pragma omp parallel for schedule(static, 4) num_threads(thread_count())
+    #endif
 #endif
     for (int y=0; y<height; ++y) {
         for (int x=0; x<width; ++x) {
