@@ -192,12 +192,13 @@ static inline double visibility(Vec point, Vec normal, int size, const double *p
 API int dynamic_shading_v1(void) { return 2; }
 #endif
 
-API void shade(int width, int height, const I *tri, const I *grid, const double *inv,
+API void shade_colors_v1(int width, int height, const I *tri, const I *grid, const double *inv,
                const int32_t *winner, const double *vertices, const double *normals,
                const I *ids, const double *materials, const double *eye,
                int nlights, const double *lights, int studio, int shadow_size,
                const double *params, const double *shadow, const uint8_t *modes,
-               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb) {
+               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb,
+               const double *colors) {
     const Vec camera = vec(eye);
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
@@ -237,6 +238,13 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
             if ((modes[face] & TWO_SIDED) && dot(normal,view)<0) normal = mul(normal,-1);
 
             const double *m = materials + 6*ids[face];
+            double tinted[6];
+            if (colors) {
+                Vec albedo = blend(colors,a,b,c,u,v,w);
+                tinted[0]=albedo.x; tinted[1]=albedo.y; tinted[2]=albedo.z;
+                tinted[3]=m[3]; tinted[4]=m[4]; tinted[5]=m[5];
+                m = tinted;
+            }
             double ambient = .10 + .18*clip(normal.y*.5+.5) + m[5];
             double color[3] = {ambient*m[0], ambient*m[1], ambient*m[2]};
             for (int j=0; j<nlights; ++j) {
@@ -269,6 +277,18 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
             }
         }
     }
+}
+
+/* Keep the original ABI for material-only draws and experimental kernels. */
+API void shade(int width, int height, const I *tri, const I *grid, const double *inv,
+               const int32_t *winner, const double *vertices, const double *normals,
+               const I *ids, const double *materials, const double *eye,
+               int nlights, const double *lights, int studio, int shadow_size,
+               const double *params, const double *shadow, const uint8_t *modes,
+               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb) {
+    shade_colors_v1(width, height, tri, grid, inv, winner, vertices, normals, ids,
+                    materials, eye, nlights, lights, studio, shadow_size, params,
+                    shadow, modes, flat_normals, fog, sky, rgb, 0);
 }
 
 /*

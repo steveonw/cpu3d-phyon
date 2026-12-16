@@ -62,17 +62,8 @@ class ColoredPreview(preview.Preview):
         super().__init__(records, width, height)
 
     def _block(self, records, obj):
-        v, faces, attrs = super()._block(records, obj)
-        colors = np.floor(self.colors.astype(float)*255+.5)/255
-        _, direction, energy, fog, two = self._lighting
-        if fog or not two or attrs.shape != (len(colors), 16):
-            raise ValueError("Check the benchmark's two-sided vertex layout")
-        specular = self._materials[obj.material_id]["specular"]
-        for sign, col in ((1, 6), (-1, 12)):
-            base, spec = preview._vertex_light(sign*attrs[:, 3:6], colors, 0, specular, direction, energy)
-            attrs[:, col:col+3] = base
-            attrs[:, col+3:col+4] = spec
-        return v, faces, attrs
+        return preview._block(records, obj, self._materials[obj.material_id],
+                              *self._lighting, colors=self.colors.astype(float))
 
 
 def run(args, model, tmp):

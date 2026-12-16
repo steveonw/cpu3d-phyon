@@ -1,50 +1,50 @@
 {
-  "complete": 2,
-  "recipes": 1465,
+  "complete": 3,
+  "recipes": 1610,
   "total": 2126,
   "scenes": {
     "showcase": {
-      "recipes": 3,
+      "recipes": 5,
       "total": 9,
       "built_faces": null
     },
     "phone": {
-      "recipes": 42,
+      "recipes": 48,
       "total": 65,
       "built_faces": null
     },
     "watch": {
-      "recipes": 115,
+      "recipes": 125,
       "total": 170,
       "built_faces": null
     },
     "engine": {
-      "recipes": 9,
+      "recipes": 10,
       "total": 69,
       "built_faces": null
     },
     "fair": {
-      "recipes": 201,
+      "recipes": 228,
       "total": 339,
       "built_faces": null
     },
     "plush": {
-      "recipes": 9,
+      "recipes": 17,
       "total": 62,
       "built_faces": null
     },
     "neon": {
-      "recipes": 356,
+      "recipes": 385,
       "total": 462,
       "built_faces": null
     },
     "desk": {
-      "recipes": 23,
+      "recipes": 31,
       "total": 49,
       "built_faces": null
     },
     "garage": {
-      "recipes": 76,
+      "recipes": 89,
       "total": 131,
       "built_faces": null
     },
@@ -64,12 +64,12 @@
       "built_faces": 40224
     },
     "station": {
-      "recipes": 30,
+      "recipes": 37,
       "total": 37,
-      "built_faces": null
+      "built_faces": 18876
     },
     "city": {
-      "recipes": 283,
+      "recipes": 317,
       "total": 319,
       "built_faces": null
     },

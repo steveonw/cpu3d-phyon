@@ -68,9 +68,11 @@ def _ground_block(direction, energy, fog_on, two):
     return v, faces, np.hstack(row)
 
 
-def _block(records, obj, mat, cache, direction, energy, fog_on, two):
+def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None):
     """Build one object in preview layout, including duplicated flat corners."""
     local, faces = records.geometries[obj.geometry_id]
+    if colors is None:
+        colors = records.vertex_colors.get(obj.geometry_id)
     scale = np.asarray(obj.scale)
     if np.any(scale <= 0):
         raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
@@ -80,6 +82,8 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two):
         a, b, c = v[faces].astype("f4").astype(float).transpose(1, 0, 2)
         normal = np.repeat(unit(np.cross(b-a, c-a)), 3, axis=0)
         point = np.repeat((a+b+c)/3, 3, axis=0)
+        if colors is not None:
+            colors = np.repeat(colors[faces].mean(axis=1), 3, axis=0)
         v = v[faces.ravel()]
         faces = np.arange(len(v)).reshape(-1, 3)
     else:
@@ -93,8 +97,10 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two):
             orient = np.asarray(obj.world_turn) @ orient
         normal = unit((local_normal / scale) @ orient.T)
         point = v
-    albedo = rgb(mat["color"])
-    emit = float(mat.get("emissive", 0))
+    # The fast renderer uses 8-bit sRGB lookup indices. Flat faces use the
+    # mean of their three corner colors before quantization.
+    albedo = rgb(mat["color"]) if colors is None else np.floor(colors*255 + .5)/255
+    emit = obj.pulse if obj.pulse is not None else float(mat.get("emissive", 0))
 
     def lighting(n):
         return _vertex_light(n, albedo, emit, mat.get("specular", .25), direction, energy)
@@ -148,6 +154,8 @@ def _orbit_batches(records, offsets, materials, normals, two):
             obj = records.instances[slot]
             mat = materials[obj.material_id]
             if (not obj.visible or slot in swinging or obj.orbit is None
+                    or obj.bob is not None or obj.pulse is not None
+                    or obj.geometry_id in records.vertex_colors
                     or mat.get("flat") or mat.get("emissive")):
                 continue
             groups.setdefault((obj.orbit, obj.rotation), []).append(slot)
@@ -248,7 +256,8 @@ class Preview:
             flat = []
             for slot in self._individual:
                 mat = self._materials[self.records.instances[slot].material_id]
-                if mat.get("flat") and not mat.get("emissive"):
+                if (mat.get("flat") and not mat.get("emissive")
+                        and self.records.instances[slot].geometry_id not in self.records.vertex_colors):
                     flat.append(slot)
             if len(flat) > 1:
                 self._flat = _FlatUpdate(self.records, flat, self._offsets, self._materials)
@@ -319,7 +328,7 @@ class Preview:
             updates.append((dst, v, attrs))
         for slot in self._individual:
             obj = records.instances[slot]
-            if obj.visible and "transform" in obj.changes:
+            if obj.visible and ("transform" in obj.changes or "emission" in obj.changes):
                 v, _, attrs = self._block(records, obj)
                 if not (np.isfinite(v).all() and np.isfinite(attrs).all()):
                     raise ValueError(f"{obj.object_id}: nonfinite preview data")
@@ -372,7 +381,7 @@ if __name__ == "__main__":
     parser.add_argument("scene", type=Path, nargs="?", default=Path(__file__).with_name("chess.json"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
-    parser.add_argument("--time", type=float, default=0., help="Swing and orbit time in seconds")
+    parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))

@@ -30,6 +30,10 @@ class MeshPlan:
             if array is not None:
                 _readonly(array)
         self.spans = _ranges(template.records)
+        # Shaded materials have one row per visible instance, even when shared.
+        visible = (i for i, obj in enumerate(template.records.instances) if obj.visible)
+        self.pulses = [(row, slot) for row, slot in enumerate(visible)
+                       if template.records.instances[slot].pulse is not None]
         self.orbit = OrbitPlan.create(template.records, rotation)
         self.kernel = native._LIB.motion_normals_v1
         d, i = native.pointer("f8"), native.pointer("i8")
@@ -42,6 +46,11 @@ class MeshPlan:
         records = (self.orbit.sample(base, time) if self.orbit else
                    prepare(base, time=time))
         vertices, faces, normals, ids, materials = template
+        if self.pulses:
+            materials = materials.copy()
+            for row, slot in self.pulses:
+                materials[row, 5] = records.instances[slot].pulse
+            _readonly(materials)
         flat = template.flat_normals
         if records.vertices is not base.vertices:
             # Only the optional ground grid lies beyond the authored vertices.
@@ -57,4 +66,4 @@ class MeshPlan:
             _readonly(normals)
             if flat is not None:
                 flat = _readonly(scratch)
-        return Mesh((vertices, faces, normals, ids, materials), records, template.modes, flat)
+        return Mesh((vertices, faces, normals, ids, materials), records, template.modes, flat, template.colors)

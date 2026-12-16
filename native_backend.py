@@ -119,6 +119,9 @@ if _LIB:
     _LIB.shade.argtypes = [ct.c_int, ct.c_int, _I, _I, _D, _J, _D, _D, _I, _D, _D,
                            ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _D, _D, _U, _U]
     _LIB.shade.restype = None
+    if hasattr(_LIB, "shade_colors_v1"):
+        _LIB.shade_colors_v1.argtypes = _LIB.shade.argtypes + [_D]
+        _LIB.shade_colors_v1.restype = None
 
 
 def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog):
@@ -152,6 +155,11 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     fog = _array(fog, (5,))
     sky = _array(np.rint(gradient*255), (height, 3), np.uint8)
     rgb = np.empty((height, width, 3), dtype=np.uint8)
-    _LIB.shade(width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
-               len(lights), lights, int(studio), size, params, depths, modes, flat, fog, sky, rgb)
+    args = (width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
+            len(lights), lights, int(studio), size, params, depths, modes, flat, fog, sky, rgb)
+    colors = getattr(mesh, "colors", None)
+    if colors is None:
+        _LIB.shade(*args)
+    else:
+        _LIB.shade_colors_v1(*args, _array(colors, (n, 3)))
     return rgb

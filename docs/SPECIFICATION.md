@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.15 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.16 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,32 +26,32 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Two complete geometry builds out of 16.** The six families are box, cylinder, cone, plane, full lathe and simple polygon extrusion. Of 2,126 top-level recipes, 1,465 build on their own. The remaining work includes appearance and motion.
+**Three complete geometry builds out of 16.** Nine supported types cover 1,610 of 2,126 top-level recipes. Step 07A added spheres, tori and indexed meshes. Appearance and motion have separate checks.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
 | Chess | 109 / 109 | 40,224 | Preserve 36 camera views and 108 orbiting objects. |
 | Castle | 156 / 156 | 4,703 | Preserve four swinging flags and shadow updates. |
-| Station | 30 / 37 | 18,876 | Spheres, torus and raw mesh indices. |
-| City | 283 / 319 | 17,694 | Rounded boxes, radial copies and spheres. |
-| Phone | 42 / 65 | 25,188 | Rounded boxes, 2D profiles, torus, sphere and PNGs. |
-| Showcase | 3 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
+| Station | 37 / 37 | 18,876 | Preserve rings, shuttle motion and stars. |
+| City | 317 / 319 | 17,694 | Blimp fins and gondola use radial rounded boxes. |
+| Phone | 48 / 65 | 25,188 | Rounded boxes, 2D profiles and PNGs. |
+| Showcase | 5 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
 | Lighthouse | 9 / 11 | 52,246 | Terrain, tubes and fog. |
 | Garden | 44 / 83 | 73,316 | Seeded terrain and tapered sweeps. |
-| Watch | 115 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
-| Engine | 9 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
-| Fair | 201 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
-| Plush | 9 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
-| Neon | 356 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
-| Desk | 23 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
-| Garage | 76 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
+| Watch | 125 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
+| Engine | 10 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
+| Fair | 228 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
+| Plush | 17 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
+| Neon | 385 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
+| Desk | 31 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
+| Garage | 89 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
 | Seagrass | 0 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
 
 ### Reproduce the audit
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** Start with sphere, torus, mesh, roundedBox and radial. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
+**M3 order.** Next, add roundedBox and radial for City. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/playback/results/suite.json) show 189 passes per native build. NumPy passed 138 with 51 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/station/results/suite.json) show 203 passes per native build. NumPy passed 148 with 55 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -409,9 +409,32 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
-**Next, Step 07A.** Add sphere, torus and indexed mesh recipes for Station. Preserve winding, vertex colors and face order. Keep the shaded p95 goal open.
+**Follow-up.** Step 07A checks indexed geometry and vertex colors. The shaded p95 goal remains open.
 
 [Shaded trials](../tests/playback/README.md) · [Kai tests](../tests/kai/README.md) · [Unit tests](../test_playback.py) · [Test matrix](../tests/playback/results/suite.json)
+
+## Step 07A Station geometry
+
+[Station](../station.json) loads unchanged with 37 objects, 19 shared geometry recipes, 10 materials, 11,313 vertices and 18,876 triangles. All 37 objects appear in the opening view.
+
+| ![Station opening camera](station.png) |
+|---|
+
+### Geometry and motion
+
+| Feature | Contract |
+|---|---|
+| Sphere | Keep both pole rims. Use 3–512 segments and 2–512 rings. Preserve input order and the original diagonal. |
+| Torus | The circle lies in XZ. Close the path and section, with 3–512 segments and sides. Face outward. |
+| Indexed mesh | Flat xyz triples and zero-based index triples. Require finite float32-compatible positions and integer indices in range. Limit each mesh to 1,000,000 triangles and 3,000,000 vertices. |
+| Vertex colors | Python accepts optional flat sRGB triples in [0, 1], one per vertex. Use the upstream Geometry API for comparison. Carry color through clipping and preserve the original face for picking. |
+| Motion | Bob translates along the normalized world axis after orbit. Pulse scales emission per instance. Sample from the authored state, including backward seeks. The movie uses JS camera keys. |
+
+**Acceptance.** At one and eight workers, JavaScript fast matched RGB, depth and face IDs for all 36 orbit views and 122 motion samples. Two spine cap X coordinates differed by 1.11e-17 units. All other local positions, smooth normals and ordered indices matched exactly. The camera spline remains external to Python.
+
+**Next, Step 07B.** Add rounded boxes and radial arrays to load City. Check 319 objects, 17,694 triangles and both missing blimp parts.
+
+[Movie](station.mp4) · [Reproduction guide](../tests/station/README.md) · [Visibility](../tests/station/results/station.json) · [Tests](../test_station.py) · [Matrix](../tests/station/results/suite.json)
 
 ## Motion, lighting and speed
 

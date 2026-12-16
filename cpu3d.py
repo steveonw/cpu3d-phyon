@@ -85,9 +85,40 @@ def geometry(s):
     return _geometry(s)
 
 
+def _rim_faces(count, width, *, closed=False):
+    """Connect each rim to its successor, wrapping the last column onto the first."""
+    a = np.arange((count if closed else count-1) * width)
+    b = a - a % width + (a + 1) % width
+    c, d = (a + width) % (count*width), (b + width) % (count*width)
+    if closed:
+        # The torus sweep starts at +Y and proceeds inward. Flip each triangle
+        # like orientOutward(), retaining the leading index and diagonal.
+        return np.stack([a, b, c, b, d, c], axis=1).reshape(-1, 3)
+    return np.stack([a, c, b, b, c, d], axis=1).reshape(-1, 3)
+
+
+def _torus(radius, tube, segments, sides):
+    # A horizontal circular path keeps its transported normal at +Y. Use the
+    # neighboring chord for the binormal, as in the reference sweep.
+    angle = math.tau * np.arange(segments) / segments
+    path = radius * np.column_stack((np.cos(angle), np.zeros(segments), np.sin(angle)))
+    tangent = unit(np.roll(path, -1, axis=0) - np.roll(path, 1, axis=0))
+    inward = np.cross(tangent, [0., 1., 0.])
+    phi = math.tau * np.arange(sides) / sides
+    v = path[:, None, :] + inward[:, None, :] * (tube * np.sin(phi))[:, None]
+    v[:, :, 1] = tube * np.cos(phi)
+    return v.reshape(-1, 3), _rim_faces(segments, sides, closed=True)
+
+
 def _geometry(s):
     """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
+    if kind == "mesh":
+        return (np.asarray(s["positions"], dtype=float).reshape(-1, 3),
+                np.asarray(s["indices"], dtype=np.int64).reshape(-1, 3))
+    if kind == "torus":
+        return _torus(s.get("radius", .5), s.get("tube", .15),
+                      s.get("segments", 48), s.get("sides", 16))
     if kind == "plane":
         x, z = s.get("width", 1)/2, s.get("depth", 1)/2
         return (np.array([[-x, 0, -z], [x, 0, -z], [-x, 0, z], [x, 0, z]]),
@@ -111,7 +142,12 @@ def _geometry(s):
         return np.array(verts), np.array(faces)
     if kind == "extrude":
         return extrude(s["shape"], s.get("depth", .2))
-    if kind == "lathe":
+    if kind == "sphere":
+        # Keep a full rim at both poles. Welding it would change normals and IDs.
+        rings, radius = s.get("rings", 16), s.get("radius", .5)
+        latitudes = math.pi * (np.arange(rings+1) / rings - .5)
+        profile = list(zip(radius * np.cos(latitudes), radius * np.sin(latitudes)))
+    elif kind == "lathe":
         profile = s["profile"]
     elif kind == "cylinder":
         h = s.get("height", 1) / 2
@@ -122,9 +158,7 @@ def _geometry(s):
     angles = (2 * np.pi * np.arange(n)) / n
     ring = np.stack([np.cos(angles), np.zeros(n), np.sin(angles)], axis=1)
     verts = np.vstack([ring * r + [0, y, 0] for r, y in profile])
-    a = np.arange((len(profile) - 1) * n)
-    b = a - a % n + (a + 1) % n
-    faces = np.stack([a, a + n, b, b, a + n, b + n], axis=1).reshape(-1, 3)
+    faces = _rim_faces(len(profile), n)
     if kind == "cylinder" and s.get("caps", True):
         for top, (r, y) in enumerate(profile):
             if r <= 0:
@@ -196,9 +230,21 @@ def build(scene, *, time=None):
             m = by_id[instance.material_id]
             indices[slot] = len(materials)
             materials.append([*rgb(m["color"]), m.get("specular", .25),
-                              m.get("shininess", 24), m.get("emissive", 0)])
+                              m.get("shininess", 24),
+                              instance.pulse if instance.pulse is not None else m.get("emissive", 0)])
     ids = indices[records.face_instance]
     modes = records.face_modes()
+    colors = None
+    if records.vertex_colors:
+        # Use a single linear-light payload for the colored draw, including
+        # neighboring material-only objects. The usual path allocates nothing.
+        colors = np.empty_like(v)
+        for slot, obj in enumerate(records.instances):
+            if obj.visible:
+                values = records.vertex_colors.get(obj.geometry_id)
+                if values is None:
+                    values = np.array(materials[indices[slot]][:3])
+                colors[slice(*obj.vertex_range)] = values**2.2
     if records._document["environment"]["ground"]:
         # Keep the authored ranges and static shadow indices intact. camera_pass
         # submits the floor first, just like the preview and upstream renderer.
@@ -208,6 +254,8 @@ def build(scene, *, time=None):
         materials += [[*GROUND_DARK, 0, 24, 0], [*GROUND_LIGHT, 0, 24, 0]]
         f = np.vstack((f, gf + len(v)))
         v = np.vstack((v, gv))
+        if colors is not None:
+            colors = np.vstack((colors, gc**2.2))
         modes = np.r_[modes, np.zeros(len(gf), modes.dtype)]
     a, b, c = v[f].transpose(1, 0, 2)
     normals = np.zeros_like(v)
@@ -216,8 +264,10 @@ def build(scene, *, time=None):
         np.add.at(normals, column, face_n)
     # Preserve each original plane normal through clipping, even for tiny cut fans.
     flat = unit(face_n) if np.any(modes & FLAT) else None
+    if colors is not None:
+        colors.flags.writeable = False
     return Mesh((v, f, unit(normals), ids,
-                 np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat)
+                 np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat, colors)
 
 
 def fog_params(env):
@@ -416,6 +466,9 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
     view = camera_view(camera, h)
     v, faces = mesh[:2]
     attributes = (v, mesh[2]) if len(mesh) == 5 else (v,)
+    colors = getattr(mesh, "colors", None)
+    if colors is not None:
+        attributes += (colors,)
     scene_faces = order = None
     if isinstance(mesh, Mesh) and len(faces) > len(mesh.records.faces):
         # Ground geometry is stored last. Submit it first for exact depth ties,
@@ -432,12 +485,14 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
         if len(mesh) == 5:
             # Normalize the interpolated normals only after the perspective
             # correction in the pixel shader. Look up materials by source.
-            normals = mesh[2] if payload is None else payload[:, 3:]
+            normals = mesh[2] if payload is None else payload[:, 3:6]
             draw_mesh += (normals, mesh[3][sources], mesh[4])
             if isinstance(mesh, Mesh):
                 flat = mesh.flat_normals
+                if colors is not None and payload is not None:
+                    colors = payload[:, 6:9]
                 draw_mesh = Mesh(draw_mesh, mesh.records, mesh.modes[sources],
-                                 None if flat is None else flat[sources])
+                                 None if flat is None else flat[sources], colors)
     grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend,
                                     modes=getattr(draw_mesh, "modes", None))
     return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
@@ -585,7 +640,8 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     grad = sky_rows(env, height).astype(float) / 255
     key = env["light"]
     lights = [key] + env.get("lights", [])
-    if backend == "native":
+    colors = getattr(mesh, "colors", None)
+    if backend == "native" and (colors is None or hasattr(native._LIB, "shade_colors_v1")):
         packed = [np.r_[unit(np.array(light["direction"])),
                         light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2]
                   for light in lights]
@@ -610,7 +666,8 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
             flip = ((modes & TWO_SIDED) != 0) & (dot(normal, view) < 0)
             normal[flip] *= -1
         m = materials[ids[face[p]]]
-        albedo = m[:, :3]**2.2
+        albedo = (m[:, :3]**2.2 if colors is None else
+                  np.einsum("ij,ijk->ik", weights, colors[idx]))
         linear = albedo * (.10 + .18 * np.clip(normal[:, 1:2] * .5 + .5, 0, 1) + m[:, 5:6])
         for j, light in enumerate(lights):
             light_dir = unit(np.array(light["direction"]))
@@ -647,7 +704,7 @@ def main():
     parser.add_argument("-o", "--output", type=Path, default=Path("render.png"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
-    parser.add_argument("--time", type=float, default=0., help="Swing and orbit time in seconds")
+    parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--pitch", type=float)

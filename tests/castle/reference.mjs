@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = request.example === 'chess' ? 'chess' : 'castle';
+const example = ['chess', 'station'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
@@ -51,7 +51,7 @@ if (example === 'castle' && flags.length !== 4) throw Error('Unexpected two-side
 const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
   r.pixels[4*i] + 256*r.pixels[4*i+1]);
 
-for (const {name, yaw, distance, time} of request.views) {
+for (const {name, yaw, distance, time, pitch = camera.pitch, target = camera.target} of request.views) {
   if (time !== undefined) {
     api.updateAnimation(scene, time);
     api.updateAnimation(taggedScene, time);
@@ -59,7 +59,7 @@ for (const {name, yaw, distance, time} of request.views) {
     const matrices = Object.fromEntries(tracked.map(m => [m.objectId, [...m.matrix]]));
     writeFileSync(join(out, name + '.json'), JSON.stringify(matrices));
   }
-  const cam = api.cameraFromState({...camera, yaw, distance});
+  const cam = api.cameraFromState({...camera, yaw, distance, pitch, target});
   normal.render(scene, cam);
   tagged.render(taggedScene, cam);
   if (!Buffer.from(normal.depth.buffer).equals(Buffer.from(tagged.depth.buffer)))

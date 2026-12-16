@@ -7,6 +7,10 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_station.StationDraw.test_colored_preview_clipping_and_picking",
+    "test_station.StationDraw.test_native_color_payload_and_ground",
+    "test_station.StationDraw.test_reference_views_and_backward_seek",
+    "test_station.StationDraw.test_retained_emission_and_shadows",
     "test_playback.Playback.test_castle_sparse_swing",
     "test_playback.Playback.test_chess_shared_orbit",
     "test_playback.Playback.test_ground_clipping_and_visibility",

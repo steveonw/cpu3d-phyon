@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.15 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.16 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–06B are complete.** [Chess](chess-orbit.mp4) and [Castle](castle-shadows.gif) pass the motion checks. Next, build Station.
+**Steps 01–07A are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif) and [Station](station.mp4) pass. Next up is City.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,19 +17,19 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/castle/gallery.json) | 2 of 16 scenes build. 1,465 of 2,126 object recipes build individually. | Both built scenes also pass the sampled motion checks. |
+| [Gallery audit](../tests/castle/gallery.json) | 3 of 16 scenes build. 1,610 of 2,126 object recipes build individually. | Station matched 158 views. City now builds 317 of 319 recipes. |
 
 ### What counts as success
 
-Both [motion sweeps](../tests/motion/README.md) matched JavaScript fast at 122 times. Each cached shadow map matched a fresh render at the same time.
+The [Chess and Castle sweeps](../tests/motion/README.md) and [Station](../tests/station/README.md) matched JavaScript fast at 122 times. Each cached shadow map matched a fresh render at the same time.
 
-**Version 1.15.** [Shaded Chess](../tests/playback/README.md) fell from 39.16 to 24.90 ms median with eight workers. Both scenes missed 33.3 ms p95. [Kai](../tests/kai/README.md) matched JS fast on 36 views of both meshes.
+**Shaded playback.** [Chess](../tests/playback/README.md) fell from 39.16 to 24.90 ms median with eight workers. Chess and Castle missed the 33.3 ms p95 target. [Kai](../tests/kai/README.md) matched JS fast on 36 views of both meshes.
 
 **Baseline.** [Python 30e043a](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296) supplies the stock shader. [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) supplies the preview comparison. See the [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 189 tests passed in three native configurations. NumPy passed 138 with 51 native-only skips. See [the test matrix](../tests/playback/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 203 tests passed in three native configurations. NumPy passed 148 with 55 native-only skips. See [the test matrix](../tests/station/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -58,13 +58,13 @@ Bound NumPy memory by generated fragments. Keep each span’s interpolation orig
 
 ## Milestones and effort
 
-These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 and M2 are complete. Estimate shaded rendering work separately. Optional performance experiments have no time allocation yet.
+These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 and M2 are complete. M3 is underway. Estimate shaded rendering work separately. Optional performance experiments have no time allocation yet.
 
 | Stage | Work and dependency | Evidence required to finish | Effort |
 |---|---|---|---|
 | M1 · Complete | Comparison failures, depth ties, clipping and stable object records. | Errors identify the view. All 12 winners agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
 | M2 · Complete | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
-| M3 · Gallery | After M2. Add the remaining ten types, nested recipes, paths and modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
+| M3 · Gallery | Add the seven remaining types, nested recipes, paths and modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
 | M4 · Scale | After M3. Finish motion, profile large scenes and compare direct drawing with ordered bands. | Deterministic seeking, camera paths and measured frame budgets. Any reuse matches a full redraw. | 3-5 weeks |
 | M5 · Image quality | After M4. Add textures, patterns, materials, occlusion, atmosphere and filtering. | Fixed-view image checks and motion review pass under matched settings. | 3-5 weeks |
 | M6 · Tools | After M4. Finish after M5. Add scene history, exports, HTTP and MCP. | All 19 tools pass contract tests. An agent edits, renders and undoes a scene. | 2-4 weeks |
@@ -82,7 +82,7 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Start M3 with Station. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
+Continue M3 with City. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
 
 | Item | Change | Acceptance test |
 |---|---|---|
@@ -102,7 +102,8 @@ Start M3 with Station. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Pre
 | 06 · Complete | Turn 108 Chess objects. Test both scenes. | [122 poses each](../tests/motion/README.md). Images, IDs, shadows, 90° turn and backward seek passed. |
 | 06A · Complete | Group shared rotations and lighting. | [Chess preview](../tests/profile/README.md) fell 61.0% at eight workers. Both sweeps passed. |
 | 06B · Complete | Retain shaded meshes. Test scheduling and Kai. | [Exact playback](../tests/playback/README.md) at both worker limits. The p95 goal remains open. |
-| 07A · Next | Build Station with spheres, tori and indexed meshes. | Match 37 objects and 18,876 faces. Preserve vertex colors and IDs. |
+| 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
+| 07B · Next | Build City with rounded boxes and radial copies. | Match 319 objects and 17,694 faces. Verify both blimp parts and stable IDs. |
 
 ### A motion test with a known answer
 

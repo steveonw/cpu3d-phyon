@@ -1,12 +1,20 @@
 # CPU3D Python handoff
 
-**Plan v1.15 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-06b-shaded-playback-and-kai) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.16 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07a-station-geometry) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 06B is complete. Next is Step 07A, Station geometry.** Read the [shaded playback measurements](tests/playback/README.md), [Kai comparison](tests/kai/README.md), [test matrix](tests/playback/results/suite.json) and [gallery audit](tests/castle/gallery.json).
+**Step 07A is complete. Next is Step 07B, City geometry.** Start with the [Station checks](tests/station/README.md), [test matrix](tests/station/results/suite.json), [gallery audit](tests/castle/gallery.json) and [movie](docs/station.mp4).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md. Plan Step 07A against alparn/cpu3d at 122de8a. Load the unchanged Station example by adding sphere, torus and indexed mesh recipes. Check counts, bounds, normal direction, winding, stable IDs and validation. Verify Station against JavaScript fast. Preserve Chess and Castle motion, shadow and clipping checks. Keep Kai as the colored mesh benchmark. With read-only access, return a proposed diff, commands, checks you ran and any untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md. Plan Step 07B against alparn/cpu3d at 122de8a. Load the unchanged City example. Add roundedBox and radial recipes for the blimp fins and gondola. Verify all 319 objects and 17,694 triangles, transforms, winding, bounds, material and source IDs. Compare City to JavaScript fast. Keep Chess, Castle, Station and Kai passing. With read-only access, return a proposed diff, commands, checks you ran and untested assumptions.
+
+## Step 07A findings
+
+- [Station](station.json) builds all 37 objects, 11,313 vertices and 18,876 triangles. Keep both sphere pole rims, close both torus seams and preserve index order. Guard invalid positions, indices and color lengths, even when hidden.
+- [Every camera and time](tests/station/results/station.json) matched JS fast in RGB, float32 depth and original face IDs. Each run covered 81,907,200 pixels. Only the X values at two spine cap centers need a local position tolerance of 1e-15. All new geometry matched exactly.
+- [Object animation](scene_records.py) handles world-space bob and per-instance pulse. The [movie](tests/station/station.py) obtains the camera spline from the pinned JS evaluator. General Python camera keyframes remain open.
+- [Indexed colors](tests/station/README.md#mesh-contract) use optional sRGB triples in Python. The upstream JSON mesh takes positions and indices. Its Geometry API supplies the colored comparison. Both [Kai checks](tests/station/results/kai/) reproduced the previous RGB and depth hashes.
+- Keep the 33.3 ms shaded p95 target open. The movie is a supersampled render and does not measure interactive speed.
 
 ## Step 06B findings
 
@@ -69,11 +77,11 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 07A checks
+## Step 07B checks
 
-1. **Geometry.** Compare [Station](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/station.json) with the [upstream recipes](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/recipes.js). Only 30 of 37 object recipes currently build. Match 37 objects and 18,876 triangles. Inspect seams, caps, vertex order, bounds and materials.
-2. **Mesh data.** Preserve source indices and vertex colors through clipping and picking. Guard invalid triangles, nonfinite positions, inconsistent attribute counts and oversized inputs. Use [Kai](tests/kai/README.md) to test dense vertex color rendering. Its fixed benchmark loader is separate from scene validation.
-3. **Regression.** Repeat all four test jobs and the live checks for both moving scenes, signed shadow maps and retained playback. Compare RGB and depth against the pinned JS fast renderer. Keep a record of per-object visibility before accepting the new scene.
+1. Read [City](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/city.json) and the [recipe evaluator](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/recipes.js). The 317 working objects leave only two radial arrays of rounded boxes. Test the one-copy gondola and the four fins.
+2. Check transforms, winding, normals, bounds, seams and face order. Validate nested inputs and the expanded triangle budget. Preserve top-level identity when the submesh repeats.
+3. Update the gallery audit and compare per-object visibility, RGB, depth and original face IDs against the pinned renderer. Repeat the four build jobs and the live [Station](tests/station/README.md), [motion](tests/motion/README.md) and [Kai](tests/kai/README.md) checks.
 
 ## Step 04 results and constraints
 
@@ -115,13 +123,16 @@ The Step 05C Astra runner checks the reviewed C source hash and extracts the rev
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python for `motion_normals_v1`, `orbit_translate_v1` and `orbit_light_v1`. A 05C-compatible build without them uses the earlier orbit update. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python for `motion_normals_v1`, `orbit_translate_v1` and `orbit_light_v1`. A 05C-compatible build without them uses the earlier orbit update. Step 07A adds `shade_colors_v1` for linear vertex colors. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_native.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
 python check_suite.py --workers 8
+python preview.py station.json --width 960 --height 540 -o preview-station.png
+# Use a pinned checkout for the live comparison
+python tests/station/check_station.py /path/to/cpu3d --workers 8
 python tests/profile/profile_report.py tests/profile/results --check
 python tests/playback/report_playback.py tests/playback/results tests/kai/results --check
 python preview.py castle.json --width 960 --height 540 --time 0.375 -o preview-castle.png
@@ -135,10 +146,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [189 tests](tests/playback/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 138 passed with exactly 51 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [203 tests](tests/station/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 148 passed with exactly 55 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Next, expand coverage in M3 with Station. Kai tests imported geometry separately from the gallery.
+Three of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,610 successful object recipes out of 2,126. Continue M3 with City. Kai tests imported geometry separately from the gallery.

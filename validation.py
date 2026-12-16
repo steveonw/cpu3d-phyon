@@ -171,19 +171,48 @@ def _points(points, field, minimum, *, radial=False):
         number(point[1], f"{field}[{i}][1]", -MAX_FLOAT32, MAX_FLOAT32)
 
 
+def _mesh(data):
+    positions = data.get("positions")
+    indices = data.get("indices")
+    if not isinstance(positions, list) or not positions or len(positions) % 3:
+        raise ValueError("positions: expected a nonempty flat list of xyz triples")
+    if not isinstance(indices, list) or not indices or len(indices) % 3:
+        raise ValueError("indices: expected a nonempty flat list of triangle triples")
+    if len(indices) > MAX_TRIANGLES * 3:
+        raise ValueError(f"indices: triangle count exceeds the limit of {MAX_TRIANGLES}")
+    count = len(positions) // 3
+    # A fully unwelded mesh can have three vertices per allowed triangle.
+    if count > 3 * MAX_TRIANGLES:
+        raise ValueError(f"positions: vertex count exceeds the limit of {3 * MAX_TRIANGLES}")
+    for i, x in enumerate(positions):
+        number(x, f"positions[{i}]", -MAX_FLOAT32, MAX_FLOAT32)
+    if "colors" in data:
+        colors = data["colors"]
+        if not isinstance(colors, list) or len(colors) != len(positions):
+            raise ValueError("colors: expected one flat RGB triple per vertex")
+        for i, x in enumerate(colors):
+            number(x, f"colors[{i}]", 0, 1)
+    for i, index in enumerate(indices):
+        if type(index) is not int or not 0 <= index < count:
+            raise ValueError(f"indices[{i}]: expected an integer in [0, {count-1}]")
+
+
 def shape(data):
     """Validate supported recipes and check the expansion budget before allocation."""
     if not isinstance(data, dict):
         raise ValueError("expected a shape object")
     kind = data.get("type")
-    if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone"):
+    if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere", "torus", "mesh"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
     if (data.get("holes") or data.get("noise") or
             number(data.get("phiLength", 360), "phiLength") != 360 or
             number(data.get("phiStart", 0), "phiStart") != 0):
         raise ValueError("holes, displacement and partial revolutions are unsupported")
+    if kind == "mesh":
+        return _mesh(data)
     dimensions = {"box": ("width", "height", "depth"), "cylinder": ("height",),
                   "cone": ("radius", "height"), "plane": ("width", "depth"),
+                  "sphere": ("radius",), "torus": ("radius", "tube"),
                   "extrude": ("depth",), "lathe": ()}
     for field in dimensions[kind]:
         if field in data:
@@ -193,9 +222,15 @@ def shape(data):
     if kind == "extrude":
         _points(data.get("shape"), "shape", 3)
         return
-    n = data.get("segments", 48 if kind == "lathe" else 32)
+    n = data.get("segments", 48 if kind in ("lathe", "torus") else 32)
     if type(n) is not int or not 3 <= n <= 512:
         raise ValueError("segments: expected an integer in [3, 512]")
+    if kind in ("sphere", "torus"):
+        field, minimum = ("rings", 2) if kind == "sphere" else ("sides", 3)
+        count = data.get(field, 16)
+        if type(count) is not int or not minimum <= count <= 512:
+            raise ValueError(f"{field}: expected an integer in [{minimum}, 512]")
+        return
     if kind == "cone":
         return  # Like the reference, a cone always includes its base.
     if kind == "cylinder":

@@ -32,6 +32,8 @@ class Instance:
     local_turn: tuple | None = None
     orbit: tuple | None = None
     world_turn: tuple | None = None
+    bob: tuple | None = None
+    pulse: float | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -40,6 +42,7 @@ class SceneRecords:
     _document: dict
     instances: tuple
     _geometries: dict
+    _colors: dict
     _materials: dict
     vertices: np.ndarray
     faces: np.ndarray
@@ -64,6 +67,11 @@ class SceneRecords:
     @property
     def geometries(self):
         return MappingProxyType(self._geometries)
+
+    @property
+    def vertex_colors(self):
+        """Optional sRGB triples, keyed by the same recipe ID as positions."""
+        return MappingProxyType(self._colors)
 
     @property
     def removed(self):
@@ -93,15 +101,16 @@ class SceneRecords:
 
 class Mesh(tuple):
     """Preserve the original five-array sequence and expose its source mapping."""
-    def __new__(cls, arrays, records, modes, flat_normals):
+    def __new__(cls, arrays, records, modes, flat_normals, colors=None):
         mesh = super().__new__(cls, arrays)
         mesh.records = records
         mesh.modes = modes
         mesh.flat_normals = flat_normals
+        mesh.colors = colors  # Linear RGB, including any newly cut vertices.
         return mesh
 
     def __getnewargs__(self):
-        return tuple(self), self.records, self.modes, self.flat_normals
+        return tuple(self), self.records, self.modes, self.flat_normals, self.colors
 
 
 @dataclass(frozen=True, eq=False)
@@ -180,13 +189,51 @@ def _swing_turn(obj, time):
     if not length or not math.isfinite(length):
         raise ValueError(f"{path}.axis: expected a nonzero direction")
     amplitude = validation.number(spec.get("amplitude", 15), f"{path}.amplitude", 0, 3600)
-    period = validation.number(spec.get("period", 2), f"{path}.period", .01, 1e4)
+    angle = math.radians(amplitude * _wave(spec, path, time, 2))
+    return _turn(axis, length, angle)
+
+
+def _wave(spec, path, time, default_period):
+    period = validation.number(spec.get("period", default_period), f"{path}.period", .01, 1e4)
     phase = validation.number(spec.get("phase", 0), f"{path}.phase", -1e4, 1e4)
     wave = math.tau * (time / period + phase)
     if not math.isfinite(wave):
         raise ValueError(f"{path}: time too large for this period")
-    angle = math.radians(amplitude * math.sin(wave))
-    return _turn(axis, length, angle)
+    return math.sin(wave)
+
+
+def _bob(obj, time):
+    animation = obj.get("animation")
+    if not isinstance(animation, dict) or "bob" not in animation:
+        return None
+    spec = animation["bob"]
+    path = f"{obj['id']}.animation.bob"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{path}: expected an object")
+    axis = _vector(dict(spec, id=path), "axis", (0, 1, 0))
+    length = math.hypot(*axis)
+    if not length or not math.isfinite(length):
+        raise ValueError(f"{path}.axis: expected a nonzero direction")
+    amplitude = validation.number(spec.get("amplitude", .1), f"{path}.amplitude", -1e4, 1e4)
+    delta = amplitude * _wave(spec, path, time, 2) / length
+    return tuple(x * delta for x in axis)
+
+
+def _pulse(obj, time):
+    """An instance's sampled emission. A shared material always keeps its base value."""
+    animation = obj.get("animation")
+    if not isinstance(animation, dict) or "pulse" not in animation:
+        return None
+    spec = animation["pulse"]
+    path = f"{obj['id']}.animation.pulse"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{path}: expected an object")
+    low = validation.number(spec.get("min", .5), f"{path}.min", 0, 20)
+    high = validation.number(spec.get("max", 1.5), f"{path}.max", 0, 20)
+    blink = validation.boolean(spec.get("blink", False), f"{path}.blink")
+    wave = _wave(spec, path, time, 1.5)
+    k = float(wave > 0) if blink else .5 + .5 * wave
+    return (obj["material"].get("emissive") or 1) * (low + (high-low)*k)
 
 
 def _turn(axis, length, angle):
@@ -267,7 +314,7 @@ def _assign_ids(objects, reserved):
     return used
 
 
-def _world(local, turn, scale, rotation, position, key, orbit, world_turn):
+def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob):
     with np.errstate(over="ignore", invalid="ignore"):
         if turn is not None:
             local = local @ np.asarray(turn).T
@@ -276,6 +323,8 @@ def _world(local, turn, scale, rotation, position, key, orbit, world_turn):
             left, center = np.asarray(world_turn), np.asarray(orbit[1])
             rotation = left @ rotation
             position = left @ position + (center - left @ center)
+        if bob is not None:
+            position = np.add(position, bob)  # World-space translation after orbit.
         world = (local * scale) @ rotation.T + position
     if not np.isfinite(world).all():
         raise ValueError(f"{key}.shape: nonfinite world vertices")
@@ -296,13 +345,22 @@ def _sample(records, time, rotation, *, packed=None):
     moving = set(records.motion_slots)
     for slot, obj in enumerate(instances):
         turn, world_turn = obj.local_turn, obj.world_turn
+        bob, pulse = obj.bob, obj.pulse
         if packed is not None and slot in moving:
             world_turn = packed[0]
         elif slot in moving:
-            turn = _swing_turn(records._document["objects"][slot], time)
+            authored = records._document["objects"][slot]
+            if bob is not None:
+                bob = _bob(authored, time)
+            if pulse is not None:
+                pulse = _pulse(authored, time)
+            turn = _swing_turn(authored, time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
-        if turn == obj.local_turn and world_turn == obj.world_turn:
-            if obj.changes or obj.previous_bounds != obj.bounds:
+        if turn == obj.local_turn and world_turn == obj.world_turn and bob == obj.bob:
+            if pulse != obj.pulse:
+                instances[slot] = replace(obj, pulse=pulse, changes=frozenset({"emission"}),
+                                          previous_bounds=obj.bounds, revision=obj.revision+1)
+            elif obj.changes or obj.previous_bounds != obj.bounds:
                 instances[slot] = replace(obj, changes=frozenset(), previous_bounds=obj.bounds)
             continue
         bounds = None
@@ -313,13 +371,16 @@ def _sample(records, time, rotation, *, packed=None):
             if obj.rotation not in rotations:
                 rotations[obj.rotation] = rotation(obj.rotation)
             world, bounds = _world(local, turn, obj.scale, rotations[obj.rotation],
-                                   obj.position, obj.object_id, obj.orbit, world_turn)
+                                   obj.position, obj.object_id, obj.orbit, world_turn, bob)
             if vertices is records.vertices:
                 vertices = vertices.copy()
             vertices[slice(*obj.vertex_range)] = world
-        instances[slot] = replace(obj, local_turn=turn, world_turn=world_turn,
+        changes = {"transform"}
+        if pulse != obj.pulse:
+            changes.add("emission")
+        instances[slot] = replace(obj, local_turn=turn, world_turn=world_turn, bob=bob, pulse=pulse,
                                   bounds=bounds, previous_bounds=obj.bounds,
-                                  revision=obj.revision+1, changes=frozenset({"transform"}))
+                                  revision=obj.revision+1, changes=frozenset(changes))
     return replace(records, time=time, vertices=_readonly(vertices), instances=tuple(instances),
                    changes=frozenset(), _removed={})
 
@@ -356,7 +417,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
     explicit = {o["id"] for o in objects if type(o.get("id")) in (int, str)}
     active = _assign_ids(objects, retired | (old.keys() - explicit))
     removed = {key: old[key].bounds for key in old.keys() - active}
-    instances, geometries, materials = [], {}, {}
+    instances, geometries, materials, colors = [], {}, {}, {}
     vertices, faces, slots, locals_ = [], [], [], []
     swing_slots, motion_slots, turns = [], [], {}
     v0 = f0 = 0
@@ -373,11 +434,12 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         swinging = isinstance(obj.get("animation"), dict) and "swing" in obj["animation"]
         if swinging:
             swing_slots.append(slot)
-        if swinging or orbit is not None:
-            motion_slots.append(slot)
         shape = obj.get("shape", {})
         mat = obj.get("material", {})
         validation.material(mat, f"{key}.material")
+        bob, pulse = _bob(obj, time), _pulse(obj, time)
+        if swinging or orbit is not None or bob is not None or pulse is not None:
+            motion_slots.append(slot)
         try:
             validation.shape(shape)
         except ValueError as exc:
@@ -392,10 +454,12 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
                 changes.add("geometry")
             if ((prior.position, prior.rotation, prior.scale) != (position, angles, scale)
                     or prior.local_turn != turn or prior.world_turn != world_turn
-                    or prior.orbit != orbit):
+                    or prior.orbit != orbit or prior.bob != bob):
                 changes.add("transform")
             if prior.visible != visible:
                 changes.add("visibility")
+            if prior.pulse != pulse:
+                changes.add("emission")
             if prior.material_id != mid:
                 before = previous._materials[prior.material_id]
                 if before.get("emissive", 0) != mat.get("emissive", 0):
@@ -412,10 +476,16 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
                     geometries[gid] = _local_mesh(shape, geometry)
                 except (KeyError, TypeError, ValueError, OverflowError) as exc:
                     raise ValueError(f"{key}.shape: {exc}") from exc
+            if shape["type"] == "mesh" and "colors" in shape:
+                if previous and gid in previous._colors:
+                    colors[gid] = previous._colors[gid]
+                else:
+                    values = np.array(shape["colors"], dtype="f4").reshape(-1, 3)
+                    colors[gid] = _readonly(values.astype(float))
         if visible:
             local, indices = geometries[gid]
             world, bounds = _world(local, turn, scale, rotation(angles), position, key,
-                                   orbit, world_turn)
+                                   orbit, world_turn, bob)
             vertices.append(world)
             faces.append(indices + v0)
             slots.append(np.full(len(indices), slot, np.int32))
@@ -424,7 +494,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         revision = prior.revision + bool(changes) if prior else 1
         instances.append(Instance(key, gid, mid, position, angles, scale, visible,
                                   (v0, v1), (f0, f1), bounds, prior.bounds if prior else None,
-                                  revision, frozenset(changes), turn, orbit, world_turn))
+                                  revision, frozenset(changes), turn, orbit, world_turn, bob, pulse))
         v0, f0 = v1, f1
 
     scene_changes = set()
@@ -439,6 +509,6 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
               np.vstack(faces) if faces else np.empty((0, 3), np.int64),
               np.concatenate(slots) if slots else np.empty(0, np.int32),
               np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
-    return SceneRecords(doc, tuple(instances), geometries, materials,
+    return SceneRecords(doc, tuple(instances), geometries, colors, materials,
                         *map(_readonly, packed), removed, retired.union(removed),
                         frozenset(scene_changes), time, tuple(swing_slots), tuple(motion_slots))

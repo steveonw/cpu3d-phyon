@@ -2,6 +2,19 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 07A · Station.** The original [Station scene](station.json) now renders all **37 objects and 18,876 triangles**. Python preview matched JavaScript fast for RGB, depth and face IDs in 36 camera views and 122 animation samples at one and eight workers. The [gallery audit](tests/castle/gallery.json) now covers 1,610 of 2,126 object recipes. City is next.
+
+[Watch the 45-second movie](docs/station.mp4) · [Reproduce the checks](tests/station/README.md) · [Per-object visibility](tests/station/results/station.json) · [Unit tests](test_station.py)
+
+![Station rendered by Python at the opening camera](docs/station.png)
+
+```sh
+python build_native.py
+python preview.py station.json --width 960 --height 540 -o preview-station.png
+```
+
+The Python renderer samples orbit, bob and pulse. The movie uses upstream JavaScript to evaluate the camera spline. For a custom indexed model, see the [mesh requirements](tests/station/README.md#mesh-contract).
+
 **Step 06B · Faster shaded animation.** At 960 × 540 with eight workers, reusing the mesh cut median frame time from **39.16 to 24.90 ms on Chess** and **22.29 to 20.06 ms on Castle**. Optional dynamic scheduling lowered those medians to 23.93 and 19.03 ms. The worst trial p95 still exceeded 33.3 ms in both scenes. [Run it](#animate-chess) · [Timings and checks](tests/playback/README.md) · [Raw measurements](tests/playback/results/)
 
 **Kai is the third benchmark.** Two colored meshes, 111,084 and 668,896 triangles, matched JS fast RGB and depth across all 36 camera angles at one and eight workers. Kai holds a fixed pose. [Watch the comparison](docs/kai-mesh-test.mp4) · [Reproduce the test](tests/kai/README.md)
@@ -38,7 +51,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/playback/results/suite.json) cover 189 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/station/results/suite.json) cover 203 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -50,9 +63,9 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 07A, Station geometry](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 07B, City geometry](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 06B adds `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 07A adds `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -250,7 +263,7 @@ The [defaults tests](test_defaults.py) compare preview color and depth in 128 vi
 
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling supports local swing and world-space orbit. World-pivot swing, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes, simple extrusions, spheres, tori and indexed meshes. Time sampling supports local swing, world-space orbit, bob and pulse. World-pivot swing, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 
