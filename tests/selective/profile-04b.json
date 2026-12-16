@@ -1,0 +1,27 @@
+{
+  "workers": 8,
+  "crossing": {
+    "native_setup": 0.2535,
+    "polygon_cuts": 0.1525,
+    "fallback": 0.7144,
+    "raster": 0.906,
+    "frame": 1.9936,
+    "other_fallback": 0.5786
+  },
+  "rejected": {
+    "native_setup": 0.2668,
+    "fallback": 0.3954,
+    "raster": 0.9808,
+    "frame": 1.7686,
+    "polygon_cuts": 0.0,
+    "other_fallback": 0.3954
+  },
+  "close": {
+    "native_setup": 0.2423,
+    "polygon_cuts": 0.7654,
+    "fallback": 1.6047,
+    "raster": 0.5325,
+    "frame": 2.2491,
+    "other_fallback": 0.8183
+  }
+}

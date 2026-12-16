@@ -1,0 +1,44 @@
+{
+  "objects": 156,
+  "vertices": 5538,
+  "triangles": 4703,
+  "geometry": {
+    "plane": 1,
+    "lathe": 2,
+    "box": 60,
+    "cylinder": 47,
+    "outward_caps": 1527,
+    "cone": 41,
+    "zero_area_cone_faces": 455,
+    "extrude": 5
+  },
+  "saved": {
+    "direct": 4566,
+    "rejected": 120,
+    "crossing": 17,
+    "inside_objects": 149,
+    "outside_objects": 4,
+    "mixed_objects": 3
+  },
+  "crossing_faces": {
+    "29": {
+      "views": 36,
+      "minimum": 1,
+      "median": 13.5,
+      "maximum": 115
+    },
+    "20": {
+      "views": 36,
+      "minimum": 1,
+      "median": 26.0,
+      "maximum": 91
+    },
+    "10": {
+      "views": 36,
+      "minimum": 31,
+      "median": 62.0,
+      "maximum": 138
+    }
+  },
+  "depth_and_face_mismatches": 0
+}

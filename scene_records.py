@@ -3,8 +3,11 @@ from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from types import MappingProxyType
 
 import numpy as np
+
+import validation
 
 
 @dataclass(frozen=True)
@@ -27,17 +30,34 @@ class Instance:
 @dataclass(frozen=True, eq=False)
 class SceneRecords:
     """Instance slots are internal to this snapshot. Only object_id survives edits."""
-    document: dict
+    _document: dict
     instances: tuple
-    geometries: dict
-    materials: dict
+    _geometries: dict
+    _materials: dict
     vertices: np.ndarray
     faces: np.ndarray
     face_instance: np.ndarray
     local_face: np.ndarray
-    removed: dict
+    _removed: dict
     retired: frozenset
     changes: frozenset
+
+    @property
+    def document(self):
+        """An independent JSON copy. In-place edits cannot change this snapshot."""
+        return deepcopy(self._document)
+
+    @property
+    def materials(self):
+        return deepcopy(self._materials)
+
+    @property
+    def geometries(self):
+        return MappingProxyType(self._geometries)
+
+    @property
+    def removed(self):
+        return MappingProxyType(self._removed)
 
     def source(self, face):
         """Look up a submitted source face, independent of clipped draw order."""
@@ -48,7 +68,7 @@ class SceneRecords:
 
     def edit_copy(self):
         """Start an edit with generated IDs retained, without modifying this snapshot."""
-        return deepcopy(self.document)
+        return self.document
 
 
 class Mesh(tuple):
@@ -97,19 +117,45 @@ class Visibility:
                                     bbox=tuple(map(int, (*lo[:, i], *hi[:, i]))) if counts[i] else None)
                 for i, obj in enumerate(self.records.instances)}
 
+    def report_rows(self):
+        """JSON-friendly rows preserve distinct numeric and string object IDs."""
+        return [dict(id=key, **row) for key, row in self.report().items()]
 
-def _key(data):
-    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+def _key(data, path):
+    try:
+        canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{path}: expected finite JSON data") from exc
     return sha256(canonical.encode()).hexdigest()
 
 
 def _vector(obj, field, default):
-    value = np.asarray(obj.get(field, default), dtype=float)
-    if field == "scale" and value.ndim == 0:
-        value = np.repeat(value, 3)
-    if value.shape != (3,) or not np.isfinite(value).all():
-        raise ValueError(f"{obj['id']}.{field}: expected three finite numbers")
-    return tuple(map(float, value))
+    value = obj.get(field, default)
+    if field == "scale" and np.isscalar(value):
+        value = (value,)*3
+    path = f"{obj['id']}.{field}"
+    if (not isinstance(value, (tuple, list, np.ndarray)) or
+            (isinstance(value, np.ndarray) and value.ndim != 1) or len(value) != 3):
+        raise ValueError(f"{path}: expected three finite numbers")
+    return tuple(float(validation.number(x.item() if isinstance(x, np.generic) else x,
+                                          f"{path}[{i}]")) for i, x in enumerate(value))
+
+
+def _readonly(array):
+    array.flags.writeable = False
+    return array
+
+
+def _local_mesh(shape, geometry):
+    local, indices = geometry(shape)
+    if (local.ndim != 2 or local.shape[1] != 3 or len(local) == 0 or
+            not np.isfinite(local).all() or np.max(np.abs(local)) > np.finfo(np.float32).max):
+        raise ValueError("expected finite vertices representable in float32")
+    if (indices.ndim != 2 or indices.shape[1] != 3 or indices.dtype.kind not in "iu" or
+            (indices.size and (indices.min() < 0 or indices.max() >= len(local)))):
+        raise ValueError("invalid triangle indices")
+    return _readonly(local.astype(np.float32).astype(float)), _readonly(indices)
 
 
 def _assign_ids(objects, reserved):
@@ -137,8 +183,13 @@ def prepare_scene(scene, previous, geometry, rotation):
         if previous is not None:
             raise ValueError("Pass an edited document when specifying previous")
         return scene
+    if not isinstance(scene, dict) or not isinstance(scene.get("objects"), list):
+        raise ValueError("scene.objects: expected a list")
     doc = deepcopy(scene)
     objects = doc["objects"]
+    for i, obj in enumerate(objects):
+        if not isinstance(obj, dict):
+            raise ValueError(f"objects[{i}]: expected an object")
     old = {r.object_id: r for r in previous.instances} if previous else {}
     retired = previous.retired if previous else frozenset()
     # Allocate anonymous IDs outside both the current and the previous namespace.
@@ -151,13 +202,18 @@ def prepare_scene(scene, previous, geometry, rotation):
     for slot, obj in enumerate(objects):
         key = obj["id"]
         prior = old.get(key)
-        visible = bool(obj.get("visible", True))
+        visible = validation.boolean(obj.get("visible", True), f"{key}.visible")
         position = _vector(obj, "position", (0, 0, 0))
         angles = _vector(obj, "rotation", (0, 0, 0))
         scale = _vector(obj, "scale", (1, 1, 1))
         shape = obj.get("shape", {})
         mat = obj.get("material", {})
-        gid, mid = _key(shape), _key(mat)
+        validation.material(mat, f"{key}.material")
+        try:
+            validation.shape(shape)
+        except ValueError as exc:
+            raise ValueError(f"{key}.shape.{exc}") from exc
+        gid, mid = _key(shape, f"{key}.shape"), _key(mat, f"{key}.material")
         materials.setdefault(mid, mat)
         changes = set()
         if prior is None:
@@ -170,26 +226,25 @@ def prepare_scene(scene, previous, geometry, rotation):
             if prior.visible != visible:
                 changes.add("visibility")
             if prior.material_id != mid:
-                before = previous.materials[prior.material_id]
+                before = previous._materials[prior.material_id]
                 if before.get("emissive", 0) != mat.get("emissive", 0):
                     changes.add("emission")
                 if any(before.get(k) != mat.get(k) for k in (before.keys() | mat.keys()) - {"emissive"}):
                     changes.add("material")
         v1, f1, bounds = v0, f0, None
+        # Validate hidden recipes too. Only visible geometry enters the draw ranges.
+        if gid not in geometries:
+            if previous and gid in previous._geometries:
+                geometries[gid] = previous._geometries[gid]
+            else:
+                try:
+                    geometries[gid] = _local_mesh(shape, geometry)
+                except (KeyError, TypeError, ValueError, OverflowError) as exc:
+                    raise ValueError(f"{key}.shape: {exc}") from exc
         if visible:
-            if gid not in geometries:
-                if previous and gid in previous.geometries:
-                    geometries[gid] = previous.geometries[gid]
-                else:
-                    try:
-                        local, indices = geometry(shape)
-                    except (KeyError, TypeError, ValueError) as exc:
-                        raise ValueError(f"{key}.shape: {exc}") from exc
-                    local = local.astype(np.float32).astype(float)
-                    local.flags.writeable = indices.flags.writeable = False
-                    geometries[gid] = local, indices
             local, indices = geometries[gid]
-            world = (local * scale) @ rotation(angles).T + position
+            with np.errstate(over="ignore", invalid="ignore"):
+                world = (local * scale) @ rotation(angles).T + position
             if not np.isfinite(world).all():
                 raise ValueError(f"{key}.shape: nonfinite world vertices")
             bounds = (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
@@ -208,13 +263,14 @@ def prepare_scene(scene, previous, geometry, rotation):
     if previous:
         if list(old) != [r.object_id for r in instances]:
             scene_changes.add("order")
-        if previous.document.get("camera") != doc.get("camera"):
+        if previous._document.get("camera") != doc.get("camera"):
             scene_changes.add("camera")
-        if previous.document.get("environment") != doc.get("environment"):
+        if previous._document.get("environment") != doc.get("environment"):
             scene_changes.add("environment")
+    packed = (np.vstack(vertices) if vertices else np.empty((0, 3)),
+              np.vstack(faces) if faces else np.empty((0, 3), np.int64),
+              np.concatenate(slots) if slots else np.empty(0, np.int32),
+              np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
     return SceneRecords(doc, tuple(instances), geometries, materials,
-                        np.vstack(vertices) if vertices else np.empty((0, 3)),
-                        np.vstack(faces) if faces else np.empty((0, 3), np.int64),
-                        np.concatenate(slots) if slots else np.empty(0, np.int32),
-                        np.concatenate(locals_) if locals_ else np.empty(0, np.int32),
-                        removed, retired.union(removed), frozenset(scene_changes))
+                        *map(_readonly, packed), removed, retired.union(removed),
+                        frozenset(scene_changes))

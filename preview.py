@@ -11,7 +11,7 @@ from PIL import Image
 
 from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, sky_rows
 from scene_records import Visibility
-from clipping import project
+from clipping import PreviewBuffer
 import native_backend as native
 
 
@@ -41,12 +41,14 @@ def _normals(v, faces):
 def _prepare(records, direction, energy):
     positions, triangles, attrs, cache = [], [], [], {}
     offset = 0
+    ranges = []
     sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
+    materials = records.materials
     for obj in records.instances:
         if not obj.visible:
             continue
         local, faces = records.geometries[obj.geometry_id]
-        mat = records.materials[obj.material_id]
+        mat = materials[obj.material_id]
         scale = np.asarray(obj.scale)
         if np.any(scale <= 0):
             raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
@@ -73,13 +75,14 @@ def _prepare(records, direction, energy):
             base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
         spec = (diffuse > 0)*mat.get("specular", .25)
         shin = np.full((len(v), 1), mat.get("shininess", 24))
+        ranges.append((offset, *obj.face_range))
         positions.append(v)
         attrs.append(np.hstack((point, normal, base, spec, shin)))
         triangles.append(faces+offset)
         offset += len(v)
     if not positions:
-        return records.vertices, records.faces, np.empty((0, 11))
-    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs)
+        return records.vertices, records.faces, np.empty((0, 11)), ranges
+    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges
 
 
 class Preview:
@@ -97,7 +100,7 @@ class Preview:
         direction = unit(np.asarray(key.get("direction", [.5, .85, .45]), float))
         energy = linear(rgb(key.get("color", "#ffffff"))) * 1.4 * key.get("intensity", 1)
         light = native._array(np.r_[direction, energy], (6,))
-        vertices, faces, attrs = _prepare(self.records, direction, energy)
+        vertices, faces, attrs, ranges = _prepare(self.records, direction, energy)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
@@ -110,15 +113,14 @@ class Preview:
         self._camera = deepcopy(scene["camera"])
         self._view = np.empty(15)
         self._vertices, self._faces, self._sky = vertices, faces, sky
-        self._colors = np.empty((n, 3), "f8")
+        self._buffer = PreviewBuffer(n, nf, ranges)
         self.depth = np.empty((h, w), "f4")
         self._pixels = np.empty((h, w, 3), "u1")
         self._args = (w, h, n, nf, faces, vertices, attrs, self._view, light, tone_tables()[0],
-                      sky, np.empty((n, 2), "i8"), np.empty(n), self._colors,
-                      self.depth, self._pixels)
-        self._draw = native._LIB.preview_v3
+                      sky)
+        self._draw = native._LIB.preview_v4
         i64, f64, f32, u8 = [native.pointer(d) for d in ("i8", "f8", "f4", "u1")]
-        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f64, f32, u8, ct.POINTER(ct.c_int32)]
+        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f64, u8, f32, u8, ct.POINTER(ct.c_int32)]
         self._draw.restype = ct.c_int
         self._projected = native._LIB.preview_projected
         self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, i64, f64, f64, u8, f32, u8,
@@ -139,18 +141,15 @@ class Preview:
         cam = self._camera if camera is None else camera
         h, w = self.depth.shape
         self._view[:] = camera_view(cam, h)
-        if self._draw(*self._args, winner):
-            # Interpolate the lit, float32-rounded display colors, not the
-            # material parameters. The ordinary preview stays entirely in C.
-            xy, inv, faces, sources, colors = project(
-                self._vertices, self._faces, (self._colors,), self._view, w, h)
-            if sources is None:
-                sources = np.arange(len(faces), dtype=np.int64)
-                colors = self._colors
-            grid = np.floor(xy*16+.5).astype(np.int64)
-            self._projected(w, h, len(faces), faces, sources, grid, inv,
-                            np.ascontiguousarray(colors), self._sky, self.depth,
-                            self._pixels, winner)
+        buf = self._buffer
+        status = self._draw(*self._args, buf.grid, buf.inv, buf.colors, buf.codes,
+                            self.depth, self._pixels, winner)
+        if status & 2:
+            raise ValueError("Nonfinite camera coordinates")
+        if status:
+            faces, sources = buf.clip(self._vertices, self._faces, self._view, w, h)
+            self._projected(w, h, len(faces), faces, sources, buf.grid, buf.inv,
+                            buf.colors, self._sky, self.depth, self._pixels, winner)
         return self._pixels
 
 

@@ -83,7 +83,7 @@ def main():
         times[scope] = measure(scope, documents, meshes)
         print(scope, "passed", flush=True)
     files = [ROOT / name for name in ("cpu3d.py", "clipping.py", "render_cpu.c", "native_backend.py",
-                                       "scene_records.py", "build_native.py")]
+                                       "scene_records.py", "validation.py", "build_native.py")]
     files += [HERE / name for name in ("walk.json", "robot_scene.py", "regional.py",
                                        "verify.py", "benchmark.py")]
     cpu = next((line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()

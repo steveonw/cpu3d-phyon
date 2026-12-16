@@ -308,10 +308,10 @@ API void preview_projected(int w, int h, int nf, const I *faces, const I *source
     }
 }
 
-API int preview_v3(int w, int h, int nv, int nf, const I *faces,
+API int preview_v4(int w, int h, int nv, int nf, const I *faces,
                 const double *vertices, const double *attributes,
                 const double *view, const double *light, const double *lut,
-                const uint8_t *sky, I *xy, double *inv, double *colors,
+                const uint8_t *sky, I *xy, double *inv, double *colors, uint8_t *codes,
                 float *depth, uint8_t *rgb, int32_t *winner) {
     Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
     Vec sun = vec(light);
@@ -328,8 +328,18 @@ API int preview_v3(int w, int h, int nv, int nf, const I *faces,
             xy[2*i] = (I)floor(w*8.-scale*x+.5);
             xy[2*i+1] = (I)floor(h*8.+scale*y+.5);
             inv[i] = iw;
+            codes[i] = 0;
         } else {
-            needs_clip = 1;
+            /* Match clipping.project's six bits. Never read an invalid slot. */
+            if (!isfinite(x) || !isfinite(y) || !isfinite(dist)) {
+                codes[i] = 0xff;
+                needs_clip |= 2;
+            } else {
+                codes[i] = (dist < view[13]) | ((dist > view[14]) << 1)
+                         | ((x > gx*dist) << 2) | ((x < -gx*dist) << 3)
+                         | ((y > gy*dist) << 4) | ((y < -gy*dist) << 5);
+                needs_clip |= 1;
+            }
         }
         /* Colors are needed even for outside vertices that define a cut edge. */
         const double *a = attributes+11*i;
@@ -343,7 +353,7 @@ API int preview_v3(int w, int h, int nv, int nf, const I *faces,
         for (int k=0; k<3; ++k)
             colors[3*i+k] = display(lut,a[6+k]+spec*light[3+k]);
     }
-    if (needs_clip) return 1;
+    if (needs_clip) return needs_clip;
     preview_projected(w,h,nf,faces,0,xy,inv,colors,sky,depth,rgb,winner);
     return 0;
 }

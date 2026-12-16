@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 import native_backend as native
+import validation
 from clipping import project
 from scene_records import Mesh, Visibility, prepare_scene
 
@@ -38,7 +39,7 @@ def turn(a, b, c):
 
 def extrude(points, depth):
     """Ear-clip a simple polygon and give the walls separate, sharp normals."""
-    if not isinstance(points, list) or len(points) < 3:
+    if not isinstance(points, (list, tuple)) or len(points) < 3:
         raise ValueError("extrude needs a simple list of [x, y] points")
     if sum(turn([0, 0], a, b) for a, b in zip(points, points[1:] + points[:1])) < 0:
         points = points[::-1]
@@ -73,9 +74,13 @@ def extrude(points, depth):
 
 
 def geometry(s):
+    validation.shape(s)
+    return _geometry(s)
+
+
+def _geometry(s):
+    """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
-    if s.get("holes") or s.get("noise") or s.get("phiLength", 360) != 360 or s.get("phiStart", 0):
-        raise ValueError("Holes, displacement and partial revolutions are unsupported")
     if kind == "box":
         half = np.array([s.get(key, 1) for key in ("width", "height", "depth")]) / 2
         verts, faces = [], []
@@ -98,8 +103,6 @@ def geometry(s):
     else:
         raise ValueError(f"Unsupported shape {kind!r}")
     n = s.get("segments", 48 if kind == "lathe" else 32)
-    if not 3 <= n <= 512 or len(profile) < 2:
-        raise ValueError("Expected 3 to 512 segments and at least two profile points")
     angles = np.arange(n) * (2 * np.pi / n)
     ring = np.stack([np.cos(angles), np.zeros(n), np.sin(angles)], axis=1)
     verts = np.vstack([ring * r + [0, y, 0] for r, y in profile])
@@ -128,7 +131,7 @@ def rotation(angles):
 
 def prepare(scene, *, previous=None):
     """Prepare shared scene records. Use previous.edit_copy() to retain generated IDs."""
-    return prepare_scene(scene, previous, geometry, rotation)
+    return prepare_scene(scene, previous, _geometry, rotation)
 
 
 def build(scene):
@@ -137,9 +140,10 @@ def build(scene):
     v, f = records.vertices, records.faces
     # Preserve the legacy material-per-visible-instance ABI, even for shared materials.
     materials, indices = [], np.full(len(records.instances), -1, dtype=np.int64)
+    by_id = records.materials
     for slot, instance in enumerate(records.instances):
         if instance.visible:
-            m = records.materials[instance.material_id]
+            m = by_id[instance.material_id]
             indices[slot] = len(materials)
             materials.append([*rgb(m.get("color", "#cccccc")), m.get("specular", .25),
                               m.get("shininess", 24), m.get("emissive", 0)])

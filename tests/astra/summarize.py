@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from run import BASE, MODES, SOURCE, CLIP_SOURCE
+from run import BASE, MODES, SOURCE, CLIP_SOURCE, PREVIEW_SOURCE
 from scenes import NAMES
 
 
@@ -32,7 +32,8 @@ def summarize(folder):
     source = build["source_sha256"]["render_cpu.c"]
     historical = build["commit"] == BASE and source == SOURCE
     current = build.get("renderer") == "step04" and source == CLIP_SOURCE
-    require(historical or current, "unexpected renderer revision")
+    selective = build.get("renderer") == "step04b" and source == PREVIEW_SOURCE
+    require(historical or current or selective, "unexpected renderer revision")
     require(len(set(build["binary_sha256"].values())) == len(MODES), "missing or duplicate binary")
     require(set(build["binary_sha256"]) == set(MODES) and not build["smoke"], "incomplete build")
     inputs, times, memory = {}, {}, {}

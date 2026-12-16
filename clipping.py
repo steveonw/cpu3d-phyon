@@ -76,14 +76,8 @@ def _clip(x, y, z, faces, codes, planes, attributes):
     return vertices, triangles, sources
 
 
-def project(vertices, faces, attributes, view, w, h):
-    """Return pre-snap pixel coordinates, inverse depths, faces, sources, payload.
-
-    With no clipping, sources and payload are None and the caller reuses its
-    original arrays. Clipping occurs before the perspective divide and snap.
-    """
+def _coordinates(vertices, view):
     eye, right, up, back = view[:12].reshape(4, 3)
-    focal, near, far = view[12:]
     rel = eye - vertices
 
     def component(axis):
@@ -92,11 +86,29 @@ def project(vertices, faces, attributes, view, w, h):
     x, y, z = component(right), component(up), component(back)
     if not (np.isfinite(x).all() and np.isfinite(y).all() and np.isfinite(z).all()):
         raise ValueError("Nonfinite camera coordinates")
+    return x, y, z
+
+
+def _planes(view, w, h):
+    focal, near, far = view[12:]
     # The upstream guard extends to +/-8 in normalized device coordinates.
     # X and Y use eye minus vertex, so left and bottom have the positive sign.
     gx, gy = 64*w/focal, 64*h/focal
     planes = ((2, near, 1), (2, far, -1), (0, gx, -1), (0, -gx, 1),
               (1, gy, -1), (1, -gy, 1))
+    return planes
+
+
+def project(vertices, faces, attributes, view, w, h):
+    """Return pre-snap pixel coordinates, inverse depths, faces, sources, payload.
+
+    With no clipping, sources and payload are None and the caller reuses its
+    original arrays. Clipping occurs before the perspective divide and snap.
+    """
+    x, y, z = _coordinates(vertices, view)
+    focal, near, far = view[12:]
+    planes = _planes(view, w, h)
+    gx, gy = planes[2][1], planes[4][1]
     codes = ((z < near).astype(np.uint8) | ((z > far).astype(np.uint8) << 1)
              | ((x > gx*z).astype(np.uint8) << 2) | ((x < -gx*z).astype(np.uint8) << 3)
              | ((y > gy*z).astype(np.uint8) << 4) | ((y < -gy*z).astype(np.uint8) << 5))
@@ -111,3 +123,82 @@ def project(vertices, faces, attributes, view, w, h):
     scale = focal * inv
     xy = np.column_stack((w*8 - scale*x, h*8 + scale*y)) / 16
     return xy, inv, faces, sources, payload
+
+
+class PreviewBuffer:
+    """Native projection slots followed by reusable space for crossing polygons.
+
+    The prepared preview owns the validated topology. Each range is a vertex
+    start and a half-open face interval, including flat-expanded vertices.
+    """
+    def __init__(self, n, nf, ranges):
+        self.starts = np.array([r[0] for r in ranges], dtype=np.intp)
+        self.ranges = ranges
+        self.codes = np.empty(n, np.uint8)
+        self.grid = np.empty((n, 2), np.int64)
+        self.inv = np.empty(n)
+        self.colors = np.empty((n, 3))
+        self.source = np.arange(nf, dtype=np.int64)
+
+    def _append(self, rows, focal, w, h):
+        n = len(self.codes)
+        size = n + len(rows)
+        if size > len(self.grid):
+            # A close-up may need many more pieces than the previous frame.
+            # Keep exactly the largest request, without reserving worst-case space.
+            for attr in ("grid", "inv", "colors"):
+                old = getattr(self, attr)
+                new = np.empty((size, *old.shape[1:]), dtype=old.dtype)
+                new[:n] = old[:n]
+                setattr(self, attr, new)
+        x, y, z = rows[:, :3].T
+        if not np.isfinite(rows).all() or np.any(z <= 0):
+            raise ValueError("Invalid clipping result")
+        self.inv[n:size] = 1 / z
+        scale = focal * self.inv[n:size]
+        self.grid[n:size, 0] = np.floor(w*8 - scale*x + .5)
+        self.grid[n:size, 1] = np.floor(h*8 + scale*y + .5)
+        self.colors[n:size] = rows[:, 3:]
+
+    def clip(self, vertices, faces, view, w, h):
+        """Reuse the native projection. Only mixed ranges need face tests."""
+        affected = np.bitwise_or.reduceat(self.codes, self.starts)
+        common = np.bitwise_and.reduceat(self.codes, self.starts)
+        counts = np.ones(len(faces), dtype=np.intp)
+        mixed = []
+        for slot in np.flatnonzero(affected):
+            _, first, stop = self.ranges[slot]
+            if common[slot]:
+                counts[first:stop] = 0
+                continue
+            a, b, c = self.codes[faces[first:stop]].T
+            counts[first:stop] = (a | b | c) == 0
+            cross = np.flatnonzero(((a | b | c) != 0) & ((a & b & c) == 0))
+            if len(cross):
+                mixed.append(first + cross)
+
+        if not mixed:
+            if counts.all():  # An unused vertex was outside the guard.
+                return faces, self.source
+            sources = np.flatnonzero(counts).astype(np.int64, copy=False)
+            return faces.take(sources, axis=0), sources
+
+        crossing = np.concatenate(mixed)
+        indices = faces[crossing].ravel()
+        rows = np.column_stack((*_coordinates(vertices[indices], view), self.colors[indices]))
+        owner = np.repeat(np.arange(len(crossing)), 3)
+        for plane in _planes(view, w, h):
+            rows, owner = _cut(rows, owner, *plane)
+        self._append(rows, view[12], w, h)
+
+        # Expand in submission order, then overwrite only the slots for fans.
+        lengths = np.bincount(owner, minlength=len(crossing))
+        pieces = np.maximum(lengths-2, 0)
+        counts[crossing] = pieces
+        sources = np.repeat(self.source, counts)
+        triangles = faces.take(sources, axis=0)
+        offsets = np.arange(pieces.sum()) - np.repeat(pieces.cumsum()-pieces, pieces)
+        slots = np.repeat(counts.cumsum()[crossing]-pieces, pieces) + offsets
+        roots = len(vertices) + np.repeat(lengths.cumsum()-lengths, pieces)
+        triangles[slots] = np.column_stack((roots, roots+1+offsets, roots+2+offsets))
+        return triangles, sources

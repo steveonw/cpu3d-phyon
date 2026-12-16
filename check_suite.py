@@ -1,0 +1,50 @@
+"""Run the renderer suite with an explicit backend and skip policy."""
+import argparse
+import json
+from pathlib import Path
+import unittest
+
+import native_backend as native
+
+NATIVE_ONLY = {
+    "test_cpu3d.TestRenderer.test_native_and_numpy",
+    "test_cpu3d.TestRenderer.test_native_triangles",
+    "test_cpu3d.TestRenderer.test_invalid_index",
+    "test_preview.TestOrbit.test_against_cpu3d_fast",
+    "test_preview.TestOrbit.test_preview_reuse_and_near_plane",
+    "test_robot.LiveShadows.test_walk_and_seeks",
+    "test_robot.LiveShadows.test_scene_edits",
+    "test_robot.LiveShadows.test_alternating_area_fallback",
+    "test_selective.Selective.test_native_reuse_and_source_order",
+}
+
+
+def check_result(result, workers):
+    skipped = sorted(test.id() for test, _ in result.skipped)
+    expected = [] if workers else sorted(NATIVE_ONLY)
+    if skipped != expected:
+        raise SystemExit(f"Unexpected skips. Expected {expected}, got {skipped}")
+    if not result.wasSuccessful() or result.testsRun <= len(skipped):
+        raise SystemExit("Test suite failed or no tests ran")
+    return dict(worker_limit=workers, discovered=result.testsRun,
+                passed=result.testsRun-len(skipped), skipped=skipped)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, required=True, choices=(0, 1, 8),
+                        help="0 requires a clean NumPy-only checkout")
+    parser.add_argument("--record", type=Path)
+    args = parser.parse_args()
+    if native.threads() != args.workers or (not args.workers and native._PATH.exists()):
+        parser.error(f"Expected {args.workers} native workers, got {native.threads()}. "
+                     f"Check {native._PATH.name} and OMP_NUM_THREADS.")
+    suite = unittest.defaultTestLoader.discover(str(Path(__file__).resolve().parent))
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    report = check_result(result, args.workers)
+    if args.record:
+        args.record.write_text(json.dumps(report, indent=2)+"\n")
+
+
+if __name__ == "__main__":
+    main()
