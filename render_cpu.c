@@ -15,6 +15,8 @@
 #endif
 
 typedef int64_t I;
+/* See scene_records.py. Material bits refer to the original submitted face. */
+enum { TWO_SIDED = 1, FLAT = 2 };
 static inline I imin(I a, I b) { return a < b ? a : b; }
 static inline I imax(I a, I b) { return a > b ? a : b; }
 static inline I floor_div(I n, I d) { return n / d - (n % d < 0); }
@@ -69,6 +71,15 @@ static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const 
             I ax = xy[2*a], bx = xy[2*b], cx = xy[2*c];
             I ux = bx-ax, uy = by-ay, vx = cx-ax, vy = cy-ay;
             I area = ux*vy-vx*uy;
+            if (shadow && area < 0) {
+                /* A reversed caster has the same plane. Keep the original
+                 * input corner zero (c) fixed, as in the NumPy path. */
+                I tmp=a; a=b; b=tmp;
+                tmp=ax; ax=bx; bx=tmp;
+                tmp=ay; ay=by; by=tmp;
+                ux=bx-ax; uy=by-ay; vx=cx-ax; vy=cy-ay;
+                area=-area;
+            }
             if (area <= 0) continue;
             I first = imax(start, floor_div(low+7,16));
             I last = imin(stop-1, floor_div(high-8,16));
@@ -170,7 +181,8 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
                const int32_t *winner, const double *vertices, const double *normals,
                const I *ids, const double *materials, const double *eye,
                int nlights, const double *lights, int studio, int shadow_size,
-               const double *params, const double *shadow, const uint8_t *sky, uint8_t *rgb) {
+               const double *params, const double *shadow, const uint8_t *modes,
+               const double *flat_normals, const uint8_t *sky, uint8_t *rgb) {
     const Vec camera = vec(eye);
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
@@ -197,8 +209,10 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
             double total = u+v+w;
             u /= total; v /= total; w /= total;
             Vec point = blend(vertices,a,b,c,u,v,w);
-            Vec normal = unit(blend(normals,a,b,c,u,v,w));
+            Vec normal = (modes[face] & FLAT) ? vec(flat_normals+3LL*face) :
+                         unit(blend(normals,a,b,c,u,v,w));
             Vec view = unit(add(camera,mul(point,-1)));
+            if ((modes[face] & TWO_SIDED) && dot(normal,view)<0) normal = mul(normal,-1);
 
             const double *m = materials + 6*ids[face];
             double ambient = .10 + .18*clip(normal.y*.5+.5) + m[5];
@@ -244,8 +258,8 @@ static inline float display(const double *lut, double x) {
 
 /* For clipped frames, Python supplies the projected triangle list and the
  * original face of each fan piece. Uncut frames enter here directly from C. */
-API void preview_projected(int w, int h, int nf, const I *faces, const I *source,
-                           const I *xy, const double *inv, const double *colors,
+API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *source,
+                           const uint8_t *modes, const I *xy, const double *inv, const double *colors,
                            const uint8_t *sky, float *depth, uint8_t *rgb, int32_t *winner) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
@@ -272,6 +286,16 @@ API void preview_projected(int w, int h, int nf, const I *faces, const I *source
             I ax=xy[2*a], bx=xy[2*b], cx=xy[2*c];
             I ux=bx-ax, uy=by-ay, vx=cx-ax, vy=cy-ay;
             I area=ux*vy-vx*uy;
+            /* Decide after clipping and subpixel snapping. Preserve the first
+             * corner, the span depth origin and the original source rank. */
+            if (area<0 && (modes[source ? source[t] : t] & TWO_SIDED)) {
+                I tmp=b; b=c; c=tmp;
+                tmp=bx; bx=cx; cx=tmp;
+                tmp=by; by=cy; cy=tmp;
+                tmp=ux; ux=vx; vx=tmp;
+                tmp=uy; uy=vy; vy=tmp;
+                area=-area;
+            }
             if (area<=0) continue;
             I first=imax(y0,floor_div(low+7,16)), last=imin(y1-1,floor_div(high-8,16));
             if (first>last) continue;
@@ -308,7 +332,7 @@ API void preview_projected(int w, int h, int nf, const I *faces, const I *source
     }
 }
 
-API int preview_v4(int w, int h, int nv, int nf, const I *faces,
+API int preview_v5(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
                 const double *vertices, const double *attributes,
                 const double *view, const double *light, const double *lut,
                 const uint8_t *sky, I *xy, double *inv, double *colors, uint8_t *codes,
@@ -342,18 +366,22 @@ API int preview_v4(int w, int h, int nv, int nf, const I *faces,
             }
         }
         /* Colors are needed even for outside vertices that define a cut edge. */
-        const double *a = attributes+11*i;
+        const double *a = attributes+(I)stride*i;
+        Vec normal = vec(a+3);
+        Vec v = add(eye, mul(vec(a),-1));
+        int reverse = stride==16 && a[11]!=0 && dot(normal,v)<0;
+        const double *base = a + (reverse ? 12 : 6);
         double spec = 0;
-        if (a[9]>0) {
-            Vec v = add(eye, mul(vec(a),-1));
+        if (base[3]>0) {
+            if (reverse) normal = mul(normal,-1);
             Vec halfway = add(sun,unit(v));
-            double c = dot(vec(a+3),unit(halfway));
-            if (c>0) spec = a[9]*pow(c,a[10]);
+            double c = dot(normal,unit(halfway));
+            if (c>0) spec = base[3]*pow(c,a[10]);
         }
         for (int k=0; k<3; ++k)
-            colors[3*i+k] = display(lut,a[6+k]+spec*light[3+k]);
+            colors[3*i+k] = display(lut,base[k]+spec*light[3+k]);
     }
     if (needs_clip) return needs_clip;
-    preview_projected(w,h,nf,faces,0,xy,inv,colors,sky,depth,rgb,winner);
+    preview_projected_v5(w,h,nf,faces,0,modes,xy,inv,colors,sky,depth,rgb,winner);
     return 0;
 }

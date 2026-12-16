@@ -6,6 +6,8 @@ import sys
 
 import numpy as np
 
+from scene_records import FLAT, TWO_SIDED
+
 
 _EXT = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
 _PATH = Path(__file__).resolve().with_name("_cpu3d" + _EXT)
@@ -16,8 +18,8 @@ try:
         _LIB = ct.CDLL(str(_PATH))
 except OSError as exc:
     _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
-if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v4")
-                 and hasattr(_LIB, "preview_projected")):
+if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v5")
+                 and hasattr(_LIB, "preview_projected_v5")):
     _LIB = None
     _ERROR = "Outdated native renderer. Run python build_native.py and restart Python."
 
@@ -69,7 +71,30 @@ def validate_size(w, h):
         raise ValueError("Raster dimensions must be integers in 1..16384")
 
 
-def raster(grid, z, faces, w, h, *, shadow=False):
+def orient(grid, faces, shadow, modes):
+    """Normalize marked triangles after snapping, without changing winner indices.
+
+    Both low-level depth kernels accept clockwise input. Keep corner zero fixed
+    and preserve the submitted order, including degenerate and clipped pieces.
+    """
+    if shadow:
+        selected = slice(None)
+    elif modes is not None and np.any(modes & TWO_SIDED):
+        selected = np.flatnonzero(modes & TWO_SIDED)
+    else:
+        return faces
+    a, b, c = grid[faces[selected]].transpose(1, 0, 2)
+    u, v = b-a, c-a
+    back = u[:, 0]*v[:, 1] > u[:, 1]*v[:, 0]
+    if not back.any():
+        return faces
+    flip = back if shadow else selected[back]
+    out = faces.copy()
+    out[flip, 1:] = faces[flip, 1:][:, ::-1]
+    return out
+
+
+def raster(grid, z, faces, w, h, *, shadow=False, modes=None):
     validate_size(w, h)
     if len(faces) >= 2**29:
         raise ValueError("Invalid face count")
@@ -77,6 +102,10 @@ def raster(grid, z, faces, w, h, *, shadow=False):
     if grid.size and (grid.min() < -10**8 or grid.max() > 10**8):
         raise ValueError("Projected coordinates out of range")
     faces = _indices(faces, (len(faces), 3), len(z))
+    if modes is not None:
+        modes = _array(modes, (len(faces),), np.uint8)
+    if not shadow:
+        faces = orient(grid, faces, shadow, modes)
     z = _array(z, (len(grid),))
     depth = np.empty(w*h, dtype=np.float64 if shadow else np.float32)
     winner = np.empty(w*h, dtype=np.int32)
@@ -88,7 +117,7 @@ def raster(grid, z, faces, w, h, *, shadow=False):
 if _LIB:
     _U = pointer(np.uint8)
     _LIB.shade.argtypes = [ct.c_int, ct.c_int, _I, _I, _D, _J, _D, _D, _I, _D, _D,
-                           ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _U]
+                           ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _D, _U, _U]
     _LIB.shade.restype = None
 
 
@@ -100,6 +129,10 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     normals = _array(normals, (n, 3))
     faces = _indices(faces, (nf, 3), n)
     ids = _indices(ids, (nf,), len(materials))
+    modes = getattr(mesh, "modes", None)
+    modes = np.zeros(nf, "u1") if modes is None else _array(modes, (nf,), "u1")
+    flat = (_array(mesh.flat_normals, (nf, 3)) if np.any(modes & FLAT)
+            else np.empty((0, 3)))
     m = _array(materials, (len(materials), 6)).copy()
     m[:, :3] **= 2.2
     eye = _array(eye, (3,))
@@ -119,5 +152,5 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     sky = _array(np.rint(gradient*255), (height, 3), np.uint8)
     rgb = np.empty((height, width, 3), dtype=np.uint8)
     _LIB.shade(width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
-               len(lights), lights, int(studio), size, params, depths, sky, rgb)
+               len(lights), lights, int(studio), size, params, depths, modes, flat, sky, rgb)
     return rgb

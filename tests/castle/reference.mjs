@@ -57,10 +57,38 @@ for (const {name, yaw, distance} of JSON.parse(readFileSync(0, 'utf8'))) {
     throw Error('Face tagging changed depth');
   writeFileSync(join(out, name + '.depth'), normal.depth);
   writeFileSync(join(out, name + '.faces'), decode(tagged));
-  // Control for the upcoming two-sided pass. Keep the original draw intact.
+  if (name === 'saved') writeFileSync(join(out, name + '.rgba'), normal.pixels);
+  // Change only the fog switch. Keep the geometry, lighting and camera intact.
+  normal.fog = false;
+  normal.render(scene, cam);
+  writeFileSync(join(out, name + '.clear'), normal.pixels);
+  normal.fog = true;
+  // One-sided control for the five historical flag pixels.
   for (const flag of flags) flag.doubleSided = false;
   tagged.render(taggedScene, cam);
   writeFileSync(join(out, name + '.culled'), decode(tagged));
   for (const flag of flags) flag.doubleSided = true;
-  if (name === 'saved') writeFileSync(join(out, name + '.rgba'), normal.pixels);
+}
+
+// An open triangle exposes a missing back face even if a closed flag would
+// hide the mistake. The 64-square light map uses +Y up and 16 texels/unit.
+const {buildShadowMap} = await import(pathToFileURL(join(root, 'src/lighting.js')));
+const probe = new api.Renderer({width: 96, height: 96});
+probe.quality = 'fast';
+probe.fog = false;
+for (const reversed of [0, 1]) {
+  const g = new api.Geometry([-1, -.5, -1, 1, -.5, -1, 0, 1, -1],
+                             reversed ? [0, 2, 1] : [0, 1, 2]);
+  const mesh = new api.Mesh(g, {color: [1, .8, .2], doubleSided: true});
+  mesh.updateMatrix();
+  const shadow = buildShadowMap([mesh], [0, 0, 1], [0, 0, 0], 2, 64);
+  writeFileSync(join(out, 'shadow-' + reversed), shadow.depth);
+  for (const flat of [0, 1]) for (const yaw of [0, 180]) {
+    mesh.flat = Boolean(flat);
+    const cam = api.cameraFromState({target: [0, 0, -1], distance: 3, pitch: 0, yaw});
+    probe.render({...scene, meshes: [mesh]}, cam);
+    const name = join(out, 'triangle-' + [reversed, flat, yaw].join('-'));
+    writeFileSync(name + '.rgba', probe.pixels);
+    writeFileSync(name + '.depth', probe.depth);
+  }
 }

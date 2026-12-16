@@ -10,6 +10,9 @@ import numpy as np
 
 import validation
 
+# Per-source-face material bits, shared with the native renderer.
+TWO_SIDED, FLAT, NO_SHADOW = 1, 2, 4
+
 
 @dataclass(frozen=True)
 class Instance:
@@ -61,6 +64,16 @@ class SceneRecords:
     def removed(self):
         return MappingProxyType(self._removed)
 
+    def face_modes(self):
+        """Pack flags once in submission order. Clipped pieces inherit the source byte."""
+        by_slot = np.zeros(len(self.instances), np.uint8)
+        for i, obj in enumerate(self.instances):
+            m = self._materials[obj.material_id]
+            by_slot[i] = (TWO_SIDED * m.get("doubleSided", False)
+                          | FLAT * m.get("flat", False)
+                          | NO_SHADOW * (not m.get("castShadow", True)))
+        return by_slot[self.face_instance]
+
     def source(self, face):
         """Look up a submitted source face, independent of clipped draw order."""
         if face < 0 or face >= len(self.faces):
@@ -75,13 +88,15 @@ class SceneRecords:
 
 class Mesh(tuple):
     """Preserve the original five-array sequence and expose its source mapping."""
-    def __new__(cls, arrays, records):
+    def __new__(cls, arrays, records, modes, flat_normals):
         mesh = super().__new__(cls, arrays)
         mesh.records = records
+        mesh.modes = modes
+        mesh.flat_normals = flat_normals
         return mesh
 
     def __getnewargs__(self):
-        return tuple(self), self.records
+        return tuple(self), self.records, self.modes, self.flat_normals
 
 
 @dataclass(frozen=True, eq=False)

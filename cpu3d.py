@@ -18,7 +18,7 @@ from PIL import Image
 import native_backend as native
 import validation
 from clipping import project
-from scene_records import Mesh, Visibility, prepare_scene
+from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
 
 
 def unit(v):
@@ -170,8 +170,11 @@ def build(scene):
     face_n = np.cross(b - a, c - a)
     for column in f.T:
         np.add.at(normals, column, face_n)
+    modes = records.face_modes()
+    # Preserve each original plane normal through clipping, even for tiny cut fans.
+    flat = unit(face_n) if np.any(modes & FLAT) else None
     return Mesh((v, f, unit(normals), indices[records.face_instance],
-                 np.asarray(materials, dtype=float).reshape(-1, 6)), records)
+                 np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat)
 
 
 def sky_rows(env, height):
@@ -273,12 +276,13 @@ def _camera_winners(depth, winner, p, face, d):
     np.maximum.at(winner, p[above], face[above])
 
 
-def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False):
+def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False, modes=None):
     """Rasterize positive camera inverse depth or signed light-space shadow depth."""
     native.validate_size(w, h)
     grid = np.floor(xy * 16 + .5).astype(np.int64)
     if native.resolve(backend) != "numpy":
-        return native.raster(grid, z, faces, w, h, shadow=shadow)
+        return native.raster(grid, z, faces, w, h, shadow=shadow, modes=modes)
+    faces = native.orient(grid, faces, shadow, modes)
     z = np.asarray(z, dtype=np.float64)
     depth = np.full(w * h, -np.inf) if shadow else np.zeros(w * h, dtype=np.float32)
     winner = np.full(w * h, -1, dtype=np.int32)
@@ -353,12 +357,21 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
             # Normalize the interpolated normals only after the perspective
             # correction in the pixel shader. Look up materials by source.
             draw_mesh += (payload[:, 3:], mesh[3][sources], mesh[4])
-    grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend)
+            if isinstance(mesh, Mesh):
+                flat = mesh.flat_normals
+                draw_mesh = Mesh(draw_mesh, mesh.records, mesh.modes[sources],
+                                 None if flat is None else flat[sources])
+    grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend,
+                                    modes=getattr(draw_mesh, "modes", None))
     return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources)
 
 
 def shadow_pass(mesh, direction, resolution, backend="numpy"):
     v, faces, *_ = mesh
+    # Keep the same projection for receivers and casters. Camera culling and
+    # doubleSided never decide which winding casts a shadow.
+    if isinstance(mesh, Mesh) and np.any(mesh.modes & NO_SHADOW):
+        faces = faces[(mesh.modes & NO_SHADOW) == 0]
     matrix = basis(direction)
     world = v @ matrix
     center, scale = np.zeros(2), 1.
@@ -461,6 +474,13 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
         point = np.einsum("ij,ijk->ik", weights, v[idx])
         normal = unit(np.einsum("ij,ijk->ik", weights, normals[idx]))
         view = unit(eye - point)
+        if isinstance(mesh, Mesh):
+            modes = mesh.modes[face[p]]
+            if mesh.flat_normals is not None:
+                flat = (modes & FLAT) != 0
+                normal[flat] = mesh.flat_normals[face[p[flat]]]
+            flip = ((modes & TWO_SIDED) != 0) & (dot(normal, view) < 0)
+            normal[flip] *= -1
         m = materials[ids[face[p]]]
         albedo = m[:, :3]**2.2
         linear = albedo * (.10 + .18 * np.clip(normal[:, 1:2] * .5 + .5, 0, 1) + m[:, 5:6])

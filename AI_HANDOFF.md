@@ -1,20 +1,26 @@
 # CPU3D Python handoff
 
-**Plan v1.8 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-05a-castle-geometry) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.9 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-05b-castle-lighting) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Next is Step 05B, flat and two-sided lighting.** [Castle](castle.json) now builds from the original JSON. Test the 36 flat objects and four two-sided flags. Check both shadow windings. Keep fog and motion as separate experiments. Start with the [preview](docs/castle-preview.png), [test guide](tests/castle/README.md) and [results](tests/castle/results.json).
+**Next is Step 05C, fog.** The [fast preview](docs/castle-preview.png) matches JavaScript fast with fog off in 108 views. At the saved camera, enabling fog in JavaScript changes exactly 236,825 pixels. Use the [test guide](tests/castle/README.md), [lighting results](tests/castle/lighting.json) and [spec](docs/SPECIFICATION.md#step-05b-castle-lighting).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and tests/castle/README.md. Review Step 05A and propose 05B against alparn/cpu3d at 122de8a. Verify flat normals, front and back lighting, two-sided camera coverage and shadow winding. Check the five flag-face differences in tests/castle/results.json. Isolate fog. Preserve Castle’s ordered geometry, exact Chess results and full shadow redraws. With read-only GitHub access, provide a proposed diff and commands. State which checks you ran.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and tests/castle/README.md. Review Step 05B and propose Step 05C against alparn/cpu3d at 122de8a. Match fast fog using distance to the eye and the flat face centroid. Test before and after clipping, fog on and off, and the 108 Castle views. Preserve Chess results, all source IDs, the four documented depth exceptions and full shadow redraws. With read-only GitHub access, give a proposed diff, commands and the checks you actually ran.
+
+## Step 05B findings
+
+- [Fast lighting](preview.py) selects the front or reverse diffuse and specular contribution before interpolation. Flat faces use the original centroid. [Shaded lighting](cpu3d.py) uses a constant source normal on flat faces, with per-pixel view and shadow lookup. [The shaded Castle image](docs/castle-shaded.png) matched NumPy in every channel. JavaScript high-quality shading has its own model.
+- [Source material bits](scene_records.py) follow each clipped piece. Snap before deciding winding. Preserve corner zero and the original face rank. All 36 flat objects appeared, along with all eight local faces on each flag. [The tests](test_lighting.py) include a back-facing fan with twelve rejected source faces ahead of it.
+- The [108-view comparison](tests/castle/check_castle.py) found zero RGB differences without fog and zero source-face or object errors. An explicit one-sided scene still reproduces the five historical differences. Four depths still differ by one float32 step. Keep their coordinates and signs.
+- Every caster draws both windings unless `castShadow` is false. Reversing the Castle triangles or merging separate flag and background maps reproduced every depth in the 1024 × 1024 full redraw. Disabling the flag casters changed ten texels. An off-camera caster changed 324 visible pixels. Animated reuse remains untested.
 
 ## Step 05A findings
 
 - [The loader](cpu3d.py) builds all 156 objects from 22 recipes. Exact comparisons cover 5,538 local vertices and 4,703 ordered triangles, including 455 zero-area cone faces. Extrusions submit walls, front cap, then back cap. Recompute any cached local IDs for extrusions. The [Chess check](tests/clipping/check_chess.py) still verifies the old winners by converting ranks.
 - [Scene records](scene_records.py) preserve the original transform and store an initial local swing rotation for time zero. Apply this before scale to geometry and before inverse scale to normals. The flag angles start at −30.00°, −16.11°, −33.48° and −43.02°. World pivots and playback are pending.
 - At the saved camera, every depth and source face matched JavaScript. The [four flag masks and gate](tests/castle/README.md#saved-camera-at-time-zero) contain 23, 57, 20, 50 and 960 pixels. Hiding each object changed exactly its mask. Hiding all four flags changed only 150 pixels. Preserve the individual checks.
-- In 108 views, all 55,987,200 object IDs matched. Five pixels picked a different face of the same flag. Turning off two-sided drawing in JavaScript eliminated those five differences. Four other pixels had one-step float32 depth differences. Keep the coordinates in [the sweep report](tests/castle/results.json). The saved RGB differs at 236,825 pixels. Separate fog and lighting before drawing conclusions about color.
-- [The live checker](tests/castle/check_castle.py) currently asserts the single-sided control. In 05B retain that check for an explicit single-sided scene, and compare the new two-sided path against the original reference. Preserve the unmodified scene and avoid changing recorded results to hide regressions.
+- Preserve [the 05A baseline](tests/castle/results.json) including its five flag differences. The current [05B comparison](tests/castle/lighting.json) checks the historical control explicitly.
 
 ## Steps 04A and 04B
 
@@ -24,10 +30,9 @@
 
 ## Next Castle checks
 
-1. **05B camera.** Compare an isolated two-sided triangle in both windings. Verify RGB, depth, face identity and back-face handling on the four flags. Preserve the [saved geometry tests](test_castle.py).
-2. **05B lighting.** Check all 36 flat objects, including 35 tree cones and the keep roof. Choose the eye-facing normal before lighting a two-sided flag. Check both shadow windings and full redraws with off-camera casters.
-3. **05C.** Verify fog using eye distance, face centroids on flat faces and the reference blend after tone mapping.
-4. **05D–E.** Check the [four flag poses](docs/ROADMAP.md#a-motion-test-with-a-known-answer), full cycles at 1.5 and 3 seconds, then a backward seek. Hide each flag. Compare shadow reuse against fresh draws before enabling it.
+1. **05C fog.** Use Euclidean distance from the eye to the original vertex or flat centroid. Clamp the fraction between near 45 and far 140 for Castle. Blend toward the background bottom color in display units after tone mapping, before clipping and screen interpolation. Test near, halfway and far values with a custom scene.
+2. **05C controls.** Save original RGB for all 108 views alongside the existing fog-off pass. Run the current hash check on an explicitly fog-free copy, preserve the original JSON, and compare enabled fog to the unmodified renderer. Require identical face IDs, coverage and depth with either switch. Separate the four known JavaScript depth differences.
+3. **05D–E.** Check the [four flag poses](docs/ROADMAP.md#a-motion-test-with-a-known-answer), full cycles at 1.5 and 3 seconds, then a backward seek. Hide each flag. Compare shadow reuse against fresh draws before enabling it.
 
 ## Step 04 results and constraints
 
@@ -50,15 +55,15 @@
 
 With eight workers allowed, regional updates reduced median shadow time from 2.337 to 0.708 ms. Including mesh construction and shading, the median fell from 11.319 to 10.381 ms while the worst p95 rose from 14.277 to 15.524 ms. Each cache keeps 16 MiB of depth buffers. This small robot uses recorded poses. The benchmark excludes animation evaluation, cold starts and file I/O.
 
-Use the [runner](tests/robot/README.md), [unit tests](test_robot.py), [full trace](tests/robot/results/workers-8.json) and [summary](tests/robot/results/summary.json). The [cache](tests/robot/regional.py) relies on fixed objects preceding the robot and a stable light projection. It restores old footprints, redraws the new rectangle and shades the whole image. Preserve the full fallback. In Step 05, check two-sided Castle flags, larger areas and moving Chess objects before considering adoption.
+Use the [runner](tests/robot/README.md), [unit tests](test_robot.py), [full trace](tests/robot/results/workers-8.json) and [summary](tests/robot/results/summary.json). The [cache](tests/robot/regional.py) relies on fixed objects preceding the robot and a stable light projection. It restores old footprints, redraws the new rectangle and shades the whole image. Preserve the full fallback. Check moving two-sided flags, larger areas and animated Chess before considering adoption. Scenes with disabled casters currently fall back to a full redraw.
 
 ## Step 03A decision
 
-The default shader is unchanged. Astra’s last-face cache reduced shaded Chess frame time by 0.91% to 2.67%. The paired SIMD trial saved 0.73% to 4.06% on Chess. The last-face cache slowed the dense cylinder scene by up to 1.71%. Keep the [six experiments](tests/astra/README.md) isolated. The [report](docs/ASTRA.md) compares [first](tests/astra/results/summary.json) and [reverse](tests/astra/reverse/summary.json) runs and links the raw times.
+The experimental caches remain disabled. Astra’s last-face cache reduced shaded Chess frame time by 0.91% to 2.67%. The paired SIMD trial saved 0.73% to 4.06% on Chess. The last-face cache slowed the dense cylinder scene by up to 1.71%. Keep the [six experiments](tests/astra/README.md) isolated. The [report](docs/ASTRA.md) compares [first](tests/astra/results/summary.json) and [reverse](tests/astra/reverse/summary.json) runs and links the raw times.
 
 All 18,432 candidate draws matched. Reusing pixels helped most on a fixed camera with shadows off. With moving shadows, 3,478 stationary pixel observations changed color even though the winning face stayed the same. Compare against full shading whenever lighting might change. The motion tests use prebuilt poses and exclude setup and shadow construction.
 
-The Step 04B Astra runner checks the reviewed C source hash. Its shader interface and lighting block stayed unchanged. The experiment requires a direct face map and rejects clipped frames. The recorded Step 03A results keep their original pin.
+The Step 05B Astra runner checks the reviewed C source hash and extracts the revised shader signature and lighting block. The experiment requires a direct face map and rejects clipped frames. The recorded Step 03A results keep their original pin.
 
 ### Start with these files
 
@@ -69,7 +74,7 @@ The Step 04B Astra runner checks the reviewed C source hash. Its shader interfac
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after upgrading to Step 04B. The preview now requires `preview_v4` and `preview_projected`.
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python for Step 05B. The shader now takes mode and face-normal buffers. Preview requires `preview_v5` and `preview_projected_v5`.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -84,10 +89,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All 90 tests passed on serial C and OpenMP at one and eight workers. Without C, 80 passed with exactly ten native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All 100 tests passed on serial C and OpenMP at one and eight workers. Without C, 88 passed with exactly 12 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Finish Castle lighting and motion, then animate Chess. End-to-end animated performance remains unmeasured.
+Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Finish Castle fog and motion, then animate Chess. End-to-end animated performance remains unmeasured.

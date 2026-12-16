@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, sky_rows
-from scene_records import Visibility
+from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
 
@@ -40,6 +40,10 @@ def _normals(v, faces):
 
 def _prepare(records, direction, energy):
     positions, triangles, attrs, cache = [], [], [], {}
+    # Fast scenes with only one-sided materials keep the original 11 columns.
+    modes = records.face_modes()
+    two = np.any(modes & TWO_SIDED)
+    stride = 16 if two else 11
     offset = 0
     ranges = []
     sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
@@ -70,22 +74,32 @@ def _prepare(records, direction, energy):
             point = v
         albedo = rgb(mat.get("color", "#cccccc"))
         emit = float(mat.get("emissive", 0))
-        hemi = normal[:, 1:2]*.5+.5
-        diffuse = np.maximum(0, dot(normal, direction))[:, None]
-        light = ground + (sky-ground)*hemi + energy*diffuse
-        base = linear(albedo)*max(0, 1-emit)*light
-        if emit:
-            base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
-        spec = (diffuse > 0)*mat.get("specular", .25)
+
+        def lighting(n):
+            hemi = n[:, 1:2]*.5+.5
+            diffuse = np.maximum(0, dot(n, direction))[:, None]
+            light = ground + (sky-ground)*hemi + energy*diffuse
+            base = linear(albedo)*max(0, 1-emit)*light
+            if emit:
+                base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
+            return base, (diffuse > 0)*mat.get("specular", .25)
+
         shin = np.full((len(v), 1), mat.get("shininess", 24))
+        row = [point, normal, *lighting(normal), shin]
+        if two:
+            # Columns 11..15 hold the switch, reverse base and reverse specular.
+            if mat.get("doubleSided"):
+                row.extend([np.ones_like(shin), *lighting(-normal)])
+            else:
+                row.append(np.zeros((len(v), 5)))
         ranges.append((offset, *obj.face_range))
         positions.append(v)
-        attrs.append(np.hstack((point, normal, base, spec, shin)))
+        attrs.append(np.hstack(row))
         triangles.append(faces+offset)
         offset += len(v)
     if not positions:
-        return records.vertices, records.faces, np.empty((0, 11)), ranges
-    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges
+        return records.vertices, records.faces, np.empty((0, stride)), ranges, modes
+    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges, modes
 
 
 class Preview:
@@ -103,12 +117,14 @@ class Preview:
         direction = unit(np.asarray(key.get("direction", [.5, .85, .45]), float))
         energy = linear(rgb(key.get("color", "#ffffff"))) * 1.4 * key.get("intensity", 1)
         light = native._array(np.r_[direction, energy], (6,))
-        vertices, faces, attrs, ranges = _prepare(self.records, direction, energy)
+        vertices, faces, attrs, ranges, modes = _prepare(self.records, direction, energy)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
         vertices = native._array(vertices, (n, 3))
-        attrs = native._array(attrs, (n, 11))
+        stride = 16 if np.any(modes & TWO_SIDED) else 11
+        attrs = native._array(attrs, (n, stride))
+        self._modes = native._array(modes, (nf,), "u1")
         faces = native._indices(faces, (nf, 3), n)
         if not all(np.isfinite(a).all() for a in (vertices, attrs, light)):
             raise ValueError("Nonfinite scene data")
@@ -119,14 +135,14 @@ class Preview:
         self._buffer = PreviewBuffer(n, nf, ranges)
         self.depth = np.empty((h, w), "f4")
         self._pixels = np.empty((h, w, 3), "u1")
-        self._args = (w, h, n, nf, faces, vertices, attrs, self._view, light, tone_tables()[0],
-                      sky)
-        self._draw = native._LIB.preview_v4
+        self._args = (w, h, n, nf, stride, faces, self._modes, vertices, attrs, self._view,
+                      light, tone_tables()[0], sky)
+        self._draw = native._LIB.preview_v5
         i64, f64, f32, u8 = [native.pointer(d) for d in ("i8", "f8", "f4", "u1")]
-        self._draw.argtypes = [ct.c_int]*4 + [i64, f64, f64, f64, f64, f64, u8, i64, f64, f64, u8, f32, u8, ct.POINTER(ct.c_int32)]
+        self._draw.argtypes = [ct.c_int]*5 + [i64, u8, f64, f64, f64, f64, f64, u8, i64, f64, f64, u8, f32, u8, ct.POINTER(ct.c_int32)]
         self._draw.restype = ct.c_int
-        self._projected = native._LIB.preview_projected
-        self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, i64, f64, f64, u8, f32, u8,
+        self._projected = native._LIB.preview_projected_v5
+        self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, u8, i64, f64, f64, u8, f32, u8,
                                                    ct.POINTER(ct.c_int32)])
         self._projected.restype = None
 
@@ -151,7 +167,7 @@ class Preview:
             raise ValueError("Nonfinite camera coordinates")
         if status:
             faces, sources = buf.clip(self._vertices, self._faces, self._view, w, h)
-            self._projected(w, h, len(faces), faces, sources, buf.grid, buf.inv,
+            self._projected(w, h, len(faces), faces, sources, self._modes, buf.grid, buf.inv,
                             buf.colors, self._sky, self.depth, self._pixels, winner)
         return self._pixels
 

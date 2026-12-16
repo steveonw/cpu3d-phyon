@@ -2,6 +2,7 @@
 import numpy as np
 
 import cpu3d
+from scene_records import NO_SHADOW
 
 
 def direction(env):
@@ -67,6 +68,8 @@ class ShadowCache:
 
         if not len(faces):
             return fallback("empty")
+        if np.any(mesh.modes & NO_SHADOW):
+            return fallback("caster-mask")
         fixed = []
         nv = nf = 0
         moving = False

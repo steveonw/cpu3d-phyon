@@ -1,10 +1,12 @@
-# Step 05A · Castle geometry
+# Steps 05A and 05B · Castle geometry and lighting
 
-Python now loads the [unchanged Castle file](../../castle.json) from [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json). It submits 156 instances, 5,538 vertices and 4,703 triangles from 22 unique recipes. The [live comparison](check_castle.py) verifies every instance, vertex, index and local face against JavaScript. See the [results and individual differences](results.json), [test matrix](suite.json) and [16-scene audit](gallery.json).
+Python loads the [unchanged scene](../../castle.json) from [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json). The [live checker](check_castle.py) verifies 156 instances, 5,538 vertices and 4,703 ordered triangles. See [05A geometry and masks](results.json), [05B lighting and shadows](lighting.json), [the test matrix](suite.json) and [the gallery audit](gallery.json).
 
-![Python Castle geometry preview at the saved camera](../../docs/castle-preview.png)
+| Fast preview with fog off | Shaded view, 1024 × 1024 shadow map |
+|---|---|
+| ![Python Castle preview](../../docs/castle-preview.png) | ![Python shaded Castle](../../docs/castle-shaded.png) |
 
-This is the Python preview at 960 × 540. Geometry and visibility are the acceptance checks. Lighting and fog remain open.
+Both images use the saved 960 × 540 camera at time zero. Compare preview to JavaScript fast. Compare the Python shaded renderer across native and NumPy, since its lighting model differs from JavaScript high quality.
 
 ## What changed
 
@@ -31,9 +33,24 @@ Each removal changed exactly the expected RGB and object mask. Removing all four
 
 The [reference script](reference.mjs) draws the original JavaScript scene. A second render encodes the submitted face number as a constant color immediately before the original rasterizer tests depth. It keeps the original geometry buffers and associates each instance with its source offset, even if another object is culled. The script rejects any depth change from tagging. A separate control switches off two-sided drawing only for the four flags.
 
-The test checks yaw in 10° increments at distances 29, 20 and 10. The saved camera is included once. In 55,987,200 positions all object IDs and all single-sided control face numbers agreed. The original two-sided reference chose a different face of the same flag at five pixels. Four other pixels differed by one representable float32 depth step. The results file lists every coordinate. A view name such as `29_1` means distance 29 and yaw 32° + 10°. The [earlier 04B test](../selective/README.md#castle-projection-check) compared two Python projection paths using imported meshes. This check also exercises the Python loader and independent JavaScript rasterizer.
+The yaw advances by 10° through 36 angles at distances 29, 20 and 10. A name such as `29_1` means distance 29 and yaw 42°. Unlike the [04B projection test](../selective/README.md#castle-projection-check), this comparison uses the Python loader and independent JavaScript rasterization.
 
-**Remaining differences.** The saved Python preview differed from JavaScript fast RGB at 236,825 pixels. The largest channel difference was 76. Step 05B covers flat and two-sided lighting and shadow winding. Step 05C covers fog. Recheck the four small depth differences separately. There is no Castle playback or performance claim here.
+| Comparison over 55,987,200 samples | Step 05B result |
+|---|---|
+| Original JS faces and objects vs Python | No differences. The single-sided control still reproduces the five historical flag pixels in [05A](results.json). |
+| Fast RGB with fog off | Exact in all 108 views. All 36 flat objects appeared across 1,687,200 pixels. Every local face on every flag contributed pixels. |
+| JS depth vs preview | Four one-step float32 differences. The saved camera matches exactly. [The trace](lighting.json) records coordinates, object, local face and signed step. |
+| Python camera depth and faces | Native and preview agree throughout. NumPy also matches at the saved view and every camera that caught a flag issue. |
+| Saved fast RGB with JS fog enabled | 236,825 different pixels, peak channel difference 76. Switching off fog alone removes every difference. |
+
+## Step 05B controls
+
+The [lighting tests](../../test_lighting.py) cover flat and smooth shading, shared recipes, clipped back faces, winding, ties and disabled shadow casting. The new native interface uses a byte per original face. Its bits 1, 2 and 4 select two-sided camera coverage, flat shading and disabled shadow casting. Clipped fans inherit the original byte. Preview stores reverse lighting only in scenes with two-sided materials. Shaded faces retain their original plane normal through clipping.
+
+- **Open triangle.** The JS probe renders two windings, two eye positions and two shading modes. Python matches every RGB and depth in all eight draws. Both light-space windings cover the same 384 texels and match the JS float32 map. The test flips the map vertically to align coordinates. Its edges avoid pixel centers.
+- **Castle shadows.** The full Python 1024 × 1024 map exactly matches the reversed draw and the maximum of separate flag and remaining-caster maps with the same projection. Removing the flag casters changes ten texels. The native and NumPy shaded images match. These checks measure static redraws. Moving shadow reuse belongs to 05E.
+- **Off-camera panel.** The camera sees zero panel pixels. Flipping the panel keeps its shadow. Setting `castShadow` to false changes 324 pixels on the visible receiver.
+- **Next, 05C.** Compare the original fogged scene and an explicit fog-free copy. Preserve the clear RGB hash, saved masks and depth exceptions. Test distance to vertices and flat centroids before clipping. Keep the [original measurements](results.json) for the single-sided control.
 
 ## Reproduce
 
@@ -45,9 +62,10 @@ python build_native.py
 export OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1
 python check_suite.py --workers 8
 python preview.py castle.json --width 960 --height 540 -o preview-castle.png
+python cpu3d.py castle.json --width 960 --height 540 -o shaded-castle.png
 ```
 
-For the independent comparison use Node and a clean checkout of the exact JavaScript revision. Allow about 650 MiB of temporary space per run. The test checks source and example hashes, then discards temporary buffers. Without `--output`, it compares the full JSON including the nine recorded differences and the gallery audit.
+For the independent comparison use Node and a clean checkout of the exact JavaScript revision. Allow about 900 MiB of temporary space per run. The test checks source and example hashes, then discards temporary buffers. Without `--output`, it compares the 05B JSON and gallery audit. It also checks all five 05A control differences and the four depth exceptions.
 
 ```sh
 set -eu

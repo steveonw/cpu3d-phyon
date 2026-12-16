@@ -58,7 +58,8 @@ def audit(root):
     v, f = np.vstack(vertices), np.vstack(faces)
     # Use the actual native projector with neutral test colors. Only compare
     # submitted face numbers and inverse depths. There is no Python scene here.
-    with patch.object(preview, "_prepare", return_value=(v, f, np.zeros((nv, 11)), ranges)):
+    neutral = (v, f, np.zeros((nv, 11)), ranges, np.zeros(nf, "u1"))
+    with patch.object(preview, "_prepare", return_value=neutral):
         p = preview.Preview(dict(doc, objects=[]), 960, 540)
     saved, summary = None, {}
     for distance in (29, 20, 10):

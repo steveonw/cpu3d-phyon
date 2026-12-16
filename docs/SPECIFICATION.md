@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.8 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.9 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -31,7 +31,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
 | Chess | 109 / 109 | 40,224 | Retain the camera match. Animate the 108 orbiting objects. |
-| Castle | 156 / 156 | 4,703 | Two-sided flags, flat lighting, swing and fog. |
+| Castle | 156 / 156 | 4,703 | Match fog. Animate the four flags and check shadow updates. |
 | Station | 30 / 37 | 18,876 | Spheres, torus and raw mesh indices. |
 | City | 283 / 319 | 17,694 | Rounded boxes, radial copies and spheres. |
 | Phone | 42 / 65 | 25,188 | Rounded boxes, 2D profiles, torus, sphere and PNGs. |
@@ -178,7 +178,7 @@ Split draws the robot into a full-size map. Regional draws a median 0.299% of th
 | Cut | Clip before division, near then far, then the four side guards at ±8 normalized coordinates. Use the same endpoint order on a shared edge. | Both diagonals of a cut rectangle must cover every expected pixel exactly once. |
 | Interpolate | Carry lit preview colors or world positions and normals. Normalize shaded normals after perspective correction. | Compare to a hand-cut triangle. Changing the camera must preserve the light map. |
 | Rasterize | Fan in source order. Snap to 1/16 pixel and apply the top-left rule. Give each piece its own rank for depth ties. | Check a fan across ranks 1023 and 1024. All pieces retain the original material, local face and object ID. |
-| Output | Return original faces in `frame_with_ids` and `camera_pass`. Clear empty pixels to sky, depth zero and face −1. | Rebuild C for `preview_v4`. Test the NumPy path separately, including fully clipped frames. |
+| Output | Return original faces in `frame_with_ids` and `camera_pass`. Clear empty pixels to sky, depth zero and face −1. | Rebuild C for `preview_v5`. Test the NumPy path separately, including fully clipped frames. |
 
 ### Results at one and eight workers
 
@@ -196,11 +196,11 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 90 passes per native build. NumPy passed 80 with ten named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 100 passes per native build. NumPy passed 88 with 12 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
-Write six plane bits per vertex in `preview_v4`. Accept a range when all bits are clear. Reject it when all vertices share an outside plane. Inspect individual faces in the remaining ranges. Use preview vertex offsets after expanding flat faces. Append clipped polygons and emit fans in original order. Leave shadow casters intact.
+Write six plane bits per vertex in the native preview. Accept a range when all bits are clear. Reject it when all vertices share an outside plane. Inspect individual faces in the remaining ranges. Use preview vertex offsets after expanding flat faces. Append clipped polygons and emit fans in original order. Leave shadow casters intact.
 
 | Prepared preview, 8 workers | Step 04 ms | Step 04B ms | Median ratio |
 |---|---|---|---|
@@ -217,7 +217,7 @@ Write six plane bits per vertex in `preview_v4`. Accept a range when all bits ar
 
 **Complete.** [Castle](../castle.json) loads directly from the original scene file. The saved view matches the JavaScript fast camera at all 518,400 pixel positions for both depth and source face.
 
-| Python preview at time zero. Lighting and fog are still in progress. |
+| Python fast preview at time zero without fog. |
 |---|
 | ![Castle preview](castle-preview.png) |
 
@@ -225,11 +225,29 @@ Write six plane bits per vertex in `preview_v4`. Accept a range when all bits ar
 |---|---|---|
 | Shape order | Plane faces +Y. Keep both wall slots per cone segment. Submit extrusion walls before front and back caps. | All 156 instances, 5,538 local vertices and 4,703 ordered faces matched. Retain 455 zero-area cone triangles. |
 | Starting pose | Apply local swing phase before scale. Preserve the original document and all IDs. | The four flags cover 23, 57, 20 and 50 pixels. The gate covers 960. Each removal changed exactly its mask. |
-| Camera | Compare 36 angles at distances 29, 20 and 10. Report depth and face differences separately. | Object IDs matched at all 55,987,200 positions. Five flag pixels changed face. Four other depths differed by one float32 step. |
+| Camera | Compare 36 angles at distances 29, 20 and 10. Report depth and face differences separately. | Object IDs matched at all 55,987,200 positions. 05B fixed the five flag-face differences. Four depths still differ by one float32 step. |
 
-**Next, Step 05B.** Single-sided JavaScript drawing eliminated all five flag-face differences. Test two-sided lighting, flat normals and both shadow windings. The saved preview still differed in RGB at 236,825 pixels. Recheck color after adding fog in 05C.
+**Geometry control.** The explicit single-sided test still reproduces all five historical flag differences. Recheck the saved gate and each flag separately after changes to shading, clipping or pose.
 
-[Reproduction guide](../tests/castle/README.md)    ·    [Detailed results](../tests/castle/results.json)    ·    [Unit tests](../test_castle.py)    ·    [Gallery coverage](../tests/castle/gallery.json)
+[Reproduction guide](../tests/castle/README.md)    ·    [Geometry results](../tests/castle/results.json)    ·    [Unit tests](../test_castle.py)    ·    [Gallery coverage](../tests/castle/gallery.json)
+
+## Step 05B Castle lighting
+
+**Complete.** With fog off, [Python preview](../preview.py) and JavaScript fast rendering matched in RGB and source face at all 55,987,200 positions. The shaded view below uses Python’s own per-pixel lighting.
+
+| Python shaded view at 960 × 540. Native and NumPy RGB matched. |
+|---|
+| ![Shaded Castle](castle-shaded.png) |
+
+| Check | Required behavior | Verified result |
+|---|---|---|
+| Flat faces | Light the original face centroid in preview. Preserve its world normal for shaded pixels after clipping. | The 36 flat objects contributed 1,687,200 pixels across 108 views. All matched with fog off. |
+| Flags | Accept either winding after snapping. Face the normal toward the eye. Preserve source numbers on every clipped piece. | All eight faces on each flag appeared. Both sides of the open triangle matched in eight draws. |
+| Shadows | Draw either winding unless casting is disabled. Include off-camera casters. Compare full and split maps. | All 1,048,576 texels agreed under reversal and splitting. Removing flag casters changed ten texels. |
+
+**Next, Step 05C.** Resolve the 236,825 color differences in the saved view. Blend fog by eye distance after tone mapping and before interpolation. Preserve the fog-off results and track the four one-step depth differences separately.
+
+[Lighting tests](../test_lighting.py)    ·    [Sweep and shadows](../tests/castle/lighting.json)    ·    [Reference runner](../tests/castle/check_castle.py)
 
 ## Motion, lighting and speed
 

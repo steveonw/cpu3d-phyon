@@ -1,4 +1,4 @@
-"""Step 05A. Verify Python Castle geometry against the original JavaScript."""
+"""Step 05B. Verify Castle geometry, lighting and shadows against the original JavaScript."""
 import argparse
 from hashlib import sha256
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -135,7 +136,7 @@ def saved_view(mesh, image, vis, depth, ref, out):
         mask = owners == key
         if not mask.any():
             raise AssertionError(f"No visible pixels for {key}")
-        masks[key] = dict(pixels=int(mask.sum()), bbox=vis.report()[key]["bbox"],
+        masks[key] = dict(pixels=int(mask.sum()), bbox=list(vis.report()[key]["bbox"]),
                           mask_sha256=digest(mask.astype("u1")))
         if out:
             Image.fromarray(mask.astype("u1")*255).save(out/"masks"/(key+".png"))
@@ -149,15 +150,92 @@ def saved_view(mesh, image, vis, depth, ref, out):
                                     mean_per_channel=delta.mean(axis=(0, 1)).round(8).tolist()))
 
 
+def triangle_probe(doc, ref):
+    """Open surface, both windings. Hold material and camera fixed for each pair."""
+    xyz = np.array([[-1., -.5, -1], [1., -.5, -1], [0., 1., -1]])
+    camera = dict(target=[0, 0, -1], distance=3, pitch=0, yaw=0)
+    rgb, shadow_counts = {}, []
+    for rev in (0, 1):
+        tri = np.array([[0, 2, 1] if rev else [0, 1, 2]])
+        # Same light projection as the probe in reference.mjs. Flip Y to
+        # compare map coordinates. No pixel center lies on a boundary edge.
+        expected = np.fromfile(ref/f"shadow-{rev}", "<f4").reshape(64, 64)[::-1]
+        xy = xyz[:, :2] * [16, -16] + 32
+        for backend in ("numpy", "native"):
+            _, depth, owner = cpu3d.rasterize(xy, xyz[:, 2], tri, 64, 64, backend, shadow=True)
+            np.testing.assert_array_equal(depth.reshape(64, 64).astype("f4"), expected)
+            np.testing.assert_array_equal(owner == 0, np.isfinite(expected.ravel()))
+        shadow_counts.append(int(np.isfinite(expected).sum()))
+        for flat in (0, 1):
+            obj = dict(id="triangle", shape=dict(type="plane"),
+                       material=dict(color="#ffcc33", flat=bool(flat), doubleSided=True))
+            scene = dict(doc, objects=[obj], camera=camera)
+            with patch.object(cpu3d, "_geometry", return_value=(xyz, tri)):
+                p = Preview(scene, 96, 96)
+            for yaw in (0, 180):
+                name = f"triangle-{rev}-{flat}-{yaw}"
+                reference = np.fromfile(ref/(name+".rgba"), "u1").reshape(96, 96, 4)
+                z = np.fromfile(ref/(name+".depth"), "<f4").reshape(96, 96)
+                image, win = p.frame_with_ids(dict(camera, yaw=yaw))
+                np.testing.assert_array_equal(image, reference[:, :, :3], err_msg=name)
+                np.testing.assert_array_equal(p.depth, z, err_msg=name)
+                np.testing.assert_array_equal(win.faces == 0, z > 0)
+                if not np.any(z > 0):
+                    raise AssertionError(f"Triangle missing in {name}")
+                rgb[name] = image[48, 48].tolist()
+    if min(shadow_counts) == 0 or rgb['triangle-0-0-0'] == rgb['triangle-0-0-180']:
+        raise AssertionError("Ineffective triangle control")
+    return dict(cameras=len(rgb), rgb_errors=0, depth_errors=0, center_rgb=rgb,
+                shadow_texels=shadow_counts, shadow_float32_errors=0)
+
+
+def shadow_redraw(mesh, out):
+    """At the same projection, compare every shadow texel with a full draw."""
+    rec = mesh.records
+    doc = rec.document
+    light = cpu3d.unit(np.asarray(doc["environment"]["light"]["direction"]))
+    v, f = mesh[:2]
+    flags = np.array([o.object_id in FLAGS for o in rec.instances])[rec.face_instance]
+
+    def full(faces):
+        return cpu3d.shadow_pass((v, faces), light, 1024, "native")[3]
+
+    a = cpu3d.shadow_pass(mesh, light, 1024, "native")
+    z = a[3]
+    np.testing.assert_array_equal(z, full(f[:, [0, 2, 1]]))
+    base, moving = full(f[~flags]), full(f[flags])
+    np.testing.assert_array_equal(z, np.maximum(base, moving))
+    changed = int((z != base).sum())
+    if not changed:
+        raise AssertionError("Flags did not cast any measurable shadow")
+    rgb = cpu3d.StaticView(rec, *SIZE, backend="native").frame()
+    np.testing.assert_array_equal(np.asarray(rgb),
+                                  np.asarray(cpu3d.render(mesh, doc["camera"], doc["environment"],
+                                                          *SIZE, backend="numpy")))
+    if out:
+        rgb.save(out/"castle-shaded.png")
+    return dict(size=1024, shaded_rgb_sha256=digest(np.asarray(rgb)),
+                native_numpy_rgb_errors=0, reversed_depth_errors=0,
+                split_depth_errors=0, texels_changed_without_flags=changed)
+
+
 def compare(doc, ref, out):
     mesh = cpu3d.build(doc)
     rec = mesh.records
     topology = verify_mesh(rec, ref/"meshes.json")
     p = Preview(rec, *SIZE)
+    control_doc = rec.edit_copy()
+    for o in control_doc["objects"]:
+        if o["id"] in FLAGS:
+            o["material"]["doubleSided"] = False
+    control = Preview(control_doc, *SIZE)
     slots = np.r_[rec.face_instance, -1]
     saved = None
-    face_diffs, depth_diffs = [], []
+    control_diffs, depth_diffs = [], []
     views = cameras(doc)
+    visible = np.zeros(len(rec.faces), "i8")
+    rgb_hash = sha256()
+    history = json.loads((HERE/"results.json").read_text())
     for view in views:
         name = view["name"]
         cam = dict(doc["camera"], distance=view["distance"], yaw=view["yaw"])
@@ -165,29 +243,60 @@ def compare(doc, ref, out):
         z = np.fromfile(ref/(name+".depth"), "<f4").reshape(p.depth.shape)
         faces = np.fromfile(ref/(name+".faces"), "<i4").reshape(p.depth.shape)
         front = np.fromfile(ref/(name+".culled"), "<i4").reshape(p.depth.shape)
+        clear = np.fromfile(ref/(name+".clear"), "u1").reshape(*p.depth.shape, 4)[:, :, :3]
         np.testing.assert_array_equal(slots[vis.faces], slots[faces], err_msg=name)
-        np.testing.assert_array_equal(vis.faces, front, err_msg=name+" single-sided control")
+        np.testing.assert_array_equal(vis.faces, faces, err_msg=name)
+        np.testing.assert_array_equal(image, clear, err_msg=name+" without fog")
+        rgb_hash.update(image)
+        visible += np.bincount(faces[faces >= 0], minlength=len(visible))
+        _, single = control.frame_with_ids(cam)
+        np.testing.assert_array_equal(single.faces, front, err_msg=name+" one-sided control")
+        result = cpu3d.camera_pass(mesh, cam, *SIZE, "native")
+        np.testing.assert_array_equal(result[4], faces.ravel(), err_msg=name)
+        np.testing.assert_array_equal(result[3], p.depth.ravel(), err_msg=name)
         if name == "saved":
-            np.testing.assert_array_equal(vis.faces, faces)
             np.testing.assert_array_equal(p.depth, z)
             saved = saved_view(mesh, image, vis, z, ref, out)
-        for y, x in zip(*np.nonzero(faces != vis.faces)):
+        if np.any(faces != front):
+            result = cpu3d.camera_pass(mesh, cam, *SIZE, "numpy")
+            np.testing.assert_array_equal(result[4], faces.ravel(), err_msg=name)
+            np.testing.assert_array_equal(result[3], p.depth.ravel(), err_msg=name)
+        for y, x in zip(*np.nonzero(faces != front)):
             key, local = rec.source(faces[y, x])
-            if key not in FLAGS:
-                raise AssertionError(f"Unexpected source mismatch in {name}")
-            face_diffs.append(dict(view=name, x=int(x), y=int(y), id=key,
-                                   js_face=local, python_face=rec.source(vis.faces[y, x])[1]))
+            control_key, control_face = rec.source(front[y, x])
+            if key not in FLAGS or control_key != key:
+                raise AssertionError(f"Unexpected control mismatch in {name}")
+            control_diffs.append(dict(view=name, x=int(x), y=int(y), id=key,
+                                      js_face=local, python_face=control_face))
         for y, x in zip(*np.nonzero(z != p.depth)):
             steps = int(p.depth.view("i4")[y, x])-int(z.view("<i4")[y, x])
-            if abs(steps) > 1:
-                raise AssertionError(f"Depth drift in {name} at {x},{y}")
             key, local = rec.source(faces[y, x])
             depth_diffs.append(dict(view=name, x=int(x), y=int(y), id=key, local_face=local,
                                     float32_steps=steps))
+    if (control_diffs != history["sweep"]["two_sided_face_differences"]
+            or depth_diffs != history["sweep"]["depth_differences"]):
+        raise AssertionError("Step 05A control or depth exceptions changed")
+    if topology != history["geometry"] or saved != history["saved"]:
+        raise AssertionError("Step 05A geometry, masks, removals or saved camera changed")
+    flat, flags = {}, {}
+    materials = rec.materials
+    for obj in rec.instances:
+        counts = visible[slice(*obj.face_range)]
+        mat = materials[obj.material_id]
+        if mat.get("flat"):
+            flat[obj.object_id] = int(counts.sum())
+        if mat.get("doubleSided"):
+            flags[obj.object_id] = counts.tolist()
+    if (len(flat) != 36 or min(flat.values()) <= 0 or set(flags) != set(FLAGS)
+            or any(len(row) != 8 or min(row) <= 0 for row in flags.values())):
+        raise AssertionError("Missing flat object or flag face in sweep")
     return dict(upstream=PIN, size=SIZE, geometry=topology, saved=saved,
                 sweep=dict(views=len(views), pixels=len(views)*int(np.prod(SIZE)),
-                           object_errors=0, single_sided_face_errors=0,
-                           two_sided_face_differences=face_diffs, depth_differences=depth_diffs))
+                           object_errors=0, single_sided_face_errors=0, two_sided_face_errors=0,
+                           no_fog_rgb_errors=0, no_fog_rgb_sha256=rgb_hash.hexdigest(),
+                           flat_pixels=flat, flag_pixels_by_local_face=flags,
+                           single_sided_vs_original=len(control_diffs), depth_differences=depth_diffs),
+                triangle=triangle_probe(doc, ref), shadows=shadow_redraw(mesh, out))
 
 
 def cameras(doc):
@@ -211,7 +320,7 @@ def main():
         subprocess.run(["node", HERE/"reference.mjs", args.upstream, tmp],
                        input=json.dumps(cameras(doc)), text=True, check=True)
         result = compare(doc, Path(tmp), args.output)
-    for name, data in (("results.json", result), ("gallery.json", gallery(args.upstream))):
+    for name, data in (("lighting.json", result), ("gallery.json", gallery(args.upstream))):
         text = json.dumps(data, indent=2)+"\n"
         if args.output:
             (args.output/name).write_text(text)
@@ -219,7 +328,8 @@ def main():
             raise AssertionError(f"{name} changed. Use --output to inspect the differences")
     print("Castle geometry, saved view, masks and 108 views checked.")
     print("Sweep differences versus upstream:",
-          len(result["sweep"]["two_sided_face_differences"]), "flag faces,",
+          result["sweep"]["two_sided_face_errors"], "faces,",
+          result["sweep"]["no_fog_rgb_errors"], "RGB without fog,",
           len(result["sweep"]["depth_differences"]), "depth values.")
 
 
