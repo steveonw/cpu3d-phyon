@@ -2,6 +2,12 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 05D · Moving Castle flags.** Python now evaluates the four flags at any requested time and can seek backward. At the saved camera, all 123 fast frames matched JavaScript in color, source face and depth, with fog on and off. [Test results](tests/castle/motion.json) · [Try it](#animate-the-castle-flags) · [AI handoff](AI_HANDOFF.md)
+
+![Shaded close-up of a full 1.5 second Castle flag loop](docs/castle-flags.gif)
+
+The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fresh shadows. At 960 × 540 with eight workers, preview took 2.41 ms median per moving frame when updating the flags and 19.69 ms when rebuilding the preview. [Timing method and samples](tests/castle/README.md#preview-timing).
+
 **Step 05C · Castle fog.** The Python preview matches JavaScript fast RGB across all 108 views of the original scene. It also matches with fog off. Fog resolves all 236,825 color differences in the saved view. It leaves every face, object and depth unchanged. Four depths in the wider sweep still differ from JavaScript by one float32 step. [Reproduce the checks](tests/castle/README.md) · [Fog results](tests/castle/fog.json).
 
 | Fast preview with scene fog | Python shaded view with shadows and fog |
@@ -14,7 +20,7 @@
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 111 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 125 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -26,7 +32,7 @@
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05D, flag motion](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05E, moving shadows](docs/ROADMAP.md#first-work-queue).
 
 **Upgrading?** Run `python build_native.py` and restart Python. Step 05C changes the native shader interface and requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
@@ -78,6 +84,29 @@ for yaw in (20, 90, 160):
 
 The preview returns a NumPy array and exposes the corresponding float32 inverse depth in `preview.depth`. Both are overwritten on the next call. Use one instance per caller and copy any buffers you want to keep. The shaded method returns an independent Pillow image. Recreate either instance after changing geometry, materials, lights, background or output size. For one-off images, `cpu3d.py` also accepts `--supersample`, `--no-shadows`, `--yaw`, `--pitch` and `--distance`.
 
+## Animate the Castle flags
+
+Both command-line renderers accept `--time` in seconds. Try `python preview.py castle.json --time 0.375 -o flags.png`. A new document starts at time zero. A preview keeps the latest requested pose until the next seek.
+
+```python
+import json
+from pathlib import Path
+from preview import Preview
+from cpu3d import StaticView, prepare
+
+castle = prepare(json.loads(Path("castle.json").read_text()))
+player = Preview(castle, 960, 540)
+first = player.frame(time=0.375).copy()
+player.seek(3.0)
+player.frame()
+again, ids = player.frame_with_ids(time=0.375)
+assert (first == again).all()
+print(ids.report()["obj_71"])  # six visible pixels
+StaticView(ids.records, 960, 540).frame().save("shaded-flags.png")
+```
+
+Use `prepare(castle, time=t)` for a new immutable pose, or `build(castle, time=t)` to create a shaded mesh. The scene document retains the authored angles and phase. Editing a posed snapshot with `previous=` keeps its time unless explicitly overridden. A `StaticView` holds one pose and one shadow map. Construct a new view for each pose. See [motion checks](tests/castle/README.md#step-05d-flag-motion) for the loop generator and reference test.
+
 ## Identify a visible object
 
 ```python
@@ -91,7 +120,7 @@ The face map belongs to that draw and survives the next frame. Call `frame()` fo
 ## How it works
 
 - Both views use `environment.fog` from the scene. Set it to `{"near": 45, "far": 140}` to use Castle’s distances, or `null` to disable it. Both command-line renderers accept `--no-fog`. The preview blends toward the bottom sky color at each vertex or flat face centroid. The shaded renderer computes fog per visible pixel.
-- The preview prepares world coordinates, normals, diffuse lighting, material constants and a tone table once. Compiled code projects vertices, updates highlights, solves triangle spans and writes interpolated RGB and depth together into reusable buffers. Flat surfaces use face-centroid lighting. This mode skips shadows.
+- The preview prepares world coordinates, normals, diffuse lighting, material constants and a tone table. On a seek it refreshes affected vertex and lighting ranges. Compiled code projects vertices, updates highlights, solves triangle spans and writes interpolated RGB and depth together into reusable buffers. Flat surfaces use face-centroid lighting. This mode skips shadows.
 - A material with `doubleSided: true` accepts both camera windings and turns its normal toward the eye for lighting. Flat preview faces use the original centroid. Flat shaded faces use a constant normal with per-pixel lighting. Every shadow caster accepts both windings, including off-camera triangles. Set `castShadow: false` to keep a visible receiver out of the shadow map.
 - The shaded path computes lighting per pixel, including additional directional lights and a filtered 1024 × 1024 shadow map. The static view computes the map once. The original `cpu3d.render` function rebuilds it every frame.
 - The shaded renderer supports NumPy, hybrid (C rasterization and NumPy shading) and native (C rasterization and shading) backends. Run `python benchmark.py` to compare them with shadow rebuilding enabled.
@@ -137,7 +166,7 @@ OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 
 ## Limits
 
-This is a rendering prototype for static scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. The static pose includes the initial local swing phase. Playback and world-pivot swing remain unsupported. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling currently supports local swing. World pivots, orbit, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

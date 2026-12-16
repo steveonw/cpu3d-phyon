@@ -7,6 +7,11 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_motion.MotionPreview.test_flat_and_smooth_blocks_match_fresh_clipped_draws",
+    "test_motion.MotionPreview.test_fresh_shadow_maps_and_shaded_frames",
+    "test_motion.MotionPreview.test_full_sweep",
+    "test_motion.MotionPreview.test_removal_masks",
+    "test_motion.MotionPreview.test_seek_is_atomic_and_retains_old_visibility",
     "test_fog.PreviewFog.test_reference_probes",
     "test_fog.PreviewFog.test_one_sided_and_two_sided_layouts",
     "test_fog.PreviewFog.test_camera_change_and_return",

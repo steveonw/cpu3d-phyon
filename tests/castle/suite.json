@@ -1,8 +1,8 @@
 {
   "numpy": {
     "worker_limit": 0,
-    "discovered": 111,
-    "passed": 95,
+    "discovered": 125,
+    "passed": 104,
     "skipped": [
       "test_castle.Castle.test_native_preview_and_individual_removal",
       "test_cpu3d.TestRenderer.test_invalid_index",
@@ -14,6 +14,11 @@
       "test_fog.PreviewFog.test_sweep_color_depth_and_face_ids",
       "test_lighting.CastleLighting.test_full_preview_sweep",
       "test_lighting.CastleLighting.test_shadow_map_against_full_redraw",
+      "test_motion.MotionPreview.test_flat_and_smooth_blocks_match_fresh_clipped_draws",
+      "test_motion.MotionPreview.test_fresh_shadow_maps_and_shaded_frames",
+      "test_motion.MotionPreview.test_full_sweep",
+      "test_motion.MotionPreview.test_removal_masks",
+      "test_motion.MotionPreview.test_seek_is_atomic_and_retains_old_visibility",
       "test_preview.TestOrbit.test_against_cpu3d_fast",
       "test_preview.TestOrbit.test_preview_reuse_and_near_plane",
       "test_robot.LiveShadows.test_alternating_area_fallback",
@@ -24,20 +29,20 @@
   },
   "serial": {
     "worker_limit": 1,
-    "discovered": 111,
-    "passed": 111,
+    "discovered": 125,
+    "passed": 125,
     "skipped": []
   },
   "openmp-1": {
     "worker_limit": 1,
-    "discovered": 111,
-    "passed": 111,
+    "discovered": 125,
+    "passed": 125,
     "skipped": []
   },
   "openmp-8": {
     "worker_limit": 8,
-    "discovered": 111,
-    "passed": 111,
+    "discovered": 125,
+    "passed": 125,
     "skipped": []
   }
 }

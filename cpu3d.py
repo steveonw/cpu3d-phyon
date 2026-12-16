@@ -147,14 +147,14 @@ def rotation(angles):
             np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
 
 
-def prepare(scene, *, previous=None):
-    """Prepare shared scene records. Use previous.edit_copy() to retain generated IDs."""
-    return prepare_scene(scene, previous, _geometry, rotation)
+def prepare(scene, *, previous=None, time=None):
+    """Sample local swing in seconds. Omit time to keep a snapshot or edit at its current pose."""
+    return prepare_scene(scene, previous, _geometry, rotation, time)
 
 
-def build(scene):
+def build(scene, *, time=None):
     """Return the five legacy arrays, with full identity metadata on mesh.records."""
-    records = prepare(scene)
+    records = prepare(scene, time=time)
     v, f = records.vertices, records.faces
     # Preserve the legacy material-per-visible-instance ABI, even for shared materials.
     materials, indices = [], np.full(len(records.instances), -1, dtype=np.int64)
@@ -437,9 +437,9 @@ def _shadow_for(mesh, env, backend):
 class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
-    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto"):
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None):
         native.validate_size(width, height)
-        self._mesh = build(scene)
+        self._mesh = build(scene, time=time)
         self.records = self._mesh.records
         scene = self.records.document
         self._env = deepcopy(scene.get("environment", {}))
@@ -539,6 +539,7 @@ def main():
     parser.add_argument("-o", "--output", type=Path, default=Path("render.png"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
+    parser.add_argument("--time", type=float, default=0., help="Local swing time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--pitch", type=float)
@@ -563,7 +564,10 @@ def main():
         if getattr(opts, name) is not None:
             camera[name] = getattr(opts, name)
     start = perf_counter()
-    mesh = build(scene)
+    try:
+        mesh = build(scene, time=opts.time)
+    except ValueError as exc:
+        parser.error(str(exc))
     ready = perf_counter()
     image = render(mesh, camera, scene.get("environment", {}),
                    opts.width * k, opts.height * k, not opts.no_shadows, backend)

@@ -1,6 +1,6 @@
-# Steps 05A–05C · Castle geometry, lighting and fog
+# Steps 05A–05D · Castle geometry, lighting, fog and motion
 
-Python loads the [unchanged scene](../../castle.json) from [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json). The [live checker](check_castle.py) verifies 156 instances, 5,538 vertices and 4,703 ordered triangles. See [05A geometry and masks](results.json), [05B lighting and shadows](lighting.json), [05C fog](fog.json), [the test matrix](suite.json) and [the gallery audit](gallery.json).
+Python loads the [unchanged scene](../../castle.json) from [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json). The [live checker](check_castle.py) verifies 156 instances, 5,538 vertices and 4,703 ordered triangles. See [05A geometry and masks](results.json), [05B lighting and shadows](lighting.json), [05C fog](fog.json), [05D motion](motion.json), [the test matrix](suite.json) and [the gallery audit](gallery.json).
 
 | Fast preview, scene fog | Shaded view, per-pixel fog and shadows |
 |---|---|
@@ -12,7 +12,7 @@ Both images use the saved 960 × 540 camera at time zero. Compare preview to Jav
 
 - [Geometry](../../cpu3d.py) now includes the horizontal, upward-facing plane and capped cones. A cone with n segments has 2n wall faces and n base faces. Every second wall face has zero area at the tip. Those 455 entries across 41 cones keep all subsequent source numbers aligned.
 - Cylinder caps start at the center, including the top cap. The center uses the rim mean in X and Z and the exact plane height. Extrusions submit the wall quads, front cap, then back cap. Old saved local face numbers for extrusions need to be regenerated. Use stable object IDs across revisions.
-- [Scene preparation](../../scene_records.py) applies the starting phase of local swing to positions and [preview normals](../../preview.py) before object scale and rotation. It preserves the original recipe, rotation, animation data and object ID. Nonzero phases matter even at time zero. Playback and world-pivot swing are outside this step.
+- [Scene preparation](../../scene_records.py) applies the starting phase of local swing to positions and [preview normals](../../preview.py) before object scale and rotation. It preserves the original recipe, rotation, animation data and object ID. Nonzero phases matter even at time zero. Step 05D extends local swing to other times. World pivots remain unsupported.
 - The [unit tests](../../test_castle.py) check the upstream fixture hash, packed index order, cone winding, validation, edits, exact saved depth and source maps, and removal of each named object. The masks below are full-size grayscale PNGs. White means the object won that pixel.
 
 ## Saved camera at time zero
@@ -50,6 +50,7 @@ The [lighting tests](../../test_lighting.py) cover flat and smooth shading, shar
 - **Open triangle.** The JS probe renders two windings, two eye positions and two shading modes. Python matches every RGB and depth in all eight draws. Both light-space windings cover the same 384 texels and match the JS float32 map. The test flips the map vertically to align coordinates. Its edges avoid pixel centers.
 - **Castle shadows.** The full Python 1024 × 1024 map exactly matches the reversed draw and the maximum of separate flag and remaining-caster maps with the same projection. Removing the flag casters changes ten texels. The native and NumPy shaded images match. These checks measure static redraws. Moving shadow reuse belongs to 05E.
 - **Off-camera panel.** The camera sees zero panel pixels. Flipping the panel keeps its shadow. Setting `castShadow` to false changes 324 pixels on the visible receiver.
+
 ## Step 05C fog
 
 The [reference runner](reference.mjs) now records fast RGB with fog both enabled and disabled at every camera. It checks that disabling fog preserves depth. The [Python comparison](check_castle.py) first repeats 05B on a separate clear copy, then renders the unchanged Castle document. It compares every RGB channel and checks that fog preserves sky, depth and source faces. The [saved results](fog.json) include SHA-256 hashes of the ordered buffers, changed pixel counts in camera order and the four signed depth exceptions. [Local tests](../../test_fog.py) replay the hashes without Node.
@@ -66,7 +67,36 @@ The original scene uses `environment.fog` with `near` 45 and `far` 140. Fog blen
 
 Fast preview measures eye distance at the original vertex or flat centroid. After tone mapping, it blends in display units and then clips the triangle. Smooth colors pass through float32 storage. Flat colors retain their precision until display conversion. A large meadow triangle may therefore carry fog into its foreground. The shaded renderer computes distance at each visible surface point. Compare [clear preview](../../docs/castle-preview.png) and [clear shading](../../docs/castle-shaded.png) with the images above.
 
-The next check is [Step 05D](../../docs/ROADMAP.md#a-motion-test-with-a-known-answer). Use the same saved camera at the four quarter-cycle poses, verify one and two complete cycles, then seek back to 0.375 s.
+## Step 05D flag motion
+
+[The live runner](check_motion.py) calls the original JavaScript animation evaluator on both the ordinary and face-tagged scenes. Each flag vertex must match its transformed local mesh within 1e-12 world units. The [local tests](../../test_motion.py) replay the [recorded hashes](motion.json) without Node. Use the [reference angles](../../docs/ROADMAP.md#a-motion-test-with-a-known-answer) for a manual check.
+
+The saved camera stays at 960 × 540. Sample 120 evenly spaced times from 0 up to 1.5 s, excluding the endpoint. Append 1.5, 3 and 0.375 s. Across 123 frames, all 63,763,200 pixels per fog setting matched JavaScript fast in RGB, depth and submitted face. The separate 108-camera sweep above retains its four historical depth differences.
+
+| Seconds | Flag 61 | Flag 66 | Flag 71 | Flag 76 | Gate 82 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 23 | 57 | 20 | 50 | 960 |
+| 0.375 | 34 | 47 | 6 | 81 | 960 |
+| 0.750 | 23 | 37 | 29 | 92 | 960 |
+| 1.125 | 13 | 49 | 42 | 65 | 960 |
+| 1.500 | 23 | 57 | 20 | 50 | 960 |
+| 3.000 | 23 | 57 | 20 | 50 | 960 |
+| 0.375 after seek | 34 | 47 | 6 | 81 | 960 |
+
+Each entry counts visible pixels. At each checkpoint, hide every flag separately. Exactly those pixels changed object and RGB in all 28 tests. Fresh and resampled geometry, depth, submitted faces, RGB and full 1024 × 1024 shadow maps agreed. Shaded RGB matched across Python native, hybrid and NumPy at each checkpoint. Shadow reuse belongs to Step 05E.
+
+The [close-up animation](../../docs/castle-flags.gif) uses a different, fixed camera. To recreate it with the native build and FFmpeg, run `python tests/castle/animate.py flags.gif --still flags.png` with a fresh output name. Each of the 75 frames uses a complete shadow redraw. FFmpeg scales the 1280 × 720 render to 640 × 360 and encodes a 1.5 s loop. Compare raw frames before GIF palette conversion.
+
+### Preview timing
+
+[Timing script](time_motion.py) · [Raw nanoseconds](timing-05d.json). Run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=1 OMP_DYNAMIC=FALSE python tests/castle/time_motion.py > timing.json`. The recorded run used an AMD EPYC 9V74, Python 3.12.16 and NumPy 2.3.5 with OpenMP. Both paths start with a prepared scene, the saved camera and fog on. The script checks RGB and depth equality before timing. It alternates call order, warms up for one cycle per trial, then times three 120-frame cycles. Repeat for three trials.
+
+| Python fast preview | Median of trial medians | Slowest trial p95 |
+|---|---:|---:|
+| Update the moving positions and lighting, then draw | 2.41 ms | 8.00 ms |
+| Construct a fresh preview from prepared records, then draw | 19.69 ms | 33.96 ms |
+
+The 8.16× ratio measures two Python paths on this machine. Both include sampling and rasterization. Neither includes file loading, optional identity capture, shadow rendering, encoding or display. Comparing against JavaScript speed and the broader motion budget requires separate runs.
 
 ## Reproduce
 
@@ -78,6 +108,7 @@ python build_native.py
 export OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE OPENBLAS_NUM_THREADS=1
 python check_suite.py --workers 8
 python preview.py castle.json --width 960 --height 540 -o preview-castle.png
+python preview.py castle.json --width 960 --height 540 --time 0.375 -o flags.png
 python cpu3d.py castle.json --width 960 --height 540 -o shaded-castle.png
 python preview.py castle.json --width 960 --height 540 --no-fog -o preview-clear.png
 python cpu3d.py castle.json --width 960 --height 540 --no-fog -o shaded-clear.png
@@ -93,7 +124,8 @@ git -C "$work/upstream" checkout --detach 122de8a48c802065fd8a606f075f2939429d15
 for n in 1 8
 do
     OMP_NUM_THREADS=$n python tests/castle/check_castle.py "$work/upstream" --workers "$n"
+    OMP_NUM_THREADS=$n python tests/castle/check_motion.py "$work/upstream" --workers "$n"
 done
 ```
 
-To inspect newly generated data, append `--output "$work/fresh"` to a single run. Choose a new directory each time. Compare its images and JSON before replacing any saved results. The scene and geometry adaptations are covered by [LICENSE-cpu3d](../../LICENSE-cpu3d).
+To inspect newly generated data, append `--output "$work/fresh"` to the static checker or `--output "$work/motion.json"` to the motion checker. Choose new paths each time. Compare its images and JSON before replacing any saved results. The scene and geometry adaptations are covered by [LICENSE-cpu3d](../../LICENSE-cpu3d).

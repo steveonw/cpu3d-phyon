@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import cpu3d
 import preview
+from scene_records import SceneRecords
 
 
 def audit(root):
@@ -58,8 +59,9 @@ def audit(root):
     v, f = np.vstack(vertices), np.vstack(faces)
     # Use the actual native projector with neutral test colors. Only compare
     # submitted face numbers and inverse depths. There is no Python scene here.
-    neutral = (v, f, np.zeros((nv, 11)), ranges, np.zeros(nf, "u1"))
-    with patch.object(preview, "_prepare", return_value=neutral):
+    neutral = (v, f, np.zeros((nv, 11)), ranges, {})
+    with (patch.object(preview, "_prepare", return_value=neutral),
+          patch.object(SceneRecords, "face_modes", return_value=np.zeros(nf, "u1"))):
         p = preview.Preview(dict(doc, objects=[], environment={}), 960, 540)
     saved, summary = None, {}
     for distance in (29, 20, 10):

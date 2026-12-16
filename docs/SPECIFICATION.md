@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.10 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.11 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 111 passes per native build. NumPy passed 95 with 16 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 125 passes per native build. NumPy passed 104 with 21 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -264,9 +264,30 @@ Write six plane bits per vertex in the native preview. Accept a range when all b
 | Visibility | Keep source faces and camera depth independent of fog. | Zero changes. The four previous one-step depth differences against JavaScript remain. |
 | Shaded view | Compute distance per visible pixel in the Python shader. | [Native, hybrid and NumPy](castle-shaded-fog.png) matched at the saved camera. Fog changed 49,114 pixels. |
 
-**Next, Step 05D.** Sample flag swing at explicit times and repeat a previous time after two cycles. Preserve the time-zero camera and all individual flag masks.
+**Motion control.** Keep the time-zero hashes in both fog modes when testing local swing. Compare the saved angle separately from the full camera sweep.
 
-[Results and hashes](../tests/castle/fog.json)    ·    [Reproduction guide](../tests/castle/README.md#reproduce)    ·    [Next poses](ROADMAP.md#a-motion-test-with-a-known-answer)
+[Results and hashes](../tests/castle/fog.json)    ·    [Reproduction guide](../tests/castle/README.md#reproduce)    ·    [Reference poses](ROADMAP.md#a-motion-test-with-a-known-answer)
+
+## Step 05D Castle flag motion
+
+**Complete.** The four flags swing independently. At the saved camera, all 123 fast frames match JavaScript with fog on and off. The [animation](castle-flags.gif) uses a closer camera to make the motion visible.
+
+| Shaded close-up at 0.24 seconds. The camera stays fixed throughout the 1.5-second loop. |
+|---|
+| ![Castle flag and towers](castle-flags.png) |
+
+| Check | Required behavior | Verified result |
+|---|---|---|
+| Pose | Sample the authored axis, amplitude, period and phase. Turn before scale. Keep the source mesh and IDs. | Every flag vertex matched the reference transform within 1e-12 world units. |
+| Preview | Update only moving blocks. Preserve time-zero fog and lighting. | Color, depth and source faces matched at 63,763,200 positions per mode. |
+| Removals | Hide each flag at seven checkpoints. Verify both color and ownership. | 28 exact masks. Flag 71 covered just six pixels at 0.375 s. The gate kept all 960. |
+| Seek | Return from 3 s to 0.375 s. Redraw all shadows at each checkpoint. | Fresh maps matched. NumPy, hybrid and native agreed on shaded RGB. |
+
+**Preview timing.** Eight workers, 960 × 540. Refreshing the flags took 2.41 ms median per frame. Repacking took 19.69 ms. The slowest trial p95 was 8.00 vs 33.96 ms.
+
+**Next, Step 05E.** Compare shadow reuse with these full redraws. Test off-camera casters, removed objects, old footprints and changes to light projection.
+
+[Motion results](../tests/castle/motion.json)    ·    [Run the checks](../tests/castle/README.md#reproduce)    ·    [Timing samples](../tests/castle/timing-05d.json)
 
 ## Motion, lighting and speed
 

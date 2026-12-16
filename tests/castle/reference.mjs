@@ -50,7 +50,13 @@ const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
   r.pixels[4*i] + 256*r.pixels[4*i+1]);
 
 const request = JSON.parse(readFileSync(0, 'utf8'));
-for (const {name, yaw, distance} of request.views) {
+for (const {name, yaw, distance, time} of request.views) {
+  if (time !== undefined) {
+    api.updateAnimation(scene, time);
+    api.updateAnimation(taggedScene, time);
+    const matrices = Object.fromEntries(flags.map(m => [m.objectId, [...m.matrix]]));
+    writeFileSync(join(out, name + '.json'), JSON.stringify(matrices));
+  }
   const cam = api.cameraFromState({...camera, yaw, distance});
   normal.render(scene, cam);
   tagged.render(taggedScene, cam);
@@ -66,6 +72,7 @@ for (const {name, yaw, distance} of request.views) {
     throw Error('Fog changed depth');
   writeFileSync(join(out, name + '.clear'), normal.pixels);
   normal.fog = true;
+  if (time !== undefined) continue;
   // One-sided control for the five historical flag pixels.
   for (const flag of flags) flag.doubleSided = false;
   tagged.render(taggedScene, cam);

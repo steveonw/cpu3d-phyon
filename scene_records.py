@@ -1,6 +1,6 @@
 """Shared scene snapshots and optional same-pass pixel ownership."""
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 import math
@@ -46,6 +46,8 @@ class SceneRecords:
     _removed: dict
     retired: frozenset
     changes: frozenset
+    time: float
+    swing_slots: tuple
 
     @property
     def document(self):
@@ -159,8 +161,8 @@ def _vector(obj, field, default):
                                           f"{path}[{i}]")) for i, x in enumerate(value))
 
 
-def _initial_swing(obj):
-    """Time-zero rotation around a local axis, applied before object scale."""
+def _swing_turn(obj, time):
+    """Absolute local rotation before scale, always from the authored pose."""
     animation = obj.get("animation")
     if not isinstance(animation, dict) or "swing" not in animation:
         return None
@@ -175,9 +177,12 @@ def _initial_swing(obj):
     if not length or not math.isfinite(length):
         raise ValueError(f"{path}.axis: expected a nonzero direction")
     amplitude = validation.number(spec.get("amplitude", 15), f"{path}.amplitude", 0, 3600)
-    validation.number(spec.get("period", 2), f"{path}.period", .01, 1e4)
+    period = validation.number(spec.get("period", 2), f"{path}.period", .01, 1e4)
     phase = validation.number(spec.get("phase", 0), f"{path}.phase", -1e4, 1e4)
-    angle = math.radians(amplitude * math.sin(math.tau * phase))
+    wave = math.tau * (time / period + phase)
+    if not math.isfinite(wave):
+        raise ValueError(f"{path}: time too large for this period")
+    angle = math.radians(amplitude * math.sin(wave))
     if angle == 0:
         return None
     x, y, z = np.array(axis)/length
@@ -222,12 +227,54 @@ def _assign_ids(objects, reserved):
     return used
 
 
-def prepare_scene(scene, previous, geometry, rotation):
+def _world(local, turn, scale, rotation, position, key):
+    with np.errstate(over="ignore", invalid="ignore"):
+        if turn is not None:
+            local = local @ np.asarray(turn).T
+        world = (local * scale) @ rotation.T + position
+    if not np.isfinite(world).all():
+        raise ValueError(f"{key}.shape: nonfinite world vertices")
+    return world, (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
+
+
+def _sample(records, time, rotation):
+    """Share topology, recipes and unchanged instances. Never rotate a prior frame."""
+    if time == records.time:
+        return records
+    instances = list(records.instances)
+    vertices = records.vertices
+    for slot, obj in enumerate(instances):
+        if obj.changes or obj.previous_bounds != obj.bounds:
+            instances[slot] = replace(obj, changes=frozenset(), previous_bounds=obj.bounds)
+    for slot in records.swing_slots:
+        obj = records.instances[slot]
+        turn = _swing_turn(records._document["objects"][slot], time)
+        if turn == obj.local_turn:
+            continue
+        bounds = None
+        if obj.visible:
+            local = records._geometries[obj.geometry_id][0]
+            world, bounds = _world(local, turn, obj.scale, rotation(obj.rotation),
+                                   obj.position, obj.object_id)
+            if vertices is records.vertices:
+                vertices = vertices.copy()
+            vertices[slice(*obj.vertex_range)] = world
+        instances[slot] = replace(obj, local_turn=turn, bounds=bounds, previous_bounds=obj.bounds,
+                                  revision=obj.revision+1, changes=frozenset({"transform"}))
+    return replace(records, time=time, vertices=_readonly(vertices), instances=tuple(instances),
+                   changes=frozenset(), _removed={})
+
+
+def prepare_scene(scene, previous, geometry, rotation, time=None):
     """Build in submission order. Never sort by resource key or scene ID."""
+    if time is not None:
+        time = float(validation.number(time, "time"))
     if isinstance(scene, SceneRecords):
         if previous is not None:
             raise ValueError("Pass an edited document when specifying previous")
-        return scene
+        return scene if time is None else _sample(scene, time, rotation)
+    if time is None:
+        time = previous.time if previous is not None else 0.
     if not isinstance(scene, dict) or not isinstance(scene.get("objects"), list):
         raise ValueError("scene.objects: expected a list")
     validation.fog(scene.get("environment", {}))
@@ -244,6 +291,7 @@ def prepare_scene(scene, previous, geometry, rotation):
     removed = {key: old[key].bounds for key in old.keys() - active}
     instances, geometries, materials = [], {}, {}
     vertices, faces, slots, locals_ = [], [], [], []
+    swing_slots = []
     v0 = f0 = 0
     for slot, obj in enumerate(objects):
         key = obj["id"]
@@ -252,7 +300,9 @@ def prepare_scene(scene, previous, geometry, rotation):
         position = _vector(obj, "position", (0, 0, 0))
         angles = _vector(obj, "rotation", (0, 0, 0))
         scale = _vector(obj, "scale", (1, 1, 1))
-        turn = _initial_swing(obj)
+        turn = _swing_turn(obj, time)
+        if isinstance(obj.get("animation"), dict) and "swing" in obj["animation"]:
+            swing_slots.append(slot)
         shape = obj.get("shape", {})
         mat = obj.get("material", {})
         validation.material(mat, f"{key}.material")
@@ -291,13 +341,7 @@ def prepare_scene(scene, previous, geometry, rotation):
                     raise ValueError(f"{key}.shape: {exc}") from exc
         if visible:
             local, indices = geometries[gid]
-            with np.errstate(over="ignore", invalid="ignore"):
-                if turn is not None:
-                    local = local @ np.asarray(turn).T
-                world = (local * scale) @ rotation(angles).T + position
-            if not np.isfinite(world).all():
-                raise ValueError(f"{key}.shape: nonfinite world vertices")
-            bounds = (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
+            world, bounds = _world(local, turn, scale, rotation(angles), position, key)
             vertices.append(world)
             faces.append(indices + v0)
             slots.append(np.full(len(indices), slot, np.int32))
@@ -323,4 +367,4 @@ def prepare_scene(scene, previous, geometry, rotation):
               np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
     return SceneRecords(doc, tuple(instances), geometries, materials,
                         *map(_readonly, packed), removed, retired.union(removed),
-                        frozenset(scene_changes))
+                        frozenset(scene_changes), time, tuple(swing_slots))

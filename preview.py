@@ -1,4 +1,4 @@
-"""Reusable, CPU-only fast preview for a static subset of the cpu3d scene format."""
+"""Reusable, CPU-only fast preview for a subset of the cpu3d scene format."""
 import ctypes as ct
 from copy import deepcopy
 from functools import lru_cache
@@ -38,81 +38,82 @@ def _normals(v, faces):
     return normal
 
 
-def _prepare(records, direction, energy, fog_on):
-    positions, triangles, attrs, cache = [], [], [], {}
-    # Fog adds a flat-face marker for the reference color precision rule.
-    modes = records.face_modes()
-    two = np.any(modes & TWO_SIDED)
-    stride = (16 if two else 11) + int(fog_on)
+def _block(records, obj, mat, cache, direction, energy, fog_on, two):
+    """Build one object in preview layout, including duplicated flat corners."""
+    sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
+    local, faces = records.geometries[obj.geometry_id]
+    scale = np.asarray(obj.scale)
+    if np.any(scale <= 0):
+        raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
+    v = records.vertices[slice(*obj.vertex_range)]
+    if mat.get("flat", False):
+        # Use the face centroid for lighting, with three distinct positions.
+        a, b, c = v[faces].astype("f4").astype(float).transpose(1, 0, 2)
+        normal = np.repeat(unit(np.cross(b-a, c-a)), 3, axis=0)
+        point = np.repeat((a+b+c)/3, 3, axis=0)
+        v = v[faces.ravel()]
+        faces = np.arange(len(v)).reshape(-1, 3)
+    else:
+        if obj.geometry_id not in cache:
+            cache[obj.geometry_id] = _normals(local, faces)
+        local_normal = cache[obj.geometry_id]
+        if obj.local_turn is not None:
+            local_normal = local_normal @ np.asarray(obj.local_turn).T
+        normal = unit((local_normal / scale) @ rotation(obj.rotation).T)
+        point = v
+    albedo = rgb(mat.get("color", "#cccccc"))
+    emit = float(mat.get("emissive", 0))
+
+    def lighting(n):
+        hemi = n[:, 1:2]*.5+.5
+        diffuse = np.maximum(0, dot(n, direction))[:, None]
+        light = ground + (sky-ground)*hemi + energy*diffuse
+        base = linear(albedo)*max(0, 1-emit)*light
+        if emit:
+            base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
+        return base, (diffuse > 0)*mat.get("specular", .25)
+
+    shin = np.full((len(v), 1), mat.get("shininess", 24))
+    row = [point, normal, *lighting(normal), shin]
+    if two:
+        # Columns 11..15 hold the switch, reverse base and reverse specular.
+        if mat.get("doubleSided"):
+            row.extend([np.ones_like(shin), *lighting(-normal)])
+        else:
+            row.append(np.zeros((len(v), 5)))
+    if fog_on:
+        row.append(np.full_like(shin, mat.get("flat", False)))
+    return v, faces, np.hstack(row)
+
+
+def _prepare(records, block, stride):
+    positions, triangles, attrs, offsets = [], [], [], {}
     offset = 0
     ranges = []
-    sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
-    materials = records.materials
-    for obj in records.instances:
+    for slot, obj in enumerate(records.instances):
         if not obj.visible:
             continue
-        local, faces = records.geometries[obj.geometry_id]
-        mat = materials[obj.material_id]
-        scale = np.asarray(obj.scale)
-        if np.any(scale <= 0):
-            raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
-        v = records.vertices[slice(*obj.vertex_range)]
-        if mat.get("flat", False):
-            # Use the face centroid for lighting, with three distinct positions.
-            a, b, c = v[faces].astype("f4").astype(float).transpose(1, 0, 2)
-            normal = np.repeat(unit(np.cross(b-a, c-a)), 3, axis=0)
-            point = np.repeat((a+b+c)/3, 3, axis=0)
-            v = v[faces.ravel()]
-            faces = np.arange(len(v)).reshape(-1, 3)
-        else:
-            if obj.geometry_id not in cache:
-                cache[obj.geometry_id] = _normals(local, faces)
-            local_normal = cache[obj.geometry_id]
-            if obj.local_turn is not None:
-                local_normal = local_normal @ np.asarray(obj.local_turn).T
-            normal = unit((local_normal / scale) @ rotation(obj.rotation).T)
-            point = v
-        albedo = rgb(mat.get("color", "#cccccc"))
-        emit = float(mat.get("emissive", 0))
-
-        def lighting(n):
-            hemi = n[:, 1:2]*.5+.5
-            diffuse = np.maximum(0, dot(n, direction))[:, None]
-            light = ground + (sky-ground)*hemi + energy*diffuse
-            base = linear(albedo)*max(0, 1-emit)*light
-            if emit:
-                base += tone_tables()[1][np.rint(albedo*255).astype(int)]*emit
-            return base, (diffuse > 0)*mat.get("specular", .25)
-
-        shin = np.full((len(v), 1), mat.get("shininess", 24))
-        row = [point, normal, *lighting(normal), shin]
-        if two:
-            # Columns 11..15 hold the switch, reverse base and reverse specular.
-            if mat.get("doubleSided"):
-                row.extend([np.ones_like(shin), *lighting(-normal)])
-            else:
-                row.append(np.zeros((len(v), 5)))
-        if fog_on:
-            row.append(np.full_like(shin, mat.get("flat", False)))
+        v, faces, row = block(records, obj)
+        offsets[slot] = slice(offset, offset + len(v))
         ranges.append((offset, *obj.face_range))
         positions.append(v)
-        attrs.append(np.hstack(row))
+        attrs.append(row)
         triangles.append(faces+offset)
         offset += len(v)
     if not positions:
-        return records.vertices, records.faces, np.empty((0, stride)), ranges, modes
-    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges, modes
+        return records.vertices, records.faces, np.empty((0, stride)), ranges, offsets
+    return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges, offsets
 
 
 class Preview:
-    """Prepare once per scene. Only the camera changes between calls."""
+    """Reuse geometry across cameras and absolute local swing samples."""
 
-    def __init__(self, scene, width=768, height=512):
+    def __init__(self, scene, width=768, height=512, *, time=None):
         native.resolve("native")
         w, h = int(width), int(height)
         if not (0 < w <= 8192 and 0 < h <= 8192):
             raise ValueError("Preview dimensions must be in 1..8192")
-        self.records = prepare(scene)
+        self.records = prepare(scene, time=time)
         scene = self.records.document
         env = scene.get("environment", {})
         key = env.get("light", {})
@@ -121,13 +122,18 @@ class Preview:
         light = native._array(np.r_[direction, energy], (6,))
         fog = fog_params(env)
         fog_on = fog[0] >= 0
-        vertices, faces, attrs, ranges, modes = _prepare(self.records, direction, energy, fog_on)
+        modes = self.records.face_modes()
+        two = np.any(modes & TWO_SIDED)
+        stride = (16 if two else 11) + int(fog_on)
+        self._materials = self.records.materials
+        self._lighting = ({}, direction, energy, fog_on, two)
+        vertices, faces, attrs, ranges, self._offsets = _prepare(self.records, self._block, stride)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
         vertices = native._array(vertices, (n, 3))
-        stride = (16 if np.any(modes & TWO_SIDED) else 11) + int(fog_on)
         attrs = native._array(attrs, (n, stride))
+        self._attrs = attrs
         self._modes = native._array(modes, (nf,), "u1")
         faces = native._indices(faces, (nf, 3), n)
         if not all(np.isfinite(a).all() for a in (vertices, attrs, light)):
@@ -151,12 +157,38 @@ class Preview:
                                                    ct.POINTER(ct.c_int32)])
         self._projected.restype = None
 
-    def frame(self, camera=None):
+    def _block(self, records, obj):
+        return _block(records, obj, self._materials[obj.material_id], *self._lighting)
+
+    def seek(self, time):
+        """Replace just the moving blocks. Keep previously returned visibility snapshots valid."""
+        records = prepare(self.records, time=time)
+        if records is self.records:
+            return
+        updates = []
+        for slot in records.swing_slots:
+            obj = records.instances[slot]
+            if obj.visible and "transform" in obj.changes:
+                v, _, attrs = self._block(records, obj)
+                if not (np.isfinite(v).all() and np.isfinite(attrs).all()):
+                    raise ValueError(f"{obj.object_id}: nonfinite preview data")
+                updates.append((self._offsets[slot], v, attrs))
+        # Validate every update before changing any array borrowed by C.
+        for region, v, attrs in updates:
+            self._vertices[region] = v
+            self._attrs[region] = attrs
+        self.records = records
+
+    def frame(self, camera=None, *, time=None):
         """Return a borrowed RGB array. Copy it before rendering again to retain it."""
+        if time is not None:
+            self.seek(time)
         return self._frame(camera, None)
 
-    def frame_with_ids(self, camera=None):
+    def frame_with_ids(self, camera=None, *, time=None):
         """Return borrowed RGB and an owned same-pass face map."""
+        if time is not None:
+            self.seek(time)
         faces = np.empty(self.depth.shape, dtype=np.int32)
         pixels = self._frame(camera, faces.ctypes.data_as(ct.POINTER(ct.c_int32)))
         return pixels, Visibility(self.records, faces)
@@ -182,6 +214,7 @@ if __name__ == "__main__":
     parser.add_argument("scene", type=Path, nargs="?", default=Path(__file__).with_name("chess.json"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
+    parser.add_argument("--time", type=float, default=0., help="Local swing time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))
@@ -192,7 +225,7 @@ if __name__ == "__main__":
     if args.yaw is not None:
         doc["camera"]["yaw"] = args.yaw
     try:
-        renderer = Preview(doc, args.width, args.height)
+        renderer = Preview(doc, args.width, args.height, time=args.time)
         Image.fromarray(renderer.frame()).save(args.output)
     except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))
