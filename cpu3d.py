@@ -645,7 +645,9 @@ def main():
         image = image.resize((opts.width, opts.height), Image.Resampling.LANCZOS)
     end = perf_counter()
     image.save(opts.output, format="PNG")
-    print(f"{backend} backend, {len(mesh[4])} objects, {len(mesh[1]):,} triangles. "
+    visible = sum(obj.visible for obj in mesh.records.instances)
+    noun = "object" if visible == 1 else "objects"
+    print(f"{backend} backend, {visible} {noun}, {len(mesh[1]):,} triangles. "
           f"Build {ready - start:.3f}s, render {end - ready:.3f}s. Saved {opts.output}")
 
 
