@@ -30,14 +30,12 @@ def shape_gap(shape):
     while shape["type"] == "radial":
         shape = shape["shape"]
     kind = shape["type"]
-    if kind in ("tube", "scatter", "terrain"):
+    if kind in ("scatter", "terrain"):
         return kind
     if shape.get("holes"):
         return "holes"
     if shape.get("noise"):
         return "noise"
-    if shape.get("phiStart", 0) or shape.get("phiLength", 360) != 360:
-        return "partial revolution"
     profile = shape.get("shape")
     if kind == "extrude" and isinstance(profile, dict) and profile["type"] != "roundedRect":
         return "outline " + profile["type"]
@@ -45,7 +43,7 @@ def shape_gap(shape):
 
 def motion_gaps(obj):
     a = obj.get("animation", {})
-    fields = ["animation." + k for k in a if k in ("flow", "wind")]
+    fields = ["animation." + k for k in a if k == "wind"]
     if "pivot" in a.get("swing", {}):
         fields.append("animation.swing.pivot")
     return fields
@@ -188,7 +186,7 @@ def check_scene(name, scene):
             for field in motion:
                 blocked[field].append(key)
                 channel = field.split(".")[1]
-                # Isolate each feature, including objects using both spin and flow.
+                # Isolate each feature, including objects with multiple channels.
                 reject(label, dict(probe(obj), animation={channel: obj["animation"][channel]}), field)
             if not motion:
                 probes.append(probe(obj))

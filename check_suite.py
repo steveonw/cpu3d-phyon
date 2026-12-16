@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_fair.FairDraw.test_saved_views_and_high_face_ids",
+    "test_fair.FairDraw.test_retained_shading_and_picking",
+    "test_fair.FairDraw.test_flow_excludes_pure_orbit_batch",
     "test_camera.CameraDraw.test_both_renderers_across_clipped_views",
     "test_camera.CameraDraw.test_override_does_not_change_snapshot",
     "test_camera.CameraDraw.test_equivalent_orbit_and_position",

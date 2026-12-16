@@ -38,14 +38,9 @@ def turn(a, b, c):
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 
-def extrude(points, depth, *, rounded=False):
-    """Ear-clip a simple polygon and give the walls separate, sharp normals."""
-    if not isinstance(points, (list, tuple)) or len(points) < 3:
-        raise ValueError("extrude needs a simple list of [x, y] points")
-    if sum(turn([0, 0], a, b) for a, b in zip(points, points[1:] + points[:1])) < 0:
-        points = points[::-1]
+def _triangulate(points, rounded):
+    """Ear-clip a counterclockwise cap, retaining original vertex indices."""
     n = len(points)
-    z = depth / 2
     caps = []
     ids = list(range(n))
     cursor = 0
@@ -71,6 +66,18 @@ def extrude(points, depth, *, rounded=False):
             if rounded:
                 break
             raise ValueError("Cannot triangulate this polygon")
+    return caps
+
+
+def extrude(points, depth, *, rounded=False):
+    """Ear-clip a simple polygon and give the walls separate, sharp normals."""
+    if not isinstance(points, (list, tuple)) or len(points) < 3:
+        raise ValueError("extrude needs a simple list of [x, y] points")
+    if sum(turn([0, 0], a, b) for a, b in zip(points, points[1:] + points[:1])) < 0:
+        points = points[::-1]
+    n = len(points)
+    z = depth / 2
+    caps = _triangulate(points, rounded)
     # Local face IDs follow the reference: walls, front cap, back cap.
     verts, faces = [], []
     for a, b in zip(points, points[1:] + points[:1]):
@@ -90,15 +97,13 @@ def geometry(s):
     return _geometry(s)
 
 
-def _rim_faces(count, width, *, closed=False):
+def _rim_faces(count, width, *, closed=False, wrap=True):
     """Connect each rim to its successor, wrapping the last column onto the first."""
     a = np.arange((count if closed else count-1) * width)
+    if not wrap:
+        a = a[a % width != width-1]
     b = a - a % width + (a + 1) % width
     c, d = (a + width) % (count*width), (b + width) % (count*width)
-    if closed:
-        # The torus sweep starts at +Y and proceeds inward. Flip each triangle
-        # like orientOutward(), retaining the leading index and diagonal.
-        return np.stack([a, b, c, b, d, c], axis=1).reshape(-1, 3)
     return np.stack([a, c, b, b, c, d], axis=1).reshape(-1, 3)
 
 
@@ -112,7 +117,7 @@ def _torus(radius, tube, segments, sides):
     phi = math.tau * np.arange(sides) / sides
     v = path[:, None, :] + inward[:, None, :] * (tube * np.sin(phi))[:, None]
     v[:, :, 1] = tube * np.cos(phi)
-    return v.reshape(-1, 3), _rim_faces(segments, sides, closed=True)
+    return v.reshape(-1, 3), _rim_faces(segments, sides, closed=True)[:, [0, 2, 1]]
 
 
 def _corner_curve(n, smooth):
@@ -147,18 +152,42 @@ def _profile(profile):
     return radius * np.column_stack((np.cos(angles), np.sin(angles)))
 
 
-def _sweep(s):
-    """Transport a profile along an open path. Retain the reference rim order."""
-    path = s["path"]
-    if isinstance(path, dict):
+def _path_points(path):
+    if not isinstance(path, dict):
+        return np.asarray(path, dtype=float)
+    kind = path["type"]
+    if kind == "line":
         start = np.asarray(path.get("from", [0, 0, 0]), dtype=float)
         steps = path.get("steps", 1)
-        path = start + (path.get("to", [0, 1, 0])-start) * (np.arange(steps+1)/steps)[:, None]
-    else:
-        path = np.asarray(path, dtype=float)
-    section = _profile(s["shape"])
+        return start + (path.get("to", [0, 1, 0])-start) * (np.arange(steps+1)/steps)[:, None]
+    if kind == "helix":
+        steps = path.get("steps", 200)
+        t = np.arange(steps+1)/steps
+        angle = t*path.get("turns", 3)*math.tau
+        radius, y = path.get("radius", .5), t*path.get("height", 2)
+    elif kind == "circle":
+        steps = path.get("steps", 64)
+        angle = math.tau*np.arange(steps)/steps
+        radius, y = path.get("radius", 1), np.zeros(steps)
+    else:  # torusKnot
+        steps, size = path.get("steps", 256), path.get("size", 1)
+        t = math.tau*np.arange(steps)/steps
+        angle, minor = path.get("p", 2)*t, path.get("q", 3)*t
+        radius, y = (np.cos(minor)+2)*size/3, -np.sin(minor)*size/3
+    return np.column_stack((radius*np.cos(angle), y, radius*np.sin(angle)))
+
+
+def _sweep(s):
+    """Transport the section around the path, correcting roll on closed loops."""
+    path = _path_points(s["path"])
+    closed = validation.closed_path(s)
+    section = _profile(dict(type="circle", points=s.get("sides", 12), radius=s.get("radius", .1))
+                       if s["type"] == "tube" else s["shape"])
     count, width = len(path), len(section)
-    chords = np.vstack((path[1]-path[0], path[2:]-path[:-2], path[-1]-path[-2]))
+    if closed:
+        chords = np.roll(path, -1, axis=0) - np.roll(path, 1, axis=0)
+    else:
+        chords = np.vstack((path[1]-path[0], path[2:]-path[:-2], path[-1]-path[-2]))
     lengths = np.linalg.norm(chords, axis=1)
     if np.any(lengths == 0):
         raise ValueError("path: zero tangent at a reversal")
@@ -172,7 +201,17 @@ def _sweep(s):
             raise ValueError(f"path[{i}]: degenerate sweep frame")
         prev = normal[i] = projected/length
     side = np.cross(tangent, normal)
-    t = np.arange(count)[:, None] / (count-1)
+    t = np.arange(count)[:, None] / (count if closed else count-1)
+    if closed:
+        first = tangent[0]
+        end = prev - first*np.dot(first, prev)
+        length = math.hypot(*end)
+        if length < 1e-12:
+            raise ValueError("path: degenerate sweep seam")
+        end /= length
+        roll = math.atan2(np.dot(np.cross(end, normal[0]), first), np.dot(end, normal[0]))
+        normal = normal*np.cos(t*roll) + side*np.sin(t*roll)
+        side = np.cross(tangent, normal)
     angle = math.radians(s.get("twist", 0))*t
     scale = 1 + (s.get("scaleEnd", 1)-1)*t
     co, si = np.cos(angle), np.sin(angle)
@@ -182,14 +221,16 @@ def _sweep(s):
     if np.max(np.abs(rims)) > validation.MAX_FLOAT32:
         raise ValueError("sweep: vertices must fit float32")
     vertices = rims.reshape(-1, 3)
-    faces = _rim_faces(count, width)
-    if s.get("caps", True):
+    faces = _rim_faces(count, width, closed=closed)
+    caps = s.get("caps", not closed)
+    if caps:
         # Duplicate the rims to keep the cap normals independent of the walls.
         j = np.arange(width)
         fan = np.column_stack((np.full(width, width), j, (j+1) % width))
         base = len(vertices)
         vertices = np.vstack((vertices, rims[0], rims[0].mean(0), rims[-1], rims[-1].mean(0)))
         faces = np.vstack((faces, base+fan, base+width+1+fan[:, [0, 2, 1]]))
+    if closed or caps:
         # As in Geometry.orientOutward, use the stored float32 corners.
         stored = vertices.astype("f4").astype(float)
         volume = 0.
@@ -257,10 +298,34 @@ def _radial(s):
     return copies.reshape(-1, 3).astype(float), indices.reshape(-1, 3)
 
 
+def _lathe_arc(profile, segments, start, length):
+    """Offset or partial revolution. The two radial cuts have independent normals."""
+    full = length == 360
+    loop = tuple(profile[0]) == tuple(profile[-1])
+    closed = loop or profile[0][0] == profile[-1][0] == 0
+    poly = profile[:-1] if loop else profile
+    if closed and sum(turn((0, 0), a, b) for a, b in zip(poly, poly[1:]+poly[:1])) < 0:
+        poly = poly[::-1]
+        profile = poly+poly[:1] if loop else poly
+    width = segments if full else segments+1
+    a0, span = start*math.pi/180, length*math.pi/180
+    angles = a0 + span*np.arange(width)/segments
+    ring = np.column_stack((np.cos(angles), np.zeros(width), np.sin(angles)))
+    vertices = np.vstack([ring*r + [0, y, 0] for r, y in profile])
+    faces = _rim_faces(len(profile), width, wrap=full)
+    if full or not closed:
+        return vertices, faces
+    triangles = np.asarray(_triangulate(poly, True), dtype=np.int64).reshape(-1, 3)
+    cuts = [(r*math.cos(a), y, r*math.sin(a)) for a in (a0, a0+span) for r, y in poly]
+    faces = np.vstack((faces, len(vertices)+triangles[:, [0, 2, 1]],
+                       len(vertices)+len(poly)+triangles))
+    return np.vstack((vertices, cuts)), faces
+
+
 def _geometry(s):
     """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
-    if kind == "sweep":
+    if kind in ("sweep", "tube"):
         return _sweep(s)
     if kind == "roundedBox":
         return _rounded_box(s)
@@ -306,6 +371,9 @@ def _geometry(s):
         profile = list(zip(radius * np.cos(latitudes), radius * np.sin(latitudes)))
     elif kind == "lathe":
         profile = s["profile"]
+        start, length = s.get("phiStart", 0), s.get("phiLength", 360)
+        if start != 0 or length < 360:
+            return _lathe_arc(profile, s.get("segments", 48), start, length)
     elif kind == "cylinder":
         h = s.get("height", 1) / 2
         profile = [(s.get("radiusBottom", .5), -h), (s.get("radiusTop", .5), h)]

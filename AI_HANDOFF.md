@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.21 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07e-model-kit-camera) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.22 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07f-fair) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 07E is complete. Next is Step 07F, Fair.** Start with [Fair checks](#step-07f-checks), the [blocked IDs](tests/gallery/results/audit.json), [camera results](tests/camera/README.md) and [current matrix](tests/camera/results/suite.json).
+**Step 07F is complete. Next is Step 07G, profiles and pivots.** Start with [07G checks](#step-07g-checks), the [blocked IDs](tests/gallery/results/audit.json), [Fair comparisons](tests/fair/README.md) and [build matrix](tests/fair/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 07F. Use the unchanged Fair scene from alparn/cpu3d at 122de8a. Close the five geometry and five flow gaps. Check all 339 objects, the 202 animated objects and upright gondolas. Preserve six complete scenes and both Kai camera comparisons. Update tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 07G. Use alparn/cpu3d at 122de8a. Add star and rectangle outlines for extrusions, polygon holes and world-pivot swing. Start with Showcase object 4 and Watch. Verify all affected gallery objects and the 30 pivot tracks. Preserve Fair’s 318 fast comparisons, the eight complete builds and both Kai camera checks. Update tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, results and untested assumptions.
+
+## Step 07F findings
+
+- [Fair](fair.json) builds 339 objects, 62,738 vertices and 98,046 triangles. All 202 animation tracks pass. All 339 objects appeared across [318 views](tests/fair/results/fair.json). Fast RGB, float32 inverse depth and winning source faces matched JavaScript exactly at one and eight workers.
+- [Tubes and cut lathes](cpu3d.py) cover the three coaster paths and 24 canopy sections. Check the closing roll and independent cut normals. [Source face tagging](tests/castle/reference.mjs) uses all 24 color bits to preserve IDs above 65,535.
+- [Flow](scene_records.py) translates after orbit and bob. Sample size and brightness from the authored pose. Check wrap, backward seeks and the 0.001 size floor. The [tests](test_fair.py) verify 16 upright gondolas with 3° sway and five staggered balloons.
+- [Reproduce the 24-second movie](tests/fair/README.md#reproduce). It uses native Python shading and shadows. Six shaded samples match fresh Python frames. Engine now loads all 69 objects and 143,338 triangles. Its rendered frames still need a separate comparison.
 
 ## Step 07E findings
 
@@ -23,9 +30,9 @@
 - [Pattern tint](preview.py) uses the first two sRGB colors. All 72 gallery tints matched. Removing the 30 Desk patterns changed 277,662 pixels and no depth or face IDs. Full relief shading remains open. [Generate the movie](tests/desk/animate.py) with FFmpeg. Stills and the generator are stored in Git.
 - Both [Kai models](tests/desk/results/kai/) retained their earlier RGB and depth hashes at 36 angles with one and eight workers. The 33.3 ms shaded p95 target remains open.
 
-## Step 07C.1 checks after Desk
+## Step 07C.1 checks after Fair
 
-[The audit](tests/gallery/audit.py) compares 1,978 shapes, 716 tracks at 26 samples each and all 16 cameras. Of 2,126 whole objects, 1,904 prepare intact. Flow, wind and world-pivot swing still reject 130 tracks. Use the [blocked IDs](tests/gallery/results/audit.json) to investigate gaps. Check the specific error path and preserve prior snapshots after rejected edits. Use Node to regenerate the offline fixture only when its inputs change.
+[The audit](tests/gallery/audit.py) compares 2,043 local meshes, 767 tracks at 26 samples each and all 16 cameras. Of 2,126 whole objects, 2,017 prepare intact. All 58 tubes, seven partial revolutions and 51 flows pass. Wind and world-pivot swing block 79 tracks. Keep field-specific errors and immutable snapshots.
 
 ## Step 07C findings
 
@@ -110,13 +117,13 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 07F checks
+## Step 07G checks
 
-1. Read [Fair](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/fair.json) and the [gallery audit](tests/gallery/README.md). The current counts are 334 shapes, 329 complete objects and 197 matching tracks.
-2. Compare partial revolutions on `obj_96` and `obj_97` and tubes on `obj_177` through `obj_179`. Preserve source order, seams, normals and caps. Test unsupported inputs and rerun every affected gallery row.
-3. Add flow to `obj_242` through `obj_246`. Match the original motion order and check all 202 animated objects at the audit times. Include a fixed camera and check the gondolas stay upright.
-4. Verify the original camera, orbit angles, close-ups, full loop, exact key boundaries and a backward seek. Compare fast RGB, depth and picking against JavaScript. Compare the shaded path with fresh Python frames.
-5. Preserve the six finished scenes and [Kai](tests/camera/README.md). Rerun the four builds. Refresh the gallery results, plan, spec and handoff.
+1. Inspect [the blocked IDs](tests/gallery/results/audit.json) and [the pinned geometry](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/geometry.js). Showcase has eight of nine objects ready. Start with the star extrusion on obj_4.
+2. Watch has 151 matching shapes and 147 complete objects out of 170. Add its rectangles, stars and nine shapes with holes. Compare the original vertex and triangle order, inner wall winding, caps and normals. Test corrupt outlines and expansion limits before allocation.
+3. Match world-pivot swing on Watch obj_24 through obj_31. Test mixed local and world transforms, backward seeks and all 30 gallery pivot tracks. Recheck Garage, Neon, Plush and Lighthouse.
+4. For newly completed scenes compare the original camera, multiple views, close-ups and any motion including a backward seek. Verify RGB, depth and face IDs. Keep Engine image comparison on the list.
+5. Preserve all eight complete builds and both [Kai camera comparisons](tests/camera/README.md). Rerun the [gallery audit](tests/gallery/README.md), [Fair](tests/fair/README.md) and four build jobs. Update results, plan, spec and handoff.
 
 ## Step 04 results and constraints
 
@@ -166,6 +173,7 @@ python tests/gallery/audit.py
 python build_native.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
 python check_suite.py --workers 8
+python preview.py fair.json --camera-path --time 16 --width 960 --height 540 -o preview-fair.png
 python preview.py desk.json --camera-path --time 3 --width 960 --height 540 -o preview-desk.png
 python preview.py phone.json --width 960 --height 540 -o preview-phone.png
 python preview.py city.json --camera-path --time 12 --width 960 --height 540 -o city-midpoint.png
@@ -174,6 +182,7 @@ python preview.py station.json --width 960 --height 540 -o preview-station.png
 python tests/gallery/audit.py --upstream /path/to/cpu3d
 python tests/camera/render_kit.py /path/to/kit kai-output --model full --views 2 10
 python tests/camera/check_camera.py /path/to/cpu3d /path/to/kit --workers 8
+python tests/fair/check_fair.py /path/to/cpu3d --workers 8
 python tests/desk/check_desk.py /path/to/cpu3d --workers 8
 python tests/phone/check_phone.py /path/to/cpu3d --workers 8
 python tests/city/check_city.py /path/to/cpu3d --workers 8
@@ -191,10 +200,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [295 tests](tests/camera/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 224 passed with exactly 71 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [316 tests](tests/fair/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 242 passed with exactly 74 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp orbit pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Six of 16 gallery scenes build completely. [The shape census](tests/castle/gallery.json) counts 1,978 successful object recipes out of 2,126. Continue with Fair. Kai tests imported geometry separately from the gallery.
+Eight of 16 gallery scenes build completely. [The shape census](tests/castle/gallery.json) counts 2,043 successful object recipes out of 2,126. Continue with profiles and pivots. Kai tests imported geometry separately from the gallery.

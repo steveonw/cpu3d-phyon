@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.21 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.22 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07E are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4), [Phone](phone.mp4) and [Desk](../tests/desk/README.md) pass. Both [Kai meshes](../tests/camera/README.md) match the kit camera. Fair is next.
+**Steps 01–07F are complete.** [Fair](../tests/fair/README.md) matched all 318 fast views. Engine also builds. [Kai](../tests/camera/README.md) retains both camera comparisons. Watch and Showcase are next.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,12 +17,12 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/gallery/README.md) | 1,978 shapes match. 1,904 of 2,126 objects prepare intact. | Six scenes load. All 72 sweeps and 72 fast pattern tints match. |
-| [Animation](../tests/gallery/results/audit.json) | 716 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 130 tracks as features land. |
+| [Gallery audit](../tests/gallery/README.md) | 2,043 shapes match. 2,017 of 2,126 objects prepare intact. | Eight scenes load. All 58 tubes and 51 flow tracks match. |
+| [Animation](../tests/gallery/results/audit.json) | 767 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 79 tracks as features land. |
 
 ### What counts as success
 
-Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motion/README.md), [Station](../tests/station/README.md), [City](../tests/city/README.md), [Phone](../tests/phone/README.md) and [Desk](../tests/desk/README.md). The Phone movie adds a separate screen experiment.
+Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motion/README.md), [Station](../tests/station/README.md), [City](../tests/city/README.md), [Phone](../tests/phone/README.md), [Desk](../tests/desk/README.md) and [Fair](../tests/fair/README.md). The Phone movie adds a separate screen experiment.
 
 **Shaded playback.** [Chess](../tests/playback/README.md) fell from 39.16 to 24.90 ms median with eight workers. Chess and Castle missed the 33.3 ms p95 target. [Kai](../tests/kai/README.md) matched JS fast on 36 views of both meshes.
 
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 295 tests passed in three native configurations. NumPy passed 224 with 71 native-only skips. See [the test matrix](../tests/camera/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 316 tests passed in three native configurations. NumPy passed 242 with 74 native-only skips. See [the test matrix](../tests/fair/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -65,7 +65,7 @@ These are the original planning ranges for one experienced full-time developer r
 |---|---|---|---|
 | M1 · Complete | Comparison failures, depth ties, clipping and stable object records. | Errors identify the view. All 12 winners agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
 | M2 · Complete | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
-| M3 · Gallery | Add tubes, terrain, blade, scatter, profiles and remaining modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
+| M3 · Gallery | Finish profiles, terrain, blade, scatter and remaining modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
 | M4 · Scale | After M3. Finish motion, profile large scenes and compare direct drawing with ordered bands. | Deterministic seeking, camera paths and measured frame budgets. Any reuse matches a full redraw. | 3-5 weeks |
 | M5 · Image quality | After M4. Add textures, patterns, materials, occlusion, atmosphere and filtering. | Fixed-view image checks and motion review pass under matched settings. | 3-5 weeks |
 | M6 · Tools | After M4. Finish after M5. Add scene history, exports, HTTP and MCP. | All 19 tools pass contract tests. An agent edits, renders and undoes a scene. | 2-4 weeks |
@@ -106,18 +106,17 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
 | 07B · Complete | Build City and follow the blimp and camera keys. | [319 objects and 17,694 faces](../tests/city/README.md). All 162 views matched JS fast. |
 | 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
-| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 18,616 current pose samples and 416 camera samples. |
+| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 19,942 current pose samples and 416 camera samples. |
 | 07D · Complete | Desk straps, spin, pivots and fast pattern color. | [49 objects and 28,308 faces](../tests/desk/README.md). All 166 fast views matched. |
 | 07E · Complete | Position, target, up and vertical field of view. | [34 views on each Kai mesh](../tests/camera/README.md). Exact fast RGB, depth and face IDs. |
-| 07F · Next | Fair tubes, partial revolutions and flow. | Close [10 gaps](../tests/gallery/results/audit.json) and check the gondolas. |
+| 07F · Complete | Fair tubes, partial revolutions and flow. | [339 objects, 202 moving](../tests/fair/README.md). All 16 gondolas stay upright. |
+| 07G · Next | Outlines, holes and world-pivot swing. | Check Watch, Showcase and the [30 pivot tracks](../tests/gallery/results/audit.json). |
 
-## Proposed order after the camera
+## Proposed order after Fair
 
-**07E · Camera complete.** Python reproduced all 26 kit shots and eight controls on both meshes. Preserve the [reference matrices](../tests/camera/results/cameras.json), 55° orbit defaults, six working scenes and [Kai orbit hashes](../tests/camera/results/kai/). Keep Node for independent comparisons.
+**07F · Fair complete.** All 318 fast views match at one and eight workers. Preserve the original 24-second path, every object key time, balloon wraps, upright gondolas and face IDs above 65,535. Engine now builds with all 69 objects. Compare its frames before claiming visual agreement.
 
-**07F · Fair.** Start at 329 of 339 objects ready. Check partial revolutions on objects 96 and 97, tubes on 177–179 and flow on 242–246. Verify all 202 animated objects. Check that the gondolas stay upright through a full loop and a backward seek.
-
-**07G · Profiles and pivots.** Add missing outlines, holes and world-pivot swing. Check Watch and Showcase. Rerun every gallery row that uses each feature.
+**07G · Profiles and pivots.** Start with Showcase’s star on object 4. Add rectangle and star extrusions and holes for Watch. Compare the ordered faces of all nine cut profiles and the world pivots on Watch objects 24–31. Recheck all 30 pivot tracks across the gallery. Preserve both [Kai comparisons](../tests/camera/README.md) and all eight builds.
 
 **07H onward.** Cover seeded noise on Plush, terrain, blade, scatter and wind. Track complete frames separately from shape counts. Keep timing tests for regressions. Review the 33.3 ms shaded p95 target in M4.
 

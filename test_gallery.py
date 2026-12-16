@@ -22,14 +22,14 @@ def scene(**fields):
 
 class SceneGuards(unittest.TestCase):
     def test_unavailable_motion(self):
-        for name in ("flow", "wind"):
+        for name in ("wind", "unknown"):
             for visible in (True, False):
                 with self.subTest(name=name, visible=visible), self.assertRaisesRegex(
                         ValueError, rf"dial\.animation\.{name}: unsupported"):
                     cpu3d.prepare(scene(animation={name: {}}, visible=visible))
 
     def test_mixed_motion_and_keys(self):
-        for spec in (dict(orbit={}, spin={"step": 2}, wind={}), dict(pulse={}, flow={}),
+        for spec in (dict(orbit={}, spin={"step": 2}, wind={}), dict(pulse={}, flow={"distance": 0}),
                      dict(keys=[dict(t=0, rotation=[0, 30, 0])], wind={})):
             with self.assertRaisesRegex(ValueError, r"dial\.animation\.(spin|flow|wind)"):
                 cpu3d.build(scene(animation=spec), time=2)
@@ -71,7 +71,7 @@ class SceneGuards(unittest.TestCase):
         r = cpu3d.prepare(scene(animation=dict(orbit=dict(speed=30))))
         before = r.vertices.copy()
         doc = r.document
-        doc["objects"][0]["animation"]["flow"] = {}
+        doc["objects"][0]["animation"]["flow"] = {"fade": .6}
         with self.assertRaisesRegex(ValueError, r"dial\.animation\.flow"):
             cpu3d.prepare(doc, previous=r, time=1)
         np.testing.assert_array_equal(before, r.vertices)
@@ -81,7 +81,7 @@ class SceneGuards(unittest.TestCase):
     def test_command_line_error_preserves_output(self):
         with TemporaryDirectory() as folder:
             src, dst = Path(folder)/"input.json", Path(folder)/"frame.png"
-            src.write_text(json.dumps(scene(animation=dict(flow=dict(speed=2)))))
+            src.write_text(json.dumps(scene(animation=dict(flow=dict(axis=[0, 0, 0])))))
             dst.write_bytes(b"previous")
             p = subprocess.run([sys.executable, ROOT/"cpu3d.py", src, "--backend", "numpy",
                                 "--time", "2", "-o", dst], capture_output=True, text=True)
@@ -166,12 +166,12 @@ class Gallery(unittest.TestCase):
             audit.check_scene("city", s)
 
     def test_failed_for_wrong_reason(self):
-        obj = dict(id="a", shape=dict(type="box"), animation=dict(flow={}))
+        obj = dict(id="a", shape=dict(type="box"), animation=dict(wind={}))
         with self.assertRaisesRegex(AssertionError, "expected rejection"):
             audit.reject("fair/a", obj, "animation.spin")
         with patch.object(cpu3d, "prepare", return_value=None):
             with self.assertRaisesRegex(AssertionError, "silently accepted"):
-                audit.reject("fair/a", obj, "animation.flow")
+                audit.reject("fair/a", obj, "animation.wind")
 
     def test_reject_unverified_checkout_before_node(self):
         with TemporaryDirectory() as folder, patch.object(subprocess, "check_output") as node:

@@ -31,45 +31,38 @@
   "counts": {
     "camera_paths": 10,
     "objects": 2126,
+    "geometry": 2043,
+    "exact_vertices": 1880,
     "animated": 846,
-    "motion_checked": 716,
-    "geometry": 1978,
-    "exact_vertices": 1817,
-    "prepared": 1904,
-    "scenes_loaded": 6,
+    "motion_checked": 767,
+    "prepared": 2017,
+    "scenes_loaded": 8,
     "patterns_checked": 72
   },
   "gaps": {
-    "animation.flow": 51,
     "animation.swing.pivot": 30,
     "animation.wind": 49,
     "holes": 9,
     "noise": 8,
     "outline rect": 3,
     "outline star": 8,
-    "partial revolution": 7,
     "scatter": 52,
-    "terrain": 3,
-    "tube": 58
+    "terrain": 3
   },
   "scenes": {
     "showcase": {
       "counts": {
         "camera_paths": 0,
         "objects": 9,
+        "geometry": 8,
+        "exact_vertices": 7,
         "animated": 6,
         "motion_checked": 6,
-        "geometry": 6,
-        "exact_vertices": 6,
-        "prepared": 6
+        "prepared": 8
       },
       "blocked": {
         "outline star": [
           "obj_4"
-        ],
-        "tube": [
-          "obj_1",
-          "obj_7"
         ]
       }
     },
@@ -90,8 +83,8 @@
       "counts": {
         "camera_paths": 1,
         "objects": 170,
-        "geometry": 150,
-        "exact_vertices": 137,
+        "geometry": 151,
+        "exact_vertices": 138,
         "prepared": 147,
         "animated": 19,
         "motion_checked": 11
@@ -131,9 +124,6 @@
           "obj_19",
           "obj_21",
           "obj_23"
-        ],
-        "tube": [
-          "obj_31"
         ]
       }
     },
@@ -141,68 +131,27 @@
       "counts": {
         "camera_paths": 1,
         "objects": 69,
-        "geometry": 64,
-        "exact_vertices": 64,
-        "prepared": 50,
+        "geometry": 69,
+        "exact_vertices": 68,
+        "prepared": 69,
         "animated": 40,
-        "motion_checked": 26
+        "motion_checked": 40,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "animation.flow": [
-          "obj_50",
-          "obj_51",
-          "obj_53",
-          "obj_54",
-          "obj_56",
-          "obj_57",
-          "obj_59",
-          "obj_60",
-          "obj_62",
-          "obj_63",
-          "obj_65",
-          "obj_66",
-          "obj_68",
-          "obj_69"
-        ],
-        "partial revolution": [
-          "obj_9",
-          "obj_10",
-          "obj_11",
-          "obj_32"
-        ],
-        "tube": [
-          "obj_6"
-        ]
-      }
+      "blocked": {}
     },
     "fair": {
       "counts": {
         "camera_paths": 1,
         "objects": 339,
-        "geometry": 334,
-        "exact_vertices": 286,
-        "prepared": 329,
+        "geometry": 339,
+        "exact_vertices": 291,
+        "prepared": 339,
         "animated": 202,
-        "motion_checked": 197
+        "motion_checked": 202,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "animation.flow": [
-          "obj_242",
-          "obj_243",
-          "obj_244",
-          "obj_245",
-          "obj_246"
-        ],
-        "partial revolution": [
-          "obj_96",
-          "obj_97"
-        ],
-        "tube": [
-          "obj_177",
-          "obj_178",
-          "obj_179"
-        ]
-      }
+      "blocked": {}
     },
     "plush": {
       "counts": {
@@ -210,9 +159,9 @@
         "objects": 62,
         "animated": 54,
         "motion_checked": 51,
-        "geometry": 49,
-        "exact_vertices": 49,
-        "prepared": 46
+        "geometry": 54,
+        "exact_vertices": 54,
+        "prepared": 51
       },
       "blocked": {
         "animation.swing.pivot": [
@@ -229,15 +178,6 @@
           "obj_15",
           "obj_18",
           "obj_19"
-        ],
-        "partial revolution": [
-          "obj_56"
-        ],
-        "tube": [
-          "obj_7",
-          "obj_8",
-          "obj_57",
-          "obj_58"
         ]
       }
     },
@@ -245,45 +185,13 @@
       "counts": {
         "camera_paths": 1,
         "objects": 462,
-        "geometry": 429,
-        "exact_vertices": 407,
-        "prepared": 385,
+        "geometry": 462,
+        "exact_vertices": 440,
+        "prepared": 448,
         "animated": 171,
-        "motion_checked": 127
+        "motion_checked": 157
       },
       "blocked": {
-        "animation.flow": [
-          "obj_422",
-          "obj_427",
-          "obj_428",
-          "obj_429",
-          "obj_430",
-          "obj_431",
-          "obj_432",
-          "obj_433",
-          "obj_434",
-          "obj_435",
-          "obj_436",
-          "obj_437",
-          "obj_438",
-          "obj_439",
-          "obj_440",
-          "obj_441",
-          "obj_442",
-          "obj_443",
-          "obj_444",
-          "obj_445",
-          "obj_446",
-          "obj_447",
-          "obj_448",
-          "obj_449",
-          "obj_450",
-          "obj_451",
-          "obj_452",
-          "obj_453",
-          "obj_454",
-          "obj_455"
-        ],
         "animation.swing.pivot": [
           "obj_362",
           "obj_363",
@@ -299,41 +207,6 @@
           "obj_373",
           "obj_374",
           "obj_375"
-        ],
-        "tube": [
-          "obj_263",
-          "obj_267",
-          "obj_271",
-          "obj_275",
-          "obj_279",
-          "obj_283",
-          "obj_287",
-          "obj_291",
-          "obj_295",
-          "obj_299",
-          "obj_303",
-          "obj_307",
-          "obj_311",
-          "obj_315",
-          "obj_319",
-          "obj_323",
-          "obj_327",
-          "obj_331",
-          "obj_335",
-          "obj_339",
-          "obj_343",
-          "obj_347",
-          "obj_352",
-          "obj_353",
-          "obj_354",
-          "obj_355",
-          "obj_356",
-          "obj_357",
-          "obj_358",
-          "obj_359",
-          "obj_360",
-          "obj_361",
-          "obj_456"
         ]
       }
     },
@@ -355,10 +228,10 @@
       "counts": {
         "camera_paths": 1,
         "objects": 131,
-        "geometry": 118,
-        "exact_vertices": 117,
+        "geometry": 131,
+        "exact_vertices": 130,
         "patterns_checked": 41,
-        "prepared": 115,
+        "prepared": 128,
         "animated": 13,
         "motion_checked": 10
       },
@@ -367,21 +240,6 @@
           "obj_129",
           "obj_130",
           "obj_131"
-        ],
-        "tube": [
-          "obj_33",
-          "obj_36",
-          "obj_39",
-          "obj_40",
-          "obj_41",
-          "obj_44",
-          "obj_45",
-          "obj_46",
-          "obj_49",
-          "obj_68",
-          "obj_72",
-          "obj_74",
-          "obj_127"
         ]
       }
     },
@@ -393,14 +251,10 @@
         "patterns_checked": 1,
         "geometry": 2,
         "exact_vertices": 2,
-        "motion_checked": 2,
+        "motion_checked": 4,
         "prepared": 2
       },
       "blocked": {
-        "animation.flow": [
-          "obj_54",
-          "obj_55"
-        ],
         "animation.wind": [
           "obj_2",
           "obj_3",
@@ -583,9 +437,9 @@
       "counts": {
         "camera_paths": 0,
         "objects": 11,
-        "geometry": 9,
-        "exact_vertices": 7,
-        "prepared": 7,
+        "geometry": 10,
+        "exact_vertices": 8,
+        "prepared": 8,
         "animated": 3,
         "motion_checked": 1
       },
@@ -596,9 +450,6 @@
         ],
         "terrain": [
           "obj_1"
-        ],
-        "tube": [
-          "obj_7"
         ]
       }
     }

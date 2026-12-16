@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.21 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.22 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,7 +26,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Six complete geometry builds out of 16.** Twelve supported types cover 1,978 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 1,904 objects that prepare intact and 716 motion tracks that match.
+**Eight complete scene builds out of 16.** Thirteen supported types cover 2,043 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 2,017 objects that prepare intact and 767 motion tracks that match.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
@@ -35,23 +35,23 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 | Station | 37 / 37 | 18,876 | Preserve rings, shuttle motion and stars. |
 | City | 319 / 319 | 17,694 | Blimp fins and gondola use radial rounded boxes. |
 | Phone | 65 / 65 | 25,188 | Preserve the island, display and separate PNG checks. |
-| Showcase | 6 / 9 | 20,844 | Tubes, star extrusion, curves and ground grid. |
-| Lighthouse | 9 / 11 | 52,246 | Terrain, tubes and fog. |
+| Showcase | 8 / 9 | 20,844 | Star extrusion on object 4 remains. |
+| Lighthouse | 10 / 11 | 52,246 | Terrain and two world-pivot swings remain. |
 | Garden | 82 / 83 | 73,316 | Seeded terrain remains. All 38 tapered stems match. |
-| Watch | 150 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
-| Engine | 64 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
-| Fair | 334 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
-| Plush | 49 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
-| Neon | 429 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
+| Watch | 151 / 170 | 32,758 | Outlines, holes and eight world-pivot swings. |
+| Engine | 69 / 69 | 143,338 | Build and tracks pass. Check full frames next. |
+| Fair | 339 / 339 | 98,046 | 318 fast views match. Preserve the 16 gondolas. |
+| Plush | 54 / 62 | 76,990 | Noise displacement and three world-pivot swings. |
+| Neon | 462 / 462 | 29,082 | 14 world-pivot swings and texture loading. |
 | Desk | 49 / 49 | 28,308 | Both straps, stepped pivot and fast pattern colors match. |
-| Garage | 118 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
+| Garage | 131 / 131 | 60,220 | Three world-pivot swings remain. |
 | Seagrass | 2 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
 
 ### Reproduce the audit
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** The kit camera passed. Continue with Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-the-camera).
+**M3 order.** Fair passed. Continue with profiles, holes and world-pivot swing. See [the proposed order](ROADMAP.md#proposed-order-after-fair).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/camera/results/suite.json) show 295 passes per native build. NumPy passed 224 with 71 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/fair/results/suite.json) show 316 passes per native build. NumPy passed 242 with 74 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -391,8 +391,8 @@ Times are median / worst trial p95 in ms at 960 × 540. Fresh rebuilds the mesh.
 
 | Scene | Fresh | Retained | Dynamic | Mesh |
 |---|---|---|---|---|
-| Chess | 39.16 / 63.33 | 24.90 / 48.39 | 23.93 / 41.14 | 1.95 |
-| Castle | 22.29 / 56.07 | 20.06 / 52.49 | 19.03 / 45.26 | 1.12 |
+| Chess | 109 / 109 | 24.90 / 48.39 | 23.93 / 41.14 | 1.95 |
+| Castle | 156 / 156 | 20.06 / 52.49 | 19.03 / 45.26 | 1.12 |
 
 **Keep scheduling optional.** Both medians improved, but neither worst p95 met 33.3 ms. The additional arrays cost 2.32 MiB on Chess and 0.28 MiB on Castle. Three trials per case on a shared host. Repeat locally.
 
@@ -478,20 +478,20 @@ Run `python tests/gallery/audit.py` to replay all 16 examples offline. The [refe
 
 | Layer | Acceptance rule |
 |---|---|
-| Local mesh | Compare all 1,978 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,817 objects here. |
-| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 716 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
+| Local mesh | Compare all 2,043 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,880 objects here. |
+| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 767 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
 | Camera | At the same 26 samples compare yaw, pitch, distance and target within 1e-12. All 416 checks passed, including ten camera paths and six fixed views. |
-| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the six that load. Keep rendered color, depth and picking comparisons separate. |
+| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the eight that load. Keep rendered color, depth and picking comparisons separate. |
 
 ### Failure behavior
 
-Reject flow, wind, world-pivot swing and malformed patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
+Reject wind, world-pivot swing, invalid flow and malformed patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
 
-### Coverage after Step 07D
+### Coverage after Step 07F
 
-Of 2,126 authored objects, 1,904 now prepare intact. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. There are 130 unsupported animation tracks, including four objects combining spin with flow. The audit checks all 72 open sweeps and all 72 pattern tints. Texture resolution and rendered comparisons run separately.
+Of 2,126 authored objects, 2,017 now prepare intact. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. All 51 flow tracks pass. The 79 remaining tracks need wind or world-pivot swing. The audit checks 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/camera/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/fair/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -508,7 +508,7 @@ Of 2,126 authored objects, 1,904 now prepare intact. The [blocked IDs](../tests/
 
 **Acceptance.** At one and eight workers, all 166 views matched JavaScript fast RGB, depth and source face IDs. The inner lens element and ring passed separate visibility checks. Six shaded poses matched fresh Python draws.
 
-[Checks](../tests/desk/README.md) · [Results](../tests/desk/results/desk.json) · [Tests](../test_desk.py) · [Movie script](../tests/desk/animate.py) · [Builds](../tests/camera/results/suite.json)
+[Checks](../tests/desk/README.md) · [Results](../tests/desk/results/desk.json) · [Tests](../test_desk.py) · [Movie script](../tests/desk/animate.py) · [Builds](../tests/fair/results/suite.json)
 
 ## Step 07E Model-kit camera
 
@@ -528,7 +528,25 @@ Two views of the same calibrated Kai mesh at 45° azimuth. The head view raises 
 
 **Acceptance.** At one and eight workers, 34 views on each mesh matched JavaScript fast color, inverse depth and source IDs exactly. Five shaded views per mesh matched between native and NumPy. The sample renders without Node. The original reconstruction workflow is unchanged.
 
-[Sample and checks](../tests/camera/README.md) · [Matrices](../tests/camera/results/cameras.json) · [Tests](../test_camera.py) · [Builds](../tests/camera/results/suite.json)
+[Sample and checks](../tests/camera/README.md) · [Matrices](../tests/camera/results/cameras.json) · [Tests](../test_camera.py) · [Builds](../tests/fair/results/suite.json)
+
+## Step 07F Fair
+
+The [original Fair scene](../fair.json) builds 339 objects from 108 distinct recipes and 84 materials. All 62,738 vertices and 98,046 triangles retain their original order. The shaded frame shows the 24-second camera path at 16 seconds.
+
+| ![Fair with Python shadows](fair-shaded.png) |
+|---|
+
+| Feature | Contract |
+|---|---|
+| Canopy | Revolve each 15° section over three intervals. Keep both endpoint columns, cap the two cuts separately and preserve the original winding. Each color uses 12 copies and 360 triangles. |
+| Track | Transport the profile along 240 points. Spread the closing roll correction over the loop. Join the last rim to the first. Check both rails and the spine. |
+| Balloons | After orbit and bob, translate along a normalized axis. Wrap signed travel in one cycle. Smooth the end fades, floor the size multiplier at 0.001 and allow zero emission. Always resample from the original pose. |
+| Wheel | Counter the 15°/s orbit with local spin. Check all 64 gondola parts for the remaining 3° sway. Preserve original IDs through clipping and picking. |
+
+**Acceptance.** All 318 fast views matched JS RGB, inverse depth and face IDs at one and eight workers. All 339 objects appeared. The 278 timed samples include all 157 distinct object key times and fixed-camera backward seeks. Six shaded poses matched fresh Python draws.
+
+[Checks](../tests/fair/README.md) · [Results](../tests/fair/results/fair.json) · [Tests](../test_fair.py) · [Movie script](../tests/fair/animate.py) · [Builds](../tests/fair/results/suite.json)
 
 ## Motion, lighting and speed
 

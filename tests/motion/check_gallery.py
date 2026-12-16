@@ -11,7 +11,7 @@ from check_motion_scenes import equal, nearby, verify_pose
 from preview import _normals
 
 
-def topology(base, doc, data, expected_counts, cap_override, cap_label):
+def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol):
     counts = len(base.instances), len(base.vertices), len(base.faces)
     equal("scene counts", counts, expected_counts)
     materials = base.materials
@@ -35,7 +35,7 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label):
         else:
             equal(key+" local positions", local, expected)
         equal(key+" ordered indices", faces, item["indices"])
-        equal(key+" smooth normals", _normals(local, faces), item["normals"])
+        nearby(key+" smooth normals", _normals(local, faces), item["normals"], normal_atol.get(key, 0))
         first, end = obj.face_range
         if materials[obj.material_id] != source["material"] or not np.all(ids[first:end] == slot):
             raise AssertionError(key+" material or face assignment mismatch")
@@ -49,14 +49,14 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label):
 
 
 def verify_scene(root, folder, example, doc, requests, expected_counts, cap_override,
-                 stills, output, *, cap_label, camera_path=False, inspect=None, albedo=()):
+                 stills, output, *, cap_label, camera_path=False, inspect=None, albedo=(), normal_atol=None):
     subprocess.run(["node", ROOT/"tests/castle/reference.mjs", root, folder],
                    input=json.dumps(dict(example=example, motion=True, views=requests,
                                          path=camera_path, albedo=albedo)),
                    text=True, check=True)
     data = json.loads((folder/"meshes.json").read_text())
     base = cpu3d.prepare(doc)
-    result = topology(base, doc, data, expected_counts, cap_override, cap_label)
+    result = topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol or {})
     player = Preview(base, *SIZE)
     playback = cpu3d.AnimatedView(base, *SIZE, backend="native")
     if playback._plan is None:
@@ -66,7 +66,7 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
     rows = []
     for request in requests:
         name, time = request["name"], request.get("time", 0)
-        if "time" in request:
+        if "time" in request and not request.get("fixed"):
             cam = cpu3d.camera_at(base, time)
         else:
             cam = {k: request[k] for k in doc["camera"]}

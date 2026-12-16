@@ -326,37 +326,75 @@ def _profile_size(profile):
     return n
 
 
-def _sweep_size(data):
-    check_fields(data, "sweep", ("type", "path", "shape", "closed", "caps", "twist", "scaleEnd"))
-    if boolean(data.get("closed", False), "closed"):
-        raise ValueError("closed: closed sweeps are unsupported")
-    caps = boolean(data.get("caps", True), "caps")
-    number(data.get("twist", 0), "twist", -36000, 36000)
-    number(data.get("scaleEnd", 1), "scaleEnd", 0, 1000)
-    path = data.get("path")
-    if isinstance(path, dict):
-        check_fields(path, "path", ("type", "from", "to", "steps"))
-        if path.get("type") != "line":
-            raise ValueError("path.type: expected line or an array of points")
-        steps = path.get("steps", 1)
-        if type(steps) is not int or not 1 <= steps <= 2048:
-            raise ValueError("path.steps: expected an integer in [1, 2048]")
-        path = [path.get("from", [0, 0, 0]), path.get("to", [0, 1, 0])]
-        count = steps + 1
-    elif isinstance(path, (tuple, list)) and 2 <= len(path) <= MAX_POINTS:
+def closed_path(shape):
+    path = shape["path"]
+    implicit = isinstance(path, dict) and path["type"] in ("circle", "torusKnot")
+    return boolean(shape.get("closed", implicit), "closed")
+
+
+def _path_size(path):
+    if isinstance(path, (list, tuple)) and 2 <= len(path) <= MAX_POINTS:
+        points = path
         count = len(path)
+    elif isinstance(path, dict):
+        kind = path.get("type")
+        params = {"line": (1, 1, 2048, ("from", "to")),
+                  "circle": (64, 3, 2048, ("radius",)),
+                  "helix": (200, 2, 4096, ("radius", "height", "turns")),
+                  "torusKnot": (256, 8, 4096, ("size", "p", "q"))}
+        if not isinstance(kind, str) or kind not in params:
+            raise ValueError("path.type: expected line, circle, helix or torusKnot")
+        default, low, high, fields = params[kind]
+        check_fields(path, "path", ("type", "steps", *fields))
+        steps = path.get("steps", default)
+        if type(steps) is not int or not low <= steps <= high:
+            raise ValueError(f"path.steps: expected an integer in [{low}, {high}]")
+        if kind == "torusKnot":
+            number(path.get("size", 1), "path.size", 1e-4, 1e6)
+            for field in ("p", "q"):
+                value = path.get(field, 2)
+                if type(value) is not int or not 1 <= value <= 50:
+                    raise ValueError(f"path.{field}: expected an integer in [1, 50]")
+            return steps
+        if kind in ("circle", "helix"):
+            number(path.get("radius", 1), "path.radius", 1e-4, 1e6)
+            if kind == "circle":
+                return steps
+            number(path.get("height", 2), "path.height", -1e6, 1e6)
+            number(path.get("turns", 3), "path.turns", .01, 1000)
+            return steps+1
+        points = [path.get("from", [0, 0, 0]), path.get("to", [0, 1, 0])]
+        count = steps+1
     else:
-        raise ValueError(f"path: expected 2 to {MAX_POINTS} points")
-    for i, point in enumerate(path):
+        raise ValueError(f"path: expected a path recipe or 2 to {MAX_POINTS} points")
+    for i, point in enumerate(points):
         xyz = _vec3(point, f"path[{i}]")
         if max(map(abs, xyz)) > MAX_FLOAT32:
             raise ValueError(f"path[{i}]: coordinates must fit float32")
-        if i and xyz == list(path[i-1]):
+        if i and xyz == list(points[i-1]):
             raise ValueError(f"path[{i}]: repeated consecutive point")
+    return count
 
+
+def _sweep_size(data):
+    tube = data["type"] == "tube"
+    fields = ("radius", "sides") if tube else ("shape",)
+    check_fields(data, data["type"], ("type", "path", "closed", "caps", "twist", "scaleEnd", *fields))
+    count = _path_size(data.get("path"))
+    closed = closed_path(data)
+    if closed and count < 3:
+        raise ValueError("path: closed paths require at least three points")
+    caps = boolean(data.get("caps", not closed), "caps")
+    number(data.get("twist", 0), "twist", -36000, 36000)
+    number(data.get("scaleEnd", 1), "scaleEnd", 0, 1000)
     profile = data.get("shape")
     kind = profile.get("type") if isinstance(profile, dict) else None
-    if kind in ("circle", "star"):
+    if tube:
+        number(data.get("radius", .1), "radius", 1e-4, 1e6)
+        width = data.get("sides", 12)
+        if type(width) is not int or not 3 <= width <= 512:
+            raise ValueError("sides: expected an integer in [3, 512]")
+    elif kind in ("circle", "star"):
         star = kind == "star"
         fields = ("outer", "inner") if star else ("radius",)
         check_fields(profile, "shape", ("type", "points", *fields))
@@ -368,7 +406,7 @@ def _sweep_size(data):
         width = points * (2 if star else 1)
     else:
         width = _profile_size(profile)
-    triangles = 2 * width * (count-1 + int(caps))
+    triangles = 2 * width * (count-1 + int(closed) + int(caps))
     if triangles > MAX_TRIANGLES:
         raise ValueError(f"sweep: {triangles} triangles exceed the expansion limit")
     return count*width + (2*(width+1) if caps else 0), triangles
@@ -379,18 +417,20 @@ def _shape_size(data, depth):
         raise ValueError("expected a shape object")
     kind = data.get("type")
     if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere",
-                    "torus", "mesh", "roundedBox", "radial", "sweep"):
+                    "torus", "mesh", "roundedBox", "radial", "sweep", "tube"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
-    if (data.get("holes") or data.get("noise") or
-            number(data.get("phiLength", 360), "phiLength") != 360 or
-            number(data.get("phiStart", 0), "phiStart") != 0):
-        raise ValueError("holes, displacement and partial revolutions are unsupported")
+    if data.get("holes") or data.get("noise"):
+        raise ValueError("holes and displacement are unsupported")
+    angle = number(data.get("phiLength", 360), "phiLength", 1, 360)
+    start = number(data.get("phiStart", 0), "phiStart", -36000, 36000)
+    if kind != "lathe" and (angle != 360 or start != 0):
+        raise ValueError("phiLength and phiStart require a lathe")
     if kind == "mesh":
         _mesh(data)
         return len(data["positions"]) // 3, len(data["indices"]) // 3
     if kind == "radial":
         return _radial_size(data, depth)
-    if kind == "sweep":
+    if kind in ("sweep", "tube"):
         return _sweep_size(data)
     if kind == "roundedBox":
         for name in ("width", "height", "depth"):
@@ -437,7 +477,11 @@ def _shape_size(data, depth):
     else:
         profile = data.get("profile")
         _points(profile, "profile", 2, radial=True)
-        count = 2 * n * (len(profile)-1)
+        partial = angle < 360
+        loop = tuple(profile[0]) == tuple(profile[-1])
+        closed = loop or profile[0][0] == profile[-1][0] == 0
+        cap = len(profile)-int(loop) if partial and closed else 0
+        count = 2 * n * (len(profile)-1) + 2*max(0, cap-2)
         if count > MAX_TRIANGLES:
             raise ValueError(f"profile: {count} triangles exceed the limit of {MAX_TRIANGLES}")
-        return n*len(profile), count
+        return (n+int(partial))*len(profile) + 2*cap, count

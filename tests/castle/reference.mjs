@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station', 'city', 'phone', 'desk'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
@@ -67,8 +67,8 @@ core.triangle = function(t) {
 core._raster = function(...args) {
   for (let i = 3; i < 18; i += 6) {
     args[i] = source & 255;
-    args[i + 1] = source >> 8;
-    args[i + 2] = 0;
+    args[i + 1] = (source >> 8) & 255;
+    args[i + 2] = source >> 16;
   }
   return raster.apply(this, args);
 };
@@ -76,9 +76,9 @@ core._raster = function(...args) {
 const flags = taggedScene.meshes.filter(m => m.doubleSided);
 if (example === 'castle' && flags.length !== 4) throw Error('Unexpected two-sided mesh count');
 const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
-  r.pixels[4*i] + 256*r.pixels[4*i+1]);
+  r.pixels[4*i] + 256*r.pixels[4*i+1] + 65536*r.pixels[4*i+2]);
 
-for (const {name, yaw, distance, time, pitch = camera.pitch, target = camera.target} of request.views) {
+for (const {name, yaw, distance, time, fixed, pitch = camera.pitch, target = camera.target} of request.views) {
   if (time !== undefined) {
     api.updateAnimation(scene, time);
     api.updateAnimation(taggedScene, time);
@@ -86,7 +86,7 @@ for (const {name, yaw, distance, time, pitch = camera.pitch, target = camera.tar
     const matrices = Object.fromEntries(tracked.map(m => [m.objectId, [...m.matrix]]));
     writeFileSync(join(out, name + '.json'), JSON.stringify(matrices));
   }
-  const state = request.path && time !== undefined ? api.cameraAt(doc.data, time) :
+  const state = request.path && time !== undefined && !fixed ? api.cameraAt(doc.data, time) :
     {...camera, yaw, distance, pitch, target};
   if (request.path) writeFileSync(join(out, name + '.camera'), JSON.stringify(state));
   const cam = api.cameraFromState(state);

@@ -15,6 +15,7 @@ _MOTION_FIELDS = {
     "spin": ("axis", "speed", "step", "pivot"),
     "swing": (*_WAVE, "pivot"),  # _swing_turn reports the specific pivot error.
     "bob": _WAVE,
+    "flow": ("axis", "distance", "speed", "phase", "fade"),
     "orbit": ("axis", "center", "speed"),
     "pulse": ("min", "max", "period", "phase", "blink"),
 }

@@ -1,6 +1,6 @@
-# Gallery checks · Updated for Step 07D
+# Gallery checks · Updated for Step 07F
 
-[Run the audit](audit.py) · [JavaScript reference](reference.mjs) · [Object IDs by missing feature](results/audit.json) · [18 regression tests](../../test_gallery.py) · [Build results](../camera/results/suite.json)
+[Run the audit](audit.py) · [JavaScript reference](reference.mjs) · [Object IDs by missing feature](results/audit.json) · [18 regression tests](../../test_gallery.py) · [Build results](../fair/results/suite.json)
 
 From the project root, install the [Python dependencies](../../requirements.txt) and run the following commands. The audit reads a [compressed reference](results/reference.json.xz) and works offline with NumPy. All four GitHub builds run it through test discovery.
 
@@ -11,7 +11,7 @@ python -m unittest test_gallery
 
 ## What passes
 
-Six scenes load unchanged. Across all 16 scenes, Python matches **1,978 local meshes** and separately prepares **1,904 whole objects**. Preparation checks the authored shape, transform, animation and material together. It does not resolve PNG files or prove pixel agreement. For example, Neon still needs its texture files for preview.
+Eight scenes load unchanged. Across all 16 scenes, Python matches **2,043 local meshes** and separately prepares **2,017 whole objects**. Preparation checks the authored shape, transform, animation and material together. It does not resolve PNG files or prove pixel agreement. For example, Neon still needs its texture files for preview.
 
 The motion column counts tracks whose transforms and emissive values match JS at all 26 samples. Tests use the original animation on four reference points, so an object can pass motion while its shape or pattern is still missing.
 
@@ -23,32 +23,32 @@ The motion column counts tracks whose transforms and emissive values match JS at
 | Desk | 49 / 49 | 49 | 2 / 2 |
 | Phone | 65 / 65 | 65 | 64 / 64 |
 | Station | 37 / 37 | 37 | 13 / 13 |
-| Engine | 64 / 69 | 50 | 26 / 40 |
-| Fair | 334 / 339 | 329 | 197 / 202 |
-| Garage | 118 / 131 | 115 | 10 / 13 |
+| Engine | 69 / 69 | 69 | 40 / 40 |
+| Fair | 339 / 339 | 339 | 202 / 202 |
+| Garage | 131 / 131 | 128 | 10 / 13 |
 | Garden | 82 / 83 | 82 | 62 / 62 |
-| Lighthouse | 9 / 11 | 7 | 1 / 3 |
-| Neon | 429 / 462 | 385 | 127 / 171 |
-| Plush | 49 / 62 | 46 | 51 / 54 |
-| Seagrass | 2 / 55 | 2 | 2 / 53 |
-| Showcase | 6 / 9 | 6 | 6 / 6 |
-| Watch | 150 / 170 | 147 | 11 / 19 |
-| **Total** | **1,978 / 2,126** | **1,904** | **716 / 846** |
+| Lighthouse | 10 / 11 | 8 | 1 / 3 |
+| Neon | 462 / 462 | 448 | 157 / 171 |
+| Plush | 54 / 62 | 51 | 51 / 54 |
+| Seagrass | 2 / 55 | 2 | 4 / 53 |
+| Showcase | 8 / 9 | 8 | 6 / 6 |
+| Watch | 151 / 170 | 147 | 11 / 19 |
+| **Total** | **2,043 / 2,126** | **2,017** | **767 / 846** |
 
-## What changed in Step 07D
+## What changed in Step 07F
 
-- All 72 gallery sweeps now match, including tapered Garden stems, twisted Engine blades and both [Desk straps](../desk/README.md). The renderer accepts explicit open paths and line paths. Tubes, closed paths and the other path generators remain open.
-- Of 175 authored spins, 171 now pass. Four also use flow. The checker continues to reject all 51 flows, 49 wind tracks and 30 world-pivot swings. Step 07D restores spin and pattern support through positive checks. Unsupported animation channels still raise field-specific errors even on hidden objects.
-- All 72 pattern tints matched. The fast color is the mean of the first two sRGB colors. A third color is retained. Invalid types, colors, scale and bump still fail. Use the [Desk image comparisons](../desk/results/desk.json) to check the actual renderer. Full procedural relief remains open.
-- The [report](results/audit.json) lists the first geometry gap per object and independently lists motion gaps. Feature totals overlap. Watch obj_31 needs a tube and a world-pivot swing.
+- [Fair](../fair/README.md) and Engine both load with all object motions. Fair also passed 318 rendered comparisons. Engine’s image checks are still pending.
+- All 58 tubes, 72 sweeps and seven partial revolutions match. Check closed seams, transported frames, cut caps and ordered face indices. Preserve the 72 pattern tints.
+- All 51 flow tracks match, including four with spin. The 79 blocked tracks comprise 49 wind tracks and 30 world-pivot swings. Reject unknown fields even on hidden objects.
+- The [report](results/audit.json) lists the first geometry gap per object and separately lists motion gaps. All 131 Garage and 462 Neon shapes now match. Both still need world-pivot swing. Watch has nine shapes with holes and Showcase needs a star outline on obj_4.
 - [Tests](../../test_gallery.py) corrupt vertices, triangle order, normals, transforms, emission, camera targets and IDs. They also check for accidental acceptance, an unrelated rejection, damage to a snapshot and overwriting an output file.
 
 ## Comparison contract
 
 1. Load each original scene through upstream `SceneDocument`. Check the gallery's object and triangle totals. Store position, index and normal arrays once per requested recipe per scene. The reference uses little-endian float32 and uint32 buffers encoded as base64 inside XZ-compressed JSON.
-2. Prepare each supported shape separately in Python. Match ordered indices exactly. Compare local positions with absolute tolerance 1e-15 and smooth normals with 1e-10. Signed zeros compare equal. All vertices matched exactly for 1,817 objects here. Tiny rounding differences on the other 161 were within tolerance.
-3. Apply the JavaScript `animatedMatrix` to the origin and three unit axes. Compare Python's transformed points and sampled brightness with that matrix and `animatedEmissive` at 24 distinct times, then seek back to 1.4 and 0 seconds. This gives 18,616 supported object samples. Check all 16 cameras independently with `cameraAt`, including ten paths. All three comparisons use absolute tolerance 1e-12 and reject nonfinite values.
-4. Check each unsupported channel in isolation and load each intact object. Reject the wrong error path and unexpected acceptance. Load all scenes intact, checking triangle totals for the six complete scenes. Keep the [rendered comparisons](../phone/README.md) for final color, depth, occlusion and picking.
+2. Prepare each supported shape separately in Python. Match ordered indices exactly. Compare local positions with absolute tolerance 1e-15 and smooth normals with 1e-10. Signed zeros compare equal. All vertices matched exactly for 1,880 objects here. Tiny rounding differences on the other 163 were within tolerance.
+3. Apply the JavaScript `animatedMatrix` to the origin and three unit axes. Compare Python's transformed points and sampled brightness with that matrix and `animatedEmissive` at 24 distinct times, then seek back to 1.4 and 0 seconds. This gives 19,942 supported object samples. Check all 16 cameras independently with `cameraAt`, including ten paths. All three comparisons use absolute tolerance 1e-12 and reject nonfinite values.
+4. Check each unsupported channel in isolation and load each intact object. Reject the wrong error path and unexpected acceptance. Load all scenes intact, checking triangle totals for the eight complete scenes. Keep the [rendered comparisons](../fair/README.md) for final color, depth, occlusion and picking.
 
 ## Refresh from upstream
 

@@ -1,10 +1,10 @@
 {
-  "complete": 6,
-  "recipes": 1978,
+  "complete": 8,
+  "recipes": 2043,
   "total": 2126,
   "scenes": {
     "showcase": {
-      "recipes": 6,
+      "recipes": 8,
       "total": 9,
       "built_faces": null
     },
@@ -14,27 +14,27 @@
       "built_faces": 25188
     },
     "watch": {
-      "recipes": 150,
+      "recipes": 151,
       "total": 170,
       "built_faces": null
     },
     "engine": {
-      "recipes": 64,
+      "recipes": 69,
       "total": 69,
-      "built_faces": null
+      "built_faces": 143338
     },
     "fair": {
-      "recipes": 334,
+      "recipes": 339,
       "total": 339,
-      "built_faces": null
+      "built_faces": 98046
     },
     "plush": {
-      "recipes": 49,
+      "recipes": 54,
       "total": 62,
       "built_faces": null
     },
     "neon": {
-      "recipes": 429,
+      "recipes": 462,
       "total": 462,
       "built_faces": null
     },
@@ -44,7 +44,7 @@
       "built_faces": 28308
     },
     "garage": {
-      "recipes": 118,
+      "recipes": 131,
       "total": 131,
       "built_faces": null
     },
@@ -79,7 +79,7 @@
       "built_faces": null
     },
     "lighthouse": {
-      "recipes": 9,
+      "recipes": 10,
       "total": 11,
       "built_faces": null
     }

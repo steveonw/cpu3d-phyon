@@ -41,7 +41,7 @@ class Instance:
     local_turn: tuple | None = None
     orbit: tuple | None = None
     world_turn: tuple | None = None
-    bob: tuple | None = None
+    bob: tuple | None = None  # Combined world offset after orbit (bob and flow).
     pulse: float | None = None
     track: Track | None = None
     spin: Spin | None = None
@@ -271,6 +271,34 @@ def _bob(obj, time):
     return tuple(x * delta for x in axis)
 
 
+def _flow(obj, time, bob, scale, pulse):
+    """Apply world travel after bob and fade the authored size and sampled light."""
+    spec = obj["animation"]["flow"]
+    path = f"{obj['id']}.animation.flow"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{path}: expected an object")
+    axis = _vector(dict(spec, id=path), "axis", (1, 0, 0))
+    length = math.hypot(*axis)
+    if not length or not math.isfinite(length):
+        raise ValueError(f"{path}.axis: expected a nonzero direction")
+    distance = validation.number(spec.get("distance", 4), path+".distance", .001, 1e4)
+    speed = validation.number(spec.get("speed", 2), path+".speed", -1e4, 1e4)
+    phase = validation.number(spec.get("phase", 0), path+".phase", -1e4, 1e4)
+    fade = validation.number(spec.get("fade", .2), path+".fade", 0, .5)
+    cycles = time*speed/distance + phase
+    if not math.isfinite(cycles):
+        raise ValueError(f"{path}: time too large for speed and distance")
+    # Match JS signed remainder followed by wrapping, also at negative times.
+    k = (math.fmod(cycles, 1.) + 1.) % 1.
+    u = min(1., k/fade, (1.-k)/fade) if fade else 1.
+    gain = u*u*(3.-2.*u)
+    travel = k*distance/length
+    offset = tuple(b + a*travel for b, a in zip(bob or (0, 0, 0), axis))
+    if pulse is None:
+        pulse = obj["material"].get("emissive", 0)
+    return offset, tuple(x*max(.001, gain) for x in scale), pulse*gain
+
+
 def _pulse(obj, time, emission=None):
     """An instance's sampled emission. A shared material always keeps its base value."""
     animation = obj.get("animation")
@@ -418,6 +446,11 @@ def _sample(records, time, rotation, *, packed=None):
                 pulse = _pulse(authored, time, pose.get("emissive"))
             elif pulse is not None:
                 pulse = _pulse(authored, time)
+            if "flow" in authored["animation"]:
+                # Never multiply a previous sample's already faded scale.
+                base = _vector(authored, "scale", (1, 1, 1))
+                scale = pose.get("scale", base) if obj.track is not None else base
+                bob, scale, pulse = _flow(authored, time, bob, scale, pulse)
             turn, pivot_turn = _pose_turns(authored, obj.spin, time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
         if (turn == obj.local_turn and pivot_turn == obj.pivot_turn
@@ -521,6 +554,8 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         mat = obj.get("material", {})
         validation.material(mat, f"{key}.material")
         bob, pulse = _bob(obj, time), _pulse(obj, time, pose.get("emissive"))
+        if "flow" in (obj.get("animation") or {}):
+            bob, scale, pulse = _flow(obj, time, bob, scale, pulse)
         if swinging or spin or orbit is not None or bob is not None or pulse is not None or track:
             motion_slots.append(slot)
         try:

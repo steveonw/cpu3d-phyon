@@ -79,10 +79,10 @@ class Desk(unittest.TestCase):
     def test_bad_paths_and_frames(self):
         for path in ([], [[0, 0, 0]], [[0, 0, 0], [0, 0, 0]], [[0, 0, 0], [1, 0, 0], [0, 0, 0]],
                      [[0, 0, 0], [0, 1, 0], [1, 0, 0]], [[0, 0, 0], [np.inf, 1, 2]],
-                     dict(type="line", steps=0), dict(type="helix"), [[1, 2], [3, 4]]):
+                     dict(type="line", steps=0), dict(type="helix", turns=0), [[1, 2], [3, 4]]):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "path"):
                 c.geometry(sweep(path=path))
-        for kw in (dict(closed=True), dict(caps=1), dict(scaleEnd=-1), dict(twist=np.nan),
+        for kw in (dict(closed=1), dict(caps=1), dict(scaleEnd=-1), dict(twist=np.nan),
                    dict(shape=dict(type="star", points=1)), dict(shape=dict(type="circle", points=513)),
                    dict(shape=dict(type="roundedRect", segments=65)), dict(pathh=[])):
             with self.subTest(kw=kw), self.assertRaises(ValueError):
