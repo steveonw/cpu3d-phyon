@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.13 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.14 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/motion/results/suite.json) show 151 passes per native build. NumPy passed 118 with 33 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/profile/results/suite.json) show 175 passes per native build. NumPy passed 132 with 43 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -345,9 +345,41 @@ Each pair gives the median of trial medians and highest p95. Three trials used 1
 
 **Decision.** The 25% area guard caused 100 fallbacks per Chess lap and none on Castle. The wider setting retained 11.10 MiB of depth and cut the eight-worker Chess median by 1.56 ms. Keep full redraws as the default.
 
-**Step 06A.** Both previews met 16.7 ms p95. Neither shaded scene consistently met 33.3 ms. Profile the 2.53× Chess preview gap and slow shaded frames on an idle machine before changing defaults.
+**Step 06 baseline.** Both previews met 16.7 ms p95. Neither shaded scene consistently met 33.3 ms. The following profile uses fresh timings for the original and updated algorithms.
 
 [Video](chess-orbit.mp4)    ·    [Checks and method](../tests/motion/README.md)    ·    [Timing data](../tests/motion/results/summary.json)    ·    [Tests](../test_scene_orbit.py)
+
+## Step 06A Animated frame profile
+
+At eight workers, animated Chess preview fell from **12.32 to 4.81 ms** median at 960 × 540. JavaScript fast took **4.69 ms** on the same poses. The new [preview](../preview.py) reuses scaled local vertices, groups equal rotations and batches lighting for 104 smooth and four flat objects. Retaining this data costs 2.75 MiB per Chess player.
+
+### Preview time in milliseconds
+
+Each pair shows the median and worst trial p95. The last column compares current median with JS fast. Castle uses the same swing path throughout. A dash means no separate baseline run.
+
+| Scene / workers | JS fast | Original | Current | Ratio |
+|---|---|---|---|---|
+| Chess / 1 | 12.52 / 20.55 | 13.84 / 22.11 | 5.83 / 7.94 | 0.47× |
+| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.45 | 4.81 / 10.71 | 1.03× |
+| Castle / 1 | 3.76 / 6.92 | — | 3.74 / 5.41 | 1.00× |
+| Castle / 8 | 3.50 / 7.93 | — | 2.30 / 4.15 | 0.66× |
+
+At eight workers, pose time fell from 4.86 to 1.37 ms. Lighting fell from 3.90 to 0.88 ms. Both previews met the 16.7 ms p95 goal. Use `optimize_orbit=False` to run the original update. Older compatible libraries fall back automatically.
+
+### Shaded stage medians in milliseconds
+
+| Eight workers | Mesh | Shadow | Camera | Shade |
+|---|---|---|---|---|
+| Chess full | 15.11 | 7.22 | 2.13 | 12.08 |
+| Chess wide | 15.13 | 5.55 | 2.03 | 12.16 |
+| Castle full | 3.69 | 2.59 | 4.00 | 12.20 |
+| Castle region | 3.85 | 0.52 | 3.94 | 11.80 |
+
+Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.46 of 16.65 on Castle. Keep full redraws as the default.
+
+**Step 06B.** Test pixel shading and mesh reuse separately. Target 33.3 ms p95 at eight workers. Compare full images, camera and shadow depths, IDs and backward seeks. Retain only changes that improve complete frames.
+
+[Raw trials and method](../tests/profile/README.md) · [Summary](../tests/profile/results/summary.json) · [Tests](../test_profile.py). Three trials of 360 timed frames per case on a shared CPU. Preview stage timings use a separate lap. Repeat on the deployment host.
 
 ## Motion, lighting and speed
 

@@ -2,7 +2,7 @@
 
 Use [check_suite.py](../../check_suite.py) to require a particular backend. A missing library can otherwise let native tests skip while the rest of the suite passes. The runner rejects unexpected skips, missing native code, a worker-limit mismatch, empty discovery and test failures. The NumPy job also rejects a leftover native binary.
 
-**Current matrix.** The [defaults checks](../../test_defaults.py) add 14 tests to [Step 06](../motion/results/suite.json). [Native jobs](../defaults/suite.json) pass 165 tests. NumPy passes 128 and skips 37 named tests.
+**Current matrix.** The [defaults checks](../../test_defaults.py) add 14 tests to [Step 06](../motion/results/suite.json). [Step 06A](../../test_profile.py) adds ten more. [Native jobs](../profile/results/suite.json) pass 175 tests. NumPy passes 132 and skips 43 named tests.
 
 ## Local results after 04B
 

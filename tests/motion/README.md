@@ -100,6 +100,8 @@ Use `--output NEW_DIRECTORY` on the live checker to inspect a changed sweep sepa
 OMP_NUM_THREADS=8 python tests/motion/animate.py chess-orbit.mp4 --strip chess-motion.png
 ```
 
-## Next experiment
+## Follow-up
 
-Step 06A should measure pose updates, lighting, projection, camera rasterization and shading separately on an idle host. First isolate the eight-worker Chess preview gap, then check which stage explains the slowest shaded frames. Keep the same poses, stable IDs, shadow checks and timing boundaries. Record each trial and peak memory before changing the default path.
+[Step 06A](../profile/README.md) completed the profile and added an optimized Chess preview. The timings above preserve the original Step 06 results.
+
+The original request was to measure pose updates, lighting, projection, camera rasterization and shading separately on an idle host. First isolate the eight-worker Chess preview gap, then check which stage explains the slowest shaded frames. Keep the same poses, stable IDs, shadow checks and timing boundaries. Record each trial and peak memory before changing the default path.

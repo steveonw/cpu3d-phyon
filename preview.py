@@ -14,6 +14,7 @@ from cpu3d import (prepare, rotation, rgb, unit, dot, camera_view, fog_params, s
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
+from orbit_update import OrbitPlan, SmoothUpdate
 
 
 def linear(c):
@@ -160,20 +161,54 @@ def _orbit_batches(records, offsets, materials, normals, two):
             mat = materials[obj.material_id]
             n = normals[obj.geometry_id] / obj.scale
             local.append(n)
-            src.append(np.arange(*obj.vertex_range))
+            src.append(np.arange(*obj.vertex_range, dtype=np.int64))
             dst.append(np.arange(offsets[slot].start, offsets[slot].stop))
             albedo.append(np.broadcast_to(linear(rgb(mat["color"])), n.shape))
-            spec.append(np.full((len(n), 1), mat.get("specular", .25)))
+            spec.append(np.full((len(n), 1), mat.get("specular", .25), dtype=float))
         covered.update(slots)
         batches.append((slots[0], rotation(angles), np.concatenate(src), np.concatenate(dst),
-                        np.vstack(local), np.vstack(albedo), np.vstack(spec)))
+                        np.vstack(local), np.ascontiguousarray(np.vstack(albedo)), np.vstack(spec)))
     return batches, tuple(s for s in records.motion_slots if s not in covered)
 
 
-class Preview:
-    """Reuse geometry across cameras and absolute swing and orbit samples."""
+class _FlatUpdate:
+    """Stage one-sided rigid faces together. Keep separate coordinates per corner."""
 
-    def __init__(self, scene, width=768, height=512, *, time=None):
+    def __init__(self, records, slots, offsets, materials):
+        self.first = slots[0]
+        dst, src, albedo, specular = [], [], [], []
+        for slot in slots:
+            obj = records.instances[slot]
+            mat = materials[obj.material_id]
+            faces = records.faces[slice(*obj.face_range)]
+            src.append(faces)
+            dst.append(np.arange(offsets[slot].start, offsets[slot].stop))
+            albedo.append(np.broadcast_to(rgb(mat["color"]), (len(faces), 3)))
+            specular.append(np.full((len(faces), 1), mat.get("specular", .25)))
+        self.src = np.vstack(src)
+        self.dst = np.concatenate(dst)
+        self.albedo = np.vstack(albedo)
+        self.specular = np.vstack(specular)
+
+    def stage(self, records, direction, energy):
+        v = records.vertices[self.src]
+        a, b, c = v.astype("f4").astype(float).transpose(1, 0, 2)
+        normal = unit(np.cross(b-a, c-a))
+        base, gloss = _vertex_light(normal, self.albedo, 0, self.specular, direction, energy)
+        attrs = np.hstack(((a+b+c)/3, normal, base, gloss))
+        if not np.isfinite(attrs).all():
+            raise ValueError("Nonfinite flat preview data")
+        return self.dst, v.reshape(-1, 3), np.repeat(attrs, 3, axis=0)
+
+
+class Preview:
+    """Reuse geometry across cameras and absolute swing and orbit samples.
+
+    Set optimize_orbit=False for the original NumPy update path. Projection
+    and rasterization use the same native kernels in both configurations.
+    """
+
+    def __init__(self, scene, width=768, height=512, *, time=None, optimize_orbit=True):
         native.resolve("native")
         w, h = int(width), int(height)
         if not (0 < w <= 8192 and 0 < h <= 8192):
@@ -206,6 +241,19 @@ class Preview:
         self._attrs = attrs
         self._batches, self._individual = _orbit_batches(self.records, self._offsets,
                                                          self._materials, self._lighting[0], two)
+        self._plan = OrbitPlan.create(self.records, rotation) if optimize_orbit and self._batches else None
+        self._smooth = [SmoothUpdate(b) for b in self._batches] if self._plan else []
+        self._flat = None
+        if self._plan:
+            flat = []
+            for slot in self._individual:
+                mat = self._materials[self.records.instances[slot].material_id]
+                if mat.get("flat") and not mat.get("emissive"):
+                    flat.append(slot)
+            if len(flat) > 1:
+                self._flat = _FlatUpdate(self.records, flat, self._offsets, self._materials)
+                grouped = set(flat)
+                self._individual = tuple(s for s in self._individual if s not in grouped)
         self._modes = native._array(modes, (nf,), "u1")
         faces = native._indices(faces, (nf, 3), n)
         if not all(np.isfinite(a).all() for a in (vertices, attrs, light)):
@@ -234,12 +282,27 @@ class Preview:
 
     def seek(self, time):
         """Replace just the moving blocks. Keep previously returned visibility snapshots valid."""
-        records = prepare(self.records, time=time)
-        if records is self.records:
-            return
+        records = self._pose(time)
+        if records is not self.records:
+            updates = self._updates(records)
+            self._commit(records, updates)
+
+    def _pose(self, time):
+        if self._plan:
+            return self._plan.sample(self.records, time)
+        return prepare(self.records, time=time)
+
+    def _updates(self, records):
         updates = []
         direction, energy = self._lighting[1:3]
-        for first, rotation0, src, dst, local, albedo, spec in self._batches:
+        if self._flat and "transform" in records.instances[self._flat.first].changes:
+            updates.append(self._flat.stage(records, direction, energy))
+        for batch in self._smooth:
+            if "transform" in records.instances[batch.first].changes:
+                for region, attrs in batch.stage(records, direction, energy):
+                    updates.append((region, attrs[:, :3], attrs))
+        numpy_batches = () if self._smooth else self._batches
+        for first, rotation0, src, dst, local, albedo, spec in numpy_batches:
             obj = records.instances[first]
             if "transform" not in obj.changes:
                 continue
@@ -261,6 +324,9 @@ class Preview:
                 if not (np.isfinite(v).all() and np.isfinite(attrs).all()):
                     raise ValueError(f"{obj.object_id}: nonfinite preview data")
                 updates.append((self._offsets[slot], v, attrs))
+        return updates
+
+    def _commit(self, records, updates):
         # Validate every update before changing any array borrowed by C.
         for region, v, attrs in updates:
             self._vertices[region] = v

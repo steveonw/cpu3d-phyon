@@ -7,6 +7,12 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_profile.SharedOrbit.test_entire_chess_orbit_and_seek",
+    "test_profile.SharedOrbit.test_fallbacks",
+    "test_profile.SharedOrbit.test_missing_optional_library_symbols",
+    "test_profile.SharedOrbit.test_nonuniform_rotations_ground_and_clipping",
+    "test_profile.SharedOrbit.test_old_snapshot_and_failure_atomicity",
+    "test_profile.SharedOrbit.test_zero_speed_and_complete_turns",
     "test_defaults.PreviewMatchesUpstream.test_coplanar_clipped_and_direct_picking",
     "test_defaults.PreviewMatchesUpstream.test_preview_and_shaded_agree_on_objects",
     "test_defaults.PreviewMatchesUpstream.test_reference_views",

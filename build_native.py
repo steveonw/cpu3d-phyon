@@ -25,7 +25,8 @@ def main():
     with TemporaryDirectory(dir=here) as tmp:
         out = Path(tmp) / dst.name
         try:
-            subprocess.run([args.cc, *flags, str(here / "render_cpu.c"), "-lm", "-o", str(out)],
+            subprocess.run([args.cc, *flags, str(here / "render_cpu.c"),
+                            str(here / "orbit_update.c"), "-lm", "-o", str(out)],
                            check=True)
         except FileNotFoundError:
             p.error("A C compiler is required for acceleration. Use GCC or run the NumPy version.")

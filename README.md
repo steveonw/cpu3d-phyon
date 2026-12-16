@@ -2,11 +2,13 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 06A · Faster animated Chess.** At eight workers, animated Chess preview fell from **12.32 to 4.81 ms** median at 960 × 540. JavaScript fast took **4.69 ms** on the same poses. The update groups objects that share a rotation and uses 2.75 MiB more array storage per Chess player. Both previews met the 16.7 ms p95 goal. Shaded p95 still exceeded 33.3 ms on both scenes. [Frame timings and reproduction](tests/profile/README.md) · [Raw samples](tests/profile/results/) · [Tests](test_profile.py)
+
 **Step 06 · Animated Chess.** The board and pieces now turn around a fixed table. All 122 poses per scene matched JavaScript fast RGB, depth and face IDs on Chess and Castle. [Watch the 8-second turn](docs/chess-orbit.mp4) · [Run it](#animate-chess) · [Compare timings](tests/motion/README.md#timing-results) · [Tests and raw data](tests/motion/results/)
 
 ![Chess at 0, 7.5 and 15 seconds, with the camera fixed](docs/chess-motion.png)
 
-At eight workers the Python Chess preview took **10.38 ms** median versus **4.10 ms** for JavaScript fast. Both Python previews met the 16.7 ms p95 goal. Neither shaded scene consistently met 33.3 ms. The wider Chess cache reduced median shaded time from 37.22 to 35.65 ms. Full redraws remain the default.
+In the original Step 06 run at eight workers, the Python Chess preview took **10.38 ms** median versus **4.10 ms** for JavaScript fast. Both Python previews met the 16.7 ms p95 goal. Neither shaded scene consistently met 33.3 ms. The wider Chess cache reduced median shaded time from 37.22 to 35.65 ms. Full redraws remain the default.
 
 **Step 05E · Moving shadows.** The native renderer can now restore the flags’ previous shadow area and redraw just their new region. The [opt-in cache](shadow_cache.py) matched full redraws in all 123 frames. At eight workers the shadow pass fell from 2.22 to 0.46 ms median. A complete shaded frame fell from 21.14 to 19.09 ms. [Try it](#reuse-castle-shadows) · [Timing and memory](tests/castle/README.md#step-05e-moving-shadows) · [Raw checks](tests/castle/shadows/checks.json)
 
@@ -32,7 +34,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/defaults/suite.json) cover 165 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/profile/results/suite.json) cover 175 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -44,9 +46,9 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06A, profiling animated frames](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06B, reducing slow shaded frames](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 05C changes the native shader interface and requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 06A adds two optional orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -119,6 +121,8 @@ for t in (0, 15, 30, 45, 60, 15):
     pixels, ids = player.frame_with_ids(time=t)
     print(t, ids.report()["obj_69"]["pixels"])  # stationary table
 ```
+
+Keep one `Preview` instance across frames to reuse the new orbit data. Use `Preview(base, 960, 540, optimize_orbit=False)` to compare against the original update. The shaded renderer keeps full shadow redraws by default.
 
 Use `base.motion_slots` to find the 108 movers. For shaded frames, sample a new `cpu3d.build(base, time=t)` or construct a new `StaticView` at each time. The [motion guide](tests/motion/README.md) covers rotation order, backward seeks, shadow reuse, memory and timing. The older `orbit.py` moves the camera around a stationary board.
 

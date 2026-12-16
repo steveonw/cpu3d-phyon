@@ -1,18 +1,25 @@
 # CPU3D Python handoff
 
-**Plan v1.13 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-06-animated-chess) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.14 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-06a-animated-frame-profile) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Next is Step 06A, profiling animated frames.** Step 06 finished the Chess and Castle motion milestone. [Watch Chess](docs/chess-orbit.mp4), then read the [motion checks and method](tests/motion/README.md), [timings](tests/motion/results/summary.json) and the [benchmark](tests/motion/benchmark_motion.py).
+**Step 06A is complete. Next is Step 06B, reducing slow shaded frames.** At eight workers, animated Chess preview fell from **12.32 to 4.81 ms** median at 960 × 540. JavaScript fast took **4.69 ms** on the same poses. The new path is enabled by default after a rebuild. Read the [profile and commands](tests/profile/README.md), [summary](tests/profile/results/summary.json) and [test matrix](tests/profile/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the Step 06 tests. Propose Step 06A. At 960 × 540, why does animated Chess preview take 10.38 ms versus 4.10 ms in JavaScript fast at eight workers? Measure pose sampling, lighting, projection and drawing separately. Profile slow shaded frames in Chess and Castle too. Repeat on an idle host at one and eight workers. Keep 122de8a as the upstream reference. Preserve exact motion and shadow checks. Report median, p95 and memory. With read-only access, return a diff, commands and checks you ran. Mark untested hypotheses clearly.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and tests/profile/README.md. Propose Step 06B. For Chess and Castle, test pixel shading and mesh preparation separately. Preserve exact RGB, depths, IDs, clipping and backward seeks. Compare full frames over three trials at one and eight workers, including worst p95, setup and memory. With read-only access, return a diff, reproducible commands, checks you ran and any untested claims.
+
+## Step 06A findings
+
+- **Preview.** The eight-worker Chess median fell 61.0% and worst trial p95 fell from 21.45 to 10.71 ms. Python took 1.03× the JS median on this shared host. With one worker Python took 5.83 ms against 12.52 ms. Castle swing at eight workers took 2.30 ms with a worst p95 of 4.15 ms. [Individual runs](tests/profile/results/) include separate pose and lighting trials. Use fresh runs on the target CPU.
+- **Implementation.** Retain one [Preview](preview.py). The [shared orbit](orbit_update.py) groups transforms and [native code](orbit_update.c) translates vertices, calculates bounds and stages smooth lighting. The four non-emissive flat movers on Chess keep separate corners. Setup at eight workers changed from 21.70 to 26.66 ms. The new arrays cost 2.75 MiB per player. Use `optimize_orbit=False` to compare. Other scenes can fall back to the earlier path.
+- **Shaded.** Full redraw remains the default. Wide Chess took 35.58 ms with 56.30 ms worst p95. Regional Castle took 20.38 ms with 39.04 ms worst p95. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on wide Chess and 11.46 of 16.65 on regional Castle. These measurements include host scheduling. Keep JS fast comparisons limited to preview.
+- **Evidence.** [Ten new tests](test_profile.py) include the full 122-pose Chess loop against the original path, mixed materials, clipping, failure recovery and measurement validation. Both [live motion sweeps](tests/motion/README.md) passed at one and eight workers. Use [the defaults checks](test_defaults.py) to protect fog and the ground grid.
 
 ## Step 06 findings
 
 - [Chess](tests/motion/results/chess-checks.json) rotates 108 objects at 6°/s with the table and camera fixed. Square obj_1 reaches (3.5, 0.1, 3.5) at 15 s. The full 60-second orbit and seek back to 15 s were exact. [Castle](tests/motion/results/castle-checks.json) samples eight flag periods and seeks back to 3 s.
 - Each 122-pose sweep matched JavaScript fast RGB, depth and face IDs at 63,244,800 positions. Each cached path matched the fresh Python shaded draw and every same-time shadow depth. Five Castle shadow depths differed between 0 and 12 seconds by less than 9e-16. Only that cross-time comparison allows 1e-12 error.
-- [Scene records](scene_records.py) preserve the authored position. Use `motion_slots` for all movers and read posed vertices from the snapshot. Orbit applies after swing, scale, rotation and translation. The [preview](preview.py) groups smooth rigid objects by orbit and orientation. Retain an individual path for flat, emissive, swinging or two-sided cases.
+- [Scene records](scene_records.py) preserve the authored position. Use `motion_slots` for all movers and read posed vertices from the snapshot. Orbit applies after swing, scale, rotation and translation. The [preview](preview.py) groups smooth rigid objects by orbit and orientation. The original update handled flat, emissive, swinging or two-sided cases individually.
 - [Raw samples](tests/motion/results/) show both Python previews under 16.7 ms worst trial p95 at eight workers. Chess took 2.53 times the JS median. Castle took 0.825 times the JS median and had higher p95. Neither shaded scene consistently met 33.3 ms. The host was shared. Compare only matching modes.
 - Full redraw stays the default. The standard 25% cache guard caused 100 Chess fallbacks per 120 poses. At eight workers, the 100% setting reduced median frame time from 37.22 to 35.65 ms and retained 11.10 MiB of depth. Castle needed no area fallback. Its median fell from 23.06 to 19.84 ms with the standard cache.
 
@@ -55,11 +62,11 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 06A checks
+## Step 06B checks
 
-1. **Repeat the baseline.** Run the [motion comparison](tests/motion/README.md#reproduce) at one and eight workers on an otherwise idle host. Use one warmup and three timed laps of 120 poses in each of three trials. Save per-frame samples and the build and input hashes. Keep encoding outside the clocks.
-2. **Measure the stages.** Split preview pose sampling, lighting and attribute writes from projection and rasterization. Separate shaded mesh preparation, shadow work, camera pass and shading. Confirm total times in an uninstrumented run. Compare JS fast to preview and native shaded modes to each other.
-3. **Protect correctness.** Rerun both 122-pose sweeps and the [earlier checks](tests/castle/README.md). Reject stale depths, RGB or IDs. Keep the 36-camera Chess test and all flag removal checks. Record setup cost and retained memory along with median and worst p95.
+1. **Profile slow shading.** Keep the original 960 × 540 cameras, 1024² light map, animation times and build flags. Separate pixel workload from thread scheduling in [the native shader](render_cpu.c). Compare against the unmodified full redraw on the same machine.
+2. **Test mesh preparation separately.** Time world transforms, normals, material assembly and temporary buffers in [the mesh builder](cpu3d.py). Try reusing static ranges only when valid. Keep absolute seeking, immutable snapshots, off-camera casters and source face order. Report extra memory, setup and first-frame cost.
+3. **Decide from full frames.** Target 33.3 ms worst trial p95 at eight workers. Use the [profile protocol](tests/profile/README.md#reproduce), all [motion checks](tests/motion/README.md#reproduce), [Castle checks](tests/castle/README.md) and the 36-camera Chess comparison. Reject any same-time shadow, RGB, depth or face mismatch. Preserve the NumPy fallback and the preview gains.
 
 ## Step 04 results and constraints
 
@@ -101,13 +108,14 @@ The Step 05C Astra runner checks the reviewed C source hash and extracts the rev
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Step 06 uses the 05C native interface. Rebuild and restart Python if upgrading from an older build. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python for `orbit_translate_v1` and `orbit_light_v1`. A 05C-compatible build without them uses the earlier orbit update. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_native.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
 python check_suite.py --workers 8
+python tests/profile/profile_report.py tests/profile/results --check
 python preview.py castle.json --width 960 --height 540 --time 0.375 -o preview-castle.png
 python preview.py castle.json --width 960 --height 540 --no-fog -o preview-clear.png
 python tests/selective/report.py tests/selective/results.json --check tests/selective/summary.json
@@ -119,10 +127,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [151 tests](tests/motion/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 118 passed with exactly 33 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [175 tests](tests/profile/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 132 passed with exactly 43 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Next, animate Chess. Compare shaded frame time on both scenes. Direct motion speed comparisons with JavaScript remain open.
+Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. After the Step 06B shading experiment, resume gallery coverage in M3. The current speed comparisons cover only Chess and Castle.

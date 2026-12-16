@@ -282,8 +282,12 @@ def _world(local, turn, scale, rotation, position, key, orbit, world_turn):
     return world, (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
 
 
-def _sample(records, time, rotation):
-    """Share topology, recipes and unchanged instances. Never rotate a prior frame."""
+def _sample(records, time, rotation, *, packed=None):
+    """Share topology, recipes and unchanged instances. Never rotate a prior frame.
+
+    A retained preview may supply the common orbit, fresh vertices and exact
+    per-slot bounds together. Both paths keep the same edit and revision rules.
+    """
     if time == records.time:
         return records
     instances = list(records.instances)
@@ -292,7 +296,9 @@ def _sample(records, time, rotation):
     moving = set(records.motion_slots)
     for slot, obj in enumerate(instances):
         turn, world_turn = obj.local_turn, obj.world_turn
-        if slot in moving:
+        if packed is not None and slot in moving:
+            world_turn = packed[0]
+        elif slot in moving:
             turn = _swing_turn(records._document["objects"][slot], time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
         if turn == obj.local_turn and world_turn == obj.world_turn:
@@ -300,7 +306,9 @@ def _sample(records, time, rotation):
                 instances[slot] = replace(obj, changes=frozenset(), previous_bounds=obj.bounds)
             continue
         bounds = None
-        if obj.visible:
+        if packed is not None:
+            vertices, bounds = packed[1], packed[2][slot]
+        elif obj.visible:
             local = records._geometries[obj.geometry_id][0]
             if obj.rotation not in rotations:
                 rotations[obj.rotation] = rotation(obj.rotation)
