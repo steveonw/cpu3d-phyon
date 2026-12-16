@@ -32,21 +32,12 @@ def shape_gap(shape):
     kind = shape["type"]
     if kind in ("scatter", "terrain"):
         return kind
-    if shape.get("holes"):
-        return "holes"
     if shape.get("noise"):
         return "noise"
-    profile = shape.get("shape")
-    if kind == "extrude" and isinstance(profile, dict) and profile["type"] != "roundedRect":
-        return "outline " + profile["type"]
 
 
 def motion_gaps(obj):
-    a = obj.get("animation", {})
-    fields = ["animation." + k for k in a if k == "wind"]
-    if "pivot" in a.get("swing", {}):
-        fields.append("animation.swing.pivot")
-    return fields
+    return ["animation.wind"] if "wind" in obj.get("animation", {}) else []
 
 
 def generate(root):

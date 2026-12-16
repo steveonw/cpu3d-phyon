@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.22 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.23 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07F are complete.** [Fair](../tests/fair/README.md) matched all 318 fast views. Engine also builds. [Kai](../tests/camera/README.md) retains both camera comparisons. Watch and Showcase are next.
+**Steps 01–07G are complete.** [Five scenes](../tests/profiles/README.md) passed all picking checks in 847 views. Twelve gallery scenes now build. Next, add seeded surface noise to Plush.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,8 +17,8 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/gallery/README.md) | 2,043 shapes match. 2,017 of 2,126 objects prepare intact. | Eight scenes load. All 58 tubes and 51 flow tracks match. |
-| [Animation](../tests/gallery/results/audit.json) | 767 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 79 tracks as features land. |
+| [Gallery audit](../tests/gallery/README.md) | 2,063 shapes match. 2,063 of 2,126 objects prepare intact. | Twelve scenes load. All 30 pivot tracks match. |
+| [Animation](../tests/gallery/results/audit.json) | 797 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 49 wind tracks. |
 
 ### What counts as success
 
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 316 tests passed in three native configurations. NumPy passed 242 with 74 native-only skips. See [the test matrix](../tests/fair/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 336 tests passed in three native configurations. NumPy passed 259 with 77 native-only skips. See [the test matrix](../tests/profiles/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -106,19 +106,20 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
 | 07B · Complete | Build City and follow the blimp and camera keys. | [319 objects and 17,694 faces](../tests/city/README.md). All 162 views matched JS fast. |
 | 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
-| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 19,942 current pose samples and 416 camera samples. |
+| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 20,722 current pose samples and 416 camera samples. |
 | 07D · Complete | Desk straps, spin, pivots and fast pattern color. | [49 objects and 28,308 faces](../tests/desk/README.md). All 166 fast views matched. |
 | 07E · Complete | Position, target, up and vertical field of view. | [34 views on each Kai mesh](../tests/camera/README.md). Exact fast RGB, depth and face IDs. |
 | 07F · Complete | Fair tubes, partial revolutions and flow. | [339 objects, 202 moving](../tests/fair/README.md). All 16 gondolas stay upright. |
-| 07G · Next | Outlines, holes and world-pivot swing. | Check Watch, Showcase and the [30 pivot tracks](../tests/gallery/results/audit.json). |
+| 07G · Complete | Outlines, holes and world-pivot swing. | [847 views](../tests/profiles/README.md). Every face ID matches. |
+| 07H · Next | Seeded surface noise on Plush. | Verify eight shapes and all 54 animation tracks. |
 
-## Proposed order after Fair
+## Proposed order after Watch
 
-**07F · Fair complete.** All 318 fast views match at one and eight workers. Preserve the original 24-second path, every object key time, balloon wraps, upright gondolas and face IDs above 65,535. Engine now builds with all 69 objects. Compare its frames before claiming visual agreement.
+**07G · Profiles and pivots complete.** Watch, Showcase, Garage and Neon load unchanged. Engine now has an image comparison. Keep the [847 views](../tests/profiles/README.md), 318 Fair views and both Kai checks. Picking matched throughout. Preserve the [pixel difference list](../tests/profiles/results/differences.json) for review.
 
-**07G · Profiles and pivots.** Start with Showcase’s star on object 4. Add rectangle and star extrusions and holes for Watch. Compare the ordered faces of all nine cut profiles and the world pivots on Watch objects 24–31. Recheck all 30 pivot tracks across the gallery. Preserve both [Kai comparisons](../tests/camera/README.md) and all eight builds.
+**07H · Plush.** Start with the body, then the other seven displaced parts. Match the seeded values and seam normals on shared positions. Keep the original recipe reusable. Target all 62 objects, 76,990 triangles, 54 tracks and the eight-second camera path. See [the handoff](../AI_HANDOFF.md#step-07h-checks).
 
-**07H onward.** Cover seeded noise on Plush, terrain, blade, scatter and wind. Track complete frames separately from shape counts. Keep timing tests for regressions. Review the 33.3 ms shaded p95 target in M4.
+**After Plush.** Add terrain for Garden and Lighthouse, then blade, scatter and wind for Seagrass. Keep image comparisons separate from geometry counts. Review the 33.3 ms shaded p95 target in M4.
 
 ### How to accept a new feature
 

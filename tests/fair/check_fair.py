@@ -10,7 +10,7 @@ sys.path.insert(0, str(HERE.parent/"castle"))
 from check_castle import ROOT, cpu3d, pinned
 sys.path.insert(0, str(HERE.parent/"motion"))
 from check_motion_scenes import times
-from check_gallery import verify_scene
+from check_gallery import encode, verify_scene
 
 WHEEL = dict(yaw=6, pitch=3, distance=26, target=[-14, 11.5, -4])
 BALLOONS = dict(yaw=12, pitch=3, distance=32, target=[4.5, 12, 16])
@@ -62,19 +62,6 @@ def verify(root, folder, output):
         if rows[a]["sha256"] != rows[b]["sha256"]:
             raise AssertionError("Backward seek changed "+a)
     return report
-
-
-def encode(report):
-    """Keep the GitHub evidence small and put each view on a single line."""
-    fields = []
-    for name, value in report.items():
-        if name in ("objects", "samples"):
-            lines = (json.dumps(row, separators=(",", ":")) for row in value)
-            content = "[\n    " + ",\n    ".join(lines) + "\n  ]"
-        else:
-            content = json.dumps(value)
-        fields.append(json.dumps(name)+": "+content)
-    return "{\n  " + ",\n  ".join(fields) + "\n}\n"
 
 
 if __name__ == "__main__":

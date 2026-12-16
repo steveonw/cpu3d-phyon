@@ -31,21 +31,17 @@
   "counts": {
     "camera_paths": 10,
     "objects": 2126,
-    "geometry": 2043,
-    "exact_vertices": 1880,
+    "geometry": 2063,
+    "exact_vertices": 1900,
     "animated": 846,
-    "motion_checked": 767,
-    "prepared": 2017,
-    "scenes_loaded": 8,
+    "motion_checked": 797,
+    "prepared": 2063,
+    "scenes_loaded": 12,
     "patterns_checked": 72
   },
   "gaps": {
-    "animation.swing.pivot": 30,
     "animation.wind": 49,
-    "holes": 9,
     "noise": 8,
-    "outline rect": 3,
-    "outline star": 8,
     "scatter": 52,
     "terrain": 3
   },
@@ -54,17 +50,14 @@
       "counts": {
         "camera_paths": 0,
         "objects": 9,
-        "geometry": 8,
-        "exact_vertices": 7,
+        "geometry": 9,
+        "exact_vertices": 8,
         "animated": 6,
         "motion_checked": 6,
-        "prepared": 8
+        "prepared": 9,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "outline star": [
-          "obj_4"
-        ]
-      }
+      "blocked": {}
     },
     "phone": {
       "counts": {
@@ -83,49 +76,14 @@
       "counts": {
         "camera_paths": 1,
         "objects": 170,
-        "geometry": 151,
-        "exact_vertices": 138,
-        "prepared": 147,
+        "geometry": 170,
+        "exact_vertices": 157,
+        "prepared": 170,
         "animated": 19,
-        "motion_checked": 11
+        "motion_checked": 19,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "animation.swing.pivot": [
-          "obj_24",
-          "obj_25",
-          "obj_26",
-          "obj_27",
-          "obj_28",
-          "obj_29",
-          "obj_30",
-          "obj_31"
-        ],
-        "holes": [
-          "obj_11",
-          "obj_14",
-          "obj_16",
-          "obj_18",
-          "obj_20",
-          "obj_22",
-          "obj_24",
-          "obj_61",
-          "obj_64"
-        ],
-        "outline rect": [
-          "obj_25",
-          "obj_27",
-          "obj_29"
-        ],
-        "outline star": [
-          "obj_9",
-          "obj_13",
-          "obj_15",
-          "obj_17",
-          "obj_19",
-          "obj_21",
-          "obj_23"
-        ]
-      }
+      "blocked": {}
     },
     "engine": {
       "counts": {
@@ -158,17 +116,12 @@
         "camera_paths": 1,
         "objects": 62,
         "animated": 54,
-        "motion_checked": 51,
+        "motion_checked": 54,
         "geometry": 54,
         "exact_vertices": 54,
-        "prepared": 51
+        "prepared": 54
       },
       "blocked": {
-        "animation.swing.pivot": [
-          "obj_60",
-          "obj_61",
-          "obj_62"
-        ],
         "noise": [
           "obj_1",
           "obj_9",
@@ -187,28 +140,12 @@
         "objects": 462,
         "geometry": 462,
         "exact_vertices": 440,
-        "prepared": 448,
+        "prepared": 462,
         "animated": 171,
-        "motion_checked": 157
+        "motion_checked": 171,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "animation.swing.pivot": [
-          "obj_362",
-          "obj_363",
-          "obj_364",
-          "obj_365",
-          "obj_366",
-          "obj_367",
-          "obj_368",
-          "obj_369",
-          "obj_370",
-          "obj_371",
-          "obj_372",
-          "obj_373",
-          "obj_374",
-          "obj_375"
-        ]
-      }
+      "blocked": {}
     },
     "desk": {
       "counts": {
@@ -231,17 +168,12 @@
         "geometry": 131,
         "exact_vertices": 130,
         "patterns_checked": 41,
-        "prepared": 128,
+        "prepared": 131,
         "animated": 13,
-        "motion_checked": 10
+        "motion_checked": 13,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "animation.swing.pivot": [
-          "obj_129",
-          "obj_130",
-          "obj_131"
-        ]
-      }
+      "blocked": {}
     },
     "seagrass": {
       "counts": {
@@ -439,15 +371,11 @@
         "objects": 11,
         "geometry": 10,
         "exact_vertices": 8,
-        "prepared": 8,
+        "prepared": 10,
         "animated": 3,
-        "motion_checked": 1
+        "motion_checked": 3
       },
       "blocked": {
-        "animation.swing.pivot": [
-          "obj_10",
-          "obj_11"
-        ],
         "terrain": [
           "obj_1"
         ]

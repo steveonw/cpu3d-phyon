@@ -79,7 +79,7 @@ class Primitives(unittest.TestCase):
 
     def test_invalid_phase_input(self):
         for field, value in (("axis", [0, 0, 0]), ("period", 0), ("amplitude", "15"),
-                             ("phase", np.nan), ("pivot", [1, 0, 0])):
+                             ("phase", np.nan), ("pivot", [1, 0])):
             doc = dict(objects=[dict(id="flag", shape=dict(type="plane"),
                                      animation=dict(swing={field: value}))])
             with self.assertRaisesRegex(ValueError, "flag.animation.swing."+field):

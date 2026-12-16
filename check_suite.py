@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_profiles.ProfileDraw.test_pinned_playback_and_picking",
+    "test_profiles.ProfileDraw.test_pick_through_a_cut",
+    "test_profiles.ProfileDraw.test_watch_shaded_and_fixed_cameras",
     "test_fair.FairDraw.test_saved_views_and_high_face_ids",
     "test_fair.FairDraw.test_retained_shading_and_picking",
     "test_fair.FairDraw.test_flow_excludes_pure_orbit_batch",

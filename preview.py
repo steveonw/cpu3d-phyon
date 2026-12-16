@@ -134,8 +134,8 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
         if obj.local_turn is not None:
             local_normal = local_normal @ np.asarray(obj.local_turn).T
         orient = rotation(obj.rotation)
-        if obj.pivot_turn is not None:
-            orient = np.asarray(obj.pivot_turn) @ orient
+        for _, matrix in obj.pivot_turns:
+            orient = np.asarray(matrix) @ orient
         if obj.world_turn is not None:
             orient = np.asarray(obj.world_turn) @ orient
         normal = unit((local_normal / scale) @ orient.T)

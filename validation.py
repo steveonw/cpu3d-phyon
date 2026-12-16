@@ -308,22 +308,38 @@ def _radial_size(data, depth):
     return vertices * count, triangles * count
 
 
-def _profile_size(profile):
-    if isinstance(profile, dict):
-        if profile.get("type") != "roundedRect":
-            raise ValueError("shape.type: expected roundedRect or a list of points")
+def _profile_size(profile, path="shape"):
+    if not isinstance(profile, dict):
+        _points(profile, path, 3)
+        if any(p == profile[i-1] for i, p in enumerate(profile)):
+            raise ValueError(f"{path}: cannot triangulate repeated corners")
+        return len(profile)
+    kind = profile.get("type")
+    if kind in ("rect", "roundedRect"):
+        extra = ("radius", "smooth", "segments") if kind == "roundedRect" else ()
+        check_fields(profile, path, ("type", "width", "height", *extra))
         for field in ("width", "height"):
-            number(profile.get(field, 1), "shape."+field, 1e-4, 1e6)
-        number(profile.get("radius", .1), "shape.radius", 0, 1e6)
-        boolean(profile.get("smooth", False), "shape.smooth")
+            number(profile.get(field, 1), path+"."+field, 1e-4, 1e6)
+        if kind == "rect":
+            return 4
+        number(profile.get("radius", .1), path+".radius", 0, 1e6)
+        boolean(profile.get("smooth", False), path+".smooth")
         segments = profile.get("segments", 6)
         if type(segments) is not int or not 1 <= segments <= 64:
-            raise ValueError("shape.segments: expected an integer in [1, 64]")
-        n = 4*(segments+1)
-    else:
-        _points(profile, "shape", 3)
-        n = len(profile)
-    return n
+            raise ValueError(f"{path}.segments: expected an integer in [1, 64]")
+        return 4*(segments+1)
+    if kind not in ("circle", "star", "polygon"):
+        raise ValueError(f"{path}.type: expected circle, polygon, star, rect, roundedRect or points")
+    star = kind == "star"
+    fields = ("outer", "inner") if star else ("radius",)
+    name, default = ("sides", 6) if kind == "polygon" else ("points", 5 if star else 32)
+    check_fields(profile, path, ("type", name, *fields))
+    for field in fields:
+        number(profile.get(field, 1), path+"."+field, 1e-4, 1e6)
+    points = profile.get(name, default)
+    if type(points) is not int or not (2 if star else 3) <= points <= 512:
+        raise ValueError(f"{path}.{name}: invalid point count")
+    return points * (2 if star else 1)
 
 
 def closed_path(shape):
@@ -388,22 +404,11 @@ def _sweep_size(data):
     number(data.get("twist", 0), "twist", -36000, 36000)
     number(data.get("scaleEnd", 1), "scaleEnd", 0, 1000)
     profile = data.get("shape")
-    kind = profile.get("type") if isinstance(profile, dict) else None
     if tube:
         number(data.get("radius", .1), "radius", 1e-4, 1e6)
         width = data.get("sides", 12)
         if type(width) is not int or not 3 <= width <= 512:
             raise ValueError("sides: expected an integer in [3, 512]")
-    elif kind in ("circle", "star"):
-        star = kind == "star"
-        fields = ("outer", "inner") if star else ("radius",)
-        check_fields(profile, "shape", ("type", "points", *fields))
-        for field in fields:
-            number(profile.get(field, 1), "shape."+field, 1e-4, 1e6)
-        points = profile.get("points", 5 if star else 32)
-        if type(points) is not int or not (2 if star else 3) <= points <= 512:
-            raise ValueError("shape.points: invalid point count")
-        width = points * (2 if star else 1)
     else:
         width = _profile_size(profile)
     triangles = 2 * width * (count-1 + int(closed) + int(caps))
@@ -419,8 +424,10 @@ def _shape_size(data, depth):
     if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere",
                     "torus", "mesh", "roundedBox", "radial", "sweep", "tube"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
-    if data.get("holes") or data.get("noise"):
-        raise ValueError("holes and displacement are unsupported")
+    if "holes" in data and kind != "extrude":
+        raise ValueError("holes: require an extrusion")
+    if data.get("noise"):
+        raise ValueError("noise: displacement is unsupported")
     angle = number(data.get("phiLength", 360), "phiLength", 1, 360)
     start = number(data.get("phiStart", 0), "phiStart", -36000, 36000)
     if kind != "lathe" and (angle != 360 or start != 0):
@@ -454,9 +461,15 @@ def _shape_size(data, depth):
         return (24, 12) if kind == "box" else (4, 2)
     if kind == "extrude":
         n = _profile_size(data.get("shape"))
-        # Conservative cap bound before any radial expansion. Coincident
-        # arc endpoints can reduce the final count without removing walls.
-        return 6*n, 4*n-4
+        holes = data.get("holes", [])
+        if not isinstance(holes, list) or len(holes) > 256:
+            raise ValueError("holes: expected a list of at most 256 profiles")
+        for i, hole in enumerate(holes):
+            n += _profile_size(hole, f"holes[{i}]")
+            if n + 2*len(holes) > MAX_POINTS:
+                raise ValueError(f"holes: bridged cap exceeds {MAX_POINTS} points")
+        # Each zero-width bridge adds two corners to each cap, never to the walls.
+        return 6*n + 4*len(holes), 4*n + 4*len(holes) - 4
     n = data.get("segments", 48 if kind in ("lathe", "torus") else 32)
     if type(n) is not int or not 3 <= n <= 512:
         raise ValueError("segments: expected an integer in [3, 512]")

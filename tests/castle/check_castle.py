@@ -52,7 +52,7 @@ def gallery(root):
                 continue
             count += 1
         try:
-            faces = len(cpu3d.build(doc)[1])
+            faces = len(cpu3d.prepare(doc).faces)  # The gallery excludes the optional ground grid.
         except ValueError:
             faces = None
         if faces is not None and faces != item["triangles"]:

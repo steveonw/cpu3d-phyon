@@ -45,7 +45,7 @@ class Instance:
     pulse: float | None = None
     track: Track | None = None
     spin: Spin | None = None
-    pivot_turn: tuple | None = None
+    pivot_turns: tuple = ()
 
 
 @dataclass(frozen=True, eq=False)
@@ -205,9 +205,27 @@ def _spin(obj):
 
 
 def _pose_turns(obj, spin, time):
-    swing = _swing_turn(obj, time)
-    if spin is None:
-        return swing, None
+    """Postmultiply local turns and premultiply world turns in authored order."""
+    local = None
+    pivots = []
+    if spin is not None:
+        turn = _spin_turn(obj, spin, time)
+        if spin.pivot is None:
+            local = turn
+        elif turn is not None:
+            pivots.append((spin.pivot, turn))
+    swing, pivot = _swing_turn(obj, time)
+    if swing is not None:
+        if pivot is not None:
+            pivots.append((pivot, swing))
+        elif local is None:
+            local = swing
+        else:
+            local = tuple(map(tuple, (np.asarray(local) @ swing).tolist()))
+    return local, tuple(pivots)
+
+
+def _spin_turn(obj, spin, time):
     if spin.step is not None:
         ticks = time / spin.step
         if not math.isfinite(ticks):
@@ -216,33 +234,26 @@ def _pose_turns(obj, spin, time):
     degrees = spin.speed * time
     if not math.isfinite(degrees):
         raise ValueError(f"{obj['id']}.animation.spin: time too large for speed")
-    turn = _turn(spin.axis, math.hypot(*spin.axis), math.radians(degrees))
-    if spin.pivot is not None:
-        return swing, turn
-    # The reference postmultiplies by spin, then swing, before object scale.
-    if turn is not None and swing is not None:
-        return tuple(map(tuple, (np.asarray(turn) @ swing).tolist())), None
-    return turn or swing, None
+    return _turn(spin.axis, math.hypot(*spin.axis), math.radians(degrees))
 
 
 def _swing_turn(obj, time):
-    """Absolute local rotation before scale, always from the authored pose."""
+    """Return the sampled rotation and an optional world-space pivot."""
     animation = obj.get("animation")
     if not isinstance(animation, dict) or "swing" not in animation:
-        return None
+        return None, None
     spec = animation["swing"]
     path = f"{obj['id']}.animation.swing"
     if not isinstance(spec, dict):
         raise ValueError(f"{path}: expected an object")
-    if "pivot" in spec:
-        raise ValueError(f"{path}.pivot: world-pivot swing is unsupported")
+    pivot = _vector(dict(spec, id=path), "pivot", None) if "pivot" in spec else None
     axis = _vector(dict(spec, id=path), "axis", (0, 1, 0))
     length = math.hypot(*axis)
     if not length or not math.isfinite(length):
         raise ValueError(f"{path}.axis: expected a nonzero direction")
     amplitude = validation.number(spec.get("amplitude", 15), f"{path}.amplitude", 0, 3600)
     angle = math.radians(amplitude * _wave(spec, path, time, 2))
-    return _turn(axis, length, angle)
+    return _turn(axis, length, angle), pivot
 
 
 def _wave(spec, path, time, default_period):
@@ -395,12 +406,12 @@ def _assign_ids(objects, reserved):
     return used
 
 
-def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, spin, pivot_turn):
+def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, pivot_turns):
     with np.errstate(over="ignore", invalid="ignore"):
         if turn is not None:
             local = local @ np.asarray(turn).T
-        if pivot_turn is not None:
-            left, pivot = np.asarray(pivot_turn), np.asarray(spin.pivot)
+        for center, matrix in pivot_turns:
+            left, pivot = np.asarray(matrix), np.asarray(center)
             rotation = left @ rotation
             position = left @ position + (pivot - left @ pivot)
         if world_turn is not None:
@@ -429,7 +440,7 @@ def _sample(records, time, rotation, *, packed=None):
     turns, rotations = {}, {}
     moving = set(records.motion_slots)
     for slot, obj in enumerate(instances):
-        turn, world_turn, pivot_turn = obj.local_turn, obj.world_turn, obj.pivot_turn
+        turn, world_turn, pivot_turns = obj.local_turn, obj.world_turn, obj.pivot_turns
         bob, pulse = obj.bob, obj.pulse
         position, angles, scale = obj.position, obj.rotation, obj.scale
         if packed is not None and slot in moving:
@@ -451,9 +462,9 @@ def _sample(records, time, rotation, *, packed=None):
                 base = _vector(authored, "scale", (1, 1, 1))
                 scale = pose.get("scale", base) if obj.track is not None else base
                 bob, scale, pulse = _flow(authored, time, bob, scale, pulse)
-            turn, pivot_turn = _pose_turns(authored, obj.spin, time)
+            turn, pivot_turns = _pose_turns(authored, obj.spin, time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
-        if (turn == obj.local_turn and pivot_turn == obj.pivot_turn
+        if (turn == obj.local_turn and pivot_turns == obj.pivot_turns
                 and world_turn == obj.world_turn and bob == obj.bob
                 and position == obj.position and angles == obj.rotation and scale == obj.scale):
             if pulse != obj.pulse:
@@ -470,7 +481,7 @@ def _sample(records, time, rotation, *, packed=None):
             if angles not in rotations:
                 rotations[angles] = rotation(angles)
             world, bounds = _world(local, turn, scale, rotations[angles],
-                                   position, obj.object_id, obj.orbit, world_turn, bob, obj.spin, pivot_turn)
+                                   position, obj.object_id, obj.orbit, world_turn, bob, pivot_turns)
             if vertices is records.vertices:
                 vertices = vertices.copy()
             vertices[slice(*obj.vertex_range)] = world
@@ -478,7 +489,7 @@ def _sample(records, time, rotation, *, packed=None):
         if pulse != obj.pulse:
             changes.add("emission")
         instances[slot] = replace(obj, position=position, rotation=angles, scale=scale,
-                                  local_turn=turn, pivot_turn=pivot_turn, world_turn=world_turn,
+                                  local_turn=turn, pivot_turns=pivot_turns, world_turn=world_turn,
                                   bob=bob, pulse=pulse,
                                   bounds=bounds, previous_bounds=obj.bounds,
                                   revision=obj.revision+1, changes=frozenset(changes))
@@ -544,7 +555,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         angles = pose.get("rotation", angles)
         scale = pose.get("scale", scale)
         spin = _spin(obj)
-        turn, pivot_turn = _pose_turns(obj, spin, time)
+        turn, pivot_turns = _pose_turns(obj, spin, time)
         orbit = _orbit(obj)
         world_turn = _orbit_turn(orbit, time, turns)
         swinging = isinstance(obj.get("animation"), dict) and "swing" in obj["animation"]
@@ -573,7 +584,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
             if ((prior.position, prior.rotation, prior.scale) != (position, angles, scale)
                     or prior.local_turn != turn or prior.world_turn != world_turn
                     or prior.orbit != orbit or prior.bob != bob or prior.spin != spin
-                    or prior.pivot_turn != pivot_turn):
+                    or prior.pivot_turns != pivot_turns):
                 changes.add("transform")
             if prior.visible != visible:
                 changes.add("visibility")
@@ -610,7 +621,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         if visible:
             local, indices = geometries[gid]
             world, bounds = _world(local, turn, scale, rotation(angles), position, key,
-                                   orbit, world_turn, bob, spin, pivot_turn)
+                                   orbit, world_turn, bob, pivot_turns)
             vertices.append(world)
             faces.append(indices + v0)
             slots.append(np.full(len(indices), slot, np.int32))
@@ -620,7 +631,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         instances.append(Instance(key, gid, mid, position, angles, scale, visible,
                                   (v0, v1), (f0, f1), bounds, prior.bounds if prior else None,
                                   revision, frozenset(changes), turn, orbit, world_turn, bob, pulse, track,
-                                  spin, pivot_turn))
+                                  spin, pivot_turns))
         v0, f0 = v1, f1
 
     scene_changes = set()

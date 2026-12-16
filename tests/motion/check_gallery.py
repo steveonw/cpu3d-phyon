@@ -11,7 +11,7 @@ from check_motion_scenes import equal, nearby, verify_pose
 from preview import _normals
 
 
-def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol):
+def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol, position_atol):
     counts = len(base.instances), len(base.vertices), len(base.faces)
     equal("scene counts", counts, expected_counts)
     materials = base.materials
@@ -32,6 +32,8 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_a
             mask[centers, axis] = False
             equal(key+" rim", local[mask], expected[mask])
             nearby(key+" cap center", local[~mask], expected[~mask], 1e-15)
+        elif position_atol:
+            nearby(key+" local positions", local, expected, position_atol)
         else:
             equal(key+" local positions", local, expected)
         equal(key+" ordered indices", faces, item["indices"])
@@ -45,18 +47,19 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_a
     return dict(objects=counts[0], vertices=counts[1], faces=counts[2],
                 shared_recipes=len(base.geometries), materials=len(base.materials),
                 indices_sha256=digest(base.faces.astype("<i4")),
-                **{cap_label: 1e-15}, world_atol=1e-12, normal_atol=1e-10)
+                **{cap_label: position_atol or 1e-15}, world_atol=1e-12, normal_atol=1e-10)
 
 
 def verify_scene(root, folder, example, doc, requests, expected_counts, cap_override,
-                 stills, output, *, cap_label, camera_path=False, inspect=None, albedo=(), normal_atol=None):
+                 stills, output, *, cap_label, camera_path=False, inspect=None, albedo=(), normal_atol=None,
+                 position_atol=0, compare_frame=None):
     subprocess.run(["node", ROOT/"tests/castle/reference.mjs", root, folder],
                    input=json.dumps(dict(example=example, motion=True, views=requests,
                                          path=camera_path, albedo=albedo)),
                    text=True, check=True)
     data = json.loads((folder/"meshes.json").read_text())
     base = cpu3d.prepare(doc)
-    result = topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol or {})
+    result = topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol or {}, position_atol)
     player = Preview(base, *SIZE)
     playback = cpu3d.AnimatedView(base, *SIZE, backend="native")
     if playback._plan is None:
@@ -83,13 +86,19 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
         raw = np.fromfile(folder/(name+".rgba"), "u1").reshape(*SIZE[::-1], 4)
         z = np.fromfile(folder/(name+".depth"), "<f4").reshape(SIZE[::-1])
         face = np.fromfile(folder/(name+".faces"), "<i4").reshape(SIZE[::-1])
-        equal(name+" RGB", rgb, raw[:, :, :3])
-        equal(name+" depth", player.depth, z)
         equal(name+" faces", vis.faces, face)
+        if compare_frame:
+            compare_frame(name, base, face, rgb, raw[:, :, :3], player.depth, z)
+        else:
+            equal(name+" RGB", rgb, raw[:, :, :3])
+            equal(name+" depth", player.depth, z)
         count = np.bincount(slots[face.ravel()], minlength=len(base.instances)+1)[:-1]
         equal(name+" visibility", [r["pixels"] for r in vis.report_rows()], count)
         row = dict(view=name, time=time, camera=expected, pixels=count.tolist(),
                    sha256=dict(rgb=digest(rgb), depth=digest(z), faces=digest(face)))
+        if compare_frame:
+            row["sha256"].update(depth=digest(player.depth), js_depth=digest(z),
+                                 js_rgb=digest(raw[:, :, :3]))
         if inspect:
             inspect(row, base, face)
         if name in stills:
@@ -106,7 +115,7 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
                 equal(name+" "+label, mesh[j], fresh[j])
             equal(name+" modes", mesh.modes, fresh.modes)
             equal(name+" flat normals", mesh.flat_normals, fresh.flat_normals)
-            equal(name+" sampled preview", player.records.vertices, fresh[0])
+            equal(name+" sampled preview", player.records.vertices, fresh[0][:len(base.vertices)])
             if name in ("pose0", "pose30", "pose60", "pose90", "pose120", "pose121"):
                 reference = cpu3d.render(fresh, cam, doc["environment"], *SIZE, backend="native")
                 image, shaded = playback.frame_with_ids(time, cam)
@@ -122,3 +131,16 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
     return dict(upstream=PIN, scene_sha256=sha256((ROOT/(example+".json")).read_bytes()).hexdigest(),
                 size=SIZE, geometry=result, views=len(rows), pixel_positions=len(rows)*SIZE[0]*SIZE[1],
                 objects=objects, samples=rows)
+
+
+def encode(report):
+    """Keep the GitHub evidence small and put each view on a single line."""
+    fields = []
+    for name, value in report.items():
+        if name in ("objects", "samples"):
+            lines = (json.dumps(row, separators=(",", ":")) for row in value)
+            content = "[\n    " + ",\n    ".join(lines) + "\n  ]"
+        else:
+            content = json.dumps(value)
+        fields.append(json.dumps(name)+": "+content)
+    return "{\n  " + ",\n  ".join(fields) + "\n}\n"

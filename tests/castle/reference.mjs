@@ -6,8 +6,18 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair', 'showcase', 'watch', 'garage', 'neon', 'engine'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
+if (example === 'neon') {
+  const {decodePNG} = await import(pathToFileURL(join(root, 'server/png.js')));
+  const {setTextureLoader, loadTextures} = await import(pathToFileURL(join(root, 'src/textures.js')));
+  setTextureLoader(async src => decodePNG(readFileSync(join(root, src))));
+  const sources = [...new Set(doc.data.objects.map(o => o.material.texture).filter(Boolean))];
+  const textures = await loadTextures(sources);
+  if (textures.some(t => !t)) throw Error('Neon texture failed to load');
+  mkdirSync(out, {recursive: true});
+  writeFileSync(join(out, 'means.json'), JSON.stringify(Object.fromEntries(sources.map((s, i) => [s, textures[i].avg]))));
+}
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
 mkdirSync(out, {recursive: true});
@@ -36,7 +46,13 @@ if (example === 'phone') {
 const taggedScene = api.buildRenderScene(doc.data, s => Object.create(doc.geometry(s)), {time: 0});
 const offsets = new Map();
 let faces = 0;
-const meshes = taggedScene.meshes.map(m => {
+// The optional ground still participates in depth and lighting. Give it the
+// background picking ID, without shifting the authored source-face numbers.
+const meshes = taggedScene.meshes.filter(m => {
+  if (m.objectId != null) return true;
+  offsets.set(m.geometry, -1);
+  return false;
+}).map(m => {
   const g = m.geometry;
   offsets.set(g, faces);
   faces += g.indices.length / 3;
@@ -61,7 +77,7 @@ let source;
 core.triangle = function(t) {
   const start = offsets.get(this._d.geo);
   if (start === undefined) throw Error('Unrecognized draw');
-  source = start + t / 3;
+  source = start < 0 ? 0xffffff : start + t / 3;
   return triangle.call(this, t);
 };
 core._raster = function(...args) {
@@ -75,8 +91,10 @@ core._raster = function(...args) {
 
 const flags = taggedScene.meshes.filter(m => m.doubleSided);
 if (example === 'castle' && flags.length !== 4) throw Error('Unexpected two-sided mesh count');
-const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
-  r.pixels[4*i] + 256*r.pixels[4*i+1] + 65536*r.pixels[4*i+2]);
+const decode = r => Int32Array.from(r.depth, (z, i) => {
+  const id = r.pixels[4*i] + 256*r.pixels[4*i+1] + 65536*r.pixels[4*i+2];
+  return z === 0 || id === 0xffffff ? -1 : id;
+});
 
 for (const {name, yaw, distance, time, fixed, pitch = camera.pitch, target = camera.target} of request.views) {
   if (time !== undefined) {

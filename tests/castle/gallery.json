@@ -1,12 +1,12 @@
 {
-  "complete": 8,
-  "recipes": 2043,
+  "complete": 12,
+  "recipes": 2063,
   "total": 2126,
   "scenes": {
     "showcase": {
-      "recipes": 8,
+      "recipes": 9,
       "total": 9,
-      "built_faces": null
+      "built_faces": 20844
     },
     "phone": {
       "recipes": 65,
@@ -14,9 +14,9 @@
       "built_faces": 25188
     },
     "watch": {
-      "recipes": 151,
+      "recipes": 170,
       "total": 170,
-      "built_faces": null
+      "built_faces": 32758
     },
     "engine": {
       "recipes": 69,
@@ -36,7 +36,7 @@
     "neon": {
       "recipes": 462,
       "total": 462,
-      "built_faces": null
+      "built_faces": 29082
     },
     "desk": {
       "recipes": 49,
@@ -46,7 +46,7 @@
     "garage": {
       "recipes": 131,
       "total": 131,
-      "built_faces": null
+      "built_faces": 60220
     },
     "seagrass": {
       "recipes": 2,

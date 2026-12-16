@@ -38,7 +38,7 @@ def turn(a, b, c):
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 
-def _triangulate(points, rounded):
+def _triangulate(points, partial, *, bridged=False):
     """Ear-clip a counterclockwise cap, retaining original vertex indices."""
     n = len(points)
     caps = []
@@ -49,45 +49,153 @@ def _triangulate(points, rounded):
             i = (cursor + step) % len(ids)
             b = ids[i]
             a, c = ids[i - 1], ids[(i + 1) % len(ids)]
-            if turn(points[a], points[b], points[c]) <= (1e-12 if rounded else 0):
+            if turn(points[a], points[b], points[c]) <= (1e-12 if partial or bridged else 0):
                 continue
             if any(min(turn(points[u], points[v], points[p])
                        for u, v in ((a, b), (b, c), (c, a))) >= 0
                    for p in ids if p not in (a, b, c)
-                   and not (rounded and points[p] in (points[a], points[b], points[c]))):
+                   and not ((partial or bridged) and points[p] in (points[a], points[b], points[c]))):
                 continue
             caps.append((a, b, c))
             ids.pop(i)
             cursor = i + 1 if i < len(ids) else 1
             break
         else:
-            # A capsule has coincident arc endpoints. Their walls still own
-            # face numbers, but the collapsed remainder needs no cap triangles.
-            if rounded:
+            # Rounded capsules and rim-crossing cuts can exhaust all valid
+            # ears. The reference retains the triangles already emitted.
+            if partial:
                 break
             raise ValueError("Cannot triangulate this polygon")
     return caps
 
 
-def extrude(points, depth, *, rounded=False):
-    """Ear-clip a simple polygon and give the walls separate, sharp normals."""
-    if not isinstance(points, (list, tuple)) or len(points) < 3:
-        raise ValueError("extrude needs a simple list of [x, y] points")
-    if sum(turn([0, 0], a, b) for a, b in zip(points, points[1:] + points[:1])) < 0:
-        points = points[::-1]
-    n = len(points)
-    z = depth / 2
-    caps = _triangulate(points, rounded)
-    # Local face IDs follow the reference: walls, front cap, back cap.
+def _inside(point, loop):
+    x, y = point
+    return sum((a[1] > y) != (b[1] > y) and
+               a[0] + (y-a[1])*(b[0]-a[0])/(b[1]-a[1]) > x
+               for a, b in zip(loop, loop[1:]+loop[:1])) % 2
+
+
+def _check_loops(loops):
+    """Check each contour and reject overlapping cuts. A cut may cross the rim."""
+    edges = []
+    for j, loop in enumerate(loops):
+        if len(set(loop)) != len(loop):
+            raise ValueError("Cannot triangulate shape or holes with repeated corners")
+        for i, a in enumerate(loop):
+            b = loop[i-1]
+            edges.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]),
+                          max(a[1], b[1]), j, i, a, b))
+    crosses = False
+    active = []
+    for edge in sorted(edges):
+        x, _, low, high, j, i, a, b = edge
+        active = [e for e in active if e[1] >= x]
+        for _, _, bottom, top, k, h, c, d in active:
+            if bottom > high or top < low:
+                continue
+            if j == k and abs(i-h) in (1, len(loops[j])-1):
+                continue
+            ab = turn(a, b, c)*turn(a, b, d)
+            cd = turn(c, d, a)*turn(c, d, b)
+            if ab < 0 and cd < 0 and (j == 0) != (k == 0):
+                crosses = True
+            elif ab <= 0 and cd <= 0:
+                raise ValueError("Cannot triangulate intersecting shape or holes")
+        active.append(edge)
+    for j, hole in enumerate(loops[1:], 1):
+        if not any(_inside(p, loops[0]) for p in hole) or any(
+                k != j and _inside(hole[0], other) for k, other in enumerate(loops[1:], 1)):
+            raise ValueError(f"holes[{j-1}]: expected a separate cut inside the outer profile")
+    if crosses:
+        # The reference permits cuts across the notches of a concave gear.
+        # Keep every cut inside the convex extent of the outline.
+        outer = sorted(loops[0])
+
+        def hull(points):
+            chain = []
+            for p in points:
+                while len(chain) >= 2 and turn(chain[-2], chain[-1], p) <= 0:
+                    chain.pop()
+                chain.append(p)
+            return chain[:-1]
+
+        boundary = hull(outer) + hull(reversed(outer))
+        if any(not _inside(point, boundary) for loop in loops[1:] for point in loop):
+            raise ValueError("holes: cut extends beyond the outer profile")
+    return crosses
+
+
+def _bridge(outer, holes):
+    """Join each rightmost hole corner to a visible vertex, duplicating both ends."""
+    poly = outer
+    for hole in sorted(holes, key=lambda loop: max(p[0] for p in loop), reverse=True):
+        start = max(range(len(hole)), key=lambda i: hole[i][0])
+        mx, my = hole[start]
+        best = math.inf
+        for i, (a, b) in enumerate(zip(poly, poly[1:]+poly[:1])):
+            if (a[1] > my) == (b[1] > my):
+                continue
+            distance = a[0] + (my-a[1])*(b[0]-a[0])/(b[1]-a[1]) - mx
+            if 0 <= distance < best:
+                best = distance
+                end = i if a[0] > b[0] else (i+1) % len(poly)
+        if not math.isfinite(best):
+            # Watch's escape wheel has a cut that extends beyond the rim.
+            # The JS renderer keeps its walls but omits the missing bridge.
+            continue
+        # A concave corner inside the ray triangle can hide the first endpoint.
+        hit, target = (mx+best, my), poly[end]
+        slope = math.inf
+        for i, q in enumerate(poly):
+            if i == end or q[0] < mx:
+                continue
+            turns = (turn(hole[start], hit, q), turn(hit, target, q), turn(target, hole[start], q))
+            if min(turns) < 0 < max(turns):
+                continue
+            ratio = abs(q[1]-my) / (q[0]-mx or 1e-12)
+            if ratio < slope:
+                end, slope = i, ratio
+        # A ray level with a previous cut can skip its horizontal top edge.
+        # Stop at the first corner, rather than laying a bridge over that edge.
+        if poly[end][1] == my:
+            end = min((i for i, (x, y) in enumerate(poly) if y == my and mx < x < poly[end][0]),
+                      key=lambda i: poly[i][0], default=end)
+        poly = poly[:end+1] + hole[start:] + hole[:start+1] + poly[end:]
+    return poly
+
+
+def extrude(points, depth, *, rounded=False, holes=()):
+    """Keep separate wall normals and the reference's wall, front, back order."""
+    loops = []
+    for i, profile in enumerate((points, *holes)):
+        if not isinstance(profile, (list, tuple)) or len(profile) < 3:
+            raise ValueError("extrude needs a simple list of [x, y] points")
+        loop = list(map(tuple, profile))
+        area = sum(turn((0, 0), a, b) for a, b in zip(loop, loop[1:]+loop[:1]))
+        if not area:
+            raise ValueError("Cannot triangulate a zero-area shape or holes")
+        if (area < 0) != bool(i):
+            loop.reverse()
+        loops.append(loop)
+    # Generated capsules can have repeated corners. Keep all their wall IDs.
+    checked = loops
+    if rounded and holes:
+        checked = [[p for i, p in enumerate(loop) if p != loop[i-1]] for loop in loops]
+    crosses = _check_loops(checked) if holes or not rounded else False
+    cap = _bridge(loops[0], loops[1:])
+    caps = _triangulate(cap, rounded or crosses, bridged=bool(holes))
     verts, faces = [], []
-    for a, b in zip(points, points[1:] + points[:1]):
-        i = len(verts)
-        verts.extend([(*a, -z), (*b, -z), (*b, z), (*a, z)])
-        faces.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+    z = depth / 2
+    for loop in loops:
+        for a, b in zip(loop, loop[1:]+loop[:1]):
+            i = len(verts)
+            verts.extend([(*a, -z), (*b, -z), (*b, z), (*a, z)])
+            faces.extend([(i, i+1, i+2), (i, i+2, i+3)])
     base = len(verts)
-    verts.extend((x, y, t) for t in (z, -z) for x, y in points)
+    verts.extend((x, y, t) for t in (z, -z) for x, y in cap)
     faces.extend((base+a, base+b, base+c) for a, b, c in caps)
-    base += n
+    base += len(cap)
     faces.extend((base+a, base+c, base+b) for a, b, c in caps)
     return np.array(verts, float), np.array(faces)
 
@@ -141,8 +249,11 @@ def _profile(profile):
         curve = _corner_curve(profile.get("segments", 6), profile.get("smooth", False))
         return _rounded_rect(profile.get("width", 1)/2, profile.get("height", 1)/2,
                              profile.get("radius", .1), curve)
-    if profile["type"] == "circle":
-        n = profile.get("points", 32)
+    if profile["type"] == "rect":
+        w, h = profile.get("width", 1)/2, profile.get("height", 1)/2
+        return np.array([[-w, -h], [w, -h], [w, h], [-w, h]])
+    if profile["type"] in ("circle", "polygon"):
+        n = profile.get("points", 32) if profile["type"] == "circle" else profile.get("sides", 6)
         angles = math.tau*np.arange(n)/n
         radius = profile.get("radius", .5)
     else:
@@ -360,10 +471,10 @@ def _geometry(s):
         return np.array(verts), np.array(faces)
     if kind == "extrude":
         profile = s["shape"]
-        rounded = isinstance(profile, dict)
-        if rounded:
-            profile = _profile(profile).tolist()
-        return extrude(profile, s.get("depth", .2), rounded=rounded)
+        holes = s.get("holes", [])
+        rounded = any(isinstance(p, dict) and p["type"] == "roundedRect" for p in (profile, *holes))
+        return extrude(_profile(profile).tolist(), s.get("depth", .2), rounded=rounded,
+                       holes=[_profile(h).tolist() for h in holes])
     if kind == "sphere":
         # Keep a full rim at both poles. Welding it would change normals and IDs.
         rings, radius = s.get("rings", 16), s.get("radius", .5)

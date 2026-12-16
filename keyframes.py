@@ -13,7 +13,7 @@ _OBJECT = ("position", "rotation", "scale", "emissive")
 _WAVE = ("axis", "amplitude", "period", "phase")
 _MOTION_FIELDS = {
     "spin": ("axis", "speed", "step", "pivot"),
-    "swing": (*_WAVE, "pivot"),  # _swing_turn reports the specific pivot error.
+    "swing": (*_WAVE, "pivot"),
     "bob": _WAVE,
     "flow": ("axis", "distance", "speed", "phase", "fade"),
     "orbit": ("axis", "center", "speed"),
