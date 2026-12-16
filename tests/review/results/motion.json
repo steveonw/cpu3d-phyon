@@ -1,0 +1,786 @@
+{
+  "showcase": {
+    "objects": 9,
+    "dynamic": 6,
+    "triangles": 20844,
+    "dynamicTriangles": 16800,
+    "dynamicShadowCasters": 6,
+    "geometries": 9,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 13515,
+      "depth": 24667,
+      "union": 24669,
+      "rows": 248,
+      "tiles": 160
+    },
+    "rgb": {
+      "min": 11058,
+      "median": 13083.5,
+      "p95": 15342,
+      "max": 15810
+    },
+    "depth": {
+      "min": 21973,
+      "median": 24054,
+      "p95": 24650,
+      "max": 24667
+    },
+    "union": {
+      "min": 21973,
+      "median": 24054.5,
+      "p95": 24650,
+      "max": 24669
+    },
+    "rows": {
+      "min": 245,
+      "median": 250,
+      "p95": 252,
+      "max": 253
+    },
+    "tiles": {
+      "min": 142,
+      "median": 156.5,
+      "p95": 164,
+      "max": 165
+    },
+    "percentPixels": 4.64014274691358,
+    "percentRows": 46.2962962962963,
+    "percentTiles": 7.671568627450981
+  },
+  "phone": {
+    "objects": 65,
+    "dynamic": 64,
+    "triangles": 25188,
+    "dynamicTriangles": 25060,
+    "dynamicShadowCasters": 64,
+    "geometries": 19,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 20519,
+      "depth": 161286,
+      "union": 161288,
+      "rows": 420,
+      "tiles": 700
+    },
+    "rgb": {
+      "min": 12509,
+      "median": 29557.5,
+      "p95": 32551,
+      "max": 33676
+    },
+    "depth": {
+      "min": 160972,
+      "median": 162477,
+      "p95": 162876,
+      "max": 162897
+    },
+    "union": {
+      "min": 160972,
+      "median": 162478,
+      "p95": 162876,
+      "max": 162897
+    },
+    "rows": {
+      "min": 420,
+      "median": 427.5,
+      "p95": 435,
+      "max": 436
+    },
+    "tiles": {
+      "min": 693,
+      "median": 701,
+      "p95": 706,
+      "max": 709
+    },
+    "percentPixels": 31.342206790123456,
+    "percentRows": 79.16666666666667,
+    "percentTiles": 34.36274509803921
+  },
+  "watch": {
+    "objects": 170,
+    "dynamic": 19,
+    "triangles": 32758,
+    "dynamicTriangles": 6890,
+    "dynamicShadowCasters": 19,
+    "geometries": 45,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 1268,
+      "depth": 4002,
+      "union": 4003,
+      "rows": 102,
+      "tiles": 63
+    },
+    "rgb": {
+      "min": 642,
+      "median": 1154.5,
+      "p95": 1282,
+      "max": 2618
+    },
+    "depth": {
+      "min": 3777,
+      "median": 3989,
+      "p95": 4105,
+      "max": 6119
+    },
+    "union": {
+      "min": 3778,
+      "median": 3989,
+      "p95": 4105,
+      "max": 6119
+    },
+    "rows": {
+      "min": 101,
+      "median": 102,
+      "p95": 104,
+      "max": 128
+    },
+    "tiles": {
+      "min": 60,
+      "median": 62,
+      "p95": 64,
+      "max": 87
+    },
+    "percentPixels": 0.769483024691358,
+    "percentRows": 18.88888888888889,
+    "percentTiles": 3.0392156862745097
+  },
+  "engine": {
+    "objects": 69,
+    "dynamic": 38,
+    "triangles": 143338,
+    "dynamicTriangles": 89764,
+    "dynamicShadowCasters": 38,
+    "geometries": 61,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 55025,
+      "depth": 59529,
+      "union": 60380,
+      "rows": 354,
+      "tiles": 565
+    },
+    "rgb": {
+      "min": 51733,
+      "median": 56931.5,
+      "p95": 60501,
+      "max": 60783
+    },
+    "depth": {
+      "min": 57840,
+      "median": 60758,
+      "p95": 64230,
+      "max": 64547
+    },
+    "union": {
+      "min": 58702,
+      "median": 61578,
+      "p95": 65064,
+      "max": 65436
+    },
+    "rows": {
+      "min": 324,
+      "median": 374,
+      "p95": 397,
+      "max": 397
+    },
+    "tiles": {
+      "min": 551,
+      "median": 616.5,
+      "p95": 658,
+      "max": 670
+    },
+    "percentPixels": 11.878472222222221,
+    "percentRows": 69.25925925925925,
+    "percentTiles": 30.220588235294116
+  },
+  "fair": {
+    "objects": 339,
+    "dynamic": 195,
+    "triangles": 98046,
+    "dynamicTriangles": 65296,
+    "dynamicShadowCasters": 195,
+    "geometries": 108,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 11196,
+      "depth": 21481,
+      "union": 22372,
+      "rows": 359,
+      "tiles": 241
+    },
+    "rgb": {
+      "min": 10078,
+      "median": 10473,
+      "p95": 10843,
+      "max": 11284
+    },
+    "depth": {
+      "min": 21383,
+      "median": 21661,
+      "p95": 21800,
+      "max": 21840
+    },
+    "union": {
+      "min": 21450,
+      "median": 21879.5,
+      "p95": 22134,
+      "max": 22510
+    },
+    "rows": {
+      "min": 293,
+      "median": 310,
+      "p95": 329,
+      "max": 367
+    },
+    "tiles": {
+      "min": 216,
+      "median": 225,
+      "p95": 234,
+      "max": 249
+    },
+    "percentPixels": 4.220582561728395,
+    "percentRows": 57.407407407407405,
+    "percentTiles": 11.029411764705882
+  },
+  "plush": {
+    "objects": 62,
+    "dynamic": 25,
+    "triangles": 76990,
+    "dynamicTriangles": 51932,
+    "dynamicShadowCasters": 25,
+    "geometries": 30,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 121321,
+      "depth": 45724,
+      "union": 133230,
+      "rows": 468,
+      "tiles": 788
+    },
+    "rgb": {
+      "min": 24444,
+      "median": 32312.5,
+      "p95": 115362,
+      "max": 121321
+    },
+    "depth": {
+      "min": 35113,
+      "median": 41880.5,
+      "p95": 50033,
+      "max": 51186
+    },
+    "union": {
+      "min": 38809,
+      "median": 45459.5,
+      "p95": 127705,
+      "max": 133230
+    },
+    "rows": {
+      "min": 308,
+      "median": 331,
+      "p95": 454,
+      "max": 475
+    },
+    "tiles": {
+      "min": 275,
+      "median": 324,
+      "p95": 763,
+      "max": 788
+    },
+    "percentPixels": 8.769193672839506,
+    "percentRows": 61.2962962962963,
+    "percentTiles": 15.882352941176471
+  },
+  "neon": {
+    "objects": 462,
+    "dynamic": 79,
+    "triangles": 29082,
+    "dynamicTriangles": 18416,
+    "dynamicShadowCasters": 79,
+    "geometries": 205,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 3566,
+      "depth": 5394,
+      "union": 5894,
+      "rows": 402,
+      "tiles": 340
+    },
+    "rgb": {
+      "min": 2243,
+      "median": 2975,
+      "p95": 3787,
+      "max": 5121
+    },
+    "depth": {
+      "min": 3965,
+      "median": 4352,
+      "p95": 5007,
+      "max": 5394
+    },
+    "union": {
+      "min": 4316,
+      "median": 5164.5,
+      "p95": 6199,
+      "max": 6580
+    },
+    "rows": {
+      "min": 402,
+      "median": 428,
+      "p95": 435,
+      "max": 441
+    },
+    "tiles": {
+      "min": 302,
+      "median": 349,
+      "p95": 364,
+      "max": 387
+    },
+    "percentPixels": 0.9962384259259259,
+    "percentRows": 79.25925925925925,
+    "percentTiles": 17.107843137254903
+  },
+  "desk": {
+    "objects": 49,
+    "dynamic": 2,
+    "triangles": 28308,
+    "dynamicTriangles": 268,
+    "dynamicShadowCasters": 2,
+    "geometries": 47,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 0,
+      "depth": 0,
+      "union": 0,
+      "rows": 0,
+      "tiles": 0
+    },
+    "rgb": {
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 12
+    },
+    "depth": {
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 13
+    },
+    "union": {
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 13
+    },
+    "rows": {
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 6
+    },
+    "tiles": {
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 3
+    },
+    "percentPixels": 0,
+    "percentRows": 0,
+    "percentTiles": 0
+  },
+  "garage": {
+    "objects": 131,
+    "dynamic": 12,
+    "triangles": 60220,
+    "dynamicTriangles": 9888,
+    "dynamicShadowCasters": 12,
+    "geometries": 82,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 2449,
+      "depth": 5768,
+      "union": 5770,
+      "rows": 126,
+      "tiles": 52
+    },
+    "rgb": {
+      "min": 2389,
+      "median": 2466,
+      "p95": 2824,
+      "max": 2859
+    },
+    "depth": {
+      "min": 5753,
+      "median": 5780.5,
+      "p95": 5798,
+      "max": 5802
+    },
+    "union": {
+      "min": 5754,
+      "median": 5791.5,
+      "p95": 6138,
+      "max": 6148
+    },
+    "rows": {
+      "min": 126,
+      "median": 126,
+      "p95": 192,
+      "max": 192
+    },
+    "tiles": {
+      "min": 52,
+      "median": 52,
+      "p95": 62,
+      "max": 62
+    },
+    "percentPixels": 1.1171875,
+    "percentRows": 23.333333333333332,
+    "percentTiles": 2.549019607843137
+  },
+  "seagrass": {
+    "objects": 55,
+    "dynamic": 53,
+    "triangles": 204162,
+    "dynamicTriangles": 177082,
+    "dynamicShadowCasters": 3,
+    "geometries": 55,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 52829,
+      "depth": 249200,
+      "union": 249201,
+      "rows": 530,
+      "tiles": 1490
+    },
+    "rgb": {
+      "min": 48957,
+      "median": 55422,
+      "p95": 56666,
+      "max": 57093
+    },
+    "depth": {
+      "min": 247332,
+      "median": 249012.5,
+      "p95": 249876,
+      "max": 250243
+    },
+    "union": {
+      "min": 247335,
+      "median": 249014.5,
+      "p95": 249880,
+      "max": 250246
+    },
+    "rows": {
+      "min": 529,
+      "median": 535,
+      "p95": 539,
+      "max": 540
+    },
+    "tiles": {
+      "min": 1477,
+      "median": 1497,
+      "p95": 1509,
+      "max": 1517
+    },
+    "percentPixels": 48.03520447530864,
+    "percentRows": 99.07407407407408,
+    "percentTiles": 73.38235294117646
+  },
+  "castle": {
+    "objects": 156,
+    "dynamic": 4,
+    "triangles": 4703,
+    "dynamicTriangles": 32,
+    "dynamicShadowCasters": 4,
+    "geometries": 22,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 40,
+      "depth": 151,
+      "union": 151,
+      "rows": 38,
+      "tiles": 8
+    },
+    "rgb": {
+      "min": 39,
+      "median": 121,
+      "p95": 152,
+      "max": 154
+    },
+    "depth": {
+      "min": 136,
+      "median": 165.5,
+      "p95": 183,
+      "max": 186
+    },
+    "union": {
+      "min": 136,
+      "median": 165.5,
+      "p95": 183,
+      "max": 186
+    },
+    "rows": {
+      "min": 27,
+      "median": 38,
+      "p95": 38,
+      "max": 38
+    },
+    "tiles": {
+      "min": 7,
+      "median": 9,
+      "p95": 9,
+      "max": 9
+    },
+    "percentPixels": 0.03192515432098766,
+    "percentRows": 7.037037037037037,
+    "percentTiles": 0.4411764705882353
+  },
+  "chess": {
+    "objects": 109,
+    "dynamic": 108,
+    "triangles": 40224,
+    "dynamicTriangles": 39968,
+    "dynamicShadowCasters": 108,
+    "geometries": 13,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 25354,
+      "depth": 138797,
+      "union": 138800,
+      "rows": 381,
+      "tiles": 615
+    },
+    "rgb": {
+      "min": 25354,
+      "median": 26254.5,
+      "p95": 36720,
+      "max": 37373
+    },
+    "depth": {
+      "min": 138561,
+      "median": 138727.5,
+      "p95": 138807,
+      "max": 138844
+    },
+    "union": {
+      "min": 138562,
+      "median": 138728.5,
+      "p95": 138809,
+      "max": 138845
+    },
+    "rows": {
+      "min": 334,
+      "median": 359,
+      "p95": 379,
+      "max": 381
+    },
+    "tiles": {
+      "min": 606,
+      "median": 612,
+      "p95": 618,
+      "max": 620
+    },
+    "percentPixels": 26.760898919753085,
+    "percentRows": 66.48148148148148,
+    "percentTiles": 30
+  },
+  "station": {
+    "objects": 37,
+    "dynamic": 13,
+    "triangles": 18876,
+    "dynamicTriangles": 10348,
+    "dynamicShadowCasters": 13,
+    "geometries": 19,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 6149,
+      "depth": 19284,
+      "union": 19287,
+      "rows": 144,
+      "tiles": 129
+    },
+    "rgb": {
+      "min": 4794,
+      "median": 5636,
+      "p95": 6099,
+      "max": 6209
+    },
+    "depth": {
+      "min": 19269,
+      "median": 19303,
+      "p95": 19331,
+      "max": 19355
+    },
+    "union": {
+      "min": 19274,
+      "median": 19303.5,
+      "p95": 19332,
+      "max": 19358
+    },
+    "rows": {
+      "min": 137,
+      "median": 138,
+      "p95": 143,
+      "max": 144
+    },
+    "tiles": {
+      "min": 129,
+      "median": 133,
+      "p95": 133,
+      "max": 133
+    },
+    "percentPixels": 3.7236689814814814,
+    "percentRows": 25.555555555555557,
+    "percentTiles": 6.519607843137255
+  },
+  "city": {
+    "objects": 319,
+    "dynamic": 4,
+    "triangles": 17694,
+    "dynamicTriangles": 5280,
+    "dynamicShadowCasters": 4,
+    "geometries": 173,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 1160,
+      "depth": 1580,
+      "union": 1598,
+      "rows": 59,
+      "tiles": 23
+    },
+    "rgb": {
+      "min": 1138,
+      "median": 1504,
+      "p95": 1966,
+      "max": 2044
+    },
+    "depth": {
+      "min": 1580,
+      "median": 2490,
+      "p95": 3470,
+      "max": 3565
+    },
+    "union": {
+      "min": 1590,
+      "median": 2499,
+      "p95": 3470,
+      "max": 3565
+    },
+    "rows": {
+      "min": 50,
+      "median": 51,
+      "p95": 56,
+      "max": 59
+    },
+    "tiles": {
+      "min": 13,
+      "median": 20.5,
+      "p95": 26,
+      "max": 35
+    },
+    "percentPixels": 0.4820601851851852,
+    "percentRows": 9.444444444444445,
+    "percentTiles": 1.0049019607843137
+  },
+  "garden": {
+    "objects": 83,
+    "dynamic": 30,
+    "triangles": 73316,
+    "dynamicTriangles": 15000,
+    "dynamicShadowCasters": 30,
+    "geometries": 54,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 11166,
+      "depth": 16413,
+      "union": 22872,
+      "rows": 281,
+      "tiles": 343
+    },
+    "rgb": {
+      "min": 8601,
+      "median": 11147,
+      "p95": 14915,
+      "max": 15378
+    },
+    "depth": {
+      "min": 16152,
+      "median": 16344,
+      "p95": 16408,
+      "max": 16438
+    },
+    "union": {
+      "min": 20448,
+      "median": 22897,
+      "p95": 26352,
+      "max": 26656
+    },
+    "rows": {
+      "min": 275,
+      "median": 316,
+      "p95": 318,
+      "max": 318
+    },
+    "tiles": {
+      "min": 320,
+      "median": 342,
+      "p95": 354,
+      "max": 359
+    },
+    "percentPixels": 4.416859567901234,
+    "percentRows": 58.51851851851852,
+    "percentTiles": 16.764705882352942
+  },
+  "lighthouse": {
+    "objects": 11,
+    "dynamic": 2,
+    "triangles": 52246,
+    "dynamicTriangles": 140,
+    "dynamicShadowCasters": 2,
+    "geometries": 11,
+    "returnToZero": 0,
+    "first": {
+      "rgb": 310,
+      "depth": 1135,
+      "union": 1395,
+      "rows": 70,
+      "tiles": 17
+    },
+    "rgb": {
+      "min": 35,
+      "median": 299,
+      "p95": 809,
+      "max": 858
+    },
+    "depth": {
+      "min": 1000,
+      "median": 1080.5,
+      "p95": 1136,
+      "max": 1138
+    },
+    "union": {
+      "min": 1089,
+      "median": 1288.5,
+      "p95": 1396,
+      "max": 1398
+    },
+    "rows": {
+      "min": 53,
+      "median": 67,
+      "p95": 69,
+      "max": 70
+    },
+    "tiles": {
+      "min": 12,
+      "median": 16,
+      "p95": 17,
+      "max": 17
+    },
+    "percentPixels": 0.24855324074074073,
+    "percentRows": 12.407407407407407,
+    "percentTiles": 0.7843137254901961
+  }
+}

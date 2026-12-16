@@ -1,6 +1,8 @@
 # CPU 3D preview from Python
 
-[Development plan](docs/ROADMAP.md) · [Technical specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+[AI handoff](AI_HANDOFF.md) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Combined PDF](docs/cpu3d-plan-and-spec.pdf) · [Review](docs/REVIEW.md) · [Review tests](tests/review/README.md)
+
+**Plan v1.1** prioritizes comparison failures, equal-depth surfaces and stable object IDs before animated Castle. Two defects remain open. The comparison can report a mismatch and return success, and shaded rendering can disagree with preview on the winning surface. Read the [measured evidence](tests/review/results/) or check it with `python tests/review/verify.py`.
 
 Two ways to render the bundled cpu3d chess scene on the CPU. **Preview** matches the original JavaScript fast mode on the measured camera path. **StaticView** keeps per-pixel lighting and reuses a shadow map when only the camera changes. Both prepare the scene once. No GPU, browser or Node installation is needed to use them.
 
@@ -74,7 +76,7 @@ The shaded images matched each other across all 36 views. The original JavaScrip
 
 ### Reproduce the comparison
 
-For the Python tests alone, use `python -m unittest -v`. Three camera angles have reference checksums for preview RGB and depth. To compare all 36 views, install Node 18.17 or newer and use a separate checkout of [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). From this Python project directory run the commands below, replacing the example checkout path. The reference buffers use about 108 MiB in the specified output folder.
+Until the exit-status fix lands, check the printed RGB and depth counts for zero differences. For the Python tests alone, use `python -m unittest -v`. Three camera angles have reference checksums for preview RGB and depth. To compare all 36 views, install Node 18.17 or newer and use a separate checkout of [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). From this Python project directory run the commands below, replacing the example checkout path. The reference buffers use about 108 MiB in the specified output folder.
 
 ```sh
 node reference.mjs /path/to/cpu3d reference-buffers

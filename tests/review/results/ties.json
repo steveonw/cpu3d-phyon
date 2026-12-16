@@ -1,0 +1,51 @@
+{
+  "scene": {
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 4.5,
+      "target": [
+        0,
+        0,
+        0
+      ]
+    },
+    "objects": [
+      {
+        "id": "obj_1",
+        "shape": {
+          "type": "box"
+        },
+        "material": {
+          "color": "#ff0000",
+          "emissive": 1,
+          "specular": 0
+        }
+      },
+      {
+        "id": "obj_2",
+        "shape": {
+          "type": "box"
+        },
+        "material": {
+          "color": "#00ff00",
+          "emissive": 1,
+          "specular": 0
+        }
+      }
+    ]
+  },
+  "previewRGB": [
+    255,
+    0,
+    0
+  ],
+  "previewDepth": 0.25,
+  "shadedRGB": [
+    0,
+    242,
+    0
+  ],
+  "shadedID": "obj_2",
+  "shadedDepth": 0.25
+}

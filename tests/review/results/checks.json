@@ -1,0 +1,98 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "pillow": "13.0.0",
+  "gcc": "14.2.0",
+  "stock1": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 1,
+    "medians_ms": [
+      3.6713245,
+      3.4225925,
+      3.4810410000000003
+    ]
+  },
+  "stock8": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 8,
+    "medians_ms": [
+      1.1722000000000001,
+      1.175335,
+      1.1794155000000002
+    ],
+    "png": {
+      "default": {
+        "median_ms": 22.462251000000002,
+        "median_size_bytes": 81177.5
+      },
+      "1": {
+        "median_ms": 10.975524499999999,
+        "median_size_bytes": 102661.5
+      }
+    },
+    "shadedVisibleObjects": [
+      109,
+      109.0,
+      109
+    ],
+    "medianMeanVisibleRun": 7.864290828116374
+  },
+  "local1": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 1,
+    "medians_ms": [
+      3.0274335,
+      2.9447755,
+      3.0063955
+    ]
+  },
+  "local8": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 8,
+    "medians_ms": [
+      1.0289925000000002,
+      1.018126,
+      1.02405
+    ]
+  },
+  "restart321": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 1,
+    "medians_ms": [
+      3.837466,
+      4.348243500000001,
+      3.9737815000000003
+    ]
+  },
+  "restart328": {
+    "mismatches": {
+      "rgb": 0,
+      "depth": 0
+    },
+    "workers": 8,
+    "medians_ms": [
+      1.2416225,
+      1.2233049999999999,
+      1.2398745
+    ]
+  },
+  "corruptionTest": {
+    "exit": 0,
+    "summary": "14,155,776 pixels across 36 views, 1 RGB mismatches, 0 depth mismatches, max channel difference 1."
+  }
+}

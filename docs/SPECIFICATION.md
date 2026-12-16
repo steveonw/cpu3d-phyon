@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.0 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf)
+**Proposal v1.1 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Evidence](REVIEW.md) · [Tests](../tests/review/README.md)
 
 ## Renderer spec sheet
 
@@ -10,10 +10,10 @@ The Python interface owns scene data and edits. Compiled C handles projection, r
 |---|---|
 | Reference system | Start with the tested Linux x86-64 setup, Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2. Measure one and eight workers. Node 18.17+ is needed only for upstream comparisons. |
 | Runtime | Keep NumPy 1.24+ and Pillow 9.1+ as declared dependencies. Verify the lower bounds before advertising support. Build C11 with OpenMP or serial mode. No GPU or browser required for rendering. |
-| Scene input | Accept `cpu3d-scene` version 1 JSON. Preserve object IDs, order, visibility, material, camera, environment and animation fields. Reject invalid data with the affected object ID and field path. |
+| Scene input | Accept `cpu3d-scene` version 1 JSON. Preserve object IDs, order, visibility, material, camera, environment and animation fields. Validate fields by object ID and field path. Keep one record per instance. |
 | Coordinates | Y up, ground at Y = 0, right-handed coordinates. Use degrees and seconds. Wind faces counterclockwise. Apply scale, X/Y/Z rotations and translation in order. Use a 55-degree vertical field of view by default. |
 | Geometry | Validate finite coordinates, dimensions, indices and expansion cost before native calls. Mirror the reference limits of 512 general segments, 20,000 points per list and 1,000,000 triangles per object. Retain lower limits where the recipe requires them. |
-| Rasterization | Transform, clip, divide and snap to a 1/16-pixel grid. Use top-left coverage and inverse depth, with nearer values larger. Preserve primitive order for depth ties. Keep color and depth bounded by the output dimensions. |
+| Rasterization | Transform, clip, divide and snap to a 1/16-pixel grid. Use top-left coverage and inverse depth, with nearer values larger. Preserve draw order, compare strictly and store float32 inverse depth for camera parity. Keep color and depth bounded by the output dimensions. |
 | Existing outputs | `Preview.frame(camera)` returns a borrowed H × W × 3 uint8 RGB array. `Preview.depth` is H × W float32. Copy both before the next draw. `StaticView.frame(camera)` returns an independent Pillow RGB image. |
 | Proposed API | Add `Renderer(scene, width, height, backend)` and `frame(camera=None, *, time=0, quality="fast")`. Return an owned RGB image by default. Keep both existing classes working. Validate a batch of edits before changing the active scene. |
 
@@ -52,6 +52,26 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 
 **M3 order.** After plane and cone, start with sphere, torus, mesh, roundedBox and radial. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
 
+## Identity, depth and visibility
+
+**Proposed contract for M1 and M2.** Preserve the identity of each object from its JSON recipe through the final visible pixel. This lets tests and AI tools detect a missing object even when most of a frame looks correct.
+
+| Record | Required behavior | Test |
+|---|---|---|
+| Instance | Keep a stable scene ID, local mesh reference, vertex and face ranges, transform, material, world bounds, visibility and revision. | Share meshes for repeated recipes. Editing a transform changes only that instance and dependent data. |
+| Pixel owner | Resolve the winning face through an explicit face-to-instance map. Exclude background before indexing. | Two objects sharing a material keep distinct IDs. A hidden object cannot reassign another object's ID. |
+| Camera depth | Follow the reference order. Compare candidate inverse depth to stored float32 depth using strict greater-than. Round on storage. | At depth 0.25 the first of two coincident boxes wins. Reverse object order. Include near ties and batch boundaries. |
+| Visibility | Return object ID, count of visible pixels and a screen bounding box in an optional diagnostic report. | Use top-left origin with exclusive upper bounds. For zero hits return count 0 and a null box. Compare against a known view. |
+| Reuse | Track previous and current bounds. Include revealed surfaces, changed shadow receivers and accumulated history. | Compare a full draw with reused data. Fall back to full rendering for uncertain dependencies, camera cuts and size changes. |
+
+### Required missing-object control
+
+1. Hold the Castle camera at its saved pose, 960 × 540. Check the four flag IDs, transforms and visible regions at each time in the roadmap. Test with each flag hidden separately at time zero and with all hidden together.
+2. Measure whole-image error, maximum channel delta and the largest mean RGB error in a 16 × 16 block. Average only actual pixels in partial blocks. Report affected blocks and object IDs.
+3. Fail when an expected object disappears, even below the image-wide limit. At time zero all four missing flags produced a peak block error of 19.38 in eight-sample high mode. Calibrate local thresholds separately for each fixture.
+
+**Sources.** See the [two-box test](../tests/review/ties.py), [reference result](../tests/review/results/reference-ties.json) and [Castle controls](../tests/review/flags.mjs). The measured Python camera pass still lacks an explicit scene-ID map.
+
 ## Motion, lighting and speed
 
 **Keep static work reusable.** Store a local mesh per recipe and object ranges per instance. Sample the timeline at an explicit time. Update transforms, bounds, lighting and shadow data only for objects affected by that time or by an edit.
@@ -68,7 +88,8 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 
 1. Evaluate position, rotation, scale and emissive keys with step, linear, smooth and spline interpolation. Apply spin, swing, orbit, bob and flow in the reference order. Resolve pulse and wind separately. Respect local axes, world pivots, camera paths and loop duration.
 2. Test time zero, key boundaries, a backward seek and a loop. At 15 seconds, the chess orbit at 6 degrees per second should have turned 90 degrees. Compare animated matrices within 0.00001 per element.
-3. Time each stage before optimizing. Cull off-screen bounds after accounting for wind. If workers spend time scanning unrelated triangles, bin them into screen bands in draw order. Keep a scalar fallback and add SIMD only after profiling and output checks.
+3. Profile direct drawing and ordered row bands. Include bin setup, row imbalance, triangle sizes, memory and full frame time. Preserve order within a band and never drop overflow. Keep a scalar fallback. Verify exact output before enabling SIMD.
+4. For fixed cameras, compare full redraw to selective updates on Castle, animated Chess, Fair and Seagrass. Replay affected geometry in draw order. Include culling bounds expanded for wind. Measure the cost of detecting changes.
 
 ### M5 · Visual quality
 
@@ -80,7 +101,7 @@ Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 pr
 
 ## Agent tools and editor
 
-**M6 proposal.** Put all 19 tools behind one Python scene document and command dispatcher. Use that dispatcher from Python, HTTP and the Model Context Protocol (MCP). Both the human editor and the agent should see the same object IDs, revision and undo history.
+**M6 proposal.** Put all 19 tools behind one Python scene document and command dispatcher. Use that dispatcher from Python, HTTP and the Model Context Protocol (MCP). Share IDs, revisions and history. Offer per-object visibility diagnostics on request without changing default responses.
 
 | Purpose | Required tool names | Contract check |
 |---|---|---|
@@ -109,16 +130,17 @@ These are proposed targets. The 95th percentile (p95) captures slower frames. Re
 
 | Test | Workload | Proposed pass condition |
 |---|---|---|
+| Correctness | Corrupt RGB and depth independently. Test overlapping boxes in both orders. | Fail each corrupted run with the view index. Match the reference winner and keep the clean orbit exact. |
 | Chess regression | 36 poses at 768 × 512. One and eight workers. | Zero RGB and float32 depth differences on the reference host. Preview p95 at most 6 ms on one worker and 3 ms on eight. |
 | Shaded cache | Same orbit, 1024² shadow map, eight workers | Cached RGB equals fresh RGB at every pose. Cached p95 at most 16.7 ms. |
-| Motion | Castle, Fair and Seagrass at 960 × 540, eight workers | At 120 fixed times per scene, preview p95 at most 16.7 ms and shaded p95 at most 33.3 ms. No stale shadows. |
+| Motion | Castle, animated Chess, Fair and Seagrass at 960 × 540, eight workers | At 120 fixed times per scene, preview p95 at most 16.7 ms and shaded p95 at most 33.3 ms. No stale shadows. |
 | Matched speed | Same build host, scenes, frames, features and samples | For each scene and mode, report Python median divided by upstream median. Claim equal or faster only at 1.00 or below, with both p95 values shown. |
-| Quality | Phone, Desk, Watch and Seagrass, eight samples, fixed views | Mean absolute RGB difference at most 3 per channel on a 0-255 scale. Inspect silhouettes, texture seams, ghosting and disocclusion. Record exceptions. |
+| Quality | Castle, Phone, Desk, Watch and Seagrass, eight samples | Mean absolute error at most 3 per channel on 0-255. Require expected objects and inspect peak blocks, seams, ghosting and exposed surfaces. |
 | Stress | Seeded 100k, 250k and 1M triangle scenes, including off-screen objects | Log peak resident memory and stage times. After warmup, no crash or sustained growth above 5% over 1,000 frames at fixed size. |
 
 ### Run and record
 
-Use the [comparison instructions](../README.md#reproduce-the-comparison) and the pinned JavaScript checkout. For static scenes, warm up for one lap and time three laps. For motion, sample 120 times evenly over one duration, excluding the duplicate endpoint. Use one warmup and three measured passes. Repeat the whole test three times and report the median run and the slowest p95.
+Use the [comparison instructions](../README.md#reproduce-the-comparison) and the pinned JavaScript checkout. For static scenes, warm up for one lap and time three laps. For motion, sample 120 times evenly over one duration, excluding the duplicate endpoint. Use one warmup and three measured passes. The separate [motion survey](../tests/review/results/motion.json) covers 120 consecutive steps at 60 Hz for each saved camera. Repeat the whole test three times and report the median run and the slowest p95.
 
 Record both commits, CPU, OS, compiler and flags, Python and Node versions, thread limits, dimensions, sample count, memory and pixel differences. Report preparation, rendering, encoding and editor latency separately. Keep reference buffers outside Git.
 
