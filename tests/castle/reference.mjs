@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
@@ -59,7 +59,10 @@ for (const {name, yaw, distance, time, pitch = camera.pitch, target = camera.tar
     const matrices = Object.fromEntries(tracked.map(m => [m.objectId, [...m.matrix]]));
     writeFileSync(join(out, name + '.json'), JSON.stringify(matrices));
   }
-  const cam = api.cameraFromState({...camera, yaw, distance, pitch, target});
+  const state = request.path && time !== undefined ? api.cameraAt(doc.data, time) :
+    {...camera, yaw, distance, pitch, target};
+  if (request.path) writeFileSync(join(out, name + '.camera'), JSON.stringify(state));
+  const cam = api.cameraFromState(state);
   normal.render(scene, cam);
   tagged.render(taggedScene, cam);
   if (!Buffer.from(normal.depth.buffer).equals(Buffer.from(tagged.depth.buffer)))

@@ -110,9 +110,75 @@ def _torus(radius, tube, segments, sides):
     return v.reshape(-1, 3), _rim_faces(segments, sides, closed=True)
 
 
+def _rounded_box(s):
+    """Stack XY rims from back to front, then duplicate both cap rims."""
+    w, h, d = (s.get(k, 1)/2 for k in ("width", "height", "depth"))
+    n = s.get("segments", 6)
+    radius = s.get("radius", .05)
+    edge = max(1e-5, min(radius, w, h, d))
+    corner = max(edge, min(s.get("cornerRadius", radius), w, h))
+    angles = (np.arange(-90, 270, 90)[:, None] + 90*np.arange(n+1)/n) * np.pi / 180
+    curve = np.stack((np.cos(angles), np.sin(angles)), axis=2)
+    if s.get("smooth", False):
+        curve = np.sign(curve) * np.sqrt(np.abs(curve))
+    signs = np.array([[1, -1], [1, 1], [-1, 1], [-1, -1]])
+    width = 4*(n+1)
+    rims = []
+    for side in (-1, 1):
+        for k in range(n+1):
+            phi = (k/n)*(math.pi/2) - (math.pi/2 if side < 0 else 0)
+            inset = edge * (1-math.cos(phi))
+            r = max(1e-5, min(corner-inset, w-inset, h-inset))
+            centers = signs * [w-inset-r, h-inset-r]
+            rim = np.empty((width, 3))
+            rim[:, :2] = (centers[:, None, :] + r*curve).reshape(-1, 2)
+            rim[:, 2] = side*(d-edge) + edge*math.sin(phi)
+            rims.append(rim)
+    vertices = list(rims)
+    # Counterclockwise XY rims advance along +Z, reversing the lathe winding.
+    faces = [_rim_faces(len(rims), width)[:, [0, 2, 1]]]
+    start = len(rims)*width
+    idx = np.arange(width)
+    for front, rim in enumerate((rims[0], rims[-1])):
+        vertices.extend((rim, rim.mean(axis=0)))
+        fan = np.column_stack((np.full(width, width), idx, (idx+1) % width))
+        faces.append(start + (fan if front else fan[:, [0, 2, 1]]))
+        start += width+1
+    return np.vstack(vertices), np.vstack(faces)
+
+
+def _radial(s):
+    """Transform one child per spoke. The merged mesh keeps one top-level ID."""
+    vertices, faces = _geometry(s["shape"])
+    # Geometry stores float32 both before and after each nested transform.
+    vertices = vertices.astype("f4").astype(float)
+    count = s.get("count", 8)
+    axis = "xyz".index(s.get("axis", "y"))
+    offset = np.array(s.get("offset", (0, 0, 0)), dtype=float)
+    offset[1 if axis == 0 else 0] += s.get("radius", 0)
+    local = rotation(np.asarray(s.get("rotation", (0, 0, 0)), dtype=float))
+    angle = s.get("angle", 360)
+    step = angle / (count if angle % 360 == 0 else max(1, count-1))
+    copies = np.empty((count, len(vertices), 3), dtype="f4")
+    with np.errstate(over="ignore", invalid="ignore"):
+        for i in range(count):
+            turn = [0., 0., 0.]
+            turn[axis] = s.get("startAngle", 0) + i*step
+            spin = rotation(turn)
+            copies[i] = vertices @ (spin @ local).T + spin @ offset
+    if not np.isfinite(copies).all():
+        raise ValueError("radial: transformed vertices must fit float32")
+    indices = faces + np.arange(count)[:, None, None] * len(vertices)
+    return copies.reshape(-1, 3).astype(float), indices.reshape(-1, 3)
+
+
 def _geometry(s):
     """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
+    if kind == "roundedBox":
+        return _rounded_box(s)
+    if kind == "radial":
+        return _radial(s)
     if kind == "mesh":
         return (np.asarray(s["positions"], dtype=float).reshape(-1, 3),
                 np.asarray(s["indices"], dtype=np.int64).reshape(-1, 3))
@@ -214,8 +280,19 @@ def rotation(angles):
 
 
 def prepare(scene, *, previous=None, time=None):
-    """Sample local swing and world orbit in seconds. Omit time to keep a snapshot or edit at its current pose."""
+    """Sample object animation in seconds. Omit time to keep a snapshot or edit at its current pose."""
     return prepare_scene(scene, previous, _geometry, rotation, time)
+
+
+def camera_at(scene, time):
+    """Return an independent camera at absolute seconds. Fixed views remain the default."""
+    time = float(validation.number(time, "time"))
+    records = prepare(scene)
+    camera = deepcopy(records._document["camera"])
+    if records.camera_track is not None:
+        camera.update(records.camera_track.at(time))
+        camera = validation.camera(camera)
+    return camera
 
 
 def build(scene, *, time=None):
@@ -705,6 +782,7 @@ def main():
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
+    parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--pitch", type=float)
@@ -734,7 +812,7 @@ def main():
         parser.error(str(exc))
     ready = perf_counter()
     doc = mesh.records.document  # Camera and environment with defaults filled in.
-    camera = doc["camera"]
+    camera = camera_at(mesh.records, opts.time) if opts.camera_path else doc["camera"]
     for name in ("yaw", "pitch", "distance"):
         if getattr(opts, name) is not None:
             camera[name] = getattr(opts, name)

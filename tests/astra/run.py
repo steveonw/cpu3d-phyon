@@ -35,7 +35,7 @@ def digest(path):
 def build(tmp):
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         raise SystemExit("This experimental harness requires Linux x86-64 with GCC and SSE2.")
-    sources = ["clipping.py", "render_cpu.c", "native_backend.py", "cpu3d.py", "scene_records.py", "validation.py", "chess.json"]
+    sources = ["keyframes.py", "clipping.py", "render_cpu.c", "native_backend.py", "cpu3d.py", "scene_records.py", "validation.py", "chess.json"]
     if digest(ROOT / "render_cpu.c") != STATION_SOURCE:
         raise SystemExit("Native source changed. Review the Step 03A ABI and lighting extraction first.")
     for name in sources:

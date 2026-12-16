@@ -9,6 +9,7 @@ from types import MappingProxyType
 import numpy as np
 
 import validation
+from keyframes import Track, compile_track
 
 # Per-source-face material bits, shared with the native renderer.
 TWO_SIDED, FLAT, NO_SHADOW = 1, 2, 4
@@ -34,6 +35,7 @@ class Instance:
     world_turn: tuple | None = None
     bob: tuple | None = None
     pulse: float | None = None
+    track: Track | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -54,6 +56,7 @@ class SceneRecords:
     time: float
     swing_slots: tuple
     motion_slots: tuple
+    camera_track: Track | None
 
     @property
     def document(self):
@@ -219,11 +222,11 @@ def _bob(obj, time):
     return tuple(x * delta for x in axis)
 
 
-def _pulse(obj, time):
+def _pulse(obj, time, emission=None):
     """An instance's sampled emission. A shared material always keeps its base value."""
     animation = obj.get("animation")
     if not isinstance(animation, dict) or "pulse" not in animation:
-        return None
+        return emission
     spec = animation["pulse"]
     path = f"{obj['id']}.animation.pulse"
     if not isinstance(spec, dict):
@@ -233,7 +236,8 @@ def _pulse(obj, time):
     blink = validation.boolean(spec.get("blink", False), f"{path}.blink")
     wave = _wave(spec, path, time, 1.5)
     k = float(wave > 0) if blink else .5 + .5 * wave
-    return (obj["material"].get("emissive") or 1) * (low + (high-low)*k)
+    base = obj["material"].get("emissive") if emission is None else emission
+    return (base or 1) * (low + (high-low)*k)
 
 
 def _turn(axis, length, angle):
@@ -346,17 +350,25 @@ def _sample(records, time, rotation, *, packed=None):
     for slot, obj in enumerate(instances):
         turn, world_turn = obj.local_turn, obj.world_turn
         bob, pulse = obj.bob, obj.pulse
+        position, angles, scale = obj.position, obj.rotation, obj.scale
         if packed is not None and slot in moving:
             world_turn = packed[0]
         elif slot in moving:
             authored = records._document["objects"][slot]
             if bob is not None:
                 bob = _bob(authored, time)
-            if pulse is not None:
+            if obj.track is not None:
+                pose = obj.track.at(time)
+                position = pose.get("position", position)
+                angles = pose.get("rotation", angles)
+                scale = pose.get("scale", scale)
+                pulse = _pulse(authored, time, pose.get("emissive"))
+            elif pulse is not None:
                 pulse = _pulse(authored, time)
             turn = _swing_turn(authored, time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
-        if turn == obj.local_turn and world_turn == obj.world_turn and bob == obj.bob:
+        if (turn == obj.local_turn and world_turn == obj.world_turn and bob == obj.bob
+                and position == obj.position and angles == obj.rotation and scale == obj.scale):
             if pulse != obj.pulse:
                 instances[slot] = replace(obj, pulse=pulse, changes=frozenset({"emission"}),
                                           previous_bounds=obj.bounds, revision=obj.revision+1)
@@ -368,17 +380,18 @@ def _sample(records, time, rotation, *, packed=None):
             vertices, bounds = packed[1], packed[2][slot]
         elif obj.visible:
             local = records._geometries[obj.geometry_id][0]
-            if obj.rotation not in rotations:
-                rotations[obj.rotation] = rotation(obj.rotation)
-            world, bounds = _world(local, turn, obj.scale, rotations[obj.rotation],
-                                   obj.position, obj.object_id, obj.orbit, world_turn, bob)
+            if angles not in rotations:
+                rotations[angles] = rotation(angles)
+            world, bounds = _world(local, turn, scale, rotations[angles],
+                                   position, obj.object_id, obj.orbit, world_turn, bob)
             if vertices is records.vertices:
                 vertices = vertices.copy()
             vertices[slice(*obj.vertex_range)] = world
         changes = {"transform"}
         if pulse != obj.pulse:
             changes.add("emission")
-        instances[slot] = replace(obj, local_turn=turn, world_turn=world_turn, bob=bob, pulse=pulse,
+        instances[slot] = replace(obj, position=position, rotation=angles, scale=scale,
+                                  local_turn=turn, world_turn=world_turn, bob=bob, pulse=pulse,
                                   bounds=bounds, previous_bounds=obj.bounds,
                                   revision=obj.revision+1, changes=frozenset(changes))
     return replace(records, time=time, vertices=_readonly(vertices), instances=tuple(instances),
@@ -402,6 +415,12 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
     # a short agent-written scene renders like alparn/cpu3d. Idempotent.
     doc["camera"] = validation.camera(doc.get("camera"))
     doc["environment"] = validation.environment(doc.get("environment"))
+    animation = doc.get("animation")
+    if animation is None:
+        animation = {}
+    if not isinstance(animation, dict):
+        raise ValueError("animation: expected an object")
+    camera_track = compile_track(animation.get("camera"), "animation.camera", camera=True)
     objects = doc["objects"]
     for i, obj in enumerate(objects):
         if not isinstance(obj, dict):
@@ -428,6 +447,11 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         position = _vector(obj, "position", (0, 0, 0))
         angles = _vector(obj, "rotation", (0, 0, 0))
         scale = _vector(obj, "scale", (1, 1, 1))
+        track = compile_track(obj.get("animation"), f"{key}.animation")
+        pose = track.at(time) if track else {}
+        position = pose.get("position", position)
+        angles = pose.get("rotation", angles)
+        scale = pose.get("scale", scale)
         turn = _swing_turn(obj, time)
         orbit = _orbit(obj)
         world_turn = _orbit_turn(orbit, time, turns)
@@ -437,8 +461,8 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         shape = obj.get("shape", {})
         mat = obj.get("material", {})
         validation.material(mat, f"{key}.material")
-        bob, pulse = _bob(obj, time), _pulse(obj, time)
-        if swinging or orbit is not None or bob is not None or pulse is not None:
+        bob, pulse = _bob(obj, time), _pulse(obj, time, pose.get("emissive"))
+        if swinging or orbit is not None or bob is not None or pulse is not None or track:
             motion_slots.append(slot)
         try:
             validation.shape(shape)
@@ -476,11 +500,17 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
                     geometries[gid] = _local_mesh(shape, geometry)
                 except (KeyError, TypeError, ValueError, OverflowError) as exc:
                     raise ValueError(f"{key}.shape: {exc}") from exc
-            if shape["type"] == "mesh" and "colors" in shape:
+            leaf, copies = shape, 1
+            while leaf["type"] == "radial":
+                copies *= leaf.get("count", 8)
+                leaf = leaf["shape"]
+            if leaf["type"] == "mesh" and "colors" in leaf:
                 if previous and gid in previous._colors:
                     colors[gid] = previous._colors[gid]
                 else:
-                    values = np.array(shape["colors"], dtype="f4").reshape(-1, 3)
+                    values = np.array(leaf["colors"], dtype="f4").reshape(-1, 3)
+                    if copies > 1:
+                        values = np.tile(values, (copies, 1))
                     colors[gid] = _readonly(values.astype(float))
         if visible:
             local, indices = geometries[gid]
@@ -494,14 +524,14 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         revision = prior.revision + bool(changes) if prior else 1
         instances.append(Instance(key, gid, mid, position, angles, scale, visible,
                                   (v0, v1), (f0, f1), bounds, prior.bounds if prior else None,
-                                  revision, frozenset(changes), turn, orbit, world_turn, bob, pulse))
+                                  revision, frozenset(changes), turn, orbit, world_turn, bob, pulse, track))
         v0, f0 = v1, f1
 
     scene_changes = set()
     if previous:
         if list(old) != [r.object_id for r in instances]:
             scene_changes.add("order")
-        if previous._document.get("camera") != doc.get("camera"):
+        if previous._document.get("camera") != doc.get("camera") or previous.camera_track != camera_track:
             scene_changes.add("camera")
         if previous._document.get("environment") != doc.get("environment"):
             scene_changes.add("environment")
@@ -511,4 +541,4 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
               np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
     return SceneRecords(doc, tuple(instances), geometries, colors, materials,
                         *map(_readonly, packed), removed, retired.union(removed),
-                        frozenset(scene_changes), time, tuple(swing_slots), tuple(motion_slots))
+                        frozenset(scene_changes), time, tuple(swing_slots), tuple(motion_slots), camera_track)

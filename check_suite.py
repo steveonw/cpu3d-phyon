@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_city.CityDraw.test_saved_frames_and_backward_seek",
+    "test_city.CityDraw.test_remove_each_blimp_part",
+    "test_city.CityDraw.test_retained_and_fresh_shaded",
     "test_station.StationDraw.test_colored_preview_clipping_and_picking",
     "test_station.StationDraw.test_native_color_payload_and_ground",
     "test_station.StationDraw.test_reference_views_and_backward_seek",

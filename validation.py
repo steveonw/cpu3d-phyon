@@ -198,18 +198,61 @@ def _mesh(data):
 
 
 def shape(data):
-    """Validate supported recipes and check the expansion budget before allocation."""
+    """Preflight the entire recipe before building any copies or allocating arrays."""
+    _shape_size(data, 0)
+
+
+def _radial_size(data, depth):
+    if depth >= 3:
+        raise ValueError("radial: at most three nested levels")
+    count = data.get("count", 8)
+    if type(count) is not int or not 1 <= count <= 2048:
+        raise ValueError("count: expected an integer in [1, 2048]")
+    if data.get("axis", "y") not in ("x", "y", "z"):
+        raise ValueError("axis: expected x, y or z")
+    number(data.get("radius", 0), "radius", -1e4, 1e4)
+    for name in ("angle", "startAngle"):
+        number(data.get(name, 0), name, -36000, 36000)
+    for name in ("offset", "rotation"):
+        if name in data:
+            _vec3(data[name], name)
+    try:
+        vertices, triangles = _shape_size(data.get("shape"), depth+1)
+    except ValueError as exc:
+        raise ValueError(f"shape.{exc}") from exc
+    if triangles * count > MAX_TRIANGLES or vertices * count > 3 * MAX_TRIANGLES:
+        raise ValueError(f"radial: {triangles*count} triangles and {vertices*count} vertices "
+                         "exceed the expansion limit")
+    return vertices * count, triangles * count
+
+
+def _shape_size(data, depth):
     if not isinstance(data, dict):
         raise ValueError("expected a shape object")
     kind = data.get("type")
-    if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere", "torus", "mesh"):
+    if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere",
+                    "torus", "mesh", "roundedBox", "radial"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
     if (data.get("holes") or data.get("noise") or
             number(data.get("phiLength", 360), "phiLength") != 360 or
             number(data.get("phiStart", 0), "phiStart") != 0):
         raise ValueError("holes, displacement and partial revolutions are unsupported")
     if kind == "mesh":
-        return _mesh(data)
+        _mesh(data)
+        return len(data["positions"]) // 3, len(data["indices"]) // 3
+    if kind == "radial":
+        return _radial_size(data, depth)
+    if kind == "roundedBox":
+        for name in ("width", "height", "depth"):
+            number(data.get(name, 1), name, 1e-4, 1e6)
+        for name in ("radius", "cornerRadius"):
+            number(data.get(name, .05), name, 0, 1e6)
+        boolean(data.get("smooth", False), "smooth")
+        n = data.get("segments", 6)
+        if type(n) is not int or not 1 <= n <= 32:
+            raise ValueError("segments: expected an integer in [1, 32]")
+        width = 4 * (n+1)
+        return (2*n+4)*width+2, 4*(n+1)*width
     dimensions = {"box": ("width", "height", "depth"), "cylinder": ("height",),
                   "cone": ("radius", "height"), "plane": ("width", "depth"),
                   "sphere": ("radius",), "torus": ("radius", "tube"),
@@ -218,10 +261,11 @@ def shape(data):
         if field in data:
             number(data[field], field, 1e-4, 1e6)
     if kind in ("box", "plane"):
-        return
+        return (24, 12) if kind == "box" else (4, 2)
     if kind == "extrude":
         _points(data.get("shape"), "shape", 3)
-        return
+        n = len(data["shape"])
+        return 6*n, 4*n-4
     n = data.get("segments", 48 if kind in ("lathe", "torus") else 32)
     if type(n) is not int or not 3 <= n <= 512:
         raise ValueError("segments: expected an integer in [3, 512]")
@@ -230,16 +274,19 @@ def shape(data):
         count = data.get(field, 16)
         if type(count) is not int or not minimum <= count <= 512:
             raise ValueError(f"{field}: expected an integer in [{minimum}, 512]")
-        return
+        return n*(count + int(kind == "sphere")), 2*n*count
     if kind == "cone":
-        return  # Like the reference, a cone always includes its base.
+        return 3*n+1, 3*n
     if kind == "cylinder":
         for name in ("radiusTop", "radiusBottom"):
             number(data.get(name, .5), name, 0, 1e6)
-        boolean(data.get("caps", True), "caps")
+        caps = boolean(data.get("caps", True), "caps")
+        ends = sum(data.get(k, .5) > 0 for k in ("radiusTop", "radiusBottom")) if caps else 0
+        return 2*n + ends*(n+1), (2+ends)*n
     else:
         profile = data.get("profile")
         _points(profile, "profile", 2, radial=True)
         count = 2 * n * (len(profile)-1)
         if count > MAX_TRIANGLES:
             raise ValueError(f"profile: {count} triangles exceed the limit of {MAX_TRIANGLES}")
+        return n*len(profile), count

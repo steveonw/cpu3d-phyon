@@ -4,7 +4,7 @@
 
 ![Station at the original opening camera](../../docs/station.png)
 
-The unchanged example builds **37 objects, 11,313 vertices and 18,876 triangles** from 19 geometry recipes and 10 materials. Two spheres form the hub and planet. Four tori form the rings. One indexed mesh holds 400 individual stars. In all, 1,610 of 2,126 gallery object recipes build, up from 1,465. Chess, Castle and Station now build completely. City is next at 317 of 319.
+The unchanged example builds **37 objects, 11,313 vertices and 18,876 triangles** from 19 geometry recipes and 10 materials. Two spheres form the hub and planet. Four tori form the rings. One indexed mesh holds 400 individual stars. At Step 07A, 1,610 of 2,126 recipes built, up from 1,465. [Step 07B](../city/README.md) completed City and raised coverage to 1,895.
 
 ## What matched
 
@@ -22,7 +22,7 @@ Each worker setting covers 81,907,200 pixel positions. All 37 objects are visibl
 
 **Geometry tolerance.** Local positions and ordered indices match exactly apart from the X coordinates of two cylinder cap centers on the existing spine. The residual from averaging a ring was 1.11 × 10⁻¹⁷ units. Only those two coordinates allow 10⁻¹⁵. Local smooth normals match exactly. The absolute limits are 10⁻¹² for transformed positions and bounds, and 10⁻¹⁰ for transformed normals. Pixel comparisons allow no differences.
 
-**Camera and motion.** Python evaluates the object's orbit, bob and pulse at an absolute time. Bob translates along a normalized world axis after orbit. Pulse scales the authored emission per instance. The shared material stays unchanged. The test and [movie generator](station.py) call the upstream `cameraAt` for the spline and pass explicit cameras to Python. The Python renderer still needs a general camera keyframe evaluator. The 45-second movie uses 1,350 Python previews at 1920 × 1080, downsampled to 960 × 540 at 30 fps. Playback speed is independent of rendering speed.
+**Camera and motion.** Python evaluates the object's orbit, bob and pulse at an absolute time. Bob translates along a normalized world axis after orbit. Pulse scales the authored emission per instance. The shared material stays unchanged. The [movie generator](station.py) uses upstream `cameraAt`. The live checker also evaluates the spline in Python and compares all 122 camera samples with JS. The 45-second movie uses 1,350 Python previews at 1920 × 1080, downsampled to 960 × 540 at 30 fps. Playback speed is independent of rendering speed.
 
 ## Mesh contract
 

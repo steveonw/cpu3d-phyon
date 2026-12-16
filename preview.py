@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from cpu3d import (prepare, rotation, rgb, unit, dot, camera_view, fog_params, sky_rows,
-                   ground_mesh)
+                   ground_mesh, camera_at)
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
@@ -154,7 +154,7 @@ def _orbit_batches(records, offsets, materials, normals, two):
             obj = records.instances[slot]
             mat = materials[obj.material_id]
             if (not obj.visible or slot in swinging or obj.orbit is None
-                    or obj.bob is not None or obj.pulse is not None
+                    or obj.bob is not None or obj.pulse is not None or obj.track is not None
                     or obj.geometry_id in records.vertex_colors
                     or mat.get("flat") or mat.get("emissive")):
                 continue
@@ -382,6 +382,7 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
+    parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))
@@ -392,13 +393,12 @@ if __name__ == "__main__":
         if doc.get("environment") is None:
             doc["environment"] = {}
         doc["environment"]["fog"] = None
-    if args.yaw is not None:
-        if doc.get("camera") is None:
-            doc["camera"] = {}
-        doc["camera"]["yaw"] = args.yaw
     try:
         renderer = Preview(doc, args.width, args.height, time=args.time)
-        Image.fromarray(renderer.frame()).save(args.output)
+        camera = camera_at(renderer.records, args.time) if args.camera_path else renderer._camera.copy()
+        if args.yaw is not None:
+            camera["yaw"] = args.yaw
+        Image.fromarray(renderer.frame(camera)).save(args.output)
     except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     print(f"Saved {args.output}")

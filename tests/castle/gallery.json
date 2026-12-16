@@ -1,6 +1,6 @@
 {
-  "complete": 3,
-  "recipes": 1610,
+  "complete": 4,
+  "recipes": 1895,
   "total": 2126,
   "scenes": {
     "showcase": {
@@ -9,47 +9,47 @@
       "built_faces": null
     },
     "phone": {
-      "recipes": 48,
+      "recipes": 63,
       "total": 65,
       "built_faces": null
     },
     "watch": {
-      "recipes": 125,
+      "recipes": 143,
       "total": 170,
       "built_faces": null
     },
     "engine": {
-      "recipes": 10,
+      "recipes": 35,
       "total": 69,
       "built_faces": null
     },
     "fair": {
-      "recipes": 228,
+      "recipes": 334,
       "total": 339,
       "built_faces": null
     },
     "plush": {
-      "recipes": 17,
+      "recipes": 49,
       "total": 62,
       "built_faces": null
     },
     "neon": {
-      "recipes": 385,
+      "recipes": 429,
       "total": 462,
       "built_faces": null
     },
     "desk": {
-      "recipes": 31,
+      "recipes": 43,
       "total": 49,
       "built_faces": null
     },
     "garage": {
-      "recipes": 89,
+      "recipes": 118,
       "total": 131,
       "built_faces": null
     },
     "seagrass": {
-      "recipes": 0,
+      "recipes": 2,
       "total": 55,
       "built_faces": null
     },
@@ -69,9 +69,9 @@
       "built_faces": 18876
     },
     "city": {
-      "recipes": 317,
+      "recipes": 319,
       "total": 319,
-      "built_faces": null
+      "built_faces": 17694
     },
     "garden": {
       "recipes": 44,
