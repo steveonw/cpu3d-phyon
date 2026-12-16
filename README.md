@@ -2,7 +2,7 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Plan v1.2** starts with the comparison exit code and percentile calculation, then the depth winner for overlapping surfaces. These are open issues. The native and NumPy shaded paths each disagreed with the reference in six of twelve cases. Preview matched all twelve.
+**Roadmap item 01 is complete.** The [orbit command](orbit.py) now fails on RGB or depth differences and computes p95 from the measured sample count. See the [regression tests](test_orbit.py) and [new results](tests/orbit-01.json). Next is the shaded depth test. Both shaded paths chose the wrong surface in six of twelve cases.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -78,7 +78,9 @@ The shaded images matched each other across all 36 views. The original JavaScrip
 
 ### Reproduce the comparison
 
-Until the exit-status fix lands, check the printed RGB and depth counts for zero differences. For the Python tests alone, use `python -m unittest -v`. Three camera angles have reference checksums for preview RGB and depth. To compare all 36 views, install Node 18.17 or newer and use a separate checkout of [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). From this Python project directory run the commands below, replacing the example checkout path. The reference buffers use about 108 MiB in the specified output folder.
+With `--reference`, the command exits `0` for an exact match, `1` for RGB or depth differences and `2` for missing or incorrectly sized reference files. A mismatch prints each affected view and a summary, then skips the shaded benchmark. Timing uses nearest-rank p95 over three measured laps after warmup.
+
+Run `python -m unittest -v test_orbit` for the timing and command tests without compiling the native backend. For the full Python suite, use `python -m unittest -v`. Three camera angles have reference checksums for preview RGB and depth. To compare all 36 views, install Node 18.17 or newer and use a separate checkout of [alparn/cpu3d at 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). From this Python project directory run the commands below, replacing the example checkout path. The reference buffers use about 108 MiB in the specified output folder.
 
 ```sh
 node reference.mjs /path/to/cpu3d reference-buffers

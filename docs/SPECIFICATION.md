@@ -74,17 +74,17 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 
 ## Comparison and depth tests
 
-**M1 acceptance.** The comparison process must return zero on a clean orbit. Change one RGB value and one float32 depth value in separate copies of view 7. Both runs must identify the view and kind of difference and return nonzero. A missing or malformed buffer must give a clear error.
+**Item 01 verified.** Clean orbits returned 0 with one and eight workers. Changing one RGB or float32 depth value in separate copies of view 7 identified the view and channel and returned 1. Missing, short or oversized buffers must name the file and return 2. See the [tests](../test_orbit.py) and [results](../tests/orbit-01.json).
 
 ### Timing at different pose counts
 
 Use nearest-rank p95. Sort the measured durations after warmup and select zero-based index `ceil(0.95 * n) - 1` for n positive samples. Reject empty runs. These synthetic durations test the statistic. They do not measure rendering time.
 
-| Camera poses | Timed samples | Expected p95 | Current result |
+| Camera poses | Timed samples | Original result | Expected and verified p95 |
 |---|---|---|---|
-| 4 | 12 | 16 ms | Index error |
+| 4 | 12 | Index error | 16 ms |
 | 36 | 108 | 139 ms | 139 ms |
-| 120 | 360 | 462 ms | 223 ms |
+| 120 | 360 | 223 ms | 462 ms |
 
 ### Winner at the center pixel
 
@@ -101,7 +101,7 @@ Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance
 
 **Pass condition.** Match all 12 winners and stored inverse depths on one and eight workers. Extend the fixture to overlapping triangles across the 1,024-face NumPy batch boundary. Keep draw order and interpolation stable. Replaying an earlier moving object over a cached later object fails the third row if only rounded depth and draw order are retained.
 
-**Sources.** [Timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
+**Sources.** [Original timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
 
 ## Motion, lighting and speed
 

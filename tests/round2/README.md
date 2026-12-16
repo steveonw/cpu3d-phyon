@@ -40,7 +40,7 @@ cp -R tests/round2 ../cpu3d-baseline/tests/
 
 ## Testing a fix
 
-Use the current project checkout and the same upstream reference. Run the commands below after installing the project dependencies. The comparison probe prints each subprocess exit code in its JSON. The probe itself can exit successfully when a comparison failed.
+Use the current project checkout and the same upstream reference. Run the commands below after installing the project dependencies. The comparison probe prints each subprocess exit code in its JSON. The probe itself can exit successfully when a comparison failed. Compare its output with the [item 01 result](../orbit-01.json) from the corrected command. The [original result](results/compare.json) remains unchanged. The [unit tests](../../test_orbit.py) cover missing or malformed files and empty workloads too.
 
 ```sh
 python build_native.py
@@ -48,7 +48,7 @@ python -m unittest -v
 out=$(mktemp -d)
 node reference.mjs ../cpu3d-reference "$out/buffers"
 python tests/round2/compare.py . "$out/buffers" > "$out/compare.json"
-cat "$out/compare.json"
+diff -u tests/orbit-01.json "$out/compare.json"
 for n in 1 8
 do
   OMP_DYNAMIC=FALSE OMP_NUM_THREADS=$n python orbit.py --preview-only --reference "$out/buffers"
