@@ -25,14 +25,14 @@ The cyan box crosses the near plane. Its surviving fragments keep their original
 1. [Camera setup](../cpu3d.py) follows the scene camera. For camera distance `d`, use `max(0.01, d/500)` for near and `max(200, 20*d)` for far. Both boundaries are inclusive. The vertical field of view remains 55 degrees.
 2. [Clipping](../clipping.py) works on undivided coordinates. A triangle completely inside passes through. A shared outside bit rejects it. Crossing edges are cut in near, far, left, right, bottom and top order. The side guard is eight times the normalized view extent, as in the reference. The rasterizer handles the viewport edges.
 3. A shared edge uses the same endpoint order in both directions. A vertex on a plane is kept once. Each surviving polygon becomes an ordered triangle fan. Divide by depth and snap to the 1/16-pixel grid only after the cut.
-4. The [native preview](../render_cpu.c) lights the original vertices. Uncut frames stay in C. If any vertex is outside, the shared NumPy clipper interpolates the lit colors and returns the projected triangles to C. Shaded paths interpolate world positions and normals, then do perspective correction in the pixel shader. The light still sees the full original mesh.
+4. The [native preview](../render_cpu.c) lights the original vertices. Uncut frames stay in C. As of [Step 04B](../tests/selective/README.md), outside vertices trigger a range check. Only crossing faces enter the shared polygon cutter. Valid projections stay in place. Shaded paths interpolate world positions and normals, then do perspective correction in the pixel shader. The light still sees the full original mesh.
 5. The emitted triangle index decides submission order. The material comes from the original face. `frame_with_ids` returns the original face for picking. Background is −1. `records.source(face)` still resolves the stable object ID and local face.
 
 The low-level `camera_pass` retains its five outputs. The fifth is a source-face map. If you supply a cut frame to an internal shader, use `result.draw_mesh` with `result.pieces` and the returned grid and inverse depths. `result.sources` maps each emitted piece to its original face, or is `None` for the direct path.
 
 ## Measured cost
 
-Milliseconds per prepared frame. Each entry is the median of three trial medians followed by the highest trial p95. The original orbit is a regression check. The close-ups have different dimensions, coverage and geometry in view, so the two workloads cannot isolate the cost of clipping.
+Historical Step 04 measurements in milliseconds per prepared frame. See [the paired Step 04B comparison](../tests/selective/README.md) for current results. Each entry is the median of three trial medians followed by the highest trial p95. The original orbit is a regression check. The close-ups have different dimensions, coverage and geometry in view, so the two workloads cannot isolate the cost of clipping.
 
 | Scene and mode | Worker limit | Step 03B median / p95 | Step 04 median / p95 |
 |---|---:|---:|---:|
@@ -44,10 +44,10 @@ Milliseconds per prepared frame. Each entry is the median of three trial medians
 | Close shaded | 1 | — | 14.296 / 20.139 |
 | Close shaded | 8 | — | 11.170 / 17.914 |
 
-At eight workers the ordinary preview stayed within the proposed 3 ms p95 budget in these trials. At one worker it exceeded the 6 ms target. The shaded median rose by 0.399 ms at eight workers. On the close path, one worker gave the lowest preview median. More OpenMP workers cannot parallelize the NumPy clipping stage. Profile that stage and its temporary arrays before choosing a native optimization. These single-host timings do not establish a general speedup.
+At eight workers the ordinary preview stayed within the proposed 3 ms p95 budget in these trials. At one worker it exceeded the 6 ms target. The shaded median rose by 0.399 ms at eight workers. On the close path, one worker gave the lowest preview median. More OpenMP workers cannot parallelize the NumPy clipping stage. Step 04B subsequently reduced this work by reusing the native projections. These single-host timings do not establish a general speedup.
 
 [Raw orbit timings](../tests/timing-04.json) · [Close timing, one worker](../tests/clipping/close-1.json) · [Close timing, eight workers](../tests/clipping/close-8.json) · [Reproduction guide](../tests/clipping/README.md)
 
 ## What comes next
 
-Camera clipping completes the first correctness milestone. [Step 05](ROADMAP.md#first-work-queue) adds Castle geometry and exercises thin, two-sided flags. Keep full shadow redraws as the reference, including when a caster leaves the camera view. The earlier [robot optimization](SHADOWS.md) remains experimental.
+Camera clipping completes the first correctness milestone. [Step 05A](ROADMAP.md#first-work-queue) adds Castle geometry and exercises thin, two-sided flags. Keep full shadow redraws as the reference, including when a caster leaves the camera view. The earlier [robot optimization](SHADOWS.md) remains experimental.

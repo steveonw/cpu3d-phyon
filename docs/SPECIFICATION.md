@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.6 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.7 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -178,13 +178,40 @@ Split draws the robot into a full-size map. Regional draws a median 0.299% of th
 | Cut | Clip before division, near then far, then the four side guards at ±8 normalized coordinates. Use the same endpoint order on a shared edge. | Both diagonals of a cut rectangle must cover every expected pixel exactly once. |
 | Interpolate | Carry lit preview colors or world positions and normals. Normalize shaded normals after perspective correction. | Compare to a hand-cut triangle. Changing the camera must preserve the light map. |
 | Rasterize | Fan in source order. Snap to 1/16 pixel and apply the top-left rule. Give each piece its own rank for depth ties. | Check a fan across ranks 1023 and 1024. All pieces retain the original material, local face and object ID. |
-| Output | Return original faces in `frame_with_ids` and `camera_pass`. Clear empty pixels to sky, depth zero and face −1. | Rebuild C for `preview_v3`. Test the NumPy path separately, including fully clipped frames. |
+| Output | Return original faces in `frame_with_ids` and `camera_pass`. Clear empty pixels to sky, depth zero and face −1. | Rebuild C for `preview_v4`. Test the NumPy path separately, including fully clipped frames. |
 
 ### Results at one and eight workers
 
 The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](../tests/clipping/close-chess.json) matched JavaScript fast RGB and camera depth at 600,391 pixel positions per worker setting. The ordinary Chess orbit still matched at 14,155,776 positions. Python views agreed on source faces. The box tests also checked object IDs against an independent color mask.
 
-**Performance.** At eight workers ordinary preview took 1.184 ms median. The 256 × 160 close preview took 9.203 ms median, compared with 7.404 ms at one worker. Profile the temporary arrays and the shared NumPy clipping pass before optimizing. [Measurements](CLIPPING.md) and [reproduction commands](../tests/clipping/README.md).
+**Step 04 baseline.** The original 256 × 160 close preview took 9.203 ms at eight workers. Step 04B uses separate, paired runs of both revisions to measure the improvement. [Original results](CLIPPING.md) and [reference commands](../tests/clipping/README.md).
+
+## Step 04A and 04B safeguards and speed
+
+**Adopt selective clipping in native preview.** When a single added face crossed the far plane, the median fell from 9.42 to 2.33 ms at eight workers. Across ten close Chess views it fell from 7.92 to 2.34 ms. The shaded camera keeps the full Step 04 path for comparison.
+
+### Step 04A · Reject invalid scenes before use
+
+| Area | Required behavior | Acceptance check |
+|---|---|---|
+| Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
+| Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Local results](../tests/safeguards/results.json) show 78 passes per native build. NumPy passed 69 with nine named skips. |
+
+### Step 04B · Reuse valid projected vertices
+
+Write six plane bits per vertex in `preview_v4`. Accept a range when all bits are clear. Reject it when all vertices share an outside plane. Inspect individual faces in the remaining ranges. Use preview vertex offsets after expanding flat faces. Append clipped polygons and emit fans in original order. Leave shadow casters intact.
+
+| Prepared preview, 8 workers | Step 04 ms | Step 04B ms | Median ratio |
+|---|---|---|---|
+| One extra crossing face | 9.42 / 35.79 | 2.33 / 3.10 | 4.04× |
+| Close Chess | 7.92 / 14.15 | 2.34 / 11.53 | 3.39× |
+| Ordinary fixed camera | 1.23 / 8.84 | 1.35 / 5.17 | 0.91× |
+| Ordinary orbit | 1.37 / 2.30 | 1.21 / 1.92 | 1.14× |
+
+**Read as median / worst trial p95.** Only the fixed camera regressed at the median in this table. One crossing face used 1.85 MiB peak traced temporary storage, down from 6.48 MiB, plus 338 KiB retained. [Reproduce the measurements](../tests/selective/README.md).
+
+**Castle probe.** With upstream meshes, camera depth and original face maps agreed across 108 views. The saved camera had 17 crossing faces out of 4,703. Python loading, lighting and motion remain open. [Projection results](../tests/selective/castle.json).
 
 ## Motion, lighting and speed
 

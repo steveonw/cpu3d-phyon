@@ -2,7 +2,7 @@
 
 [Results](../../docs/CLIPPING.md) · [Unit tests](../../test_clipping.py) · [Source](../../clipping.py) · [Synthetic references](verified.json) · [Close Chess references](close-chess.json)
 
-Use the repository root. The recorded runs used Linux x86-64, an AMD EPYC 9V74, Python 3.12.16, NumPy 2.3.5, Pillow 13.0.0, GCC 14.2 and Node 24.24.0. Native preview now requires `preview_v3` and `preview_projected`. Rebuild, then restart Python.
+Use the repository root. The recorded runs used Linux x86-64, an AMD EPYC 9V74, Python 3.12.16, NumPy 2.3.5, Pillow 13.0.0, GCC 14.2 and Node 24.24.0. Native preview now requires `preview_v4` and `preview_projected`. Rebuild, then restart Python. See the [Step 04B comparison](../selective/README.md) for current clipping timings.
 
 ## Without JavaScript
 
@@ -58,4 +58,4 @@ done
 
 [time_close.py](time_close.py) measures prepared `frame` calls at 256 × 160 using the exact ten-camera sequence. Each of three trials warms up for one lap and measures five more, checking every RGB hash after the timer. Report the median of trial medians and the worst nearest-rank p95 (48th of 50). The [one-worker](close-1.json) and [eight-worker](close-8.json) records include nanoseconds per frame. The worker limit is checked through OpenMP. Thread participation was not measured.
 
-For the [ordinary orbit timings](../timing-04.json), build a separate checkout of [Step 03B](https://github.com/steveonw/cpu3d-phyon/tree/d8790cbc09374f45faccbad03a0beeb889ca1116) with the same compiler. Pass its root to `python tests/time_identity.py /path/to/built-step03b`. The harness rotates the old, new and new-with-IDs draws over three trials per worker limit. Each trial uses a warmup and three timed 36-frame laps. Capture includes the face map but excludes object-ID expansion. Only the ordinary orbit supports a before/after comparison.
+For the [ordinary orbit timings](../timing-04.json), build a separate checkout of [Step 03B](https://github.com/steveonw/cpu3d-phyon/tree/d8790cbc09374f45faccbad03a0beeb889ca1116) with the same compiler. Pass its root to `python tests/time_identity.py /path/to/built-step03b`. The harness rotates the old, new and new-with-IDs draws over three trials per worker limit. Each trial uses a warmup and three timed 36-frame laps. Capture includes the face map but excludes object-ID expansion. In this historical test only the ordinary orbit supports a before/after comparison.

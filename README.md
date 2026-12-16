@@ -2,7 +2,11 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 04 is complete.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
+**Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
+
+**Step 04A · Scene safeguards.** All 78 tests passed with serial C and OpenMP at one and eight workers. NumPy passed 69 with nine named native skips. [Input rules and commands](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+
+**Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
 ![Four close-up Chess frames moving between the pieces](docs/close-chess.png)
 
@@ -12,9 +16,9 @@
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The normal renderer is unchanged. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05, Castle and its moving flags](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05A, Castle geometry](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 04 requires the new native preview entry points for clipping. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 04B requires `preview_v4` for selective clipping. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -89,7 +93,7 @@ Run `python -m unittest -v test_depth` to check the pinned JavaScript winners, b
 
 ## Orbit timing and image checks
 
-The tables below record the original Linux benchmark. For current results see the [Step 04 timing runs](docs/CLIPPING.md#measured-cost). Each run used static Chess at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Setup, compilation, display and file encoding are excluded. Times vary by machine and load.
+The tables below record the original Linux benchmark. For the latest comparison see the [Step 04B timing runs](tests/selective/README.md). Each run used static Chess at time zero, 109 objects, 40,224 triangles and 768 × 512 output. The camera moves by 10 degrees per frame. One warmup lap precedes three timed laps, giving 108 frame timings. Setup, compilation, display and file encoding are excluded. Times vary by machine and load.
 
 | Fast mode | Worker limit | Median | 95th percentile |
 |---|---:|---:|---:|

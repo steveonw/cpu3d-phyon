@@ -1,19 +1,32 @@
 # CPU3D Python handoff
 
-**Plan v1.6 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-04-camera-clipping) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.7 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-04a-and-04b-safeguards-and-speed) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 04 is complete. Step 05 is Castle.** Build the [upstream Castle scene](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json) unchanged. Of 156 object recipes, 114 build independently today. Add plane and cone support and check the 4,703-triangle total before changing motion or lighting. Then implement two-sided surfaces, fog and flag swing. [These four flag poses](docs/ROADMAP.md#a-motion-test-with-a-known-answer) and the [missing-object test](docs/SPECIFICATION.md#required-missing-object-control-for-castle) define acceptance.
+**Next up is Step 05A, Castle geometry.** Load [Castle](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json) unchanged. Add one plane and 41 cones to the 114 currently supported objects. Check all 156 objects, 4,703 faces and masks for the gate and four flags before lighting or motion. [Reference poses](docs/ROADMAP.md#a-motion-test-with-a-known-answer) and the [missing-object test](docs/SPECIFICATION.md#required-missing-object-control-for-castle) are required later.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and its linked tests. Work on Step 05. Compare the pinned upstream Castle recipes with the Python geometry builder. Add plane and cone support first. Test all 156 objects and 4,703 triangles, then two-sided flags, fog, swing, flag removal and a backward seek. Preserve camera clipping, stable IDs and the original Chess comparisons. Keep full shadow redraws as the baseline. With GitHub read-only access, provide a proposed diff and commands. Distinguish checks you ran from remaining work.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and its linked tests. Review Step 04A input validation and Step 04B selective clipping, then propose Step 05A. Compare Python geometry with alparn/cpu3d at 122de8a. Add the Castle plane and 41 cones. Check 156 objects, 4,703 ordered triangles, degenerate apex slots and local face IDs. Preserve the full camera reference, stable IDs, full shadow redraws and exact Chess results. With read-only GitHub access, give a proposed diff and commands. Separate tests you ran from suggested checks.
+
+## Steps 04A and 04B
+
+- [Scene safeguards](tests/safeguards/README.md) apply to hidden recipes too. Use real booleans and integer segment counts. Edit an independent `edit_copy()` and export `visible.report_rows()` to preserve integer and string IDs in JSON. See [validation](validation.py), [unit tests](test_safeguards.py) and [the workflow](.github/workflows/tests.yml).
+- [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
+- [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
+
+### Castle evidence and remaining work
+
+1. **05A.** [Upstream meshes](tests/selective/check_castle.py) bypass Python loading. The [108 projection checks](tests/selective/castle.json) matched camera depth and source faces. At the saved camera 17 faces needed detailed clipping. Preserve 455 zero-area cone triangles. All 1,527 cap normals pointed outward in the cylinder probe. Check the first vertex too. For the five extrusions compare wall, front and back order before changing triangulation. Preserve the gate and flag masks.
+2. **05B.** Check all 36 flat objects, including 35 tree cones and the keep roof. Choose the eye-facing normal before lighting a two-sided flag. Check both shadow windings and full redraws with off-camera casters.
+3. **05C.** Verify fog using eye distance, face centroids on flat faces and the reference blend after tone mapping.
+4. **05D–E.** Check the four flag poses below, full cycles at 1.5 and 3 seconds, then a backward seek. Hide each flag. Compare shadow reuse against fresh draws before enabling it.
 
 ## Step 04 results and constraints
 
 - Read [how clipping works](docs/CLIPPING.md), [unit tests](test_clipping.py), [live checks](tests/clipping/README.md) and the saved [box](tests/clipping/verified.json) and [close-up Chess](tests/clipping/close-chess.json) results. Fast RGB and camera depth matched JavaScript at all 600,391 new positions per worker setting. The 36-view orbit also matched. Shaded RGB comparisons are between Python backends.
 - [clipping.py](clipping.py) clips before division. Both the original material and source face survive the cut. `camera_pass` still unpacks into five outputs. Its last output indexes the original source. Internal shaders need `result.draw_mesh` and `result.pieces`. Use `result.sources` to map emitted ranks to original faces, with `None` for direct draws. Never index a clipped mesh with the public face map.
 - [Preview](preview.py) uses the new [C interface](render_cpu.c). The [shaded paths](cpu3d.py) and preview fallback share the same clipping rules. Keep the whole mesh in the light pass. Off-camera geometry can still cast a visible shadow.
-- [Ordinary preview](tests/timing-04.json) at eight workers took 1.184 ms median. [Close preview](tests/clipping/close-8.json) took 9.203 ms at eight workers and [7.404 ms at one](tests/clipping/close-1.json). Profile the shared NumPy work before optimizing. These workloads have different sizes and geometry in view.
+- The historical [ordinary](tests/timing-04.json) and [close-up](tests/clipping/close-8.json) times predate the paired Step 04B trials. Use matching revisions and workloads for speed comparisons.
 
 ## Earlier regression evidence
 
@@ -37,7 +50,7 @@ The default shader is unchanged. Astra’s last-face cache reduced shaded Chess 
 
 All 18,432 candidate draws matched. Reusing pixels helped most on a fixed camera with shadows off. With moving shadows, 3,478 stationary pixel observations changed color even though the winning face stayed the same. Compare against full shading whenever lighting might change. The motion tests use prebuilt poses and exclude setup and shadow construction.
 
-The Step 04 Astra runner checks the reviewed C source hash. Its shader interface and lighting block stayed unchanged. The experiment requires a direct face map and rejects clipped frames. The recorded Step 03A results keep their original pin.
+The Step 04B Astra runner checks the reviewed C source hash. Its shader interface and lighting block stayed unchanged. The experiment requires a direct face map and rejects clipped frames. The recorded Step 03A results keep their original pin.
 
 ### Start with these files
 
@@ -48,20 +61,21 @@ The Step 04 Astra runner checks the reviewed C source hash. Its shader interface
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after upgrading to Step 04. The preview now requires `preview_v3` and `preview_projected`.
+Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after upgrading to Step 04B. The preview now requires `preview_v4` and `preview_projected`.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_native.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
-python -m unittest -v
+python check_suite.py --workers 8
+python tests/selective/report.py tests/selective/results.json --check tests/selective/summary.json
 python tests/robot/verify.py
 python tests/robot/report_robot.py tests/robot/results --check
 python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All 59 tests passed on serial C and OpenMP at one and eight workers. Without C, eight native tests skip. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All 78 tests passed on serial C and OpenMP at one and eight workers. Without C, 69 passed with exactly nine native skips. [GitHub Actions run](https://github.com/steveonw/cpu3d-phyon/actions/runs/49724721334). The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

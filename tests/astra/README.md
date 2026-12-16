@@ -4,7 +4,7 @@
 
 Use the repository root for every command. The saved measurements target the [Step 03 renderer](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296). It does not change the normal native library or enable an optimization in the application.
 
-The current runner uses the Step 04 camera, with an unchanged shader signature and lighting block. Clipped frames are excluded because the reuse strategy needs the original draw indices. For an exact replay of the historical setup, use the [Step 03A checkout](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657).
+The current runner uses the Step 04B camera, with an unchanged shader signature and lighting block. Clipped frames are excluded because the reuse strategy needs the original draw indices. For an exact replay of the historical setup, use the [Step 03A checkout](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657).
 
 ## Verify the saved numbers
 
@@ -18,7 +18,7 @@ The first command includes negative controls for incorrect RGB, depth, face indi
 
 ## Render fresh frames
 
-Use Linux x86-64, GCC with OpenMP, Python 3.12 and the dependencies in [requirements.txt](../../requirements.txt). Run on an idle machine for timing. The runner compiles the stock renderer and six separate experimental shared libraries under a temporary directory. It checks the reviewed Step 04 C source hash before extracting the exact lighting code and signature. If the ABI changes, review the harness against the new source before updating the pin.
+Use Linux x86-64, GCC with OpenMP, Python 3.12 and the dependencies in [requirements.txt](../../requirements.txt). Run on an idle machine for timing. The runner compiles the stock renderer and six separate experimental shared libraries under a temporary directory. It checks the reviewed Step 04B C source hash before extracting the exact lighting code and signature. If the ABI changes, review the harness against the new source before updating the pin.
 
 ```sh
 python -m pip install -r requirements.txt
