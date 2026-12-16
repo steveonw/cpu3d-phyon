@@ -7,6 +7,11 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_phone.PhoneDraw.test_fast_saved_frames",
+    "test_phone.PhoneDraw.test_remove_display_and_island",
+    "test_phone.PhoneDraw.test_texture_disabled_control",
+    "test_phone.PhoneDraw.test_screen_projection_and_occlusion",
+    "test_phone.PhoneDraw.test_shaded_playback_and_backwards",
     "test_city.CityDraw.test_saved_frames_and_backward_seek",
     "test_city.CityDraw.test_remove_each_blimp_part",
     "test_city.CityDraw.test_retained_and_fresh_shaded",

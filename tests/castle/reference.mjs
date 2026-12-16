@@ -6,11 +6,30 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station', 'city'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city', 'phone'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
 mkdirSync(out, {recursive: true});
+
+// Fast mode uses the mean of each loaded PNG. Decode the pinned screen
+// with upstream's server code before drawing either the normal or tagged pass.
+if (example === 'phone') {
+  const {decodePNG} = await import(pathToFileURL(join(root, 'server/png.js')));
+  const {setTextureLoader, loadTexture} = await import(pathToFileURL(join(root, 'src/textures.js')));
+  const src = 'examples/textures/screen.png';
+  setTextureLoader(async () => decodePNG(readFileSync(join(root, src))));
+  const texture = await loadTexture(src);
+  if (!texture) throw Error('Phone texture failed to load');
+  writeFileSync(join(out, 'screen.json'), JSON.stringify(texture.avg));
+  const plain = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
+  for (const mesh of plain.meshes) mesh.texture = null;
+  const control = new api.Renderer(size);
+  control.quality = 'fast';
+  control.render(plain, api.cameraFromState(camera));
+  writeFileSync(join(out, 'untextured.rgba'), control.pixels);
+  writeFileSync(join(out, 'untextured.depth'), control.depth);
+}
 
 // A per-instance wrapper retains the same vertex and index buffers. Draw
 // numbers can change under culling and different objects can share a recipe.
@@ -26,6 +45,14 @@ const meshes = taggedScene.meshes.map(m => {
 writeFileSync(join(out, 'meshes.json'), JSON.stringify(meshes));
 const normal = new api.Renderer(size), tagged = new api.Renderer(size);
 normal.quality = tagged.quality = 'fast';
+
+// For Phone controls only, read the actual high-mode texture samples
+// after geometry and before lighting, shadows, or temporal processing.
+const albedo = request.albedo?.length ? new api.Renderer(size) : null;
+if (albedo) {
+  albedo.quality = 'high';
+  albedo.shadows = false;
+}
 
 // Paint a constant source-face number after clipping, before the stock depth
 // test. All fragments of a split triangle receive the same number.
@@ -70,6 +97,17 @@ for (const {name, yaw, distance, time, pitch = camera.pitch, target = camera.tar
   writeFileSync(join(out, name + '.depth'), normal.depth);
   writeFileSync(join(out, name + '.faces'), decode(tagged));
   writeFileSync(join(out, name + '.rgba'), normal.pixels);
+  if (request.albedo?.includes(name)) {
+    const ctx = albedo._begin(scene, cam, {});
+    const core = albedo._core;
+    core.begin(ctx, null);
+    for (const d of ctx.draws) core.vertices(d, 0, d.n);
+    core.clear();
+    for (const d of ctx.draws) core.triangles(d);
+    if (!Buffer.from(normal.depth.buffer).equals(Buffer.from(albedo.depth.buffer)))
+      throw Error('High geometry pass changed depth');
+    writeFileSync(join(out, name + '.albedo'), albedo.pixels);
+  }
   if (request.motion) continue;
   // Change only the fog switch. Keep the geometry, lighting and camera intact.
   normal.fog = false;

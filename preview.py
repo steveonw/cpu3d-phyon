@@ -3,6 +3,7 @@ import ctypes as ct
 from copy import deepcopy
 from functools import lru_cache
 import json
+import re
 from pathlib import Path
 import argparse
 
@@ -15,6 +16,41 @@ from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
 from orbit_update import OrbitPlan, SmoothUpdate
+
+
+def _png_average(root, src):
+    """Match fast mode's average sRGB, including RGB from transparent pixels."""
+    if (not isinstance(src, str) or not re.fullmatch(r"[A-Za-z0-9_./-]+\.png", src)
+            or ".." in src or src.startswith("/")):
+        raise ValueError("texture: expected a project-relative PNG path")
+    try:
+        path = (root/src).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            raise ValueError(f"texture: missing or outside the project: {src}")
+        with Image.open(path, formats=["PNG"]) as image:
+            if image.width * image.height > 16_777_216:
+                raise ValueError("texture: PNG exceeds 16 megapixels")
+            return np.asarray(image.convert("RGB")).mean(axis=(0, 1)) / 255
+    except (OSError, RuntimeError, Image.DecompressionBombError) as exc:
+        raise ValueError(f"texture: could not load {src}") from exc
+
+
+def _preview_materials(records, texture_root):
+    """Resolve each visible texture once per player, leaving the authored materials intact."""
+    materials = records.materials
+    averages = {}
+    for key in {o.material_id for o in records.instances if o.visible}:
+        mat = materials[key]
+        src = mat.get("texture")
+        if src is None or src == "":
+            continue
+        if not isinstance(src, str):
+            raise ValueError("texture: expected a project-relative PNG path")
+        if src not in averages:
+            averages[src] = _png_average(Path(texture_root).resolve(), src)
+        color = np.floor(rgb(mat["color"])*averages[src]*255 + .5).astype("u1")
+        mat["color"] = "#" + color.tobytes().hex()
+    return materials
 
 
 def linear(c):
@@ -36,8 +72,11 @@ def _normals(v, faces):
     a, b, c = v[faces].transpose(1, 0, 2)
     normal = np.zeros_like(v, dtype="f4")
     np.add.at(normal, faces.ravel(), np.repeat(np.cross(b-a, c-a), 3, axis=0))
-    normal = unit(normal.astype(float)).astype("f4").astype(float)
-    return normal
+    # Tiny nonzero walls at coincident arc endpoints still get unit normals.
+    # The reference treats only exactly zero-length vectors as degenerate.
+    normal = normal.astype(float)
+    length = np.linalg.norm(normal, axis=1, keepdims=True)
+    return (normal / np.where(length == 0, 1., length)).astype("f4").astype(float)
 
 
 def _vertex_light(n, albedo, emit, specular, direction, energy):
@@ -216,7 +255,8 @@ class Preview:
     and rasterization use the same native kernels in both configurations.
     """
 
-    def __init__(self, scene, width=768, height=512, *, time=None, optimize_orbit=True):
+    def __init__(self, scene, width=768, height=512, *, time=None, optimize_orbit=True,
+                 texture_root=Path(__file__).resolve().parent):
         native.resolve("native")
         w, h = int(width), int(height)
         if not (0 < w <= 8192 and 0 < h <= 8192):
@@ -233,7 +273,7 @@ class Preview:
         modes = self.records.face_modes()
         two = np.any(modes & TWO_SIDED)
         stride = (16 if two else 11) + int(fog_on)
-        self._materials = self.records.materials
+        self._materials = _preview_materials(self.records, texture_root)
         self._lighting = ({}, direction, energy, fog_on, two)
         # Upstream draws the floor before every object. Its faces come first.
         lead = _ground_block(direction, energy, fog_on, two) if env["ground"] else None
@@ -394,7 +434,8 @@ if __name__ == "__main__":
             doc["environment"] = {}
         doc["environment"]["fog"] = None
     try:
-        renderer = Preview(doc, args.width, args.height, time=args.time)
+        renderer = Preview(doc, args.width, args.height, time=args.time,
+                           texture_root=args.scene.resolve().parent)
         camera = camera_at(renderer.records, args.time) if args.camera_path else renderer._camera.copy()
         if args.yaw is not None:
             camera["yaw"] = args.yaw

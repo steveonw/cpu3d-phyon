@@ -49,10 +49,10 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label):
 
 
 def verify_scene(root, folder, example, doc, requests, expected_counts, cap_override,
-                 stills, output, *, cap_label, camera_path=False, inspect=None):
+                 stills, output, *, cap_label, camera_path=False, inspect=None, albedo=()):
     subprocess.run(["node", ROOT/"tests/castle/reference.mjs", root, folder],
                    input=json.dumps(dict(example=example, motion=True, views=requests,
-                                         path=camera_path)),
+                                         path=camera_path, albedo=albedo)),
                    text=True, check=True)
     data = json.loads((folder/"meshes.json").read_text())
     base = cpu3d.prepare(doc)

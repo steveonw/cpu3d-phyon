@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.17 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07b-city-geometry) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.18 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07c-phone-geometry) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 07B is complete. Next is Step 07C, Phone geometry.** Start with the [City checks](tests/city/README.md), [test matrix](tests/city/results/suite.json), [gallery audit](tests/castle/gallery.json) and [movie](docs/city.mp4).
+**Step 07C is complete. Next is Step 07D, Desk geometry.** Start with the [Phone checks](tests/phone/README.md), [test matrix](tests/phone/results/suite.json), [gallery audit](tests/castle/gallery.json) and [movie](docs/phone.mp4).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md. Plan Step 07C against alparn/cpu3d at 122de8a. Build the unchanged Phone example by adding roundedRect profiles to extrude. Check 65 objects, 25,188 triangles, cap winding, face IDs and both missing parts. Report display texture differences separately. Keep City, Station, Chess, Castle and Kai passing. With read-only access, return a proposed diff, commands, checks you ran and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md. Plan Step 07D against alparn/cpu3d at 122de8a. Build the unchanged Desk example by sweeping rounded rectangles along the two strap paths. Verify 49 objects and 28,308 triangles, frames, normals, caps, bounds and source face IDs. Check stepped dial motion and pattern differences separately. Preserve Phone, City, Station, Chess, Castle and Kai. With read-only access return a proposed diff, commands, checks you ran and untested assumptions.
+
+## Step 07C findings
+
+- [Phone](phone.json) builds 65 objects, 15,606 vertices and 25,188 triangles. Share the quarter arcs between rounded boxes and rounded rectangle extrusions. Preserve the four collapsed wall triangles on the Camera island. Check the 172 Display faces and 168 Camera island faces separately.
+- [All 162 views](tests/phone/results/phone.json) matched JS fast RGB, float32 depth and original face IDs at one and eight workers. The 36 camera angles and four detail views supplement 122 motion samples. The front control sees all 65 objects.
+- [Preview](preview.py) resolves the original PNG and uses mean sRGB. Removing it changed exactly the 42,365 display pixels in the opening image. The [movie](tests/phone/animate.py) adds a separate [planar sampler](tests/phone/screen.py). In eight checks its 698,011 screen samples matched the JS high-mode buffer before lighting to within one level per channel.
+- The general shaded renderer still uses material color for the display. Six [shaded checkpoints](tests/phone/README.md#what-the-screen-checks-measure) matched fresh Python draws. The 33.3 ms p95 goal remains open. [Both Kai models](tests/phone/results/kai/) reproduced earlier digests.
 
 ## Step 07B findings
 
@@ -84,11 +91,12 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 07C checks
+## Step 07D checks
 
-1. Read [Phone](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/phone.json) and the [shape builder](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/geometry.js). The 63 working recipes leave the Display and Camera island. Both use a rounded rectangle with ten segments. Only the Display uses smooth corners.
-2. Share the rounded rectangle calculation with rounded boxes. Preserve the point-list extrusion path. Compare original indices, cap and wall normals, bounds and winding. Check duplicate endpoints and reject invalid inputs before expansion.
-3. Measure RGB, depth, face ownership and visibility. Isolate screen texture differences. Keep geometry and appearance claims separate. Refresh the gallery audit, four build jobs, live [City](tests/city/README.md), [Station](tests/station/README.md), [motion](tests/motion/README.md) and [Kai](tests/kai/README.md) checks.
+1. Read [Desk](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/desk.json) and [geometry.js](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/geometry.js). The two Strap objects are the only missing geometry. Each sweeps a 0.15 × 0.014 rounded rectangle with radius 0.006 along six points.
+2. Reuse the rounded profile. Compare frame orientation at every bend, cap winding, smooth normals, bounds and original face order. Validate expansion cost and handle degenerate path inputs deliberately.
+3. Compare the opening scene and orbit first. The Shutter dial and Dial index use stepped spin. The index also specifies a pivot. Thirty objects use patterned materials. Measure those effects separately from geometry and visibility.
+4. Rerun the gallery audit and the four build jobs. Preserve [Phone](tests/phone/README.md), [City](tests/city/README.md), [Station](tests/station/README.md), [motion](tests/motion/README.md) and [Kai](tests/kai/README.md) comparisons.
 
 ## Step 04 results and constraints
 
@@ -137,9 +145,11 @@ python -m pip install -r requirements.txt
 python build_native.py
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE
 python check_suite.py --workers 8
+python preview.py phone.json --width 960 --height 540 -o preview-phone.png
 python preview.py city.json --camera-path --time 12 --width 960 --height 540 -o city-midpoint.png
 python preview.py station.json --width 960 --height 540 -o preview-station.png
 # Use a pinned checkout for the live comparison
+python tests/phone/check_phone.py /path/to/cpu3d --workers 8
 python tests/city/check_city.py /path/to/cpu3d --workers 8
 python tests/station/check_station.py /path/to/cpu3d --workers 8
 python tests/profile/profile_report.py tests/profile/results --check
@@ -155,10 +165,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [222 tests](tests/city/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 164 passed with exactly 58 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [240 tests](tests/phone/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 177 passed with exactly 63 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Four of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,895 successful object recipes out of 2,126. Continue M3 with Phone. Kai tests imported geometry separately from the gallery.
+Five of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,906 successful object recipes out of 2,126. Continue M3 with Desk. Kai tests imported geometry separately from the gallery.

@@ -1,0 +1,2117 @@
+{
+  "format": "cpu3d-scene",
+  "version": 1,
+  "camera": {
+    "yaw": 12,
+    "pitch": 7,
+    "distance": 2.7,
+    "target": [0.02, 0.9, 0]
+  },
+  "environment": {
+    "background": {
+      "top": "#0a0b0e",
+      "bottom": "#20242c"
+    },
+    "fog": null,
+    "light": {
+      "direction": [-0.45, 0.85, 0.45],
+      "color": "#fff4e8",
+      "intensity": 1,
+      "softness": 0.35
+    },
+    "lights": [
+      {
+        "direction": [0.9, 0.3, -0.5],
+        "color": "#dfe8ff",
+        "intensity": 0.9
+      },
+      {
+        "direction": [0.4, 0.2, 0.9],
+        "color": "#ffffff",
+        "intensity": 0.25
+      }
+    ],
+    "reflections": "studio",
+    "ground": false
+  },
+  "animation": {
+    "duration": 24
+  },
+  "objects": [
+    {
+      "id": "obj_1",
+      "name": "Floor",
+      "shape": {
+        "type": "lathe",
+        "profile": [
+          [14, 0],
+          [0, 0]
+        ],
+        "segments": 64
+      },
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0e1014",
+        "specular": 0.1,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.75
+      },
+      "visible": true
+    },
+    {
+      "id": "obj_2",
+      "name": "Podium",
+      "shape": {
+        "type": "lathe",
+        "profile": [
+          [0, 0],
+          [1.35, 0],
+          [1.35, 0.13],
+          [1.3, 0.18],
+          [1, 0.18],
+          [0.7, 0.18],
+          [0.4, 0.18],
+          [0.15, 0.18],
+          [0, 0.18]
+        ],
+        "segments": 96
+      },
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#24272e",
+        "specular": 0.5,
+        "shininess": 60,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_3",
+      "name": "Frame",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.706,
+        "height": 1.466,
+        "depth": 0.0825,
+        "radius": 0.028,
+        "cornerRadius": 0.15,
+        "segments": 10,
+        "smooth": true
+      },
+      "position": [-0.5, 0.909, 0.35],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#b9b6b0",
+        "specular": 0.8,
+        "shininess": 120,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.25
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_4",
+      "name": "Action button",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.07,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [-0.8642, 1.3423, 0.375],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#b9b6b0",
+        "specular": 0.8,
+        "shininess": 120,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.25
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_5",
+      "name": "Volume up",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.12,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [-0.8575, 1.2044, 0.3983],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#b9b6b0",
+        "specular": 0.8,
+        "shininess": 120,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.25
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_6",
+      "name": "Volume down",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.12,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [-0.8504, 1.0567, 0.4234],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#b9b6b0",
+        "specular": 0.8,
+        "shininess": 120,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.25
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_7",
+      "name": "Side button",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.2,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [-0.1688, 1.1552, 0.2099],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#b9b6b0",
+        "specular": 0.8,
+        "shininess": 120,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.25
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_8",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [-0.8068, 0.2984, 0.55],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_9",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [-0.8661, 1.5196, 0.343],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_10",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [-0.1339, 0.2984, 0.357],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_11",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [-0.1932, 1.5196, 0.15],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_12",
+      "name": "USB-C port",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.09,
+        "height": 0.03,
+        "depth": 0.02,
+        "radius": 0.009,
+        "cornerRadius": 0.014,
+        "segments": 6,
+        "smooth": false
+      },
+      "position": [-0.4652, 0.193, 0.4714],
+      "rotation": [80, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_13",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.5708, 0.1911, 0.502],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_14",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.3594, 0.1911, 0.4414],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_15",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.592, 0.1911, 0.5081],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_16",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.3382, 0.1911, 0.4353],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_17",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.6131, 0.1911, 0.5141],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_18",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.3171, 0.1911, 0.4292],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_19",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.6343, 0.1911, 0.5202],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_20",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.2959, 0.1911, 0.4232],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_21",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.6554, 0.1911, 0.5263],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_22",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.2748, 0.1911, 0.4171],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_23",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.6766, 0.1911, 0.5323],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_24",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [-0.2536, 0.1911, 0.411],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_25",
+      "name": "Front glass",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.694,
+        "height": 1.454,
+        "depth": 0.004,
+        "radius": 0.002,
+        "cornerRadius": 0.144,
+        "segments": 10,
+        "smooth": true
+      },
+      "position": [-0.4892, 0.9159, 0.3876],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#030405",
+        "specular": 1.2,
+        "shininess": 256,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.04
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_26",
+      "name": "Display",
+      "shape": {
+        "type": "extrude",
+        "shape": {
+          "type": "roundedRect",
+          "width": 0.6559999999999999,
+          "height": 1.416,
+          "radius": 0.12,
+          "segments": 10,
+          "smooth": true
+        },
+        "depth": 0.001
+      },
+      "position": [-0.4885, 0.9164, 0.3902],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.6,
+        "shininess": 256,
+        "emissive": 1,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.04,
+        "texture": "examples/textures/screen.png"
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_27",
+      "name": "Camera island",
+      "shape": {
+        "type": "extrude",
+        "shape": {
+          "type": "roundedRect",
+          "width": 0.212,
+          "height": 0.062,
+          "radius": 0.031,
+          "segments": 10,
+          "smooth": false
+        },
+        "depth": 0.002
+      },
+      "position": [-0.5201, 1.5744, 0.2799],
+      "rotation": [-10, 16, 0],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#010102",
+        "specular": 1,
+        "shininess": 256,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.05
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_28",
+      "name": "Frame",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.706,
+        "height": 1.466,
+        "depth": 0.0825,
+        "radius": 0.028,
+        "cornerRadius": 0.15,
+        "segments": 10,
+        "smooth": true
+      },
+      "position": [0.55, 0.909, -0.2],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#33425a",
+        "specular": 0.8,
+        "shininess": 110,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_29",
+      "name": "Action button",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.07,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [0.9096, 1.3423, -0.1371],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#33425a",
+        "specular": 0.8,
+        "shininess": 110,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_30",
+      "name": "Volume up",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.12,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [0.9005, 1.2044, -0.1146],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#33425a",
+        "specular": 0.8,
+        "shininess": 110,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_31",
+      "name": "Volume down",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.12,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [0.8908, 1.0567, -0.0904],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#33425a",
+        "specular": 0.8,
+        "shininess": 110,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_32",
+      "name": "Side button",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.03,
+        "height": 0.2,
+        "depth": 0.034,
+        "radius": 0.012,
+        "cornerRadius": 0.012,
+        "segments": 4,
+        "smooth": false
+      },
+      "position": [0.2353, 1.1552, -0.374],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#33425a",
+        "specular": 0.8,
+        "shininess": 110,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_33",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [0.8342, 0.2984, 0.0309],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_34",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [0.9148, 1.5196, -0.1687],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_35",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [0.1852, 0.2984, -0.2313],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_36",
+      "name": "Antenna band",
+      "shape": {
+        "type": "box",
+        "width": 0.012,
+        "height": 0.008,
+        "depth": 0.0594
+      },
+      "position": [0.2658, 1.5196, -0.4309],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#55575b",
+        "specular": 0.25,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.45
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_37",
+      "name": "USB-C port",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.09,
+        "height": 0.03,
+        "depth": 0.02,
+        "radius": 0.009,
+        "cornerRadius": 0.014,
+        "segments": 6,
+        "smooth": false
+      },
+      "position": [0.5027, 0.193, -0.083],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_38",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.6046, 0.1911, -0.0414],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_39",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.4006, 0.1911, -0.1238],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_40",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.625, 0.1911, -0.0332],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_41",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.3802, 0.1911, -0.1321],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_42",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.6454, 0.1911, -0.0249],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_43",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.3598, 0.1911, -0.1403],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_44",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.6658, 0.1911, -0.0167],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_45",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.3394, 0.1911, -0.1486],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_46",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.6862, 0.1911, -0.0085],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_47",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.319, 0.1911, -0.1568],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_48",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.7066, 0.1911, -0.0002],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_49",
+      "name": "Speaker hole",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.0065,
+        "radiusBottom": 0.0065,
+        "height": 0.014,
+        "segments": 12
+      },
+      "position": [0.2986, 0.1911, -0.165],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#0b0c0e",
+        "specular": 0.2,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.6
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_50",
+      "name": "Back glass",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.694,
+        "height": 1.454,
+        "depth": 0.004,
+        "radius": 0.002,
+        "cornerRadius": 0.144,
+        "segments": 10,
+        "smooth": true
+      },
+      "position": [0.5353, 0.9159, -0.1637],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#2e3c54",
+        "specular": 0.3,
+        "shininess": 20,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.5
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_51",
+      "name": "Camera plateau",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.36,
+        "height": 0.36,
+        "depth": 0.012,
+        "radius": 0.006,
+        "cornerRadius": 0.095,
+        "segments": 8,
+        "smooth": true
+      },
+      "position": [0.424, 1.4439, -0.302],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#2f3e57",
+        "specular": 1,
+        "shininess": 220,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.1
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_52",
+      "name": "Lens ring",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.078,
+        "radiusBottom": 0.078,
+        "height": 0.024,
+        "segments": 48
+      },
+      "position": [0.4968, 1.5258, -0.2684],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#8d9bb3",
+        "specular": 1,
+        "shininess": 160,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.18
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_53",
+      "name": "Lens barrel",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.065,
+        "radiusBottom": 0.065,
+        "height": 0.03,
+        "segments": 48
+      },
+      "position": [0.4957, 1.5263, -0.2657],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#121418",
+        "specular": 0.4,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.35
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_54",
+      "name": "Lens element",
+      "shape": {
+        "type": "torus",
+        "radius": 0.04,
+        "tube": 0.004,
+        "segments": 40,
+        "sides": 8
+      },
+      "position": [0.4898, 1.5291, -0.2511],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#2b3858",
+        "specular": 0.8,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.2
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_55",
+      "name": "Lens glass",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.052,
+        "segments": 40,
+        "rings": 20
+      },
+      "position": [0.4901, 1.5289, -0.252],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 0.12],
+      "material": {
+        "color": "#050912",
+        "specular": 1.6,
+        "shininess": 256,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.05
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_56",
+      "name": "Lens ring",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.078,
+        "radiusBottom": 0.078,
+        "height": 0.024,
+        "segments": 48
+      },
+      "position": [0.4864, 1.3682, -0.2427],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#8d9bb3",
+        "specular": 1,
+        "shininess": 160,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.18
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_57",
+      "name": "Lens barrel",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.065,
+        "radiusBottom": 0.065,
+        "height": 0.03,
+        "segments": 48
+      },
+      "position": [0.4852, 1.3688, -0.2399],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#121418",
+        "specular": 0.4,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.35
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_58",
+      "name": "Lens element",
+      "shape": {
+        "type": "torus",
+        "radius": 0.04,
+        "tube": 0.004,
+        "segments": 40,
+        "sides": 8
+      },
+      "position": [0.4793, 1.3715, -0.2253],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#2b3858",
+        "specular": 0.8,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.2
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_59",
+      "name": "Lens glass",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.052,
+        "segments": 40,
+        "rings": 20
+      },
+      "position": [0.4797, 1.3714, -0.2262],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 0.12],
+      "material": {
+        "color": "#050912",
+        "specular": 1.6,
+        "shininess": 256,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.05
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_60",
+      "name": "Lens ring",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.078,
+        "radiusBottom": 0.078,
+        "height": 0.024,
+        "segments": 48
+      },
+      "position": [0.3432, 1.447, -0.3155],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#8d9bb3",
+        "specular": 1,
+        "shininess": 160,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "metalness": 1,
+        "roughness": 0.18
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_61",
+      "name": "Lens barrel",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.065,
+        "radiusBottom": 0.065,
+        "height": 0.03,
+        "segments": 48
+      },
+      "position": [0.3421, 1.4475, -0.3128],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#121418",
+        "specular": 0.4,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.35
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_62",
+      "name": "Lens element",
+      "shape": {
+        "type": "torus",
+        "radius": 0.04,
+        "tube": 0.004,
+        "segments": 40,
+        "sides": 8
+      },
+      "position": [0.3362, 1.4503, -0.2982],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#2b3858",
+        "specular": 0.8,
+        "shininess": 24,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.2
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_63",
+      "name": "Lens glass",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.052,
+        "segments": 40,
+        "rings": 20
+      },
+      "position": [0.3366, 1.4502, -0.2991],
+      "rotation": [-170, 22, 180],
+      "scale": [1, 1, 0.12],
+      "material": {
+        "color": "#050912",
+        "specular": 1.6,
+        "shininess": 256,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.05
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_64",
+      "name": "Flash",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.026,
+        "radiusBottom": 0.026,
+        "height": 0.01,
+        "segments": 32
+      },
+      "position": [0.3531, 1.5571, -0.3401],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#f3ead6",
+        "specular": 0.5,
+        "shininess": 24,
+        "emissive": 0.05,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.3
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    },
+    {
+      "id": "obj_65",
+      "name": "LiDAR",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.022,
+        "radiusBottom": 0.022,
+        "height": 0.01,
+        "segments": 32
+      },
+      "position": [0.3384, 1.3345, -0.3037],
+      "rotation": [-80, 22, 180],
+      "scale": [1, 1, 1],
+      "material": {
+        "color": "#07080a",
+        "specular": 1.2,
+        "shininess": 220,
+        "emissive": 0,
+        "flat": false,
+        "doubleSided": false,
+        "roughness": 0.08
+      },
+      "visible": true,
+      "animation": {
+        "orbit": {
+          "center": [0, 0, 0],
+          "axis": [0, 1, 0],
+          "speed": 15
+        }
+      }
+    }
+  ]
+}

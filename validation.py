@@ -263,8 +263,23 @@ def _shape_size(data, depth):
     if kind in ("box", "plane"):
         return (24, 12) if kind == "box" else (4, 2)
     if kind == "extrude":
-        _points(data.get("shape"), "shape", 3)
-        n = len(data["shape"])
+        profile = data.get("shape")
+        if isinstance(profile, dict):
+            if profile.get("type") != "roundedRect":
+                raise ValueError("shape.type: expected roundedRect or a list of points")
+            for field in ("width", "height"):
+                number(profile.get(field, 1), "shape."+field, 1e-4, 1e6)
+            number(profile.get("radius", .1), "shape.radius", 0, 1e6)
+            boolean(profile.get("smooth", False), "shape.smooth")
+            segments = profile.get("segments", 6)
+            if type(segments) is not int or not 1 <= segments <= 64:
+                raise ValueError("shape.segments: expected an integer in [1, 64]")
+            n = 4*(segments+1)
+        else:
+            _points(profile, "shape", 3)
+            n = len(profile)
+        # Conservative cap bound before any radial expansion. Coincident
+        # arc endpoints can reduce the final count without removing walls.
         return 6*n, 4*n-4
     n = data.get("segments", 48 if kind in ("lathe", "torus") else 32)
     if type(n) is not int or not 3 <= n <= 512:

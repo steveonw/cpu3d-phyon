@@ -38,7 +38,7 @@ def turn(a, b, c):
     return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 
 
-def extrude(points, depth):
+def extrude(points, depth, *, rounded=False):
     """Ear-clip a simple polygon and give the walls separate, sharp normals."""
     if not isinstance(points, (list, tuple)) or len(points) < 3:
         raise ValueError("extrude needs a simple list of [x, y] points")
@@ -54,17 +54,22 @@ def extrude(points, depth):
             i = (cursor + step) % len(ids)
             b = ids[i]
             a, c = ids[i - 1], ids[(i + 1) % len(ids)]
-            if turn(points[a], points[b], points[c]) <= 0:
+            if turn(points[a], points[b], points[c]) <= (1e-12 if rounded else 0):
                 continue
             if any(min(turn(points[u], points[v], points[p])
                        for u, v in ((a, b), (b, c), (c, a))) >= 0
-                   for p in ids if p not in (a, b, c)):
+                   for p in ids if p not in (a, b, c)
+                   and not (rounded and points[p] in (points[a], points[b], points[c]))):
                 continue
             caps.append((a, b, c))
             ids.pop(i)
             cursor = i + 1 if i < len(ids) else 1
             break
         else:
+            # A capsule has coincident arc endpoints. Their walls still own
+            # face numbers, but the collapsed remainder needs no cap triangles.
+            if rounded:
+                break
             raise ValueError("Cannot triangulate this polygon")
     # Local face IDs follow the reference: walls, front cap, back cap.
     verts, faces = [], []
@@ -110,6 +115,20 @@ def _torus(radius, tube, segments, sides):
     return v.reshape(-1, 3), _rim_faces(segments, sides, closed=True)
 
 
+def _corner_curve(n, smooth):
+    """Four CCW quarter arcs, retaining both endpoints of every arc."""
+    angles = (np.arange(-90, 270, 90)[:, None] + 90*np.arange(n+1)/n) * np.pi / 180
+    curve = np.stack((np.cos(angles), np.sin(angles)), axis=2)
+    return np.sign(curve)*np.sqrt(np.abs(curve)) if smooth else curve
+
+
+def _rounded_rect(half_w, half_h, radius, curve):
+    radius = max(1e-5, min(radius, half_w, half_h))
+    signs = np.array([[1, -1], [1, 1], [-1, 1], [-1, -1]])
+    centers = signs * [half_w-radius, half_h-radius]
+    return (centers[:, None, :] + radius*curve).reshape(-1, 2)
+
+
 def _rounded_box(s):
     """Stack XY rims from back to front, then duplicate both cap rims."""
     w, h, d = (s.get(k, 1)/2 for k in ("width", "height", "depth"))
@@ -117,21 +136,15 @@ def _rounded_box(s):
     radius = s.get("radius", .05)
     edge = max(1e-5, min(radius, w, h, d))
     corner = max(edge, min(s.get("cornerRadius", radius), w, h))
-    angles = (np.arange(-90, 270, 90)[:, None] + 90*np.arange(n+1)/n) * np.pi / 180
-    curve = np.stack((np.cos(angles), np.sin(angles)), axis=2)
-    if s.get("smooth", False):
-        curve = np.sign(curve) * np.sqrt(np.abs(curve))
-    signs = np.array([[1, -1], [1, 1], [-1, 1], [-1, -1]])
+    curve = _corner_curve(n, s.get("smooth", False))
     width = 4*(n+1)
     rims = []
     for side in (-1, 1):
         for k in range(n+1):
             phi = (k/n)*(math.pi/2) - (math.pi/2 if side < 0 else 0)
             inset = edge * (1-math.cos(phi))
-            r = max(1e-5, min(corner-inset, w-inset, h-inset))
-            centers = signs * [w-inset-r, h-inset-r]
             rim = np.empty((width, 3))
-            rim[:, :2] = (centers[:, None, :] + r*curve).reshape(-1, 2)
+            rim[:, :2] = _rounded_rect(w-inset, h-inset, corner-inset, curve)
             rim[:, 2] = side*(d-edge) + edge*math.sin(phi)
             rims.append(rim)
     vertices = list(rims)
@@ -207,7 +220,13 @@ def _geometry(s):
                 faces.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
         return np.array(verts), np.array(faces)
     if kind == "extrude":
-        return extrude(s["shape"], s.get("depth", .2))
+        profile = s["shape"]
+        rounded = isinstance(profile, dict)
+        if rounded:
+            curve = _corner_curve(profile.get("segments", 6), profile.get("smooth", False))
+            profile = _rounded_rect(profile.get("width", 1)/2, profile.get("height", 1)/2,
+                                    profile.get("radius", .1), curve).tolist()
+        return extrude(profile, s.get("depth", .2), rounded=rounded)
     if kind == "sphere":
         # Keep a full rim at both poles. Welding it would change normals and IDs.
         rings, radius = s.get("rings", 16), s.get("radius", .5)

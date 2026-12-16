@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.17 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.18 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,7 +26,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Four complete geometry builds out of 16.** Eleven supported types cover 1,895 of 2,126 top-level recipes. Rounded boxes and radial copies added 285. Appearance and motion have separate checks.
+**Five complete geometry builds out of 16.** Eleven supported types cover 1,906 of 2,126 top-level recipes. Rounded rectangle extrusions added 11 across Phone, Watch and Desk. Appearance and motion have separate checks.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
@@ -34,16 +34,16 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 | Castle | 156 / 156 | 4,703 | Preserve four swinging flags and shadow updates. |
 | Station | 37 / 37 | 18,876 | Preserve rings, shuttle motion and stars. |
 | City | 319 / 319 | 17,694 | Blimp fins and gondola use radial rounded boxes. |
-| Phone | 63 / 65 | 25,188 | Two rounded rectangle profiles and screen texture. |
+| Phone | 65 / 65 | 25,188 | Preserve the island, display and separate PNG checks. |
 | Showcase | 5 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
 | Lighthouse | 9 / 11 | 52,246 | Terrain, tubes and fog. |
 | Garden | 44 / 83 | 73,316 | Seeded terrain and tapered sweeps. |
-| Watch | 143 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
+| Watch | 148 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
 | Engine | 35 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
 | Fair | 334 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
 | Plush | 49 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
 | Neon | 429 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
-| Desk | 43 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
+| Desk | 47 / 49 | 28,308 | Two swept straps, stepped spin and material patterns. |
 | Garage | 118 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
 | Seagrass | 2 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** Finish Phone with rounded rectangle extrusions. Add sweep, tube, terrain, blade and scatter. Cover holes, partial revolutions, shape and path presets and seeded noise. Check bounds, triangle order and invalid inputs for every type.
+**M3 order.** Sweep rounded rectangles along the two Desk straps. Follow with tube, terrain, blade and scatter. Cover holes, partial revolutions, shape and path presets and seeded noise. Check bounds, triangle order and invalid inputs for each type.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/city/results/suite.json) show 222 passes per native build. NumPy passed 164 with 58 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/phone/results/suite.json) show 240 passes per native build. NumPy passed 177 with 63 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -450,9 +450,27 @@ The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does
 
 **Acceptance.** At one and eight workers the fast preview matched JS RGB, depth and source faces across 36 orbit views, four close-ups and 122 motion samples. The four fins and gondola matched local geometry exactly. Six shaded checkpoints matched fresh Python draws.
 
-**Next, Step 07C.** Complete Phone geometry with two rounded rectangle extrusions. Check the display texture separately.
-
 [Movie](city.mp4) · [Close-up](city-blimp.png) · [Checks](../tests/city/README.md) · [Visibility](../tests/city/results/city.json) · [Tests](../test_city.py) · [Matrix](../tests/city/results/suite.json)
+
+## Step 07C Phone geometry
+
+[Phone](../phone.json) builds 65 objects, 19 geometry recipes, 17 materials, 15,606 vertices and 25,188 triangles. The floor stays fixed as 64 objects rotate through 360 degrees in 24 seconds. All 65 appear in the front control.
+
+| ![Phone movie with the planar display experiment](phone-screen.png) |
+|---|
+
+| Feature | Contract |
+|---|---|
+| Rounded rectangle | Share four arcs with rounded boxes. Accept 1–64 segments per corner, default 6. Clamp the radius and retain both endpoints. Keep point-list extrusion working. |
+| Ordered faces | Display has 172 faces. Camera island has 168. Preserve four collapsed wall triangles on the island. Skip collapsed cap triangles. Match both local meshes, normals and source IDs exactly. |
+| Fast preview | Use mean sRGB from each visible relative PNG. The screen tint is `#606895`. Removing the PNG changes exactly 42,365 opening pixels. Depth and owners stay fixed. |
+| Movie experiment | Map the emissive screen using perspective-correct UVs and bilinear sampling. In eight views, 59,657 of 698,011 screen pixels differed from JS before lighting. Maximum error was one level out of 255. |
+
+**Acceptance.** At one and eight workers, all 162 fast views matched JavaScript RGB, depth and face IDs exactly. Six shaded checkpoints matched fresh Python draws. General shaded texture mapping remains open.
+
+**Next, Step 07D.** Complete Desk geometry with two swept straps. Check 49 objects and 28,308 triangles. Isolate stepped dial motion and material patterns.
+
+[Movie](phone.mp4) · [Fast preview](phone.png) · [Checks](../tests/phone/README.md) · [Visibility](../tests/phone/results/phone.json) · [Tests](../test_phone.py) · [Matrix](../tests/phone/results/suite.json)
 
 ## Motion, lighting and speed
 

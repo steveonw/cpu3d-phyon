@@ -33,7 +33,7 @@ The [shared checker](../motion/check_gallery.py) compares the Python preview wit
 
 Both new parts match JS local positions, ordered indices and normals exactly. The only tolerance for local positions is 1e-15 on the near-zero Z coordinates of six-segment cylinder cap centers. World vertices and bounds use 1e-12 and transformed normals use 1e-10, with no relative tolerance. **Pixel comparisons are exact.** JavaScript high-quality shading and sustained frame speed are outside this comparison.
 
-[Results](results/city.json) include camera, time, SHA-256 digests, fin counts and a pixel count per object in scene order. The [gallery audit](../castle/gallery.json) rose from 1,610 to 1,895 of 2,126 top-level recipes. Four of 16 scenes build. The separate [Kai reruns](results/kai/) reproduced [both original model digests](../kai/results/) at one and eight workers. Timings from this shared machine are diagnostic.
+[Results](results/city.json) include camera, time, SHA-256 digests, fin counts and a pixel count per object in scene order. At Step 07B, gallery coverage rose from 1,610 to 1,895 of 2,126 recipes. See the [current audit](../castle/gallery.json) and [Phone results](../phone/README.md) for the next 11. The separate [Kai reruns](results/kai/) reproduced [both original model digests](../kai/results/) at one and eight workers. Timings from this shared machine are diagnostic.
 
 ## Reproduce
 

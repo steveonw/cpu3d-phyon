@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.17 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.18 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07B are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4) and [City](city.mp4) pass. Phone is next.
+**Steps 01–07C are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4) and [Phone](phone.mp4) pass. Desk is next.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,11 +17,11 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/castle/gallery.json) | 4 of 16 scenes build. 1,895 of 2,126 object recipes build individually. | City matched 162 views. Phone builds 63 of 65 recipes. |
+| [Gallery audit](../tests/castle/gallery.json) | 5 of 16 scenes build. 1,906 of 2,126 individual recipes build. | Phone matched 162 views. Desk builds 47 of 49 recipes. |
 
 ### What counts as success
 
-Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motion/README.md), [Station](../tests/station/README.md) and [City](../tests/city/README.md). City includes 40 more views and all 319 objects appear.
+Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motion/README.md), [Station](../tests/station/README.md), [City](../tests/city/README.md) and [Phone](../tests/phone/README.md). The Phone movie adds a separate screen experiment.
 
 **Shaded playback.** [Chess](../tests/playback/README.md) fell from 39.16 to 24.90 ms median with eight workers. Chess and Castle missed the 33.3 ms p95 target. [Kai](../tests/kai/README.md) matched JS fast on 36 views of both meshes.
 
@@ -29,7 +29,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 222 tests passed in three native configurations. NumPy passed 164 with 58 native-only skips. See [the test matrix](../tests/city/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 240 tests passed in three native configurations. NumPy passed 177 with 63 native-only skips. See [the test matrix](../tests/phone/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -82,7 +82,7 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue M3 with Phone. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
+Continue M3 with Desk. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
 
 | Item | Change | Acceptance test |
 |---|---|---|
@@ -104,7 +104,8 @@ Continue M3 with Phone. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Pr
 | 06B · Complete | Retain shaded meshes. Test scheduling and Kai. | [Exact playback](../tests/playback/README.md) at both worker limits. The p95 goal remains open. |
 | 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
 | 07B · Complete | Build City and follow the blimp and camera keys. | [319 objects and 17,694 faces](../tests/city/README.md). All 162 views matched JS fast. |
-| 07C · Next | Add rounded rectangle profiles to load Phone. | Check 65 objects and 25,188 faces. Test the display texture separately. |
+| 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
+| 07D · Next | Sweep rounded rectangles along both Desk straps. | Verify 49 objects and 28,308 faces. Check dial motion and patterns separately. |
 
 ### A motion test with a known answer
 
