@@ -385,12 +385,8 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
     return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources)
 
 
-def shadow_pass(mesh, direction, resolution, backend="numpy"):
-    v, faces, *_ = mesh
-    # Keep the same projection for receivers and casters. Camera culling and
-    # doubleSided never decide which winding casts a shadow.
-    if isinstance(mesh, Mesh) and np.any(mesh.modes & NO_SHADOW):
-        faces = faces[(mesh.modes & NO_SHADOW) == 0]
+def _shadow_projection(v, direction, resolution):
+    """Fit all visible vertices, including receivers that do not cast shadows."""
     matrix = basis(direction)
     world = v @ matrix
     center, scale = np.zeros(2), 1.
@@ -400,7 +396,17 @@ def shadow_pass(mesh, direction, resolution, backend="numpy"):
         if extent > 0 and resolution > 8:
             scale = (resolution - 8) / extent
     xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
-    _, depth, _ = rasterize(xy, world[:, 2], faces, resolution, resolution, backend, shadow=True)
+    return matrix, center, scale, xy, world[:, 2]
+
+
+def shadow_pass(mesh, direction, resolution, backend="numpy"):
+    v, faces, *_ = mesh
+    # Keep the same projection for receivers and casters. Camera culling and
+    # doubleSided never decide which winding casts a shadow.
+    if isinstance(mesh, Mesh) and np.any(mesh.modes & NO_SHADOW):
+        faces = faces[(mesh.modes & NO_SHADOW) == 0]
+    matrix, center, scale, xy, z = _shadow_projection(v, direction, resolution)
+    _, depth, _ = rasterize(xy, z, faces, resolution, resolution, backend, shadow=True)
 
     if native.resolve(backend) == "native":
         return matrix, center, scale, depth, resolution

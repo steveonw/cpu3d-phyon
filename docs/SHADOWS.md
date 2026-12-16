@@ -6,6 +6,10 @@
 
 Recorded poses 0, 4 and 8. Each 384 × 256 view uses the regional update and matches a fresh native render. [Reproduce the images and timing runs](../tests/robot/README.md) or [read the summary](../tests/robot/results/summary.json).
 
+## Follow-up on Castle
+
+[Step 05E](../tests/castle/README.md#step-05e-moving-shadows) handles interleaved objects, restores a saved patch and tests non-casting receivers. At eight workers, median shaded Castle time fell from 21.14 to 19.09 ms. The [regional cache](../shadow_cache.py) remains opt-in. The original robot code and measurements below are unchanged.
+
 ## What the robot tests
 
 The walking routine from the supplied LiDAR demo gives us motion with a known set of parts. We took 12 snapshots at half-second intervals and added three fixed objects from the Astra room. Each snapshot has 22 moving parts with stable IDs. We use the renderer’s own geometry, light and camera. These measurements cover the recorded poses only. Sensor simulation, animation evaluation and interpolation are outside the test.

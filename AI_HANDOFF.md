@@ -1,12 +1,18 @@
 # CPU3D Python handoff
 
-**Plan v1.11 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-05d-castle-flag-motion) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.12 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-05e-castle-shadow-reuse) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Next is Step 05E, moving shadows.** The [four flags](docs/castle-flags.gif) now move at explicit times. Use [full redraws](tests/castle/check_motion.py) as the reference. Start with [the recorded poses](tests/castle/motion.json), [motion tests](test_motion.py) and [robot experiments](docs/SHADOWS.md).
+**Next is Step 06, animated Chess.** The [Castle cache](shadow_cache.py) is opt-in. Compare it with full redraws at identical times on Castle and [Chess](chess.json). Start with [the specification](docs/SPECIFICATION.md#step-05e-castle-shadow-reuse), [recorded checks](tests/castle/shadows/checks.json) and [benchmark](tests/castle/time_shadows.py).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the Castle and robot tests. Review Step 05D. Propose Step 05E for reusing Castle shadows. Compare every shadow texel, projection, shaded RGB, camera depth and stable IDs with fresh draws. Include backward seeks, hidden flags, old footprints, off-camera casters and light changes. Report memory, median and p95 for 1 and 8 workers. Keep full redraws as the default while testing. With read-only access, return a proposed diff, commands and checks you ran.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the Step 05E tests. Propose Step 06 against alparn/cpu3d at 122de8a. Implement absolute world-space orbit for 108 Chess objects. At 15 s verify a 90-degree turn, then check the 60-second loop and a backward seek. Preserve the static Chess and animated Castle checks. Compare full and cached native shadows, shaded RGB, camera depth and IDs. Report cache fallbacks, setup, memory, median and p95 at one and eight workers. With read-only access, return a diff, commands and checks you ran.
+
+## Step 05E findings
+
+- [Watch the shadow](docs/castle-shadows.gif) · [Exact checks](tests/castle/check_shadows.py) · [Reproduce](tests/castle/README.md#reproduce-shadow-checks) · [Timings](tests/castle/shadows/summary.json). Two cached methods matched the native full redraw for all 123 samples, 28 individual removals and 23 edits. An off-camera panel moved a shadow across 504 pixels. A previous-frame map caused 3,290 wrong RGB samples.
+- At eight workers the regional pass reduced median shadow time from 2.22 to 0.46 ms and complete frame time from 21.14 to 19.09 ms. Highest trial frame p95 fell from 31.34 to 29.20 ms. The cache retained up to 8.07 MiB of depth. The four flags used less than 1% of the area. [Inspect raw timings](tests/castle/shadows/workers-8.json).
+- [ShadowCache](shadow_cache.py) accepts interleaved movers by stable ID. Keep one cache per caller. Restore the old footprint before saving the new patch. Signed shadow depths include negative infinity for empty samples. Keep off-camera casters and include receivers when fitting the projection. Full redraw remains the default.
 
 ## Step 05D findings
 
@@ -26,7 +32,7 @@
 - [Fast lighting](preview.py) selects the front or reverse diffuse and specular contribution before interpolation. Flat faces use the original centroid. [Shaded lighting](cpu3d.py) uses a constant source normal on flat faces, with per-pixel view and shadow lookup. [The shaded Castle image](docs/castle-shaded.png) matched NumPy in every channel. JavaScript high-quality shading has its own model.
 - [Source material bits](scene_records.py) follow each clipped piece. Snap before deciding winding. Preserve corner zero and the original face rank. All 36 flat objects appeared, along with all eight local faces on each flag. [The tests](test_lighting.py) include a back-facing fan with twelve rejected source faces ahead of it.
 - The [108-view comparison](tests/castle/check_castle.py) found zero RGB differences without fog and zero source-face or object errors. An explicit one-sided scene still reproduces the five historical differences. Four depths still differ by one float32 step. Keep their coordinates and signs.
-- Every caster draws both windings unless `castShadow` is false. Reversing the Castle triangles or merging separate flag and background maps reproduced every depth in the 1024 × 1024 full redraw. Disabling the flag casters changed ten texels. An off-camera caster changed 324 visible pixels. Animated reuse remains untested.
+- Every caster draws both windings unless `castShadow` is false. Reversing the Castle triangles or merging separate flag and background maps reproduced every depth in the 1024 × 1024 full redraw. Disabling the flag casters changed ten texels. An off-camera caster changed 324 visible pixels. See Step 05E for the animated comparison.
 
 ## Step 05A findings
 
@@ -41,11 +47,11 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Next Castle checks
+## Step 06 checks
 
-1. **Full redraw.** Keep the [Step 05D sequence](tests/castle/check_motion.py) and [time-zero camera sweep](tests/castle/check_castle.py). Compare with fresh native draws under identical light projection. Include signed, uncovered shadow depths and both windings.
-2. **Candidate.** Evaluate [regional updates](tests/robot/regional.py) and static plus moving layers separately. Restore the old and new footprints. Include casters outside the camera. Test hidden, removed, reappearing and non-casting flags. Rebuild after a light or projection change.
-3. **Decision.** Match depth, face, stable object ID, shadow and shaded RGB after each edit and seek. Report memory, setup, frame median and worst p95 separately for one and eight workers. Keep any slower or inexact candidate experimental. Animated Chess follows in 06.
+1. **Orbit.** The [source evaluator](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js) applies a world-space turn after local swing. Verify positions, normals and bounds from immutable geometry. Preserve the board and piece IDs.
+2. **Playback.** At 0, 15, 30, 45 and 60 seconds, then 15 again, compare with fresh frames. Keep the [36-camera Chess checks](docs/IDENTITY.md) and the [Castle seek sequence](tests/castle/motion.json). Separate camera motion from object rotation.
+3. **Cost.** Compare 120 evenly spaced samples per scene. Record one warmup and three measured laps, three trials, one and eight workers. Count regional fallbacks and rebuilds. Check the full map and frame before interpreting speed or adopting reuse.
 
 ## Step 04 results and constraints
 
@@ -87,7 +93,7 @@ The Step 05C Astra runner checks the reviewed C source hash and extracts the rev
 
 ## Run the checks
 
-Use Linux, Python 3.12 and GCC with OpenMP. Step 05D uses the 05C native interface. Rebuild and restart Python if upgrading from an older build. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
+Use Linux, Python 3.12 and GCC with OpenMP. Step 05E uses the 05C native interface. Rebuild and restart Python if upgrading from an older build. The shader takes a fog buffer. Preview requires `preview_v6` and `preview_projected_v5`.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -97,16 +103,18 @@ python check_suite.py --workers 8
 python preview.py castle.json --width 960 --height 540 --time 0.375 -o preview-castle.png
 python preview.py castle.json --width 960 --height 540 --no-fog -o preview-clear.png
 python tests/selective/report.py tests/selective/results.json --check tests/selective/summary.json
+python tests/castle/check_shadows.py --workers 8
+python tests/castle/report_shadows.py tests/castle/shadows --check
 python tests/robot/verify.py
 python tests/robot/report_robot.py tests/robot/results --check
 python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All 125 tests passed on serial C and OpenMP at one and eight workers. Without C, 104 passed with exactly 21 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All 136 tests passed on serial C and OpenMP at one and eight workers. Without C, 108 passed with exactly 28 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Compare Castle shadow strategies next, then animate Chess. Timing the shaded animation and comparing motion speed with JavaScript remain open.
+Two of 16 gallery scenes build completely. [The audit](tests/castle/gallery.json) counts 1,465 successful object recipes out of 2,126. Next, animate Chess. Compare shaded frame time on both scenes. Direct motion speed comparisons with JavaScript remain open.

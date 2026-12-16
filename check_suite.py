@@ -7,6 +7,13 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_shadow_cache.CachedShadows.test_disappearance_and_return",
+    "test_shadow_cache.CachedShadows.test_draw_api_and_capture",
+    "test_shadow_cache.CachedShadows.test_edit_fallback_and_recovery",
+    "test_shadow_cache.CachedShadows.test_off_camera",
+    "test_shadow_cache.CachedShadows.test_partial_cast_switch_and_id_types",
+    "test_shadow_cache.CachedShadows.test_saved_castle_poses",
+    "test_shadow_cache.CachedShadows.test_undeclared_mover_rebuilds",
     "test_motion.MotionPreview.test_flat_and_smooth_blocks_match_fresh_clipped_draws",
     "test_motion.MotionPreview.test_fresh_shadow_maps_and_shaded_frames",
     "test_motion.MotionPreview.test_full_sweep",

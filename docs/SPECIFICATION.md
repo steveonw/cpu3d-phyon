@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.11 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.12 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 125 passes per native build. NumPy passed 104 with 21 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 136 passes per native build. NumPy passed 108 with 28 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -285,9 +285,36 @@ Write six plane bits per vertex in the native preview. Accept a range when all b
 
 **Preview timing.** Eight workers, 960 × 540. Refreshing the flags took 2.41 ms median per frame. Repacking took 19.69 ms. The slowest trial p95 was 8.00 vs 33.96 ms.
 
-**Next, Step 05E.** Compare shadow reuse with these full redraws. Test off-camera casters, removed objects, old footprints and changes to light projection.
+**Reference for Step 05E.** Keep the entire per-pose shadow map for comparison. A correct camera depth alone cannot detect a stale shadow.
 
 [Motion results](../tests/castle/motion.json)    ·    [Run the checks](../tests/castle/README.md#reproduce)    ·    [Timing samples](../tests/castle/timing-05d.json)
+
+## Step 05E Castle shadow reuse
+
+**Complete.** Both cached paths matched full redraws at all 123 times. Regional updates are opt-in. Test animated Chess before changing the default.
+
+| The wall camera sees the shadow of flag 76. The last panel freezes the map at 0.75 s. |
+|---|
+| ![Castle flag and shadow comparison](castle-shadows.gif) |
+
+**How it works.** Split interleaved faces by stable ID. Fit the light to casters and receivers. Restore the old patch before saving the next one. Merge signed depth on the original grid. Shade every camera pixel.
+
+**Native timings in milliseconds.** Median of three trial medians / highest trial p95. Savings compare regional and full medians. Frames include pose evaluation, mesh construction, the shadow pass and shading at 960 × 540.
+
+| Workers | Timed work | Full redraw | Full split | Regional | Saved |
+|---:|---|---:|---:|---:|---:|
+| 1 | Shadow only | 3.32 / 5.64 | 1.36 / 4.21 | 0.42 / 0.82 | 87.31% |
+| 1 | Shaded frame | 77.26 / 100.16 | 74.42 / 98.18 | 73.52 / 96.20 | 4.83% |
+| 8 | Shadow only | 2.22 / 3.78 | 2.01 / 4.07 | 0.46 / 1.27 | 79.26% |
+| 8 | Shaded frame | 21.14 / 31.34 | 20.68 / 30.31 | 19.09 / 29.20 | 9.68% |
+
+**Memory and fallback.** Regional reuse kept up to 8.07 MiB of depth buffers at 1024². Rebuild when the light, fixed geometry or resolution changes. Redraw when movers change the fit or exceed the 25% area limit.
+
+**Evidence.** The two candidates each matched 128,974,848 shadow depths and 63,763,200 camera pixels. All 28 removals and 23 editing checks passed. Using the previous map caused 3,290 RGB errors. A separate off-camera panel changed 504 receiver pixels.
+
+**Next, Step 06.** At 15 seconds the Chess orbit should reach 90°. Check the 60-second loop, seek backward and record time, memory and fallback counts.
+
+[Watch the loop](castle-shadows.gif)    ·    [Checks](../tests/castle/shadows/checks.json)    ·    [Measurements](../tests/castle/shadows/summary.json)    ·    [Run the experiment](../tests/castle/README.md#step-05e-moving-shadows)
 
 ## Motion, lighting and speed
 

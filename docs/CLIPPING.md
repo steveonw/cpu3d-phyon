@@ -50,4 +50,4 @@ At eight workers the ordinary preview stayed within the proposed 3 ms p95 budget
 
 ## What comes next
 
-[Step 05A](../tests/castle/README.md) verified Castle geometry and the gate and flag masks. [Step 05B](../tests/castle/lighting.json) verified flat lighting, clipped back faces and both shadow windings. [Step 05C](../tests/castle/fog.json) verified fog before interpolation for flat and smooth clipped triangles. [Step 05D](../tests/castle/motion.json) verified motion and backward seeking. Keep full shadow redraws as the reference, including off-camera casters.
+[Step 05A](../tests/castle/README.md) verified Castle geometry and the gate and flag masks. [Step 05B](../tests/castle/lighting.json) verified flat lighting, clipped back faces and both shadow windings. [Step 05C](../tests/castle/fog.json) verified fog before interpolation for flat and smooth clipped triangles. [Step 05D](../tests/castle/motion.json) verified motion and backward seeking. [Step 05E](../tests/castle/shadows/checks.json) compared moving shadows to fresh draws, including off-camera casters.

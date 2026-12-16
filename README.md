@@ -2,6 +2,12 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 05E · Moving shadows.** The native renderer can now restore the flags’ previous shadow area and redraw just their new region. The [opt-in cache](shadow_cache.py) matched full redraws in all 123 frames. At eight workers the shadow pass fell from 2.22 to 0.46 ms median. A complete shaded frame fell from 21.14 to 19.09 ms. [Try it](#reuse-castle-shadows) · [Timing and memory](tests/castle/README.md#step-05e-moving-shadows) · [Raw checks](tests/castle/shadows/checks.json)
+
+![Castle flag, its moving shadow on the keep and a deliberately frozen comparison](docs/castle-shadows.gif)
+
+The flag is outside the wall camera. The center tracks its shadow. The right panel deliberately holds the 0.75 s map. This [close-up](tests/castle/animate_shadows.py) uses a 4096² light map for visibility. All reported timings use 1024².
+
 **Step 05D · Moving Castle flags.** Python now evaluates the four flags at any requested time and can seek backward. At the saved camera, all 123 fast frames matched JavaScript in color, source face and depth, with fog on and off. [Test results](tests/castle/motion.json) · [Try it](#animate-the-castle-flags) · [AI handoff](AI_HANDOFF.md)
 
 ![Shaded close-up of a full 1.5 second Castle flag loop](docs/castle-flags.gif)
@@ -20,7 +26,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 125 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 136 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -32,7 +38,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05E, moving shadows](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06, animated Chess](docs/ROADMAP.md#first-work-queue).
 
 **Upgrading?** Run `python build_native.py` and restart Python. Step 05C changes the native shader interface and requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
@@ -106,6 +112,28 @@ StaticView(ids.records, 960, 540).frame().save("shaded-flags.png")
 ```
 
 Use `prepare(castle, time=t)` for a new immutable pose, or `build(castle, time=t)` to create a shaded mesh. The scene document retains the authored angles and phase. Editing a posed snapshot with `previous=` keeps its time unless explicitly overridden. A `StaticView` holds one pose and one shadow map. Construct a new view for each pose. See [motion checks](tests/castle/README.md#step-05d-flag-motion) for the loop generator and reference test.
+
+## Reuse Castle shadows
+
+This experiment requires the native build. It works with ordinary meshes from `cpu3d.build`. Full redraws remain the default. Choose the moving IDs once, keep one cache per caller and use fresh scene snapshots for edits.
+
+```python
+import json
+from pathlib import Path
+import cpu3d
+from shadow_cache import ShadowCache
+
+doc = json.loads(Path("castle.json").read_text())
+base = cpu3d.prepare(doc)
+cache = ShadowCache(base.instances[i].object_id for i in base.swing_slots)
+for t in (0, 0.375, 0.75, 1.125, 3, 0.375):
+    mesh = cpu3d.build(base, time=t)
+    image, ids = cache.render(mesh, doc["camera"], doc["environment"], 960, 540, capture=True)
+    print(t, cache.path, cache.drawn, ids.report()["obj_71"]["pixels"])
+image.save("shaded-castle.png")
+```
+
+Omit `capture=True` to return only an image. `cache.update` returns a borrowed shadow map for lower-level use. A large moving region or changed projection can trigger a complete redraw. See [how invalidation works](tests/castle/README.md#step-05e-moving-shadows).
 
 ## Identify a visible object
 

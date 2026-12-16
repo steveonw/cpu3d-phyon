@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.11 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.12 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–05D are complete.** All four flags move and seek backward. Next, test shadow reuse against a full redraw. [Watch the loop](castle-flags.gif).
+**Steps 01–05E are complete.** Castle’s [moving shadows](castle-shadows.gif) match full redraws. Next, animate 108 Chess objects and compare costs.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -23,13 +23,13 @@
 
 A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
 
-**Version 1.11.** The [motion comparison](../tests/castle/motion.json) matched 63,763,200 pixels per fog mode at the saved camera. The [108-view test](../tests/castle/fog.json) still has four one-step depth differences.
+**Version 1.12.** Regional updates cut [shaded frame time](../tests/castle/shadows/summary.json) from 21.14 to 19.09 ms at eight workers. Keep reuse optional until tested on Chess.
 
 **Baseline.** [Python 30e043a](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296) supplies the stock shader. [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) supplies the preview comparison. See the [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 125 tests passed in three native configurations. NumPy passed 104 with 21 native-only skips. See [the test matrix](../tests/castle/suite.json), [motion tests](../test_motion.py) and [selective clipping](../tests/selective/README.md).
+All 136 tests passed in three native configurations. NumPy passed 108 with 28 native-only skips. See [the test matrix](../tests/castle/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -82,7 +82,7 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue with 05E. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
+Continue with 06. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
 
 | Item | Change | Acceptance test |
 |---|---|---|
@@ -98,8 +98,8 @@ Continue with 05E. Preserve [depth](../tests/depth-02.json), [identity](../tests
 | 05B · Complete | Light flat faces and two-sided flags. Cast both windings. | [Exact fast RGB without fog](../tests/castle/lighting.json) across 108 views. Both shadow windings passed. |
 | 05C · Complete | Blend fog by eye distance after tone mapping. | [Exact preview RGB](../tests/castle/fog.json) in 108 views with fog on and off. Depth and faces unchanged. |
 | 05D · Complete | Sample local swing in seconds and seek backward. | [123 frames](../tests/castle/motion.json) matched JS fast. All 28 removals and seven full redraws passed. |
-| 05E · Next | Compare shadow reuse with fresh draws. | Test removals, old footprints, off-camera casters and light edits. Measure p95 and memory. |
-| 06 · Motion | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |
+| 05E · Complete | Compare full, split and regional shadows. | [Exact maps and images](../tests/castle/shadows/checks.json) for 123 poses, 28 removals and 23 editing checks. |
+| 06 · Next | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |
 
 ### A motion test with a known answer
 
