@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.1 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Evidence](REVIEW.md) · [Tests](../tests/review/README.md)
+**Proposal v1.2 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Tests](../tests/round2/README.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -59,8 +59,8 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 | Record | Required behavior | Test |
 |---|---|---|
 | Instance | Keep a stable scene ID, local mesh reference, vertex and face ranges, transform, material, world bounds, visibility and revision. | Share meshes for repeated recipes. Editing a transform changes only that instance and dependent data. |
-| Pixel owner | Resolve the winning face through an explicit face-to-instance map. Exclude background before indexing. | Two objects sharing a material keep distinct IDs. A hidden object cannot reassign another object's ID. |
-| Camera depth | Follow the reference order. Compare candidate inverse depth to stored float32 depth using strict greater-than. Round on storage. | At depth 0.25 the first of two coincident boxes wins. Reverse object order. Include near ties and batch boundaries. |
+| Pixel owner | Resolve face to instance to scene ID in the pass that drew the image. Exclude background pixels. | Two objects sharing a material keep distinct IDs. A hidden object cannot reassign another object's ID. |
+| Camera depth | Follow the reference order. Compare candidate inverse depth to stored float32 depth using strict greater-than. Round on storage. | Check every case in the depth table. The stored depth alone cannot identify the winner. |
 | Visibility | Return object ID, count of visible pixels and a screen bounding box in an optional diagnostic report. | Use top-left origin with exclusive upper bounds. For zero hits return count 0 and a null box. Compare against a known view. |
 | Reuse | Track previous and current bounds. Include revealed surfaces, changed shadow receivers and accumulated history. | Compare a full draw with reused data. Fall back to full rendering for uncertain dependencies, camera cuts and size changes. |
 
@@ -71,6 +71,37 @@ At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254
 3. Fail when an expected object disappears, even below the image-wide limit. At time zero all four missing flags produced a peak block error of 19.38 in eight-sample high mode. Calibrate local thresholds separately for each fixture.
 
 **Sources.** See the [two-box test](../tests/review/ties.py), [reference result](../tests/review/results/reference-ties.json) and [Castle controls](../tests/review/flags.mjs). The measured Python camera pass still lacks an explicit scene-ID map.
+
+## Comparison and depth tests
+
+**M1 acceptance.** The comparison process must return zero on a clean orbit. Change one RGB value and one float32 depth value in separate copies of view 7. Both runs must identify the view and kind of difference and return nonzero. A missing or malformed buffer must give a clear error.
+
+### Timing at different pose counts
+
+Use nearest-rank p95. Sort the measured durations after warmup and select zero-based index `ceil(0.95 * n) - 1` for n positive samples. Reject empty runs. These synthetic durations test the statistic. They do not measure rendering time.
+
+| Camera poses | Timed samples | Expected p95 | Current result |
+|---|---|---|---|
+| 4 | 12 | 16 ms | Index error |
+| 36 | 108 | 139 ms | 139 ms |
+| 120 | 360 | 462 ms | 223 ms |
+
+### Winner at the center pixel
+
+Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance 4.5. For each pair of Z offsets, draw in both orders and compare the center pixel with the two JavaScript modes. The first five rows all end at depth 0.25. The sixth ends one float32 step above 0.25.
+
+| Red Z | Green Z | Red drawn first | Green drawn first |
+|---|---|---|---|
+| 0 | 0 | Red | Green |
+| -1e-9 | -2e-9 | Red | Green |
+| +1e-9 | +2e-9 | Green | Red |
+| +1e-9 | +1e-9 | Green | Red |
+| -1e-9 | -1e-9 | Red | Green |
+| 0 | +5e-7 | Green | Green |
+
+**Pass condition.** Match all 12 winners and stored inverse depths on one and eight workers. Extend the fixture to overlapping triangles across the 1,024-face NumPy batch boundary. Keep draw order and interpolation stable. Replaying an earlier moving object over a cached later object fails the third row if only rounded depth and draw order are retained.
+
+**Sources.** [Timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
 
 ## Motion, lighting and speed
 
@@ -98,6 +129,33 @@ Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 pr
 **Review set.** Phone tests texture alignment, Desk tests material relief, Watch tests thin edges, and Seagrass tests wind and light shafts. Compare matched exposure, resolution, sample count, camera and time. Disable adaptive resolution in comparison runs.
 
 **Sources.** [Motion](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js), [threads](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/pool.js), [lighting](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/lighting.js) and [patterns](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/patterns.js).
+
+## Redraw and output experiments
+
+**M4 experiment.** Before drawing, project both old and new object bounds. Include every animation that changes visibility or color, even with a fixed transform. Pad bounds by one pixel for this test. Cover exposed surfaces and affected shadows. Retain full rendering when dependencies are uncertain.
+
+The reference fast renderer produced 120 transitions per scene at 60 Hz with fixed cameras at 960 × 540. Below are medians for 16 × 16 tiles. The selected area accounts for partial tiles along the image boundary.
+
+| Scene | Tiles changed | Tiles selected | Area selected |
+|---|---:|---:|---:|
+| Castle | 9 | 12 | 0.59% |
+| Lighthouse | 16 | 25 | 1.23% |
+| Watch | 62 | 153 | 7.56% |
+| Fair | 225 | 449 | 22.17% |
+| Chess | 612 | 898 | 44.35% |
+| Seagrass | 1,497 | 2,040 | 100% |
+
+### Requirements for partial updates
+
+1. Compare 8 × 8, 16 × 16, 32 × 32, 32 × 4 and full-width rows. Record missed pixels, selected area, prediction time, restoration time and total frame time. Require zero misses and matching RGB, depth and object IDs against a full draw.
+2. All five masks covered every RGB or depth change in this survey. Plush, Neon and Seagrass used a full frame for wind or near-plane uncertainty. Phone and Neon reported missing texture loaders. Test moving cameras, lighting and shadows separately.
+3. Keep the direct path until a measured alternative saves time. On shaded Chess, 54.37% of same-face runs were one pixel long. Runs of at least 33 pixels covered 57.23% of visible pixels. Profile short and long runs separately.
+
+### Lossless output
+
+Keep raw RGB for local callers. For PNG, compare direct filter 0 and zlib level 1 against Pillow. Require matching decoded pixels and measure bytes, encoding, transfer and total latency separately. Document when borrowed buffers expire. Copy or retain a buffer until an asynchronous consumer finishes.
+
+**Sources.** [Region survey](../tests/round2/results/bounds.json), [run lengths](../tests/round2/results/runs.json) and [encoding](../tests/round2/results/png.json). Selected area measures coverage. Only a timed redraw can establish a speedup.
 
 ## Agent tools and editor
 

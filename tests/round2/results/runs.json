@@ -1,0 +1,35 @@
+{
+  "totalRuns": 1217633,
+  "visiblePixels": 9375790,
+  "medianOfViewMeans": 7.864290828116374,
+  "histogram": {
+    "1-1": {
+      "percentRuns": 54.37032340614947,
+      "percentPixels": 7.061068987253341
+    },
+    "2-2": {
+      "percentRuns": 15.666378949979181,
+      "percentPixels": 4.069182436893318
+    },
+    "3-4": {
+      "percentRuns": 7.170222883249715,
+      "percentPixels": 3.056105138873631
+    },
+    "5-8": {
+      "percentRuns": 4.050810055246531,
+      "percentPixels": 3.3663083324178547
+    },
+    "9-16": {
+      "percentRuns": 5.541242722560903,
+      "percentPixels": 8.687651920531495
+    },
+    "17-32": {
+      "percentRuns": 5.458130651846656,
+      "percentPixels": 16.52624472177811
+    },
+    "33-768": {
+      "percentRuns": 7.742891330967542,
+      "percentPixels": 57.23343846225225
+    }
+  }
+}

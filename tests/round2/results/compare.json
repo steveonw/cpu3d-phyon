@@ -1,0 +1,34 @@
+{
+  "4": {
+    "expectedP95ms": 16,
+    "reported": "IndexError('list index out of range')"
+  },
+  "36": {
+    "expectedP95ms": 139,
+    "reported": "90.50 ms median, 139.00 ms p95"
+  },
+  "120": {
+    "expectedP95ms": 462,
+    "reported": "300.50 ms median, 223.00 ms p95"
+  },
+  "clean": {
+    "exit": 0,
+    "lines": [
+      "14,155,776 pixels across 36 views, 0 RGB mismatches, 0 depth mismatches, max channel difference 0."
+    ]
+  },
+  "rgba": {
+    "exit": 0,
+    "lines": [
+      "View 7: 1 RGB differences, 0 depth differences",
+      "14,155,776 pixels across 36 views, 1 RGB mismatches, 0 depth mismatches, max channel difference 1."
+    ]
+  },
+  "depth": {
+    "exit": 0,
+    "lines": [
+      "View 7: 0 RGB differences, 1 depth differences",
+      "14,155,776 pixels across 36 views, 0 RGB mismatches, 1 depth mismatches, max channel difference 0."
+    ]
+  }
+}

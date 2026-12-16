@@ -1,8 +1,10 @@
 # CPU 3D preview from Python
 
-[AI handoff](AI_HANDOFF.md) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Combined PDF](docs/cpu3d-plan-and-spec.pdf) · [Review](docs/REVIEW.md) · [Review tests](tests/review/README.md)
+[AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Plan v1.1** prioritizes comparison failures, equal-depth surfaces and stable object IDs before animated Castle. Two defects remain open. The comparison can report a mismatch and return success, and shaded rendering can disagree with preview on the winning surface. Read the [measured evidence](tests/review/results/) or check it with `python tests/review/verify.py`.
+**Plan v1.2** starts with the comparison exit code and percentile calculation, then the depth winner for overlapping surfaces. These are open issues. The native and NumPy shaded paths each disagreed with the reference in six of twelve cases. Preview matched all twelve.
+
+Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
 Two ways to render the bundled cpu3d chess scene on the CPU. **Preview** matches the original JavaScript fast mode on the measured camera path. **StaticView** keeps per-pixel lighting and reuses a shadow map when only the camera changes. Both prepare the scene once. No GPU, browser or Node installation is needed to use them.
 

@@ -1,0 +1,705 @@
+{
+  "workers": 8,
+  "reduction": {
+    "sequences": 59049,
+    "wrong": 0
+  },
+  "cases": [
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        0.0,
+        0.0
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        },
+        "high": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        }
+      },
+      "preview": {
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "rankedWinner": "red"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        0.0,
+        0.0
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "numpy": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        -1e-09,
+        -2e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        },
+        "high": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        }
+      },
+      "preview": {
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "native": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "numpy": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "rankedWinner": "red"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        -2e-09,
+        -1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "numpy": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        1e-09,
+        2e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.250000000125,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.250000000125,
+        "winner": "green"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        2e-09,
+        1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        },
+        "high": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        }
+      },
+      "preview": {
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.250000000125,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.250000000125,
+        "winner": "green"
+      },
+      "rankedWinner": "red"
+    },
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        1e-09,
+        1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000000625,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000000625,
+        "winner": "green"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        1e-09,
+        1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        },
+        "high": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        }
+      },
+      "preview": {
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "native": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2500000000625,
+        "winner": "red"
+      },
+      "numpy": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2500000000625,
+        "winner": "red"
+      },
+      "rankedWinner": "red"
+    },
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        -1e-09,
+        -1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        },
+        "high": {
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "red"
+        }
+      },
+      "preview": {
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "red"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "green"
+      },
+      "rankedWinner": "red"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        -1e-09,
+        -1e-09
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.25,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.25,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "numpy": {
+        "rgb": [
+          242,
+          0,
+          0
+        ],
+        "depth": 0.2499999999375,
+        "winner": "red"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "red",
+        "green"
+      ],
+      "positions": [
+        0.0,
+        5e-07
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.2500000298023224,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.2500000298023224,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.2500000298023224,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000312500039,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000312500039,
+        "winner": "green"
+      },
+      "rankedWinner": "green"
+    },
+    {
+      "order": [
+        "green",
+        "red"
+      ],
+      "positions": [
+        5e-07,
+        0.0
+      ],
+      "reference": {
+        "fast": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.2500000298023224,
+          "winner": "green"
+        },
+        "high": {
+          "rgb": [
+            0,
+            255,
+            0
+          ],
+          "depth": 0.2500000298023224,
+          "winner": "green"
+        }
+      },
+      "preview": {
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "depth": 0.2500000298023224,
+        "winner": "green"
+      },
+      "native": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000312500039,
+        "winner": "green"
+      },
+      "numpy": {
+        "rgb": [
+          0,
+          242,
+          0
+        ],
+        "depth": 0.2500000312500039,
+        "winner": "green"
+      },
+      "rankedWinner": "green"
+    }
+  ]
+}

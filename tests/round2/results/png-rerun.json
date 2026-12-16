@@ -1,0 +1,50 @@
+{
+  "python": "3.12.16",
+  "pillow": "13.0.0",
+  "numpy": "2.3.5",
+  "zlib": "1.4",
+  "preview": {
+    "pillow_default": {
+      "median_ms": 22.6247915,
+      "median_bytes": 81177.5,
+      "n": 72
+    },
+    "pillow_1": {
+      "median_ms": 10.1977735,
+      "median_bytes": 102661.5,
+      "n": 72
+    },
+    "filter0_1": {
+      "median_ms": 3.0916095,
+      "median_bytes": 101481.5,
+      "n": 72
+    },
+    "sub_1": {
+      "median_ms": 3.9969740000000002,
+      "median_bytes": 100713.0,
+      "n": 72
+    }
+  },
+  "shaded": {
+    "pillow_default": {
+      "median_ms": 27.0853745,
+      "median_bytes": 123037.0,
+      "n": 72
+    },
+    "pillow_1": {
+      "median_ms": 11.7281,
+      "median_bytes": 157157.0,
+      "n": 72
+    },
+    "filter0_1": {
+      "median_ms": 4.12274,
+      "median_bytes": 145026.0,
+      "n": 72
+    },
+    "sub_1": {
+      "median_ms": 5.156103,
+      "median_bytes": 161073.5,
+      "n": 72
+    }
+  }
+}

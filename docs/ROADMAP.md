@@ -1,6 +1,6 @@
 # CPU3D Python development plan
 
-**Proposal v1.1 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Evidence](REVIEW.md) · [Tests](../tests/review/README.md)
+**Proposal v1.2 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Tests](../tests/round2/README.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
@@ -23,20 +23,20 @@
 
 A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
 
-**Version 1.1.** The [review](REVIEW.md) and [reproducible tests](../tests/review/README.md) move correctness, object identity and visibility ahead of gallery expansion. Partial redraw remains an experiment. The renderer still handles static scenes only.
+**Version 1.2.** The [second review](ROUND2.md) adds live tests for timing and depth, compares five ways to predict redraw regions and evaluates lossless PNG output. The Python renderer still supports static scenes only.
 
-**Baseline.** The [reviewed Python code](https://github.com/steveonw/cpu3d-phyon/tree/5b76f47bd354f9335be9fa53a1feabf5a1d7fc37) and [JavaScript reference](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) pin the comparison. The table above records the original benchmark.
+**Baseline.** [Python 391c296](https://github.com/steveonw/cpu3d-phyon/tree/391c296e60079396b9d8d7b311362656769a55f9) and [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) pin the new experiments. The table above records the original benchmark. See the [first review](REVIEW.md) and [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 11 existing tests passed. Separate probes found two renderer defects and a blind spot in the proposed image-quality check. Confirm each fix independently before using performance to judge a change.
+All 11 unit tests passed. Additional experiments show what those tests miss. Use fresh runs to validate fixes. Preserve the [first review](REVIEW.md) and [second review](ROUND2.md) as historical baselines.
 
 | Priority | Evidence | Decision |
 |---|---|---|
-| M1 · Exit status | One modified red value in view 0 produced one reported mismatch and exit code 0. | Fail on RGB or depth errors. Preserve the affected view, channel and totals. |
-| M1 · Depth | At depth 0.25 the reference and Python preview showed the first box. Native shading showed the second. | Match the reference depth test and write precision. Check both orders in both Python paths. |
-| M2 · Visibility | Hiding four flags changed 351 pixels in Castle at time zero. The worst channel mean was only 0.037 out of 255. | Require per-object and local checks alongside the global limit of 3. Record visible pixels for each flag. |
-| M4 · Redraw | Median change in reference fast mode was 0.032% of Castle pixels per step versus 26.761% for Chess and 48.035% for Seagrass. | Test a full redraw against selective updates. Include bookkeeping time. Keep a full fallback. |
+| M1 · Compare | One color error and one depth error in separate runs both returned success. The p95 calculation failed at four poses and gave a wrong result at 120. | Fail on either mismatch and identify its view. Derive the percentile rank from the measured sample count. |
+| M1 · Depth | In 12 box tests, preview always agreed with JavaScript. Native and NumPy shading each picked six incorrect winners. | Test both orders, storage precision and ownership. Include cases spanning batches. |
+| M2 · Visibility | Hiding four flags changed 351 pixels in Castle. The largest channel mean was only 0.037 out of 255. | Check expected objects and local errors along with the global limit of 3. |
+| M4 · Redraw | At 16 × 16, selecting only moving objects missed 1,497,704 changed pixel observations over 1,920 transitions. | Include stationary objects that change brightness. Compare every update to a full redraw. |
 
 ### Two optimizations to evaluate
 
@@ -49,13 +49,17 @@ The compiler results are medians of three run medians on one Linux AMD EPYC host
 
 **Sources.** Read the [measured results](../tests/review/results/checks.json), [flag controls](../tests/review/results/flags.json) and [motion survey](../tests/review/results/motion.json). The survey measured differences after full JavaScript renders with fixed cameras. It cannot predict an equivalent time saving.
 
+### Other measurements
+
+Direct PNG encoding with filter 0 took 3.17 ms for preview and 4.06 ms for shaded Chess on this host. Keep it experimental until end-to-end measurements include transfer costs. See the [encoding results](../tests/round2/results/png.json).
+
 ## Milestones and effort
 
 These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. Re-estimate after M1, after Castle and after the first dense animation. Optional performance experiments have no time allocation yet.
 
 | Stage | Work and dependency | Evidence required to finish | Effort |
 |---|---|---|---|
-| M1 · Correctness | Start with comparison failures, depth ties, clipping and stable object records. | Mismatches fail by view. Both tie orders agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
+| M1 · Correctness | Start with comparison failures, depth ties, clipping and stable object records. | Errors identify the view. All 12 winners agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
 | M2 · Motion | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
 | M3 · Gallery | After M2. Add the remaining ten types, nested recipes, paths and modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
 | M4 · Scale | After M3. Finish motion, profile large scenes and compare direct drawing with ordered bands. | Deterministic seeking, camera paths and measured frame budgets. Any reuse matches a full redraw. | 3-5 weeks |
@@ -75,13 +79,13 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Each item can be a separate pull request. Start with the [review tests](../tests/review/README.md). Keep the original measurements intact and attach fresh results to each proposed fix.
+Start with the [second-round probes](../tests/round2/README.md). Keep the original measurements intact. Add live regression tests and fresh evidence for each change.
 
 | Item | Change | Acceptance test |
 |---|---|---|
-| 01 · Compare | In `orbit.py`, make RGB or depth mismatches fail the command. | Corrupt color and depth separately in temporary copies. Report the view, fail both, then pass clean runs with one and eight workers. |
-| 02 · Depth | Align the native and NumPy depth tests with upstream. Preserve submission order. | Reverse the two boxes. Check exact and near ties, batch boundaries and shared edges. |
-| 03 · Records | Retain IDs, local meshes, ranges, transforms, bounds and material references before flattening. | All 109 Chess objects map to the correct IDs. Hiding an object or sharing a material preserves other IDs. |
+| 01 · Compare | In `orbit.py`, fail on RGB or depth mismatches and calculate p95 from the sample count. | Corrupt each channel separately. Fail by view. Test 4, 36 and 120 poses and clean orbits on one and eight workers. |
+| 02 · Depth | Align the native and NumPy depth tests with upstream. Preserve submission order. | Match all 12 winners and depths, then check batch boundaries, shared edges and clipped faces. |
+| 03 · Records | Keep geometry, material and instance IDs distinct. Retain ranges, transforms, bounds and change history. | All 109 Chess objects map to the correct IDs. Hiding an object or sharing a material preserves other IDs. |
 | 04 · Clip | Clip near and far crossings before division. Interpolate attributes and retain the top-left fill rule. | Test zero, one, two and three vertices outside a plane. No cracks, invalid values or frame abort. |
 | 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Separate static and moving shadow casters. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |
 | 06 · Motion | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |

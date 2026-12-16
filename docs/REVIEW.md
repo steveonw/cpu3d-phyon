@@ -84,7 +84,9 @@ At eight workers the current preview loops over 40,224 triangle entries eight ti
 
 The [repeat measurements](../tests/review/results/checks-rerun.json) preserved the 36-view match and reproduced both defects. Preview time with one worker went from 3.324 to 3.150 ms. With eight workers it went from 1.091 to 1.042 ms. These reductions of 5.2% and 4.6% are smaller than in the initial run. The PNG medians were 19.69 and 10.66 ms. The visibility, tie, flag and gallery findings were unchanged.
 
-## Suggested prompt for the next coding AI
+## Handoff after the first review
+
+The [second review](ROUND2.md) adds 12 depth cases, timing fixtures, a region prediction survey and a lossless PNG comparison. Follow the [updated handoff](../AI_HANDOFF.md) for current priorities.
 
 > Read the [current handoff](../AI_HANDOFF.md) and compare the project with [upstream 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). Start with the comparison in orbit.py. Make one corrupted RGB value and one corrupted depth value in separate temporary references fail with a nonzero exit status and the affected view. Verify a clean 36-view run with one and eight workers. Add a separate test for two coincident boxes so the depth-tie discrepancy is visible. Preserve the existing random coverage test. Return the patch, commands, measurements and anything you could not run. Keep the original references unchanged.
 

@@ -1,0 +1,834 @@
+{
+  "showcase": {
+    "animated": 6,
+    "dynamic": 6,
+    "framesWithFallback": 0,
+    "geometryCount": 9,
+    "dynamicCasterTriangles": 16800,
+    "rgbMedian": 13083.5,
+    "eitherMedian": 24054.5,
+    "depthOnlyMedian": 9965.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 503,
+        "predictedCount": 988,
+        "actualPct": 6.209876543209877,
+        "predictedPct": 12.197530864197532,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 156.5,
+        "predictedCount": 269,
+        "actualPct": 7.728395061728395,
+        "predictedPct": 13.283950617283951,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 52,
+        "predictedCount": 75,
+        "actualPct": 10.271604938271604,
+        "predictedPct": 14.814814814814815,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 332.5,
+        "predictedCount": 546,
+        "actualPct": 8.209876543209877,
+        "predictedPct": 13.481481481481481,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 250,
+        "predictedCount": 270,
+        "actualPct": 46.2962962962963,
+        "predictedPct": 50,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "phone": {
+    "animated": 64,
+    "dynamic": 64,
+    "framesWithFallback": 0,
+    "geometryCount": 19,
+    "dynamicCasterTriangles": 25060,
+    "rgbMedian": 29557.5,
+    "eitherMedian": 162478,
+    "depthOnlyMedian": 133289.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 2680.5,
+        "predictedCount": 4307,
+        "actualPct": 32.666666666666664,
+        "predictedPct": 52.44444444444444,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 701,
+        "predictedCount": 1113,
+        "actualPct": 34.17283950617284,
+        "predictedPct": 54.22222222222222,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 191,
+        "predictedCount": 294,
+        "actualPct": 37.28395061728395,
+        "predictedPct": 57.333333333333336,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 1431,
+        "predictedCount": 2220,
+        "actualPct": 35.333333333333336,
+        "predictedPct": 54.81481481481482,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 427.5,
+        "predictedCount": 432,
+        "actualPct": 79.16666666666667,
+        "predictedPct": 80,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "watch": {
+    "animated": 19,
+    "dynamic": 19,
+    "framesWithFallback": 0,
+    "geometryCount": 45,
+    "dynamicCasterTriangles": 6890,
+    "rgbMedian": 1154.5,
+    "eitherMedian": 3989,
+    "depthOnlyMedian": 2855.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 149,
+        "predictedCount": 540,
+        "actualPct": 1.8395061728395061,
+        "predictedPct": 6.666666666666667,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 62,
+        "predictedCount": 153,
+        "actualPct": 3.0617283950617282,
+        "predictedPct": 7.555555555555555,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 24,
+        "predictedCount": 45,
+        "actualPct": 4.7407407407407405,
+        "predictedPct": 8.88888888888889,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 99,
+        "predictedCount": 302,
+        "actualPct": 2.4444444444444446,
+        "predictedPct": 7.45679012345679,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 102,
+        "predictedCount": 144.5,
+        "actualPct": 18.88888888888889,
+        "predictedPct": 26.75925925925926,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "engine": {
+    "animated": 40,
+    "dynamic": 38,
+    "framesWithFallback": 0,
+    "geometryCount": 61,
+    "dynamicCasterTriangles": 89764,
+    "rgbMedian": 56931.5,
+    "eitherMedian": 61578,
+    "depthOnlyMedian": 4651,
+    "regions": {
+      "8x8": {
+        "actualCount": 1977,
+        "predictedCount": 4083.5,
+        "actualPct": 24.40740740740741,
+        "predictedPct": 50.151234567901234,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 616.5,
+        "predictedCount": 1044,
+        "actualPct": 30.438271604938272,
+        "predictedPct": 51.2962962962963,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 182,
+        "predictedCount": 271.5,
+        "actualPct": 35.925925925925924,
+        "predictedPct": 53.407407407407405,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 1055,
+        "predictedCount": 2054.5,
+        "actualPct": 26.049382716049383,
+        "predictedPct": 50.72839506172839,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 374,
+        "predictedCount": 459,
+        "actualPct": 69.25925925925925,
+        "predictedPct": 85,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "fair": {
+    "animated": 202,
+    "dynamic": 195,
+    "framesWithFallback": 0,
+    "geometryCount": 108,
+    "dynamicCasterTriangles": 65296,
+    "rgbMedian": 10473,
+    "eitherMedian": 21879.5,
+    "depthOnlyMedian": 11367.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 695,
+        "predictedCount": 1571,
+        "actualPct": 8.580246913580247,
+        "predictedPct": 19.395061728395063,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 27173
+      },
+      "16x16": {
+        "actualCount": 225,
+        "predictedCount": 449,
+        "actualPct": 11.11111111111111,
+        "predictedPct": 22.17283950617284,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 26763
+      },
+      "32x32": {
+        "actualCount": 79,
+        "predictedCount": 139,
+        "actualPct": 15.604938271604938,
+        "predictedPct": 27.45679012345679,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 26347
+      },
+      "32x4": {
+        "actualCount": 430,
+        "predictedCount": 902.5,
+        "actualPct": 10.617283950617283,
+        "predictedPct": 22.28395061728395,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 26858
+      },
+      "960x1": {
+        "actualCount": 310,
+        "predictedCount": 401.5,
+        "actualPct": 57.407407407407405,
+        "predictedPct": 74.35185185185185,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 16821
+      }
+    }
+  },
+  "plush": {
+    "animated": 54,
+    "dynamic": 25,
+    "framesWithFallback": 120,
+    "geometryCount": 30,
+    "dynamicCasterTriangles": 51932,
+    "rgbMedian": 32312.5,
+    "eitherMedian": 45459.5,
+    "depthOnlyMedian": 12795.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 987.5,
+        "predictedCount": 8160,
+        "actualPct": 12.191358024691358,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 961284
+      },
+      "16x16": {
+        "actualCount": 324,
+        "predictedCount": 2040,
+        "actualPct": 16,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 952629
+      },
+      "32x32": {
+        "actualCount": 115,
+        "predictedCount": 510,
+        "actualPct": 22.71604938271605,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 877334
+      },
+      "32x4": {
+        "actualCount": 561.5,
+        "predictedCount": 4050,
+        "actualPct": 13.864197530864198,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 952104
+      },
+      "960x1": {
+        "actualCount": 331,
+        "predictedCount": 540,
+        "actualPct": 61.2962962962963,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 714435
+      }
+    }
+  },
+  "neon": {
+    "animated": 171,
+    "dynamic": 79,
+    "framesWithFallback": 120,
+    "geometryCount": 205,
+    "dynamicCasterTriangles": 18416,
+    "rgbMedian": 2975,
+    "eitherMedian": 5164.5,
+    "depthOnlyMedian": 2187,
+    "regions": {
+      "8x8": {
+        "actualCount": 793,
+        "predictedCount": 8160,
+        "actualPct": 9.790123456790123,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 349,
+        "predictedCount": 2040,
+        "actualPct": 17.234567901234566,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 122,
+        "predictedCount": 510,
+        "actualPct": 24.098765432098766,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 651,
+        "predictedCount": 4050,
+        "actualPct": 16.074074074074073,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 428,
+        "predictedCount": 540,
+        "actualPct": 79.25925925925925,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "desk": {
+    "animated": 2,
+    "dynamic": 2,
+    "framesWithFallback": 0,
+    "geometryCount": 47,
+    "dynamicCasterTriangles": 268,
+    "rgbMedian": 0,
+    "eitherMedian": 0,
+    "depthOnlyMedian": 0,
+    "regions": {
+      "8x8": {
+        "actualCount": 0,
+        "predictedCount": 15,
+        "actualPct": 0,
+        "predictedPct": 0.18518518518518517,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 0,
+        "predictedCount": 6,
+        "actualPct": 0,
+        "predictedPct": 0.2962962962962963,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 0,
+        "predictedCount": 4,
+        "actualPct": 0,
+        "predictedPct": 0.7901234567901234,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 0,
+        "predictedCount": 12,
+        "actualPct": 0,
+        "predictedPct": 0.2962962962962963,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 0,
+        "predictedCount": 20,
+        "actualPct": 0,
+        "predictedPct": 3.7037037037037037,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "garage": {
+    "animated": 13,
+    "dynamic": 12,
+    "framesWithFallback": 0,
+    "geometryCount": 82,
+    "dynamicCasterTriangles": 9888,
+    "rgbMedian": 2466,
+    "eitherMedian": 5791.5,
+    "depthOnlyMedian": 3350,
+    "regions": {
+      "8x8": {
+        "actualCount": 165,
+        "predictedCount": 485.5,
+        "actualPct": 2.037037037037037,
+        "predictedPct": 5.993827160493828,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 11352
+      },
+      "16x16": {
+        "actualCount": 52,
+        "predictedCount": 140,
+        "actualPct": 2.567901234567901,
+        "predictedPct": 6.91358024691358,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 11352
+      },
+      "32x32": {
+        "actualCount": 17,
+        "predictedCount": 39,
+        "actualPct": 3.3580246913580245,
+        "predictedPct": 7.703703703703703,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 11352
+      },
+      "32x4": {
+        "actualCount": 99,
+        "predictedCount": 274,
+        "actualPct": 2.4444444444444446,
+        "predictedPct": 6.765432098765432,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 11352
+      },
+      "960x1": {
+        "actualCount": 126,
+        "predictedCount": 241,
+        "actualPct": 23.333333333333332,
+        "predictedPct": 44.629629629629626,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 11352
+      }
+    }
+  },
+  "seagrass": {
+    "animated": 53,
+    "dynamic": 53,
+    "framesWithFallback": 120,
+    "geometryCount": 55,
+    "dynamicCasterTriangles": 22682,
+    "rgbMedian": 55422,
+    "eitherMedian": 249014.5,
+    "depthOnlyMedian": 193971.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 5146,
+        "predictedCount": 8160,
+        "actualPct": 62.97839506172839,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 1497,
+        "predictedCount": 2040,
+        "actualPct": 73.27777777777777,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 447,
+        "predictedCount": 510,
+        "actualPct": 87.55555555555556,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 2860,
+        "predictedCount": 4050,
+        "actualPct": 70.61728395061728,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 535,
+        "predictedCount": 540,
+        "actualPct": 99.07407407407408,
+        "predictedPct": 100,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "castle": {
+    "animated": 4,
+    "dynamic": 4,
+    "framesWithFallback": 0,
+    "geometryCount": 22,
+    "dynamicCasterTriangles": 32,
+    "rgbMedian": 121,
+    "eitherMedian": 165.5,
+    "depthOnlyMedian": 51,
+    "regions": {
+      "8x8": {
+        "actualCount": 14,
+        "predictedCount": 25,
+        "actualPct": 0.1728395061728395,
+        "predictedPct": 0.30864197530864196,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 9,
+        "predictedCount": 12,
+        "actualPct": 0.4444444444444444,
+        "predictedPct": 0.5925925925925926,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 5,
+        "predictedCount": 6,
+        "actualPct": 0.9876543209876543,
+        "predictedPct": 1.1851851851851851,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 12,
+        "predictedCount": 21,
+        "actualPct": 0.2962962962962963,
+        "predictedPct": 0.5185185185185185,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 38,
+        "predictedCount": 54,
+        "actualPct": 7.037037037037037,
+        "predictedPct": 10,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "chess": {
+    "animated": 108,
+    "dynamic": 108,
+    "framesWithFallback": 0,
+    "geometryCount": 13,
+    "dynamicCasterTriangles": 39968,
+    "rgbMedian": 26254.5,
+    "eitherMedian": 138728.5,
+    "depthOnlyMedian": 112454.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 2300,
+        "predictedCount": 3465,
+        "actualPct": 28.395061728395063,
+        "predictedPct": 42.77777777777778,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 612,
+        "predictedCount": 898,
+        "actualPct": 30.22222222222222,
+        "predictedPct": 44.34567901234568,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 170,
+        "predictedCount": 236,
+        "actualPct": 33.58024691358025,
+        "predictedPct": 46.617283950617285,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 1215,
+        "predictedCount": 1766,
+        "actualPct": 30,
+        "predictedPct": 43.60493827160494,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 359,
+        "predictedCount": 363,
+        "actualPct": 66.48148148148148,
+        "predictedPct": 67.22222222222223,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "station": {
+    "animated": 13,
+    "dynamic": 13,
+    "framesWithFallback": 0,
+    "geometryCount": 19,
+    "dynamicCasterTriangles": 10348,
+    "rgbMedian": 5636,
+    "eitherMedian": 19303.5,
+    "depthOnlyMedian": 13680.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 425,
+        "predictedCount": 1060,
+        "actualPct": 5.246913580246914,
+        "predictedPct": 13.08641975308642,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "16x16": {
+        "actualCount": 133,
+        "predictedCount": 295,
+        "actualPct": 6.567901234567901,
+        "predictedPct": 14.567901234567902,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x32": {
+        "actualCount": 46,
+        "predictedCount": 78,
+        "actualPct": 9.08641975308642,
+        "predictedPct": 15.407407407407407,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "32x4": {
+        "actualCount": 247,
+        "predictedCount": 561.5,
+        "actualPct": 6.098765432098766,
+        "predictedPct": 13.864197530864198,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      },
+      "960x1": {
+        "actualCount": 138,
+        "predictedCount": 173,
+        "actualPct": 25.555555555555557,
+        "predictedPct": 32.03703703703704,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 0
+      }
+    }
+  },
+  "city": {
+    "animated": 32,
+    "dynamic": 4,
+    "framesWithFallback": 0,
+    "geometryCount": 173,
+    "dynamicCasterTriangles": 5280,
+    "rgbMedian": 1504,
+    "eitherMedian": 2499,
+    "depthOnlyMedian": 969.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 56,
+        "predictedCount": 188,
+        "actualPct": 0.691358024691358,
+        "predictedPct": 2.3209876543209877,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 134
+      },
+      "16x16": {
+        "actualCount": 20.5,
+        "predictedCount": 67,
+        "actualPct": 1.0123456790123457,
+        "predictedPct": 3.308641975308642,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 131
+      },
+      "32x32": {
+        "actualCount": 7,
+        "predictedCount": 32,
+        "actualPct": 1.382716049382716,
+        "predictedPct": 6.320987654320987,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 131
+      },
+      "32x4": {
+        "actualCount": 36.5,
+        "predictedCount": 122,
+        "actualPct": 0.9012345679012346,
+        "predictedPct": 3.0123456790123457,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 133
+      },
+      "960x1": {
+        "actualCount": 51,
+        "predictedCount": 119.5,
+        "actualPct": 9.444444444444445,
+        "predictedPct": 22.12962962962963,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 76
+      }
+    }
+  },
+  "garden": {
+    "animated": 62,
+    "dynamic": 30,
+    "framesWithFallback": 0,
+    "geometryCount": 54,
+    "dynamicCasterTriangles": 15000,
+    "rgbMedian": 11147,
+    "eitherMedian": 22897,
+    "depthOnlyMedian": 11804.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 904,
+        "predictedCount": 2377,
+        "actualPct": 11.160493827160494,
+        "predictedPct": 29.34567901234568,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 521760
+      },
+      "16x16": {
+        "actualCount": 342,
+        "predictedCount": 651,
+        "actualPct": 16.88888888888889,
+        "predictedPct": 32.148148148148145,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 483845
+      },
+      "32x32": {
+        "actualCount": 128,
+        "predictedCount": 190,
+        "actualPct": 25.28395061728395,
+        "predictedPct": 37.53086419753087,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 382082
+      },
+      "32x4": {
+        "actualCount": 786,
+        "predictedCount": 1353,
+        "actualPct": 19.40740740740741,
+        "predictedPct": 33.407407407407405,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 474610
+      },
+      "960x1": {
+        "actualCount": 316,
+        "predictedCount": 333,
+        "actualPct": 58.51851851851852,
+        "predictedPct": 61.666666666666664,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 19867
+      }
+    }
+  },
+  "lighthouse": {
+    "animated": 3,
+    "dynamic": 2,
+    "framesWithFallback": 0,
+    "geometryCount": 11,
+    "dynamicCasterTriangles": 140,
+    "rgbMedian": 299,
+    "eitherMedian": 1288.5,
+    "depthOnlyMedian": 1039.5,
+    "regions": {
+      "8x8": {
+        "actualCount": 35,
+        "predictedCount": 70,
+        "actualPct": 0.43209876543209874,
+        "predictedPct": 0.8641975308641975,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 22984
+      },
+      "16x16": {
+        "actualCount": 16,
+        "predictedCount": 25,
+        "actualPct": 0.7901234567901234,
+        "predictedPct": 1.2345679012345678,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 22984
+      },
+      "32x32": {
+        "actualCount": 8,
+        "predictedCount": 9,
+        "actualPct": 1.5802469135802468,
+        "predictedPct": 1.7777777777777777,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 22984
+      },
+      "32x4": {
+        "actualCount": 34,
+        "predictedCount": 46,
+        "actualPct": 0.8395061728395061,
+        "predictedPct": 1.1358024691358024,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 22984
+      },
+      "960x1": {
+        "actualCount": 67,
+        "predictedCount": 82,
+        "actualPct": 12.407407407407407,
+        "predictedPct": 15.185185185185185,
+        "missedPixelFrames": 0,
+        "missedWhenMotionOnly": 22984
+      }
+    }
+  }
+}
