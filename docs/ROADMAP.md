@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.12 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.13 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–05E are complete.** Castle’s [moving shadows](castle-shadows.gif) match full redraws. Next, animate 108 Chess objects and compare costs.
+**Steps 01–06 are complete.** [Chess](chess-orbit.mp4) and [Castle](castle-shadows.gif) pass the motion checks. Next, profile animation and shading.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,19 +17,19 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/castle/gallery.json) | 2 of 16 scenes build. 1,465 of 2,126 object recipes build individually. | Castle passes local swing tests. Animated Chess is pending. |
+| [Gallery audit](../tests/castle/gallery.json) | 2 of 16 scenes build. 1,465 of 2,126 object recipes build individually. | Both built scenes also pass the sampled motion checks. |
 
 ### What counts as success
 
-A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
+Both [motion sweeps](../tests/motion/README.md) matched JavaScript fast at 122 times. Each cached shadow map matched a fresh render at the same time.
 
-**Version 1.12.** Regional updates cut [shaded frame time](../tests/castle/shadows/summary.json) from 21.14 to 19.09 ms at eight workers. Keep reuse optional until tested on Chess.
+**Version 1.13.** Both previews met 16.7 ms p95 at eight workers. Both shaded scenes missed 33.3 ms. The standard cache fell back on 100 of 120 Chess poses. Keep reuse optional.
 
 **Baseline.** [Python 30e043a](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296) supplies the stock shader. [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) supplies the preview comparison. See the [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 136 tests passed in three native configurations. NumPy passed 108 with 28 native-only skips. See [the test matrix](../tests/castle/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 151 tests passed in three native configurations. NumPy passed 118 with 33 native-only skips. See [the test matrix](../tests/motion/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -58,12 +58,12 @@ Bound NumPy memory by generated fragments. Keep each span’s interpolation orig
 
 ## Milestones and effort
 
-These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 is complete. Re-estimate after Castle and after the first dense animation. Optional performance experiments have no time allocation yet.
+These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 and M2 are complete. Use the next profile to estimate performance work separately. Optional performance experiments have no time allocation yet.
 
 | Stage | Work and dependency | Evidence required to finish | Effort |
 |---|---|---|---|
 | M1 · Complete | Comparison failures, depth ties, clipping and stable object records. | Errors identify the view. All 12 winners agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
-| M2 · Motion | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
+| M2 · Complete | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
 | M3 · Gallery | After M2. Add the remaining ten types, nested recipes, paths and modifiers. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
 | M4 · Scale | After M3. Finish motion, profile large scenes and compare direct drawing with ordered bands. | Deterministic seeking, camera paths and measured frame budgets. Any reuse matches a full redraw. | 3-5 weeks |
 | M5 · Image quality | After M4. Add textures, patterns, materials, occlusion, atmosphere and filtering. | Fixed-view image checks and motion review pass under matched settings. | 3-5 weeks |
@@ -82,7 +82,7 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue with 06. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
+Continue with 06A, then expand the gallery in M3. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
 
 | Item | Change | Acceptance test |
 |---|---|---|
@@ -99,7 +99,8 @@ Continue with 06. Preserve [depth](../tests/depth-02.json), [identity](../tests/
 | 05C · Complete | Blend fog by eye distance after tone mapping. | [Exact preview RGB](../tests/castle/fog.json) in 108 views with fog on and off. Depth and faces unchanged. |
 | 05D · Complete | Sample local swing in seconds and seek backward. | [123 frames](../tests/castle/motion.json) matched JS fast. All 28 removals and seven full redraws passed. |
 | 05E · Complete | Compare full, split and regional shadows. | [Exact maps and images](../tests/castle/shadows/checks.json) for 123 poses, 28 removals and 23 editing checks. |
-| 06 · Next | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |
+| 06 · Complete | Turn 108 Chess objects. Test both scenes. | [122 poses each](../tests/motion/README.md). Images, IDs, shadows, 90° turn and backward seek passed. |
+| 06A · Next | Profile the 2.53× Chess preview gap and slow shaded frames. | Repeat isolated runs. Report stage times, p95 and memory. Preserve both motion sweeps. |
 
 ### A motion test with a known answer
 
@@ -112,4 +113,4 @@ Each flag swings 14 degrees about a base Y rotation of -30 degrees every 1.5 sec
 | 0.750 | -30.00 | -43.89 | -26.52 | -16.98 |
 | 1.125 | -44.00 | -28.25 | -16.44 | -35.15 |
 
-**Start with** [Castle](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json) and its [evaluator](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js). Check a full cycle at 1.5 s and two cycles at 3 s. Keep raw buffers outside Git.
+**Keep** [Castle](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json) and its [evaluator](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js). Check a full cycle at 1.5 s and two cycles at 3 s. Keep raw buffers outside Git.

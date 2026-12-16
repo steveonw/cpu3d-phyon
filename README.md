@@ -2,6 +2,12 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 06 · Animated Chess.** The board and pieces now turn around a fixed table. All 122 poses per scene matched JavaScript fast RGB, depth and face IDs on Chess and Castle. [Watch the 8-second turn](docs/chess-orbit.mp4) · [Run it](#animate-chess) · [Compare timings](tests/motion/README.md#timing-results) · [Tests and raw data](tests/motion/results/)
+
+![Chess at 0, 7.5 and 15 seconds, with the camera fixed](docs/chess-motion.png)
+
+At eight workers the Python Chess preview took **10.38 ms** median versus **4.10 ms** for JavaScript fast. Both Python previews met the 16.7 ms p95 goal. Neither shaded scene consistently met 33.3 ms. The wider Chess cache reduced median shaded time from 37.22 to 35.65 ms. Full redraws remain the default.
+
 **Step 05E · Moving shadows.** The native renderer can now restore the flags’ previous shadow area and redraw just their new region. The [opt-in cache](shadow_cache.py) matched full redraws in all 123 frames. At eight workers the shadow pass fell from 2.22 to 0.46 ms median. A complete shaded frame fell from 21.14 to 19.09 ms. [Try it](#reuse-castle-shadows) · [Timing and memory](tests/castle/README.md#step-05e-moving-shadows) · [Raw checks](tests/castle/shadows/checks.json)
 
 ![Castle flag, its moving shadow on the keep and a deliberately frozen comparison](docs/castle-shadows.gif)
@@ -26,7 +32,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 136 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/motion/results/suite.json) cover 151 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -38,7 +44,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06, animated Chess](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 06A, profiling animated frames](docs/ROADMAP.md#first-work-queue).
 
 **Upgrading?** Run `python build_native.py` and restart Python. Step 05C changes the native shader interface and requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
@@ -89,6 +95,32 @@ for yaw in (20, 90, 160):
 ```
 
 The preview returns a NumPy array and exposes the corresponding float32 inverse depth in `preview.depth`. Both are overwritten on the next call. Use one instance per caller and copy any buffers you want to keep. The shaded method returns an independent Pillow image. Recreate either instance after changing geometry, materials, lights, background or output size. For one-off images, `cpu3d.py` also accepts `--supersample`, `--no-shadows`, `--yaw`, `--pitch` and `--distance`.
+
+## Animate Chess
+
+Use the original camera and sample absolute seconds. At 15 seconds the board has turned 90°. At 60 seconds it returns to its starting pose. These commands save two stills and the [video](docs/chess-orbit.mp4). Video generation requires FFmpeg with libx264 and plays the turn at 7.5× speed.
+
+```sh
+python preview.py chess.json --time 15 -o chess-preview.png
+python cpu3d.py chess.json --time 15 -o chess-shaded.png
+OMP_NUM_THREADS=8 python tests/motion/animate.py chess-orbit.mp4
+```
+
+```python
+import json
+from pathlib import Path
+import cpu3d
+from preview import Preview
+
+scene = json.loads(Path("chess.json").read_text())
+base = cpu3d.prepare(scene)
+player = Preview(base, 960, 540)
+for t in (0, 15, 30, 45, 60, 15):
+    pixels, ids = player.frame_with_ids(time=t)
+    print(t, ids.report()["obj_69"]["pixels"])  # stationary table
+```
+
+Use `base.motion_slots` to find the 108 movers. For shaded frames, sample a new `cpu3d.build(base, time=t)` or construct a new `StaticView` at each time. The [motion guide](tests/motion/README.md) covers rotation order, backward seeks, shadow reuse, memory and timing. The older `orbit.py` moves the camera around a stationary board.
 
 ## Animate the Castle flags
 
@@ -194,7 +226,7 @@ OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling currently supports local swing. World pivots, orbit, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. Time sampling supports local swing and world-space orbit. World-pivot swing, other motion types and camera paths remain future work. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

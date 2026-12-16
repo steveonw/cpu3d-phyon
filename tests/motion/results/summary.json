@@ -1,0 +1,350 @@
+{
+  "chess-1": {
+    "js": {
+      "median_ms": 14.7479,
+      "worst_p95_ms": 18.367,
+      "p95_ms": [
+        18.367,
+        16.5455,
+        15.9217
+      ]
+    },
+    "preview": {
+      "median_ms": 15.0276,
+      "worst_p95_ms": 26.2916,
+      "p95_ms": [
+        18.6507,
+        17.3192,
+        26.2916
+      ]
+    },
+    "prepare_ms": 22.3051,
+    "preview_setup_ms": 23.0704,
+    "process_peak_mib": 113.13,
+    "preview_over_js": 1.019,
+    "full": {
+      "frame": {
+        "median_ms": 106.8207,
+        "worst_p95_ms": 151.9822,
+        "p95_ms": [
+          132.7109,
+          126.9365,
+          151.9822
+        ]
+      },
+      "shadow": {
+        "median_ms": 15.0194,
+        "worst_p95_ms": 28.5852,
+        "p95_ms": [
+          20.3525,
+          19.0568,
+          28.5852
+        ]
+      },
+      "first_ms": 99.0912,
+      "retained_bytes": 0,
+      "paths_per_lap": {
+        "full": 120
+      }
+    },
+    "region": {
+      "frame": {
+        "median_ms": 109.5588,
+        "worst_p95_ms": 158.4018,
+        "p95_ms": [
+          135.3466,
+          131.8944,
+          158.4018
+        ]
+      },
+      "shadow": {
+        "median_ms": 18.1511,
+        "worst_p95_ms": 28.4642,
+        "p95_ms": [
+          23.7889,
+          24.4863,
+          28.4642
+        ]
+      },
+      "first_ms": 109.4121,
+      "retained_bytes": 10441664,
+      "paths_per_lap": {
+        "area": 100,
+        "region": 20
+      }
+    },
+    "wide": {
+      "frame": {
+        "median_ms": 101.9158,
+        "worst_p95_ms": 139.5414,
+        "p95_ms": [
+          125.6174,
+          123.6158,
+          139.5414
+        ]
+      },
+      "shadow": {
+        "median_ms": 9.7495,
+        "worst_p95_ms": 15.2491,
+        "p95_ms": [
+          12.8251,
+          11.8363,
+          15.2491
+        ]
+      },
+      "first_ms": 110.6938,
+      "retained_bytes": 11641088,
+      "paths_per_lap": {
+        "region": 120
+      }
+    }
+  },
+  "chess-8": {
+    "js": {
+      "median_ms": 4.0976,
+      "worst_p95_ms": 8.738,
+      "p95_ms": [
+        7.9977,
+        8.738,
+        7.7656
+      ]
+    },
+    "preview": {
+      "median_ms": 10.3847,
+      "worst_p95_ms": 14.5723,
+      "p95_ms": [
+        13.9352,
+        13.0611,
+        14.5723
+      ]
+    },
+    "prepare_ms": 23.6666,
+    "preview_setup_ms": 21.4078,
+    "process_peak_mib": 114.61,
+    "preview_over_js": 2.5343,
+    "full": {
+      "frame": {
+        "median_ms": 37.2177,
+        "worst_p95_ms": 57.6544,
+        "p95_ms": [
+          54.4749,
+          48.6299,
+          57.6544
+        ]
+      },
+      "shadow": {
+        "median_ms": 7.0629,
+        "worst_p95_ms": 10.7181,
+        "p95_ms": [
+          10.7181,
+          9.4037,
+          9.6597
+        ]
+      },
+      "first_ms": 33.0964,
+      "retained_bytes": 0,
+      "paths_per_lap": {
+        "full": 120
+      }
+    },
+    "region": {
+      "frame": {
+        "median_ms": 39.5223,
+        "worst_p95_ms": 58.6971,
+        "p95_ms": [
+          55.7496,
+          50.041,
+          58.6971
+        ]
+      },
+      "shadow": {
+        "median_ms": 9.5928,
+        "worst_p95_ms": 14.2593,
+        "p95_ms": [
+          14.2593,
+          12.4949,
+          13.6664
+        ]
+      },
+      "first_ms": 38.2812,
+      "retained_bytes": 10441664,
+      "paths_per_lap": {
+        "area": 100,
+        "region": 20
+      }
+    },
+    "wide": {
+      "frame": {
+        "median_ms": 35.6542,
+        "worst_p95_ms": 55.4385,
+        "p95_ms": [
+          55.4385,
+          46.3961,
+          55.333
+        ]
+      },
+      "shadow": {
+        "median_ms": 5.6069,
+        "worst_p95_ms": 8.8345,
+        "p95_ms": [
+          8.8345,
+          7.9413,
+          8.5877
+        ]
+      },
+      "first_ms": 45.5588,
+      "retained_bytes": 11641088,
+      "paths_per_lap": {
+        "region": 120
+      }
+    }
+  },
+  "castle-1": {
+    "js": {
+      "median_ms": 4.6676,
+      "worst_p95_ms": 6.0242,
+      "p95_ms": [
+        6.0242,
+        5.9467,
+        5.795
+      ]
+    },
+    "preview": {
+      "median_ms": 5.1895,
+      "worst_p95_ms": 6.0561,
+      "p95_ms": [
+        5.7716,
+        5.8232,
+        6.0561
+      ]
+    },
+    "prepare_ms": 25.4391,
+    "preview_setup_ms": 23.5248,
+    "process_peak_mib": 88.7,
+    "preview_over_js": 1.1118,
+    "full": {
+      "frame": {
+        "median_ms": 87.5414,
+        "worst_p95_ms": 102.8507,
+        "p95_ms": [
+          100.1631,
+          102.0811,
+          102.8507
+        ]
+      },
+      "shadow": {
+        "median_ms": 4.7888,
+        "worst_p95_ms": 6.5017,
+        "p95_ms": [
+          5.0006,
+          5.896,
+          6.5017
+        ]
+      },
+      "first_ms": 88.8057,
+      "retained_bytes": 0,
+      "paths_per_lap": {
+        "full": 120
+      }
+    },
+    "region": {
+      "frame": {
+        "median_ms": 82.7845,
+        "worst_p95_ms": 96.9518,
+        "p95_ms": [
+          95.5736,
+          96.1851,
+          96.9518
+        ]
+      },
+      "shadow": {
+        "median_ms": 0.4517,
+        "worst_p95_ms": 0.6599,
+        "p95_ms": [
+          0.6284,
+          0.6599,
+          0.6243
+        ]
+      },
+      "first_ms": 84.0442,
+      "retained_bytes": 8463816,
+      "paths_per_lap": {
+        "region": 120
+      }
+    }
+  },
+  "castle-8": {
+    "js": {
+      "median_ms": 3.4128,
+      "worst_p95_ms": 11.0188,
+      "p95_ms": [
+        11.0188,
+        7.054,
+        6.3709
+      ]
+    },
+    "preview": {
+      "median_ms": 2.8156,
+      "worst_p95_ms": 16.0548,
+      "p95_ms": [
+        16.0548,
+        6.3156,
+        5.03
+      ]
+    },
+    "prepare_ms": 14.9542,
+    "preview_setup_ms": 20.4686,
+    "process_peak_mib": 83.5,
+    "preview_over_js": 0.825,
+    "full": {
+      "frame": {
+        "median_ms": 23.0551,
+        "worst_p95_ms": 67.5899,
+        "p95_ms": [
+          67.5899,
+          42.8724,
+          31.5655
+        ]
+      },
+      "shadow": {
+        "median_ms": 2.6288,
+        "worst_p95_ms": 15.5459,
+        "p95_ms": [
+          15.5459,
+          6.4604,
+          3.7181
+        ]
+      },
+      "first_ms": 23.1732,
+      "retained_bytes": 0,
+      "paths_per_lap": {
+        "full": 120
+      }
+    },
+    "region": {
+      "frame": {
+        "median_ms": 19.835,
+        "worst_p95_ms": 65.53,
+        "p95_ms": [
+          65.53,
+          37.4616,
+          30.0679
+        ]
+      },
+      "shadow": {
+        "median_ms": 0.4333,
+        "worst_p95_ms": 3.9256,
+        "p95_ms": [
+          3.9256,
+          1.4666,
+          1.1031
+        ]
+      },
+      "first_ms": 29.7514,
+      "retained_bytes": 8463816,
+      "paths_per_lap": {
+        "region": 120
+      }
+    }
+  }
+}

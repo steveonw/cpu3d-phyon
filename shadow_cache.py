@@ -45,6 +45,7 @@ class ShadowCache:
         dynamic = moving[records.face_instance]
         casts = (mesh.modes & NO_SHADOW) == 0
         fixed = tuple((o.object_id, o.geometry_id, o.position, o.rotation, o.scale, o.local_turn,
+                       o.orbit, o.world_turn,
                        bool(o.face_range[0] < o.face_range[1] and casts[o.face_range[0]]))
                       for i, o in enumerate(records.instances) if not moving[i] and o.visible)
         key = resolution, tuple(light), fixed
@@ -79,7 +80,6 @@ class ShadowCache:
 
         active = faces[dynamic & casts]
         if len(active):
-            compact = np.searchsorted(indices, active)
             points = (world[:, :2]-center)*[scale, -scale] + resolution/2
             # Snap on the global grid first. An integer origin shift preserves
             # the native edge tests and the barycentric depth calculation.
@@ -93,6 +93,11 @@ class ShadowCache:
                 if x1 <= x0 or y1 <= y0 or area > self.max_fraction*resolution**2:
                     return fallback("area")
                 grid -= (16*x0, 16*y0)
+            # A global-to-packed lookup is linear even for the 40k-face Chess
+            # orbit. Build it only after the area guard accepts the update.
+            remap = np.empty(len(vertices), dtype=np.int64)
+            remap[indices] = np.arange(len(indices))
+            compact = remap[active]
             self.drawn = (x1-x0)*(y1-y0)
             _, local, _ = cpu3d.native.raster(grid, world[:, 2], compact,
                                                x1-x0, y1-y0, shadow=True)

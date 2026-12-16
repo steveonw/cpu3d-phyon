@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.12 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.13 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -30,8 +30,8 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
-| Chess | 109 / 109 | 40,224 | Retain the camera match. Animate the 108 orbiting objects. |
-| Castle | 156 / 156 | 4,703 | Animate the four flags and check shadow updates. |
+| Chess | 109 / 109 | 40,224 | Preserve 36 camera views and 108 orbiting objects. |
+| Castle | 156 / 156 | 4,703 | Preserve four swinging flags and shadow updates. |
 | Station | 30 / 37 | 18,876 | Spheres, torus and raw mesh indices. |
 | City | 283 / 319 | 17,694 | Rounded boxes, radial copies and spheres. |
 | Phone | 42 / 65 | 25,188 | Rounded boxes, 2D profiles, torus, sphere and PNGs. |
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 136 passes per native build. NumPy passed 108 with 28 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/motion/results/suite.json) show 151 passes per native build. NumPy passed 118 with 33 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -312,9 +312,42 @@ Write six plane bits per vertex in the native preview. Accept a range when all b
 
 **Evidence.** The two candidates each matched 128,974,848 shadow depths and 63,763,200 camera pixels. All 28 removals and 23 editing checks passed. Using the previous map caused 3,290 RGB errors. A separate off-camera panel changed 504 receiver pixels.
 
-**Next, Step 06.** At 15 seconds the Chess orbit should reach 90°. Check the 60-second loop, seek backward and record time, memory and fallback counts.
+**Extension in Step 06.** The Chess orbit tests this cache with 108 moving objects. The next page compares the two workloads.
 
 [Watch the loop](castle-shadows.gif)    ·    [Checks](../tests/castle/shadows/checks.json)    ·    [Measurements](../tests/castle/shadows/summary.json)    ·    [Run the experiment](../tests/castle/README.md#step-05e-moving-shadows)
+
+## Step 06 Animated Chess
+
+**Complete.** The board and pieces orbit the world Y axis at 6°/s. Table obj_69 and the camera stay fixed. The center of square obj_1 moves from (−3.5, 0.1, 3.5) to (3.5, 0.1, 3.5) at 15 seconds.
+
+| Chess at 0, 7.5 and 15 seconds. The board turns 45° between frames. |
+|---|
+| ![Chess motion](chess-motion.png) |
+
+### Pose and image checks
+
+Evaluate time in seconds from the authored pose. Apply local swing, scale, rotation and translation before rotating around the world center. A nonzero axis defaults to Y, the center to the origin and speed to 30°/s. Support signed speeds up to 100,000°/s. Preserve local meshes, triangle order, previous bounds and stable IDs.
+
+At 960 × 540, test 120 times per scene, then the endpoint and a backward seek. Chess loops at 60 s and returns to 15 s. Castle loops at 12 s and returns to 3 s. Each scene matched JavaScript fast RGB, depth and faces at 63,244,800 positions. Each cache matched every same-time native shadow depth and shaded pixel.
+
+Chess closed exactly. Five Castle shadow depths at 12 s differed from time zero by at most 8.89e-16. Allow 1e-12 only for that cross-time map check. Require exact images and seeks.
+
+### Motion timings in milliseconds
+
+| Scene / workers | JS fast | Preview | Full shade | Cache 25% | Cache 100% |
+|---|---|---|---|---|---|
+| Chess / 1 | 14.75 / 18.37 | 15.03 / 26.29 | 106.82 / 151.98 | 109.56 / 158.40 | 101.92 / 139.54 |
+| Chess / 8 | 4.10 / 8.74 | 10.38 / 14.57 | 37.22 / 57.65 | 39.52 / 58.70 | 35.65 / 55.44 |
+| Castle / 1 | 4.67 / 6.02 | 5.19 / 6.06 | 87.54 / 102.85 | 82.78 / 96.95 | — |
+| Castle / 8 | 3.41 / 11.02 | 2.82 / 16.05 | 23.06 / 67.59 | 19.84 / 65.53 | — |
+
+Each pair gives the median of trial medians and highest p95. Three trials used 120 warmup and 360 measured frames each. Other work shared the host. Only preview and JS fast use comparable settings.
+
+**Decision.** The 25% area guard caused 100 fallbacks per Chess lap and none on Castle. The wider setting retained 11.10 MiB of depth and cut the eight-worker Chess median by 1.56 ms. Keep full redraws as the default.
+
+**Step 06A.** Both previews met 16.7 ms p95. Neither shaded scene consistently met 33.3 ms. Profile the 2.53× Chess preview gap and slow shaded frames on an idle machine before changing defaults.
+
+[Video](chess-orbit.mp4)    ·    [Checks and method](../tests/motion/README.md)    ·    [Timing data](../tests/motion/results/summary.json)    ·    [Tests](../test_scene_orbit.py)
 
 ## Motion, lighting and speed
 

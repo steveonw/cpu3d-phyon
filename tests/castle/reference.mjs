@@ -5,7 +5,9 @@ import {pathToFileURL} from 'node:url';
 
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
-const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples/castle.json'))));
+const request = JSON.parse(readFileSync(0, 'utf8'));
+const example = request.example === 'chess' ? 'chess' : 'castle';
+const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 const scene = api.buildRenderScene(doc.data, s => doc.geometry(s), {time: 0});
 const camera = doc.data.camera, size = {width: 960, height: 540};
 mkdirSync(out, {recursive: true});
@@ -19,7 +21,7 @@ const meshes = taggedScene.meshes.map(m => {
   const g = m.geometry;
   offsets.set(g, faces);
   faces += g.indices.length / 3;
-  return {id: m.objectId, positions: [...g.positions], indices: [...g.indices], matrix: [...m.matrix]};
+  return {id: m.objectId, normals: request.motion ? [...g.normals] : undefined, positions: [...g.positions], indices: [...g.indices], matrix: [...m.matrix]};
 });
 writeFileSync(join(out, 'meshes.json'), JSON.stringify(meshes));
 const normal = new api.Renderer(size), tagged = new api.Renderer(size);
@@ -45,16 +47,16 @@ core._raster = function(...args) {
 };
 
 const flags = taggedScene.meshes.filter(m => m.doubleSided);
-if (flags.length !== 4) throw Error('Unexpected two-sided mesh count');
+if (example === 'castle' && flags.length !== 4) throw Error('Unexpected two-sided mesh count');
 const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
   r.pixels[4*i] + 256*r.pixels[4*i+1]);
 
-const request = JSON.parse(readFileSync(0, 'utf8'));
 for (const {name, yaw, distance, time} of request.views) {
   if (time !== undefined) {
     api.updateAnimation(scene, time);
     api.updateAnimation(taggedScene, time);
-    const matrices = Object.fromEntries(flags.map(m => [m.objectId, [...m.matrix]]));
+    const tracked = request.motion ? taggedScene.meshes : flags;
+    const matrices = Object.fromEntries(tracked.map(m => [m.objectId, [...m.matrix]]));
     writeFileSync(join(out, name + '.json'), JSON.stringify(matrices));
   }
   const cam = api.cameraFromState({...camera, yaw, distance});
@@ -65,6 +67,7 @@ for (const {name, yaw, distance, time} of request.views) {
   writeFileSync(join(out, name + '.depth'), normal.depth);
   writeFileSync(join(out, name + '.faces'), decode(tagged));
   writeFileSync(join(out, name + '.rgba'), normal.pixels);
+  if (request.motion) continue;
   // Change only the fog switch. Keep the geometry, lighting and camera intact.
   normal.fog = false;
   normal.render(scene, cam);
@@ -79,6 +82,8 @@ for (const {name, yaw, distance, time} of request.views) {
   writeFileSync(join(out, name + '.culled'), decode(tagged));
   for (const flag of flags) flag.doubleSided = true;
 }
+
+if (request.motion) process.exit(0);
 
 // An open triangle exposes a missing back face even if a closed flag would
 // hide the mistake. The 64-square light map uses +Y up and 16 texels/unit.

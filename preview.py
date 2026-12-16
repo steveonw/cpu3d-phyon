@@ -59,7 +59,10 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two):
         local_normal = cache[obj.geometry_id]
         if obj.local_turn is not None:
             local_normal = local_normal @ np.asarray(obj.local_turn).T
-        normal = unit((local_normal / scale) @ rotation(obj.rotation).T)
+        orient = rotation(obj.rotation)
+        if obj.world_turn is not None:
+            orient = np.asarray(obj.world_turn) @ orient
+        normal = unit((local_normal / scale) @ orient.T)
         point = v
     albedo = rgb(mat.get("color", "#cccccc"))
     emit = float(mat.get("emissive", 0))
@@ -105,8 +108,40 @@ def _prepare(records, block, stride):
     return np.vstack(positions), np.vstack(triangles), np.vstack(attrs), ranges, offsets
 
 
+def _orbit_batches(records, offsets, materials, normals, two):
+    """Group rigid, smooth objects by orientation. Other materials use _block."""
+    groups = {}
+    swinging = set(records.swing_slots)
+    if not two:
+        for slot in records.motion_slots:
+            obj = records.instances[slot]
+            mat = materials[obj.material_id]
+            if (not obj.visible or slot in swinging or obj.orbit is None
+                    or mat.get("flat") or mat.get("emissive")):
+                continue
+            groups.setdefault((obj.orbit, obj.rotation), []).append(slot)
+    covered, batches = set(), []
+    for (_, angles), slots in groups.items():
+        if len(slots) < 2:
+            continue
+        src, dst, local, albedo, spec = [], [], [], [], []
+        for slot in slots:
+            obj = records.instances[slot]
+            mat = materials[obj.material_id]
+            n = normals[obj.geometry_id] / obj.scale
+            local.append(n)
+            src.append(np.arange(*obj.vertex_range))
+            dst.append(np.arange(offsets[slot].start, offsets[slot].stop))
+            albedo.append(np.broadcast_to(linear(rgb(mat.get("color", "#cccccc"))), n.shape))
+            spec.append(np.full((len(n), 1), mat.get("specular", .25)))
+        covered.update(slots)
+        batches.append((slots[0], rotation(angles), np.concatenate(src), np.concatenate(dst),
+                        np.vstack(local), np.vstack(albedo), np.vstack(spec)))
+    return batches, tuple(s for s in records.motion_slots if s not in covered)
+
+
 class Preview:
-    """Reuse geometry across cameras and absolute local swing samples."""
+    """Reuse geometry across cameras and absolute swing and orbit samples."""
 
     def __init__(self, scene, width=768, height=512, *, time=None):
         native.resolve("native")
@@ -134,6 +169,8 @@ class Preview:
         vertices = native._array(vertices, (n, 3))
         attrs = native._array(attrs, (n, stride))
         self._attrs = attrs
+        self._batches, self._individual = _orbit_batches(self.records, self._offsets,
+                                                         self._materials, self._lighting[0], two)
         self._modes = native._array(modes, (nf,), "u1")
         faces = native._indices(faces, (nf, 3), n)
         if not all(np.isfinite(a).all() for a in (vertices, attrs, light)):
@@ -166,7 +203,23 @@ class Preview:
         if records is self.records:
             return
         updates = []
-        for slot in records.swing_slots:
+        direction, energy = self._lighting[1:3]
+        for first, rotation0, src, dst, local, albedo, spec in self._batches:
+            obj = records.instances[first]
+            if "transform" not in obj.changes:
+                continue
+            orient = rotation0 if obj.world_turn is None else np.asarray(obj.world_turn) @ rotation0
+            normal = unit(local @ orient.T)
+            diffuse = np.maximum(0, dot(normal, direction))[:, None]
+            ground = np.array([.12, .10, .09])
+            hemi = normal[:, 1:2]*.5+.5
+            light = ground + (np.array([.30, .33, .40])-ground)*hemi + energy*diffuse
+            v = records.vertices[src]
+            attrs = np.hstack((v, normal, albedo*light, (diffuse > 0)*spec))
+            if not np.isfinite(attrs).all():
+                raise ValueError("Nonfinite orbital preview data")
+            updates.append((dst, v, attrs))
+        for slot in self._individual:
             obj = records.instances[slot]
             if obj.visible and "transform" in obj.changes:
                 v, _, attrs = self._block(records, obj)
@@ -176,7 +229,7 @@ class Preview:
         # Validate every update before changing any array borrowed by C.
         for region, v, attrs in updates:
             self._vertices[region] = v
-            self._attrs[region] = attrs
+            self._attrs[region, :attrs.shape[1]] = attrs
         self.records = records
 
     def frame(self, camera=None, *, time=None):
@@ -214,7 +267,7 @@ if __name__ == "__main__":
     parser.add_argument("scene", type=Path, nargs="?", default=Path(__file__).with_name("chess.json"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
-    parser.add_argument("--time", type=float, default=0., help="Local swing time in seconds")
+    parser.add_argument("--time", type=float, default=0., help="Swing and orbit time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))

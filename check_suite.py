@@ -7,6 +7,11 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_scene_orbit.OrbitRendering.test_cache_area_and_recovery",
+    "test_scene_orbit.OrbitRendering.test_pinned_preview_loop_and_backwards",
+    "test_scene_orbit.OrbitRendering.test_shaded_numpy_and_native",
+    "test_scene_orbit.OrbitRendering.test_shared_lighting_and_mixed_fallback",
+    "test_scene_orbit.OrbitRendering.test_undeclared_orbit_invalidates_static_layer",
     "test_shadow_cache.CachedShadows.test_disappearance_and_return",
     "test_shadow_cache.CachedShadows.test_draw_api_and_capture",
     "test_shadow_cache.CachedShadows.test_edit_fallback_and_recovery",

@@ -148,7 +148,7 @@ def rotation(angles):
 
 
 def prepare(scene, *, previous=None, time=None):
-    """Sample local swing in seconds. Omit time to keep a snapshot or edit at its current pose."""
+    """Sample local swing and world orbit in seconds. Omit time to keep a snapshot or edit at its current pose."""
     return prepare_scene(scene, previous, _geometry, rotation, time)
 
 
@@ -545,7 +545,7 @@ def main():
     parser.add_argument("-o", "--output", type=Path, default=Path("render.png"))
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
-    parser.add_argument("--time", type=float, default=0., help="Local swing time in seconds")
+    parser.add_argument("--time", type=float, default=0., help="Swing and orbit time in seconds")
     parser.add_argument("--yaw", type=float)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--pitch", type=float)
