@@ -2,6 +2,19 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 07C.1 · Gallery checks.** Run `python tests/gallery/audit.py` to check all 2,126 objects against saved JavaScript data. The offline test covers geometry, animation, cameras and expected errors. Node is only needed to refresh the reference.
+
+| Check | Result |
+|---|---|
+| Local geometry | 1,906 shapes matched ordered faces, vertices and smooth normals within the documented limits. |
+| Object motion | 545 of 846 animated objects matched at 26 samples each. The other 301 use unsupported motion. |
+| Cameras | All 416 samples matched across ten paths and six fixed views. |
+| Whole inputs | 1,625 objects prepare individually. Chess, Castle, Station, City and Phone load unchanged. |
+
+**Behavior change.** A scene that uses spin, flow, wind or a procedural pattern now raises a specific error such as `dial.animation.spin: unsupported field`. The previous loader accepted 256 individual objects while ignoring part of their input. Those features still need implementation.
+
+[Gallery guide](tests/gallery/README.md) · [Missing features by object ID](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/gallery/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
 [Watch the 24-second turntable](docs/phone.mp4) · [Screen close-up](docs/phone-screen-edge.png) · [Reproduce the checks](tests/phone/README.md) · [All samples](tests/phone/results/phone.json) · [Unit tests](test_phone.py)
@@ -16,7 +29,7 @@ python tests/phone/animate.py phone-turntable.mp4
 
 The [fast preview](docs/phone.png) uses the PNG's average color, just like upstream fast mode. The movie above uses a separate [planar screen experiment](tests/phone/screen.py) to show the artwork. Its display samples agreed with JS before lighting to within one color level out of 255. The movie requires FFmpeg.
 
-The [gallery audit](tests/castle/gallery.json) now covers **1,906 of 2,126** object recipes. Chess, Castle, Station, City and Phone build in full. [Step 07D targets the two remaining straps in Desk](docs/ROADMAP.md#first-work-queue).
+[Step 07D](docs/ROADMAP.md#first-work-queue) will use Phone’s rounded rectangles for the two Desk straps and verify the stepped dial and patterned materials.
 
 **Step 07B · City.** Python renders the original [City scene](city.json) with **319 objects and 17,694 triangles**. It samples both the blimp flight and camera path from the scene. All 162 views matched JavaScript fast in color, depth and original face IDs at one and eight workers.
 
@@ -80,7 +93,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/phone/results/suite.json) cover 240 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/gallery/results/suite.json) cover 258 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -296,4 +309,4 @@ This is a rendering prototype for scenes with boxes, cylinders, planes, cones, f
 
 ## Credits
 
-The Chess, Castle, Station, City and Phone scenes, [screen image](examples/textures/screen.png), geometry, fast lighting, rasterization and tests draw on [alparn/cpu3d](https://github.com/alparn/cpu3d). See [LICENSE-cpu3d](LICENSE-cpu3d). The C interface and horizontal division of screen space draw on [steveonw/map-on-video](https://github.com/steveonw/map-on-video/blob/1aee96c57cf5ef13e9c15db270003ef794b47e0a/tools/terrain_raster.c). See [LICENSE](LICENSE).
+The [gallery fixture](tests/gallery/results/reference.json.xz), Chess, Castle, Station, City and Phone scenes, [screen image](examples/textures/screen.png), geometry, fast lighting, rasterization and tests draw on [alparn/cpu3d](https://github.com/alparn/cpu3d). See [LICENSE-cpu3d](LICENSE-cpu3d). The C interface and horizontal division of screen space draw on [steveonw/map-on-video](https://github.com/steveonw/map-on-video/blob/1aee96c57cf5ef13e9c15db270003ef794b47e0a/tools/terrain_raster.c). See [LICENSE](LICENSE).

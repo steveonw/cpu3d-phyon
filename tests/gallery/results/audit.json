@@ -1,0 +1,955 @@
+{
+  "upstream": "122de8a48c802065fd8a606f075f2939429d155e",
+  "times": [
+    0,
+    0.001,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.75,
+    1,
+    1.4,
+    1.999,
+    2,
+    2.001,
+    2.5,
+    3,
+    3.5,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    15,
+    24,
+    60,
+    1.4,
+    0
+  ],
+  "counts": {
+    "camera_paths": 10,
+    "objects": 2126,
+    "animated": 846,
+    "geometry": 1906,
+    "exact_vertices": 1781,
+    "prepared": 1625,
+    "motion_checked": 545,
+    "scenes_loaded": 5
+  },
+  "gaps": {
+    "animation.flow": 51,
+    "animation.spin": 175,
+    "animation.swing.pivot": 30,
+    "animation.wind": 49,
+    "holes": 9,
+    "material.pattern": 72,
+    "noise": 8,
+    "outline rect": 3,
+    "outline star": 8,
+    "partial revolution": 7,
+    "scatter": 52,
+    "sweep": 72,
+    "terrain": 3,
+    "tube": 58
+  },
+  "scenes": {
+    "showcase": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 9,
+        "animated": 6,
+        "geometry": 5,
+        "exact_vertices": 5,
+        "prepared": 4,
+        "motion_checked": 2
+      },
+      "blocked": {
+        "animation.spin": [
+          "obj_1",
+          "obj_3",
+          "obj_4",
+          "obj_6"
+        ],
+        "outline star": [
+          "obj_4"
+        ],
+        "sweep": [
+          "obj_3"
+        ],
+        "tube": [
+          "obj_1",
+          "obj_7"
+        ]
+      }
+    },
+    "phone": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 65,
+        "geometry": 65,
+        "exact_vertices": 62,
+        "prepared": 65,
+        "animated": 64,
+        "motion_checked": 64,
+        "scenes_loaded": 1
+      },
+      "blocked": {}
+    },
+    "watch": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 170,
+        "geometry": 148,
+        "exact_vertices": 135,
+        "prepared": 141,
+        "animated": 19,
+        "motion_checked": 1
+      },
+      "blocked": {
+        "animation.spin": [
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19",
+          "obj_20",
+          "obj_21",
+          "obj_128",
+          "obj_129",
+          "obj_130",
+          "obj_131"
+        ],
+        "animation.swing.pivot": [
+          "obj_24",
+          "obj_25",
+          "obj_26",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31"
+        ],
+        "holes": [
+          "obj_11",
+          "obj_14",
+          "obj_16",
+          "obj_18",
+          "obj_20",
+          "obj_22",
+          "obj_24",
+          "obj_61",
+          "obj_64"
+        ],
+        "outline rect": [
+          "obj_25",
+          "obj_27",
+          "obj_29"
+        ],
+        "outline star": [
+          "obj_9",
+          "obj_13",
+          "obj_15",
+          "obj_17",
+          "obj_19",
+          "obj_21",
+          "obj_23"
+        ],
+        "sweep": [
+          "obj_133",
+          "obj_152"
+        ],
+        "tube": [
+          "obj_31"
+        ]
+      }
+    },
+    "engine": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 69,
+        "geometry": 35,
+        "exact_vertices": 35,
+        "prepared": 14,
+        "animated": 40,
+        "motion_checked": 2
+      },
+      "blocked": {
+        "animation.flow": [
+          "obj_50",
+          "obj_51",
+          "obj_53",
+          "obj_54",
+          "obj_56",
+          "obj_57",
+          "obj_59",
+          "obj_60",
+          "obj_62",
+          "obj_63",
+          "obj_65",
+          "obj_66",
+          "obj_68",
+          "obj_69"
+        ],
+        "animation.spin": [
+          "obj_5",
+          "obj_6",
+          "obj_7",
+          "obj_8",
+          "obj_13",
+          "obj_15",
+          "obj_17",
+          "obj_19",
+          "obj_20",
+          "obj_22",
+          "obj_24",
+          "obj_26",
+          "obj_28",
+          "obj_30",
+          "obj_36",
+          "obj_37",
+          "obj_38",
+          "obj_40",
+          "obj_42",
+          "obj_44",
+          "obj_46",
+          "obj_47",
+          "obj_58",
+          "obj_59",
+          "obj_60",
+          "obj_61",
+          "obj_62",
+          "obj_63"
+        ],
+        "partial revolution": [
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_32"
+        ],
+        "sweep": [
+          "obj_8",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_20",
+          "obj_21",
+          "obj_22",
+          "obj_23",
+          "obj_24",
+          "obj_25",
+          "obj_26",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_36",
+          "obj_37",
+          "obj_38",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_42",
+          "obj_43",
+          "obj_44",
+          "obj_45"
+        ],
+        "tube": [
+          "obj_6"
+        ]
+      }
+    },
+    "fair": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 339,
+        "geometry": 334,
+        "exact_vertices": 286,
+        "prepared": 243,
+        "animated": 202,
+        "motion_checked": 109
+      },
+      "blocked": {
+        "animation.flow": [
+          "obj_242",
+          "obj_243",
+          "obj_244",
+          "obj_245",
+          "obj_246"
+        ],
+        "animation.spin": [
+          "obj_8",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_12",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19",
+          "obj_20",
+          "obj_21",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_32",
+          "obj_33",
+          "obj_34",
+          "obj_35",
+          "obj_36",
+          "obj_37",
+          "obj_38",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_42",
+          "obj_43",
+          "obj_44",
+          "obj_45",
+          "obj_46",
+          "obj_47",
+          "obj_48",
+          "obj_49",
+          "obj_50",
+          "obj_51",
+          "obj_52",
+          "obj_53",
+          "obj_54",
+          "obj_55",
+          "obj_56",
+          "obj_57",
+          "obj_58",
+          "obj_59",
+          "obj_60",
+          "obj_61",
+          "obj_62",
+          "obj_63",
+          "obj_64",
+          "obj_65",
+          "obj_66",
+          "obj_67",
+          "obj_68",
+          "obj_69",
+          "obj_70",
+          "obj_71",
+          "obj_72",
+          "obj_73",
+          "obj_74",
+          "obj_75",
+          "obj_76",
+          "obj_77",
+          "obj_78",
+          "obj_79",
+          "obj_80",
+          "obj_81",
+          "obj_82",
+          "obj_83",
+          "obj_84",
+          "obj_85",
+          "obj_86",
+          "obj_87",
+          "obj_88",
+          "obj_89",
+          "obj_90",
+          "obj_91",
+          "obj_92",
+          "obj_94",
+          "obj_95",
+          "obj_96",
+          "obj_97",
+          "obj_98",
+          "obj_99",
+          "obj_100",
+          "obj_101",
+          "obj_127",
+          "obj_128"
+        ],
+        "partial revolution": [
+          "obj_96",
+          "obj_97"
+        ],
+        "tube": [
+          "obj_177",
+          "obj_178",
+          "obj_179"
+        ]
+      }
+    },
+    "plush": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 62,
+        "animated": 54,
+        "motion_checked": 50,
+        "geometry": 49,
+        "exact_vertices": 49,
+        "prepared": 45
+      },
+      "blocked": {
+        "animation.spin": [
+          "obj_46"
+        ],
+        "animation.swing.pivot": [
+          "obj_60",
+          "obj_61",
+          "obj_62"
+        ],
+        "noise": [
+          "obj_1",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_14",
+          "obj_15",
+          "obj_18",
+          "obj_19"
+        ],
+        "partial revolution": [
+          "obj_56"
+        ],
+        "tube": [
+          "obj_7",
+          "obj_8",
+          "obj_57",
+          "obj_58"
+        ]
+      }
+    },
+    "neon": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 462,
+        "geometry": 429,
+        "exact_vertices": 407,
+        "prepared": 355,
+        "animated": 171,
+        "motion_checked": 96
+      },
+      "blocked": {
+        "animation.flow": [
+          "obj_422",
+          "obj_427",
+          "obj_428",
+          "obj_429",
+          "obj_430",
+          "obj_431",
+          "obj_432",
+          "obj_433",
+          "obj_434",
+          "obj_435",
+          "obj_436",
+          "obj_437",
+          "obj_438",
+          "obj_439",
+          "obj_440",
+          "obj_441",
+          "obj_442",
+          "obj_443",
+          "obj_444",
+          "obj_445",
+          "obj_446",
+          "obj_447",
+          "obj_448",
+          "obj_449",
+          "obj_450",
+          "obj_451",
+          "obj_452",
+          "obj_453",
+          "obj_454",
+          "obj_455"
+        ],
+        "animation.spin": [
+          "obj_37",
+          "obj_55",
+          "obj_62",
+          "obj_64",
+          "obj_73",
+          "obj_81",
+          "obj_93",
+          "obj_95",
+          "obj_104",
+          "obj_113",
+          "obj_127",
+          "obj_136",
+          "obj_138",
+          "obj_147",
+          "obj_149",
+          "obj_158",
+          "obj_160",
+          "obj_176",
+          "obj_182",
+          "obj_201",
+          "obj_210",
+          "obj_218",
+          "obj_220",
+          "obj_229",
+          "obj_237",
+          "obj_250",
+          "obj_252",
+          "obj_261",
+          "obj_456",
+          "obj_457",
+          "obj_458"
+        ],
+        "animation.swing.pivot": [
+          "obj_362",
+          "obj_363",
+          "obj_364",
+          "obj_365",
+          "obj_366",
+          "obj_367",
+          "obj_368",
+          "obj_369",
+          "obj_370",
+          "obj_371",
+          "obj_372",
+          "obj_373",
+          "obj_374",
+          "obj_375"
+        ],
+        "tube": [
+          "obj_263",
+          "obj_267",
+          "obj_271",
+          "obj_275",
+          "obj_279",
+          "obj_283",
+          "obj_287",
+          "obj_291",
+          "obj_295",
+          "obj_299",
+          "obj_303",
+          "obj_307",
+          "obj_311",
+          "obj_315",
+          "obj_319",
+          "obj_323",
+          "obj_327",
+          "obj_331",
+          "obj_335",
+          "obj_339",
+          "obj_343",
+          "obj_347",
+          "obj_352",
+          "obj_353",
+          "obj_354",
+          "obj_355",
+          "obj_356",
+          "obj_357",
+          "obj_358",
+          "obj_359",
+          "obj_360",
+          "obj_361",
+          "obj_456"
+        ]
+      }
+    },
+    "desk": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 49,
+        "geometry": 47,
+        "exact_vertices": 44,
+        "prepared": 18,
+        "animated": 2
+      },
+      "blocked": {
+        "animation.spin": [
+          "obj_20",
+          "obj_21"
+        ],
+        "material.pattern": [
+          "obj_1",
+          "obj_2",
+          "obj_3",
+          "obj_4",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_12",
+          "obj_14",
+          "obj_16",
+          "obj_20",
+          "obj_22",
+          "obj_24",
+          "obj_25",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_32",
+          "obj_33",
+          "obj_37",
+          "obj_38",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_44",
+          "obj_46",
+          "obj_47",
+          "obj_49"
+        ],
+        "sweep": [
+          "obj_30",
+          "obj_31"
+        ]
+      }
+    },
+    "garage": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 131,
+        "geometry": 118,
+        "exact_vertices": 117,
+        "prepared": 68,
+        "animated": 13,
+        "motion_checked": 1
+      },
+      "blocked": {
+        "animation.spin": [
+          "obj_11",
+          "obj_12",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19"
+        ],
+        "animation.swing.pivot": [
+          "obj_129",
+          "obj_130",
+          "obj_131"
+        ],
+        "material.pattern": [
+          "obj_1",
+          "obj_7",
+          "obj_8",
+          "obj_11",
+          "obj_17",
+          "obj_26",
+          "obj_27",
+          "obj_34",
+          "obj_35",
+          "obj_37",
+          "obj_38",
+          "obj_50",
+          "obj_53",
+          "obj_54",
+          "obj_55",
+          "obj_56",
+          "obj_57",
+          "obj_58",
+          "obj_59",
+          "obj_60",
+          "obj_61",
+          "obj_62",
+          "obj_66",
+          "obj_70",
+          "obj_74",
+          "obj_79",
+          "obj_82",
+          "obj_83",
+          "obj_84",
+          "obj_88",
+          "obj_91",
+          "obj_93",
+          "obj_94",
+          "obj_95",
+          "obj_97",
+          "obj_98",
+          "obj_99",
+          "obj_104",
+          "obj_113",
+          "obj_114",
+          "obj_126"
+        ],
+        "tube": [
+          "obj_33",
+          "obj_36",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_44",
+          "obj_45",
+          "obj_46",
+          "obj_49",
+          "obj_68",
+          "obj_72",
+          "obj_74",
+          "obj_127"
+        ]
+      }
+    },
+    "seagrass": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 55,
+        "animated": 53,
+        "geometry": 2,
+        "exact_vertices": 2
+      },
+      "blocked": {
+        "animation.flow": [
+          "obj_54",
+          "obj_55"
+        ],
+        "animation.spin": [
+          "obj_52",
+          "obj_53"
+        ],
+        "animation.wind": [
+          "obj_2",
+          "obj_3",
+          "obj_4",
+          "obj_5",
+          "obj_6",
+          "obj_7",
+          "obj_8",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_12",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19",
+          "obj_20",
+          "obj_21",
+          "obj_22",
+          "obj_23",
+          "obj_24",
+          "obj_25",
+          "obj_26",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_32",
+          "obj_33",
+          "obj_34",
+          "obj_35",
+          "obj_36",
+          "obj_37",
+          "obj_38",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_42",
+          "obj_43",
+          "obj_44",
+          "obj_45",
+          "obj_46",
+          "obj_47",
+          "obj_48",
+          "obj_49",
+          "obj_50"
+        ],
+        "material.pattern": [
+          "obj_51"
+        ],
+        "scatter": [
+          "obj_2",
+          "obj_3",
+          "obj_4",
+          "obj_5",
+          "obj_6",
+          "obj_7",
+          "obj_8",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_12",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19",
+          "obj_20",
+          "obj_21",
+          "obj_22",
+          "obj_23",
+          "obj_24",
+          "obj_25",
+          "obj_26",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_32",
+          "obj_33",
+          "obj_34",
+          "obj_35",
+          "obj_36",
+          "obj_37",
+          "obj_38",
+          "obj_39",
+          "obj_40",
+          "obj_41",
+          "obj_42",
+          "obj_43",
+          "obj_44",
+          "obj_45",
+          "obj_46",
+          "obj_47",
+          "obj_48",
+          "obj_49",
+          "obj_50",
+          "obj_51",
+          "obj_54",
+          "obj_55"
+        ],
+        "terrain": [
+          "obj_1"
+        ]
+      }
+    },
+    "castle": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 156,
+        "geometry": 156,
+        "exact_vertices": 156,
+        "prepared": 156,
+        "animated": 4,
+        "motion_checked": 4,
+        "scenes_loaded": 1
+      },
+      "blocked": {}
+    },
+    "chess": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 109,
+        "geometry": 109,
+        "exact_vertices": 109,
+        "animated": 108,
+        "motion_checked": 108,
+        "prepared": 109,
+        "scenes_loaded": 1
+      },
+      "blocked": {}
+    },
+    "station": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 37,
+        "geometry": 37,
+        "exact_vertices": 36,
+        "animated": 13,
+        "motion_checked": 13,
+        "prepared": 37,
+        "scenes_loaded": 1
+      },
+      "blocked": {}
+    },
+    "city": {
+      "counts": {
+        "camera_paths": 1,
+        "objects": 319,
+        "geometry": 319,
+        "exact_vertices": 301,
+        "prepared": 319,
+        "animated": 32,
+        "motion_checked": 32,
+        "scenes_loaded": 1
+      },
+      "blocked": {}
+    },
+    "garden": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 83,
+        "animated": 62,
+        "motion_checked": 62,
+        "geometry": 44,
+        "exact_vertices": 30,
+        "prepared": 44
+      },
+      "blocked": {
+        "sweep": [
+          "obj_2",
+          "obj_3",
+          "obj_4",
+          "obj_5",
+          "obj_6",
+          "obj_7",
+          "obj_8",
+          "obj_9",
+          "obj_10",
+          "obj_11",
+          "obj_12",
+          "obj_13",
+          "obj_14",
+          "obj_15",
+          "obj_16",
+          "obj_17",
+          "obj_18",
+          "obj_19",
+          "obj_20",
+          "obj_21",
+          "obj_22",
+          "obj_23",
+          "obj_24",
+          "obj_25",
+          "obj_26",
+          "obj_27",
+          "obj_28",
+          "obj_29",
+          "obj_30",
+          "obj_31",
+          "obj_56",
+          "obj_57",
+          "obj_58",
+          "obj_59",
+          "obj_60",
+          "obj_61",
+          "obj_62",
+          "obj_63"
+        ],
+        "terrain": [
+          "obj_1"
+        ]
+      }
+    },
+    "lighthouse": {
+      "counts": {
+        "camera_paths": 0,
+        "objects": 11,
+        "geometry": 9,
+        "exact_vertices": 7,
+        "prepared": 7,
+        "animated": 3,
+        "motion_checked": 1
+      },
+      "blocked": {
+        "animation.swing.pivot": [
+          "obj_10",
+          "obj_11"
+        ],
+        "terrain": [
+          "obj_1"
+        ],
+        "tube": [
+          "obj_7"
+        ]
+      }
+    }
+  }
+}

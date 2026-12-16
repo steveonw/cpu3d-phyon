@@ -10,6 +10,13 @@ _LIMITS = {"yaw": (-1e5, 1e5), "pitch": (-89, 89), "distance": (.1, 1e4),
            "emissive": (0, 10)}
 _CAMERA = ("yaw", "pitch", "distance", "target")
 _OBJECT = ("position", "rotation", "scale", "emissive")
+_WAVE = ("axis", "amplitude", "period", "phase")
+_MOTION_FIELDS = {
+    "swing": (*_WAVE, "pivot"),  # _swing_turn reports the specific pivot error.
+    "bob": _WAVE,
+    "orbit": ("axis", "center", "speed"),
+    "pulse": ("min", "max", "period", "phase", "blink"),
+}
 
 
 def _value(channel, value, field):
@@ -74,8 +81,14 @@ def compile_track(spec, path, *, camera=False):
         return None
     if not isinstance(spec, dict):
         raise ValueError(f"{path}: expected an object")
-    if camera and set(spec) - {"keys", "ease"}:
-        raise ValueError(f"{path}: unknown camera path field")
+    # Check even when there are no keys. Returning early here used to drop
+    # spin, flow and wind without ever adding the object to motion_slots.
+    validation.check_fields(spec, path, ("keys", "ease") if camera else
+                            ("keys", "ease", *_MOTION_FIELDS))
+    if not camera:
+        for name, fields in _MOTION_FIELDS.items():
+            if isinstance(spec.get(name), dict):
+                validation.check_fields(spec[name], path+"."+name, fields)
     keys = spec.get("keys")
     if not camera and keys is None:
         return None
@@ -92,6 +105,7 @@ def compile_track(spec, path, *, camera=False):
         field = f"{path}.keys[{i}]"
         if not isinstance(key, dict) or not any(name in key for name in allowed):
             raise ValueError(f"{field}: expected a key with a supported channel")
+        validation.check_fields(key, field, ("t", *allowed))
         t = validation.number(key.get("t"), field+".t", 0, 3600)
         t = math.floor(t*1000 + .5)/1000
         for name in allowed:

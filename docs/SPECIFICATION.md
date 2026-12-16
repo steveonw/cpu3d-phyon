@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.18 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.19 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,7 +26,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Five complete geometry builds out of 16.** Eleven supported types cover 1,906 of 2,126 top-level recipes. Rounded rectangle extrusions added 11 across Phone, Watch and Desk. Appearance and motion have separate checks.
+**Five complete geometry builds out of 16.** Eleven supported types cover 1,906 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 1,625 objects that prepare intact and 545 motion tracks that match.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** Sweep rounded rectangles along the two Desk straps. Follow with tube, terrain, blade and scatter. Cover holes, partial revolutions, shape and path presets and seeded noise. Check bounds, triangle order and invalid inputs for each type.
+**M3 order.** Complete Desk with two straps, stepped spin and fast pattern colors. Next check model-kit cameras, Fair, profiles and pivots. See [the proposed order](ROADMAP.md#proposed-order-after-desk).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/phone/results/suite.json) show 240 passes per native build. NumPy passed 177 with 63 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/gallery/results/suite.json) show 258 passes per native build. NumPy passed 195 with 63 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -468,9 +468,32 @@ The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does
 
 **Acceptance.** At one and eight workers, all 162 fast views matched JavaScript RGB, depth and face IDs exactly. Six shaded checkpoints matched fresh Python draws. General shaded texture mapping remains open.
 
-**Next, Step 07D.** Complete Desk geometry with two swept straps. Check 49 objects and 28,308 triangles. Isolate stepped dial motion and material patterns.
+**Reuse.** The Desk straps need the same rounded profile along two open paths. Use the [gallery checks](../tests/gallery/README.md) to track the motion and material gaps separately.
 
 [Movie](phone.mp4) · [Fast preview](phone.png) · [Checks](../tests/phone/README.md) · [Visibility](../tests/phone/results/phone.json) · [Tests](../test_phone.py) · [Matrix](../tests/phone/results/suite.json)
+
+## Step 07C.1 Gallery checks
+
+Run `python tests/gallery/audit.py` to replay all 16 examples offline. The [reference generator](../tests/gallery/reference.mjs) loads each example with the original SceneDocument. Verify the pinned sources and examples before regenerating. Keep the original object IDs and order.
+
+| Layer | Acceptance rule |
+|---|---|
+| Local mesh | Compare all 1,906 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,781 objects here. |
+| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 545 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
+| Camera | At the same 26 samples compare yaw, pitch, distance and target within 1e-12. All 416 checks passed, including ten camera paths and six fixed views. |
+| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the five that load. Keep rendered color, depth and picking comparisons separate. |
+
+### Failure behavior
+
+Reject spin, flow, wind, world-pivot swing and non-null material patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
+
+Of 1,881 objects previously accepted, 191 used spin or flow, 68 used patterns and three used both. Reporting these gaps leaves 1,625 intact objects. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. The 301 blocked animation tracks are separate from the 545 compared tracks.
+
+### Step 07D acceptance
+
+Desk currently builds 47 shapes and prepares 18 whole objects. Sweep both straps and match all 49 objects and 28,308 triangles. Check local spin and the index’s world pivot at 1.999, 2 and 2.001 seconds. Match the mean of the first two pattern colors in fast mode. Keep full relief shading in M5.
+
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/gallery/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Motion, lighting and speed
 

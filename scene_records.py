@@ -420,6 +420,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         animation = {}
     if not isinstance(animation, dict):
         raise ValueError("animation: expected an object")
+    validation.check_fields(animation, "animation", ("camera", "duration"))
     camera_track = compile_track(animation.get("camera"), "animation.camera", camera=True)
     objects = doc["objects"]
     for i, obj in enumerate(objects):

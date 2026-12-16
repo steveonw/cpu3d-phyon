@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.18 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.19 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07C are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4) and [Phone](phone.mp4) pass. Desk is next.
+**Steps 01–07C.1 are complete.** [Chess](chess-orbit.mp4), [Castle](castle-shadows.gif), [Station](station.mp4), [City](city.mp4) and [Phone](phone.mp4) pass. Desk is next.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,7 +17,8 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/castle/gallery.json) | 5 of 16 scenes build. 1,906 of 2,126 individual recipes build. | Phone matched 162 views. Desk builds 47 of 49 recipes. |
+| [Gallery audit](../tests/gallery/README.md) | 1,906 shapes match. 1,625 of 2,126 objects prepare intact. | Five scenes load. Spin, flow, wind and patterns now report errors. |
+| [Animation](../tests/gallery/results/audit.json) | 545 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 301 tracks as features land. |
 
 ### What counts as success
 
@@ -29,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 240 tests passed in three native configurations. NumPy passed 177 with 63 native-only skips. See [the test matrix](../tests/phone/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 258 tests passed in three native configurations. NumPy passed 195 with 63 native-only skips. See [the test matrix](../tests/gallery/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -82,7 +83,7 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue M3 with Desk. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Preserve [depth](../tests/depth-02.json), [identity](../tests/identity-03.json) and the [clipping checks](../tests/selective/README.md).
+Run [the gallery checks](../tests/gallery/README.md) for each feature, then verify completed scenes with color, depth and face IDs. Preserve [Kai](kai-mesh-test.mp4), [identity](../tests/identity-03.json) and [clipping](../tests/selective/README.md).
 
 | Item | Change | Acceptance test |
 |---|---|---|
@@ -105,7 +106,22 @@ Continue M3 with Desk. Keep [Kai](kai-mesh-test.mp4) as the dense mesh test. Pre
 | 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
 | 07B · Complete | Build City and follow the blimp and camera keys. | [319 objects and 17,694 faces](../tests/city/README.md). All 162 views matched JS fast. |
 | 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
-| 07D · Next | Sweep rounded rectangles along both Desk straps. | Verify 49 objects and 28,308 faces. Check dial motion and patterns separately. |
+| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 14,170 pose samples and 416 camera samples. |
+| 07D · Next | Desk straps, stepped spin, pivots and fast pattern color. | Match 49 objects and 28,308 faces. Check both sides of the first tick at 2 s. |
+
+## Proposed order after Desk
+
+**07E · Camera.** Accept position, target and field of view for the model kit. Preserve the existing 55-degree orbit camera and compare both Kai meshes at matched views.
+
+**07F · Fair.** Reuse the sweep for tubes. Add flow, partial revolutions and mixed motion. Check all 339 objects, including the upright gondolas.
+
+**07G · Profiles and pivots.** Add missing outlines, holes and world-pivot swing. Check Watch and Showcase. Rerun every gallery row that uses each feature.
+
+**07H onward.** Cover seeded noise on Plush, terrain, blade, scatter and wind. Track complete frames separately from shape counts. Keep timing tests for regressions. Review the 33.3 ms shaded p95 target in M4.
+
+### How to accept a new feature
+
+Start with the [blocked IDs](../tests/gallery/results/audit.json). Check each affected object on the pinned reference, including parts of scenes that still fail to load. Add failure controls for invalid inputs. When an entire scene loads, verify the original camera and multiple angles, then check a full loop and a backward seek. Test a visible change that a static view could miss.
 
 ### A motion test with a known answer
 

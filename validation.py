@@ -147,9 +147,18 @@ def fog(environment):
     return near, far, color
 
 
+def check_fields(data, path, allowed):
+    """Report the first unsupported channel, including its object or key path."""
+    for field in data:
+        if field not in allowed:
+            raise ValueError(f"{path}.{field}: unsupported field")
+
+
 def material(data, path):
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected an object")
+    if data.get("pattern") is not None:
+        raise ValueError(f"{path}.pattern: procedural patterns are unsupported")
     if "color" in data:
         color(data["color"], f"{path}.color")
     for name, lo, hi in (("specular", 0, 2), ("shininess", 1, 256),
