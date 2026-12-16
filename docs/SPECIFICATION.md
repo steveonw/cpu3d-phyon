@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.3 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Step 03 checks](IDENTITY.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.4 · 15 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -107,6 +107,36 @@ Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance
 **Item 04 next.** Clip each crossing triangle before division. Interpolate every active attribute, keep the original source face and assign ordered ranks to emitted pieces. Check both windings and edges shared by adjacent clipped faces.
 
 **Sources.** [Original timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
+
+## Step 03A shader experiments
+
+**Keep the stock renderer.** Each of six native experiments matched all 96 poses in both worker configurations and both timing orders. These tests exercise the shaded pass. Fast preview and its timing targets are unchanged.
+
+| Strategy | Work saved | Correctness condition |
+|---|---|---|
+| Last face | Reuse edge and depth constants plus the material pointer within a row. | Reload on a face change. Reset on sky and each new row. |
+| Material | Retain six constants for the same packed material slot. | Reload on a slot change. Preserve scene identity independently. |
+| Triangle table | Prepare every face once per draw, at 112 bytes per face. | Rebuild for that projection. Include setup and allocation in the timer. |
+| Runs | Group adjacent pixels with the same winner. | Stop at the row end, a new face or sky. Shade every pixel. |
+| SIMD | Interpolate two pixels per SSE2 operation within a run. | Keep int64 edges and division order. Use scalar tails and lighting. |
+| Frame reuse | Copy a prior color for an unchanged surface at the same pixel. | Recheck coverage. Reject camera, light, size and uncertain shadow changes. |
+
+### Range of paired lap gains, percent
+
+Each range spans one and eight workers and both test orders. Positive means faster. The box column has a fixed camera and shadows disabled. The [full report](ASTRA.md) adds overlapping geometry, moving shadows, medians and p95.
+
+| Strategy | Chess | Room | Small faces | Moving box |
+|---|---:|---:|---:|---:|
+| Last face | +0.91 to +2.67 | +0.75 to +2.63 | -1.71 to +0.09 | +1.58 to +3.43 |
+| Material | -0.78 to +1.32 | -2.04 to -0.36 | -3.13 to -0.14 | -1.60 to +0.83 |
+| Table | -2.51 to -0.22 | +0.26 to +1.25 | -9.05 to -3.62 | -0.39 to +1.01 |
+| Runs | +0.73 to +2.43 | +1.77 to +3.33 | -3.25 to -0.77 | +1.32 to +3.24 |
+| SIMD | +0.73 to +4.06 | +1.22 to +3.76 | -2.24 to +0.52 | +3.05 to +6.89 |
+| Reuse | -0.98 to +1.12 | -2.07 to -0.41 | -0.51 to +0.51 | +72.33 to +87.19 |
+
+**Acceptance.** Compare RGB, depth, face indices and scene IDs. A moving shadow changed 3,478 pixel observations on stationary faces. Use fresh shading when lighting or shadow validity is uncertain. Include snapshot and shadow construction in future animation timings.
+
+**Sources.** [Test protocol](../tests/astra/README.md), [first series](../tests/astra/results/summary.json) and [reversed series](../tests/astra/reverse/summary.json). No timeline playback was measured.
 
 ## Motion, lighting and speed
 

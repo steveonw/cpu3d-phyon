@@ -1,12 +1,12 @@
 # CPU3D Python handoff
 
-**Plan v1.3 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#identity-depth-and-visibility) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.4 · 15 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#identity-depth-and-visibility) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
 **Next is Step 04, near and far clipping.** Both Python camera paths currently reject a near-plane crossing. Clip before perspective division, carry interpolated attributes and preserve the source object and local face of every generated piece. Static Chess is the regression baseline. Castle and animated Chess follow clipping.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the linked Step 03 guide. Review the current Python code and the pinned JavaScript rasterizer. Propose a focused Step 04 patch with tests for near and far clipping in both Python renderers. Preserve the original source ID, submission order, depth rule and shared edges. If you have GitHub read access only, give a proposed diff and commands. Separate tests you ran from tests you recommend. Leave saved evidence intact.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and the linked Step 03 and 03A guides. Review the current Python code and the pinned JavaScript rasterizer. Propose a focused Step 04 patch with tests for near and far clipping in both Python renderers. Preserve the original source ID, submission order, depth rule and shared edges. If you have GitHub read access only, give a proposed diff and commands. Separate tests you ran from tests you recommend. Keep the experimental shaders separate and leave saved evidence intact.
 
 ## What passed
 
@@ -15,6 +15,14 @@
 | 01 · Comparison | Orbit reports the view and channel. Exit codes are 0 for equality, 1 for differences and 2 for invalid inputs. Reject empty comparisons and trailing bytes. | [Tests](test_orbit.py) and [results](tests/orbit-01.json) cover independent corruptions and nearest-rank p95 with 4, 36 and 120 poses. |
 | 02 · Depth | Native and NumPy matched all 12 box winners and depths. Both matched JS fast depth at all 14,155,776 Chess positions. | [Tests](test_depth.py) and [results](tests/depth-02.json) cover the 1,024-face split, ties, shared edges, preclipped fans and signed shadow depth. |
 | 03 · Identity | All 109 Chess objects appeared in each of 36 views. Preview and shaded face maps agreed everywhere. Both retained IDs through shared recipes and edits. | [Tests](test_identity.py), [live check](tests/check_identity.py) and [results](tests/identity-03.json) include ten box masks, 24 steep camera angles and two sky cases. |
+
+## Step 03A decision
+
+The default shader is unchanged. Astra’s last-face cache reduced shaded Chess frame time by 0.91% to 2.67%. The paired SIMD trial saved 0.73% to 4.06% on Chess. The last-face cache slowed the dense cylinder scene by up to 1.71%. Keep the [six experiments](tests/astra/README.md) isolated. The [report](docs/ASTRA.md) compares [first](tests/astra/results/summary.json) and [reverse](tests/astra/reverse/summary.json) runs and links the raw times.
+
+All 18,432 candidate draws matched. Reusing pixels helped most on a fixed camera with shadows off. With moving shadows, 3,478 stationary pixel observations changed color even though the winning face stayed the same. Compare against full shading whenever lighting might change. The motion tests use prebuilt poses and exclude setup and shadow construction.
+
+**When the rasterizer changes**, retain the pinned benchmark and results. A new Step 04 experiment will need a reviewed C signature and source hash. Keep the mapping from clipped pieces to source faces distinct from draw rank and material slot.
 
 ### Start with these files
 
@@ -31,12 +39,14 @@ Use Linux, Python 3.12 and GCC with OpenMP. Rebuild and restart Python after pul
 python -m pip install -r requirements.txt
 python build_native.py
 python -m unittest -v
+python tests/astra/summarize.py tests/astra/results --check
+python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All 35 tests passed on serial C and OpenMP at one and eight workers. Without C, five native tests skip. For fresh comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e). The live checker requires the requested worker limit. The [earlier review](docs/ROUND2.md) and [historical verifier](tests/round2/verify.py) intentionally retain old failures.
+All 41 tests passed on serial C and OpenMP at one and eight workers. Without C, five native tests skip. The saved-results tests do not compile the experimental shaders. Use [these instructions](tests/astra/README.md) for live draws. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
-Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [last-face cache](tests/last_face/README.md) remains an isolated experiment.
+Both views clamp camera pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Only Chess currently builds completely out of 16 gallery scenes. After clipping, build Castle’s 156 objects and 4,703 triangles. Verify all four flag IDs, motion, two-sided shadows, individual removals and backward seeks. Then animate Chess and compare any reused frame to a full draw. Animated performance remains unmeasured.
+Only Chess currently builds completely out of 16 gallery scenes. After clipping, build Castle’s 156 objects and 4,703 triangles. Verify all four flag IDs, motion, two-sided shadows, individual removals and backward seeks. Then animate Chess and compare any reused frame to a full draw. End-to-end animated performance remains unmeasured.

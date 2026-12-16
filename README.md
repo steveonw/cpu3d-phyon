@@ -2,7 +2,9 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Steps 01–03 are complete.** Both renderers can now identify the object visible at any pixel. All 109 Chess objects retained their IDs across 36 views. See the [Step 03 guide](docs/IDENTITY.md), [unit tests](test_identity.py), [live comparison](tests/check_identity.py) and [results](tests/identity-03.json). Step 04 will clip triangles at the near and far planes.
+**Step 03A is complete.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The normal renderer is unchanged. See the [runner and results](tests/astra/README.md).
+
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is Step 04, clipping triangles at the near and far planes.
 
 **Upgrading?** Run `python build_native.py` and restart Python. Step 03 adds a native preview entry point for optional face capture. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 

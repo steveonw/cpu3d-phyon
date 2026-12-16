@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.3 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Step 03 checks](IDENTITY.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.4 · 15 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–03 are complete.** Both renderers can identify the object at a pixel. Next, clip triangles that cross the camera’s near and far planes. Keep each new piece linked to its original triangle. Castle’s four swinging flags will test motion and shadows.
+**Steps 01–03A are complete.** We can identify the visible object at a pixel and test shading optimizations against a full draw. Step 04 clips triangles crossing the camera planes. Castle’s flags will test motion and shadows.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -23,13 +23,13 @@
 
 A Python script should load Castle unchanged, move its camera and show all four flags at the expected angles. Include animated Chess as a second motion test. Its 108 moving objects put a different load on the renderer.
 
-**Version 1.3.** [Step 03](IDENTITY.md) adds shared scene records, visibility reports, empty scenes and camera tests. The [second review](ROUND2.md) covers redraw regions and PNG output. Rendering is still static.
+**Version 1.4.** [Astra’s last-face cache](ASTRA.md) reduced shaded Chess time by 0.91% to 2.67%. All six strategies stay experimental. The default renderer remains unchanged.
 
-**Baseline.** Compare [Python 16b745e](https://github.com/steveonw/cpu3d-phyon/tree/16b745eebc93b6066a2a15cc8fc8daf006a4550f) and [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) with the [Step 03 results](../tests/identity-03.json). See the [first review](REVIEW.md) and [handoff](../AI_HANDOFF.md).
+**Baseline.** [Python 30e043a](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296) supplies the stock shader. [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e) supplies the preview comparison. See the [handoff](../AI_HANDOFF.md).
 
 ## What changed after testing
 
-All 35 tests passed with serial C and OpenMP. The [identity tests](../test_identity.py) supplement the [orbit](../test_orbit.py) and [depth](../test_depth.py) checks.
+All 41 tests passed with serial C and OpenMP. The [experiment controls](../test_astra.py) supplement the [identity](../test_identity.py), [orbit](../test_orbit.py) and [depth](../test_depth.py) checks.
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -39,15 +39,15 @@ All 35 tests passed with serial C and OpenMP. The [identity tests](../test_ident
 | M2 · Visibility | Hiding four flags changed 351 pixels in Castle. The largest channel mean was only 0.037 out of 255. | Check expected objects and local errors along with the global limit of 3. |
 | M4 · Redraw | At 16 × 16, selecting only moving objects missed 1,497,704 changed pixel observations over 1,920 transitions. | Include stationary objects that change brightness. Compare every update to a full redraw. |
 
-### Optimizations to evaluate
+### Performance decisions
 
-| Experiment | Measured result on Chess | Adoption rule |
+| Experiment | Measured result | Adoption rule |
 |---|---|---|
-| Last-face cache | Across 1,152 paired draws, RGB stayed identical. Median lap gains were 1.29% and 1.04%. | Keep this [experiment](../tests/last_face/README.md) separate. Repeat on a second scene and a moving workload. |
+| Last-face cache | On Chess the median paired lap reduction ranged from 0.91% to 2.67%. | Keep the [shader trials](ASTRA.md) separate. Repeat on Castle after clipping. |
 | Local compiler target | With `-march=native`, one worker went from 3.481 to 3.006 ms and eight went from 1.175 to 1.024 ms. | Offer an opt-in local build after the 36-view checks. Preserve the portable default and disable floating-point contraction. |
 | PNG level 1 | Median encoding fell from 22.46 to 10.98 ms. Median file size rose from 81,178 to 102,662 bytes. Decoded pixels matched. | Evaluate interactive requests with actual transfer costs. Keep compression configurable and time rendering separately. |
 
-Local compiler gains varied between runs. Retest on the target CPU and keep the portable build as the comparison.
+With a fixed camera and shadows off, reusing pixel colors cut moving-box frame times by 72.33% to 87.19%. With shadows on, we saw 3,478 color changes on stationary faces. Check shadow receivers before reusing colors.
 
 **Sources.** [Build tests](../tests/review/results/checks.json), [flag controls](../tests/review/results/flags.json), [motion survey](../tests/review/results/motion.json) and [PNG results](../tests/round2/results/png.json). The motion survey used fixed cameras and full JavaScript renders.
 
@@ -88,6 +88,7 @@ Continue with item 04. Keep the [depth](../tests/depth-02.json) and [identity](.
 | 01 · Complete | `orbit.py` reports RGB and depth failures and calculates p95 from the sample count. | Passed both corruption tests, 4, 36 and 120 poses and clean orbits on one and eight workers. |
 | 02 · Complete | C and NumPy use the reference camera depth rule. Shadow depth stays signed. | Passed all 12 cases, batch splits, shared edges, preclipped faces and the 36-view depth check. |
 | 03 · Complete | Shared records retain scene IDs, transforms, ranges, bounds and revisions. Both renderers capture the winner during the draw. | Passed shared-material, hide, delete, reorder, empty-scene and 36-view Chess tests. |
+| 03A · Complete | Tested six shading strategies on Chess and five generated workloads. | 18,432 matching candidate draws. Keep the default. Recheck with animated shadows. |
 | 04 · Clip | Clip before division. Interpolate attributes. Retain source IDs, piece order and the top-left fill rule. | Test 0–3 vertices outside each plane, shared edges and split fans. No cracks, invalid values or frame abort. |
 | 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Separate static and moving shadow casters. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |
 | 06 · Motion | Compare full and reused draws in Castle and animated Chess. Record time and memory separately. | Seek back after motion. Check object IDs, color and depth. At 15 s Chess should have turned 90 degrees. |

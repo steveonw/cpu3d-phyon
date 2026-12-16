@@ -1,0 +1,36 @@
+{
+  "commit": "30e043a1d5d1c7ce833e5c359021a1539dc02296",
+  "source_sha256": {
+    "render_cpu.c": "0a03108311b427a730934eb51a62fc897c51764a398574a0874a017d60ab1095",
+    "native_backend.py": "7821f923d0a4923ae7910b3d433d52a1691d5451d793a0b45dfcf088167d07c7",
+    "cpu3d.py": "baff8db8961ba62cf64bf2f1b015ffab751120d480c74eff7e967c3566bd7173",
+    "scene_records.py": "3cb0d2761c9add097012b93bb75c92366c4a8c11ccc242031cdb1ee1e3011840",
+    "chess.json": "f6f70315ec27ff5a08b38fb103591302111ae8d65cca5fe529d4fe4b98a91311"
+  },
+  "binary_sha256": {
+    "stock": "dd65476c36ff3215f315cee5b1fadee3ca46078392a1e05bebe21bd9721064b6",
+    "last": "373cb55c7e4477b63dea65ceda9c42c02765f0a29aea50cde530309fe1db2904",
+    "material": "411633b09b684214243b14a977b1f7179814b4cc13a980c50524def9d61cf5a0",
+    "table": "f96e39fa097ed4ae82d0b661cef02100f05075651c2426982f153d6b406760c5",
+    "runs": "65d02ca70569978f0c98753600ade1c74dbe1ead7b95c5ea5bf1b10c5e4ccdb2",
+    "simd": "d8d04c3c8669ea18790c1e242dffbf3d8d38411fcda3e4281c5ecce6a3ff6954",
+    "reuse": "a9959b6533bed02b177a2dbfbdcf0a1a19289f1e6697e25cef46bc58675a9c9c"
+  },
+  "flags": [
+    "-std=c11",
+    "-O3",
+    "-ffp-contract=off",
+    "-fno-math-errno",
+    "-Wall",
+    "-Wextra",
+    "-shared",
+    "-fPIC",
+    "-fopenmp"
+  ],
+  "gcc": "14.2.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "smoke": false,
+  "reverse": true
+}
