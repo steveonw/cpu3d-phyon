@@ -50,4 +50,4 @@ At eight workers the ordinary preview stayed within the proposed 3 ms p95 budget
 
 ## What comes next
 
-Camera clipping completes the first correctness milestone. [Step 05A](ROADMAP.md#first-work-queue) adds Castle geometry and exercises thin, two-sided flags. Keep full shadow redraws as the reference, including when a caster leaves the camera view. The earlier [robot optimization](SHADOWS.md) remains experimental.
+[Step 05A](../tests/castle/README.md) verified Castle geometry and the gate and flag masks. [Step 05B](ROADMAP.md#first-work-queue) covers two-sided faces, flat lighting and shadow winding. Keep full shadow redraws as the reference, including off-camera casters.

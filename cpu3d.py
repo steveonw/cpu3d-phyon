@@ -45,8 +45,7 @@ def extrude(points, depth):
         points = points[::-1]
     n = len(points)
     z = depth / 2
-    verts = [(x, y, t) for t in (z, -z) for x, y in points]
-    faces = []
+    caps = []
     ids = list(range(n))
     cursor = 0
     while len(ids) >= 3:
@@ -60,16 +59,23 @@ def extrude(points, depth):
                        for u, v in ((a, b), (b, c), (c, a))) >= 0
                    for p in ids if p not in (a, b, c)):
                 continue
-            faces.extend([(a, b, c), (a + n, c + n, b + n)])
+            caps.append((a, b, c))
             ids.pop(i)
             cursor = i + 1 if i < len(ids) else 1
             break
         else:
             raise ValueError("Cannot triangulate this polygon")
+    # Local face IDs follow the reference: walls, front cap, back cap.
+    verts, faces = [], []
     for a, b in zip(points, points[1:] + points[:1]):
         i = len(verts)
         verts.extend([(*a, -z), (*b, -z), (*b, z), (*a, z)])
         faces.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+    base = len(verts)
+    verts.extend((x, y, t) for t in (z, -z) for x, y in points)
+    faces.extend((base+a, base+b, base+c) for a, b, c in caps)
+    base += n
+    faces.extend((base+a, base+c, base+b) for a, b, c in caps)
     return np.array(verts, float), np.array(faces)
 
 
@@ -81,6 +87,15 @@ def geometry(s):
 def _geometry(s):
     """Build an already checked recipe. Scene preparation shares the validator."""
     kind = s["type"]
+    if kind == "plane":
+        x, z = s.get("width", 1)/2, s.get("depth", 1)/2
+        return (np.array([[-x, 0, -z], [x, 0, -z], [-x, 0, z], [x, 0, z]]),
+                np.array([[0, 2, 1], [1, 2, 3]]))
+    if kind == "cone":
+        # Retain both wall triangles per segment, including the zero-area
+        # apex triangle. Removing it would renumber every subsequent face.
+        return _geometry(dict(type="cylinder", radiusTop=0, radiusBottom=s.get("radius", .5),
+                              height=s.get("height", 1), segments=s.get("segments", 32)))
     if kind == "box":
         half = np.array([s.get(key, 1) for key in ("width", "height", "depth")]) / 2
         verts, faces = [], []
@@ -103,7 +118,7 @@ def _geometry(s):
     else:
         raise ValueError(f"Unsupported shape {kind!r}")
     n = s.get("segments", 48 if kind == "lathe" else 32)
-    angles = np.arange(n) * (2 * np.pi / n)
+    angles = (2 * np.pi * np.arange(n)) / n
     ring = np.stack([np.cos(angles), np.zeros(n), np.sin(angles)], axis=1)
     verts = np.vstack([ring * r + [0, y, 0] for r, y in profile])
     a = np.arange((len(profile) - 1) * n)
@@ -114,9 +129,12 @@ def _geometry(s):
             if r <= 0:
                 continue
             start = len(verts)
-            verts = np.vstack([verts, ring * r + [0, y, 0], [0, y, 0]])
+            rim = verts[top*n:(top+1)*n]
+            center = rim.mean(axis=0)
+            center[1] = y  # Keep the cap exactly planar before float32 storage.
+            verts = np.vstack([verts, rim, center])
             tri = np.column_stack([np.full(n, n), np.arange(n), (np.arange(n) + 1) % n])
-            faces = np.vstack([faces, start + (tri[:, ::-1] if top else tri)])
+            faces = np.vstack([faces, start + (tri[:, [0, 2, 1]] if top else tri)])
     return verts, faces
 
 

@@ -18,6 +18,21 @@ from check_clipping import JS, REFERENCE
 from clip_cases import close_cameras
 
 
+def step04_ranks(records):
+    """Convert only extrusion face ranks to Step 04's interleaved caps first."""
+    ranks = np.arange(len(records.faces)+1, dtype="<i4")
+    ranks[-1] = -1  # background
+    for obj, spec in zip(records.instances, records.document["objects"], strict=True):
+        if not obj.visible or spec["shape"]["type"] != "extrude":
+            continue
+        n = len(spec["shape"]["shape"])
+        start, stop = obj.face_range
+        # Current order is 2n walls, n-2 front faces, n-2 back faces.
+        front = np.arange(0, 2*(n-2), 2)
+        ranks[start:stop] = start + np.r_[2*(n-2)+np.arange(2*n), front, front+1]
+    return ranks
+
+
 def sequence(upstream, strip):
     for name, expected in JS.items():
         if sha256((upstream / "src" / name).read_bytes()).hexdigest() != expected:
@@ -33,6 +48,8 @@ def sequence(upstream, strip):
     mesh = cpu3d.build(records)
     preview = Preview(records, w, h)
     shaded = cpu3d.StaticView(records, w, h, backend="native")
+    legacy = json.loads((HERE / "close-chess-04.json").read_text())["trace"]
+    old_rank = step04_ranks(records)
     frames, trace = [], []
     for i, cam in enumerate(cameras):
         rgb = np.frombuffer(raw, "u1", 4*w*h, i*w*h*8).reshape(h, w, 4)[:, :, :3]
@@ -46,6 +63,8 @@ def sequence(upstream, strip):
             res = cpu3d.camera_pass(mesh, cam, w, h, backend)
             np.testing.assert_array_equal(res[3], z.ravel(), err_msg=f"{backend} depth {i}")
             np.testing.assert_array_equal(res[4], owners.faces.ravel(), err_msg=f"{backend} faces {i}")
+        if sha256(old_rank[owners.faces]).hexdigest() != legacy[i]["faces"]:
+            raise AssertionError(f"Step 04 face winner changed at view {i}")
         if i in (0, 2, 6, 9):
             frames.append(pixels.copy())
         trace.append(dict(distance=cam["distance"], clipped_path=res.sources is not None,

@@ -7,6 +7,7 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_castle.Castle.test_native_preview_and_individual_removal",
     "test_cpu3d.TestRenderer.test_native_and_numpy",
     "test_cpu3d.TestRenderer.test_native_triangles",
     "test_cpu3d.TestRenderer.test_invalid_index",

@@ -63,7 +63,10 @@ def _prepare(records, direction, energy):
         else:
             if obj.geometry_id not in cache:
                 cache[obj.geometry_id] = _normals(local, faces)
-            normal = unit((cache[obj.geometry_id] / scale) @ rotation(obj.rotation).T)
+            local_normal = cache[obj.geometry_id]
+            if obj.local_turn is not None:
+                local_normal = local_normal @ np.asarray(obj.local_turn).T
+            normal = unit((local_normal / scale) @ rotation(obj.rotation).T)
             point = v
         albedo = rgb(mat.get("color", "#cccccc"))
         emit = float(mat.get("emissive", 0))

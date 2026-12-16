@@ -4,6 +4,8 @@
 
 Use the repository root. The recorded runs used Linux x86-64, an AMD EPYC 9V74, Python 3.12.16, NumPy 2.3.5, Pillow 13.0.0, GCC 14.2 and Node 24.24.0. Native preview now requires `preview_v4` and `preview_projected`. Rebuild, then restart Python. See the [Step 04B comparison](../selective/README.md) for current clipping timings.
 
+**Step 05A compatibility.** The four knight heads are extrusions. Their corrected triangle order changes only the face hashes in [the current trace](close-chess.json). [The live check](check_chess.py) compares Python backends in the new order and converts the winning ranks back to [Step 04 numbering](close-chess-04.json) for a second check. All ten earlier face hashes still match after the conversion. Preview RGB, shaded RGB and depth hashes stayed unchanged.
+
 ## Without JavaScript
 
 ```sh

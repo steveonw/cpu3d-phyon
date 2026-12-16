@@ -79,7 +79,7 @@ class ShadowCache:
                 return fallback("interleaved")
             else:
                 fixed.append((obj.object_id, obj.geometry_id, obj.position, obj.rotation,
-                              obj.scale, obj.vertex_range, obj.face_range))
+                              obj.scale, obj.local_turn, obj.vertex_range, obj.face_range))
                 nv, nf = obj.vertex_range[1], obj.face_range[1]
         if not nf:
             return fallback("no-static")

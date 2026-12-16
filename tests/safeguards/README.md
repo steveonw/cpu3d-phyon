@@ -2,6 +2,8 @@
 
 Use [check_suite.py](../../check_suite.py) to require a particular backend. A missing library can otherwise let native tests skip while the rest of the suite passes. The runner rejects unexpected skips, missing native code, a worker-limit mismatch, empty discovery and test failures. The NumPy job also rejects a leftover native binary.
 
+**Current matrix.** [Step 05A](../castle/suite.json) added 12 Castle tests. Native jobs now require 90 passes. NumPy passes 80 and skips ten named tests.
+
 ## Local results after 04B
 
 | Build | Discovered | Passed | Skipped |
@@ -11,7 +13,7 @@ Use [check_suite.py](../../check_suite.py) to require a particular backend. A mi
 | OpenMP, limit 1 | 78 | 78 | 0 |
 | OpenMP, limit 8 | 78 | 78 | 0 |
 
-The [recorded matrix](results.json) includes every skipped test name. Step 04A added 14 tests to the previous 59. Step 04B added five more, including one native-only check. The negative control requesting one worker with no library present failed as intended. [Renderer checks](../../.github/workflows/tests.yml) runs the four builds on GitHub.
+The [historical 04B matrix](results.json) includes every skipped test name. Step 04A added 14 tests to the previous 59. Step 04B added five more, including one native-only check. The negative control requesting one worker with no library present failed as intended. [Renderer checks](../../.github/workflows/tests.yml) runs the four builds on GitHub.
 
 Run from a fresh checkout before building C. Each check starts a separate process. The commands use Linux x86-64 and GCC.
 
@@ -34,6 +36,6 @@ Use `--record filename.json` to save a successful result. The matrix checks loca
 
 - Position and rotation have three finite components. Scale also accepts a single finite number. Preview requires positive scale. Supply actual booleans for visibility, caps, flat, doubleSided and castShadow.
 - Use six hexadecimal digits for material color with an optional leading `#`. Specular is 0–2, shininess 1–256, emissive 0–10, metalness 0–1 and roughness 0–1 or null. Limits are inclusive. Validating a parameter gives no guarantee that the current renderer implements its visual effect.
-- Box dimensions, cylinder height and extrusion depth are 0.0001–1,000,000. Cylinder radii allow zero through 1,000,000. Use an integer from 3 through 512 for segments. The Python subset rejects fractional counts instead of rounding them. Profiles and extrusion outlines accept at most 20,000 pairs. Reject lathe expansions over 1,000,000 triangles before allocation. These are per-recipe bounds.
+- Box and plane dimensions, cylinder height, cone radius and height, and extrusion depth are 0.0001–1,000,000. Cylinder radii allow zero through 1,000,000. Use an integer from 3 through 512 for segments. The Python subset rejects fractional counts instead of rounding them. Profiles and extrusion outlines accept at most 20,000 pairs. Reject lathe expansions over 1,000,000 triangles before allocation. These are per-recipe bounds.
 - A local mesh needs finite float32-representable vertices and valid indices. Hidden recipes undergo validation and can share the local cache while contributing no packed faces. Nonzero cap triangles must point outward. Keep degenerate apex slots in source order.
 - The public document and material properties return copies. Local meshes and packed geometry are marked read-only. Use `edit_copy()` to begin an edit. Export `visible.report_rows()` for JSON when integer `1` and string `"1"` may coexist. The original `report()` remains a dictionary for Python callers.

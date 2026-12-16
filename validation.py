@@ -59,18 +59,19 @@ def shape(data):
     if not isinstance(data, dict):
         raise ValueError("expected a shape object")
     kind = data.get("type")
-    if kind not in ("box", "cylinder", "extrude", "lathe"):
+    if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
     if (data.get("holes") or data.get("noise") or
             number(data.get("phiLength", 360), "phiLength") != 360 or
             number(data.get("phiStart", 0), "phiStart") != 0):
         raise ValueError("holes, displacement and partial revolutions are unsupported")
     dimensions = {"box": ("width", "height", "depth"), "cylinder": ("height",),
+                  "cone": ("radius", "height"), "plane": ("width", "depth"),
                   "extrude": ("depth",), "lathe": ()}
     for field in dimensions[kind]:
         if field in data:
             number(data[field], field, 1e-4, 1e6)
-    if kind == "box":
+    if kind in ("box", "plane"):
         return
     if kind == "extrude":
         _points(data.get("shape"), "shape", 3)
@@ -78,6 +79,8 @@ def shape(data):
     n = data.get("segments", 48 if kind == "lathe" else 32)
     if type(n) is not int or not 3 <= n <= 512:
         raise ValueError("segments: expected an integer in [3, 512]")
+    if kind == "cone":
+        return  # Like the reference, a cone always includes its base.
     if kind == "cylinder":
         for name in ("radiusTop", "radiusBottom"):
             number(data.get(name, .5), name, 0, 1e6)

@@ -3,6 +3,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+import math
 from types import MappingProxyType
 
 import numpy as np
@@ -25,6 +26,7 @@ class Instance:
     previous_bounds: tuple | None
     revision: int
     changes: frozenset
+    local_turn: tuple | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -142,6 +144,34 @@ def _vector(obj, field, default):
                                           f"{path}[{i}]")) for i, x in enumerate(value))
 
 
+def _initial_swing(obj):
+    """Time-zero rotation around a local axis, applied before object scale."""
+    animation = obj.get("animation")
+    if not isinstance(animation, dict) or "swing" not in animation:
+        return None
+    spec = animation["swing"]
+    path = f"{obj['id']}.animation.swing"
+    if not isinstance(spec, dict):
+        raise ValueError(f"{path}: expected an object")
+    if "pivot" in spec:
+        raise ValueError(f"{path}.pivot: world-pivot swing is unsupported")
+    axis = _vector(dict(spec, id=path), "axis", (0, 1, 0))
+    length = math.hypot(*axis)
+    if not length or not math.isfinite(length):
+        raise ValueError(f"{path}.axis: expected a nonzero direction")
+    amplitude = validation.number(spec.get("amplitude", 15), f"{path}.amplitude", 0, 3600)
+    validation.number(spec.get("period", 2), f"{path}.period", .01, 1e4)
+    phase = validation.number(spec.get("phase", 0), f"{path}.phase", -1e4, 1e4)
+    angle = math.radians(amplitude * math.sin(math.tau * phase))
+    if angle == 0:
+        return None
+    x, y, z = np.array(axis)/length
+    # Rodrigues' formula. Store a tuple so snapshot comparisons remain scalar.
+    skew = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    turn = np.eye(3) + math.sin(angle)*skew + (1-math.cos(angle))*(skew @ skew)
+    return tuple(map(tuple, turn.tolist()))
+
+
 def _readonly(array):
     array.flags.writeable = False
     return array
@@ -206,6 +236,7 @@ def prepare_scene(scene, previous, geometry, rotation):
         position = _vector(obj, "position", (0, 0, 0))
         angles = _vector(obj, "rotation", (0, 0, 0))
         scale = _vector(obj, "scale", (1, 1, 1))
+        turn = _initial_swing(obj)
         shape = obj.get("shape", {})
         mat = obj.get("material", {})
         validation.material(mat, f"{key}.material")
@@ -221,7 +252,8 @@ def prepare_scene(scene, previous, geometry, rotation):
         else:
             if prior.geometry_id != gid:
                 changes.add("geometry")
-            if (prior.position, prior.rotation, prior.scale) != (position, angles, scale):
+            if ((prior.position, prior.rotation, prior.scale) != (position, angles, scale)
+                    or prior.local_turn != turn):
                 changes.add("transform")
             if prior.visible != visible:
                 changes.add("visibility")
@@ -244,6 +276,8 @@ def prepare_scene(scene, previous, geometry, rotation):
         if visible:
             local, indices = geometries[gid]
             with np.errstate(over="ignore", invalid="ignore"):
+                if turn is not None:
+                    local = local @ np.asarray(turn).T
                 world = (local * scale) @ rotation(angles).T + position
             if not np.isfinite(world).all():
                 raise ValueError(f"{key}.shape: nonfinite world vertices")
@@ -256,7 +290,7 @@ def prepare_scene(scene, previous, geometry, rotation):
         revision = prior.revision + bool(changes) if prior else 1
         instances.append(Instance(key, gid, mid, position, angles, scale, visible,
                                   (v0, v1), (f0, f1), bounds, prior.bounds if prior else None,
-                                  revision, frozenset(changes)))
+                                  revision, frozenset(changes), turn))
         v0, f0 = v1, f1
 
     scene_changes = set()

@@ -1,0 +1,87 @@
+{
+  "complete": 2,
+  "recipes": 1465,
+  "total": 2126,
+  "scenes": {
+    "showcase": {
+      "recipes": 3,
+      "total": 9,
+      "built_faces": null
+    },
+    "phone": {
+      "recipes": 42,
+      "total": 65,
+      "built_faces": null
+    },
+    "watch": {
+      "recipes": 115,
+      "total": 170,
+      "built_faces": null
+    },
+    "engine": {
+      "recipes": 9,
+      "total": 69,
+      "built_faces": null
+    },
+    "fair": {
+      "recipes": 201,
+      "total": 339,
+      "built_faces": null
+    },
+    "plush": {
+      "recipes": 9,
+      "total": 62,
+      "built_faces": null
+    },
+    "neon": {
+      "recipes": 356,
+      "total": 462,
+      "built_faces": null
+    },
+    "desk": {
+      "recipes": 23,
+      "total": 49,
+      "built_faces": null
+    },
+    "garage": {
+      "recipes": 76,
+      "total": 131,
+      "built_faces": null
+    },
+    "seagrass": {
+      "recipes": 0,
+      "total": 55,
+      "built_faces": null
+    },
+    "castle": {
+      "recipes": 156,
+      "total": 156,
+      "built_faces": 4703
+    },
+    "chess": {
+      "recipes": 109,
+      "total": 109,
+      "built_faces": 40224
+    },
+    "station": {
+      "recipes": 30,
+      "total": 37,
+      "built_faces": null
+    },
+    "city": {
+      "recipes": 283,
+      "total": 319,
+      "built_faces": null
+    },
+    "garden": {
+      "recipes": 44,
+      "total": 83,
+      "built_faces": null
+    },
+    "lighthouse": {
+      "recipes": 9,
+      "total": 11,
+      "built_faces": null
+    }
+  }
+}

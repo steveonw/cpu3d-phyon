@@ -61,7 +61,7 @@ echo "$out"
 
 [The probe](check_castle.py) imports geometry and time-zero matrices from the pinned upstream JavaScript through [this exporter](castle.mjs). It bypasses Python shape loading, uses neutral colors and compares native preview with the full Step 04 camera algorithm. At three distances and 36 yaw angles per distance, all 108 depth and source-face maps matched. Every view contained crossing faces. At the saved camera, 149 objects were fully inside, four shared an outside plane and three needed face tests. Of 4,703 faces, 4,566 passed directly, 120 were rejected and 17 needed individual clipping.
 
-A separate orientation check used 47 cylinder recipes and 41 cones modeled as zero-top cylinders. All 1,527 cap normals pointed outward. Preserve the 455 zero-area cone faces for indexing. Python Castle loading, local face order, lighting and motion still need Step 05. [Saved counts](castle.json).
+A separate orientation check used 47 cylinder recipes and 41 cones modeled as zero-top cylinders. All 1,527 cap normals pointed outward. Preserve the 455 zero-area cone faces for indexing. The subsequent [Step 05A comparison](../castle/README.md) loads Castle directly in Python and checks face order against JavaScript. Lighting and motion are still in progress. [Saved counts](castle.json).
 
 Use Node and the checkout from the [live reference guide](../clipping/README.md), with `ref` pointing to the pinned upstream repository.
 

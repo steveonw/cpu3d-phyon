@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.7 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.8 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,32 +26,32 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**One complete geometry build out of 16.** The four supported recipe families are box, cylinder, full lathe and simple polygon extrusion. The table counts each top-level object once. Nested shapes count as part of their parent. The last column highlights work needed for a convincing result, including some features that do not block geometry construction.
+**Two complete geometry builds out of 16.** The six families are box, cylinder, cone, plane, full lathe and simple polygon extrusion. Of 2,126 top-level recipes, 1,465 build on their own. The remaining work includes appearance and motion.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
 | Chess | 109 / 109 | 40,224 | Retain the camera match. Animate the 108 orbiting objects. |
-| Castle | 114 / 156 | 4,703 | Plane, cones, two-sided flags, swing and fog. |
-| Station | 29 / 37 | 18,876 | Spheres, torus, cone and raw mesh indices. |
-| City | 282 / 319 | 17,694 | Rounded boxes, radial copies, spheres and plane. |
+| Castle | 156 / 156 | 4,703 | Two-sided flags, flat lighting, swing and fog. |
+| Station | 30 / 37 | 18,876 | Spheres, torus and raw mesh indices. |
+| City | 283 / 319 | 17,694 | Rounded boxes, radial copies and spheres. |
 | Phone | 42 / 65 | 25,188 | Rounded boxes, 2D profiles, torus, sphere and PNGs. |
-| Showcase | 2 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
-| Lighthouse | 7 / 11 | 52,246 | Terrain, plane, tube, cone and fog. |
-| Garden | 24 / 83 | 73,316 | Seeded terrain, tapered sweeps and cones. |
+| Showcase | 3 / 9 | 20,844 | Sweeps, tubes, star extrusion, curves and ground grid. |
+| Lighthouse | 9 / 11 | 52,246 | Terrain, tubes and fog. |
+| Garden | 44 / 83 | 73,316 | Seeded terrain and tapered sweeps. |
 | Watch | 115 / 170 | 32,758 | Profile holes, twisted paths and fine parts. |
 | Engine | 9 / 69 | 143,338 | Partial lathes, radial arrays and moving blades. |
-| Fair | 174 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
-| Plush | 8 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
-| Neon | 355 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
-| Desk | 22 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
+| Fair | 201 / 339 | 98,046 | Nested motion, pivots, repeated geometry and splines. |
+| Plush | 9 / 62 | 76,990 | Noise displacement, partial revolutions and keyframes. |
+| Neon | 356 / 462 | 29,082 | Raw meshes, textures, emissive effects and fog. |
+| Desk | 23 / 49 | 28,308 | Procedural patterns, rounded details and relief. |
 | Garage | 76 / 131 | 60,220 | Tubes, spokes, patterned materials and reflections. |
 | Seagrass | 0 / 55 | 204,162 | Scatter, blade, seeded noise, wind and atmosphere. |
 
 ### Reproduce the audit
 
-At [Python 0d6d1b1](https://github.com/steveonw/cpu3d-phyon/tree/0d6d1b1c2d23254d4bafe00ae53bd2bf2374dfe3), read each ID in the [pinned gallery index](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Load its JSON and call `cpu3d.build(scene)` once. Then call `cpu3d.geometry(obj["shape"])` for every object separately, counting successful returns. The triangle totals match both the index and a fresh build in JavaScript. They are targets for the complete scene.
+Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the triangle total for every complete `build`. The other totals come from the upstream index.
 
-**M3 order.** After plane and cone, start with sphere, torus, mesh, roundedBox and radial. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
+**M3 order.** Start with sphere, torus, mesh, roundedBox and radial. Follow with sweep, tube, terrain, blade and scatter. Include holes, partial revolutions, 2D shape and path presets, and seeded noise. For every type, compare bounds and triangle counts and add an invalid-input test.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Local results](../tests/safeguards/results.json) show 78 passes per native build. NumPy passed 69 with nine named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/castle/suite.json) show 90 passes per native build. NumPy passed 80 with ten named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -211,7 +211,25 @@ Write six plane bits per vertex in `preview_v4`. Accept a range when all bits ar
 
 **Read as median / worst trial p95.** Only the fixed camera regressed at the median in this table. One crossing face used 1.85 MiB peak traced temporary storage, down from 6.48 MiB, plus 338 KiB retained. [Reproduce the measurements](../tests/selective/README.md).
 
-**Castle probe.** With upstream meshes, camera depth and original face maps agreed across 108 views. The saved camera had 17 crossing faces out of 4,703. Python loading, lighting and motion remain open. [Projection results](../tests/selective/castle.json).
+**Step 04B probe.** Two Python camera paths agreed across 108 views of imported geometry. Step 05A adds Python loading and a direct comparison with JavaScript. [Projection results](../tests/selective/castle.json).
+
+## Step 05A Castle geometry
+
+**Complete.** [Castle](../castle.json) loads directly from the original scene file. The saved view matches the JavaScript fast camera at all 518,400 pixel positions for both depth and source face.
+
+| Python preview at time zero. Lighting and fog are still in progress. |
+|---|
+| ![Castle preview](castle-preview.png) |
+
+| Check | Required behavior | Verified result |
+|---|---|---|
+| Shape order | Plane faces +Y. Keep both wall slots per cone segment. Submit extrusion walls before front and back caps. | All 156 instances, 5,538 local vertices and 4,703 ordered faces matched. Retain 455 zero-area cone triangles. |
+| Starting pose | Apply local swing phase before scale. Preserve the original document and all IDs. | The four flags cover 23, 57, 20 and 50 pixels. The gate covers 960. Each removal changed exactly its mask. |
+| Camera | Compare 36 angles at distances 29, 20 and 10. Report depth and face differences separately. | Object IDs matched at all 55,987,200 positions. Five flag pixels changed face. Four other depths differed by one float32 step. |
+
+**Next, Step 05B.** Single-sided JavaScript drawing eliminated all five flag-face differences. Test two-sided lighting, flat normals and both shadow windings. The saved preview still differed in RGB at 236,825 pixels. Recheck color after adding fog in 05C.
+
+[Reproduction guide](../tests/castle/README.md)    ·    [Detailed results](../tests/castle/results.json)    ·    [Unit tests](../test_castle.py)    ·    [Gallery coverage](../tests/castle/gallery.json)
 
 ## Motion, lighting and speed
 
