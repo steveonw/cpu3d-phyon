@@ -49,7 +49,8 @@ if (flags.length !== 4) throw Error('Unexpected two-sided mesh count');
 const decode = r => Int32Array.from(r.depth, (z, i) => z === 0 ? -1 :
   r.pixels[4*i] + 256*r.pixels[4*i+1]);
 
-for (const {name, yaw, distance} of JSON.parse(readFileSync(0, 'utf8'))) {
+const request = JSON.parse(readFileSync(0, 'utf8'));
+for (const {name, yaw, distance} of request.views) {
   const cam = api.cameraFromState({...camera, yaw, distance});
   normal.render(scene, cam);
   tagged.render(taggedScene, cam);
@@ -57,10 +58,12 @@ for (const {name, yaw, distance} of JSON.parse(readFileSync(0, 'utf8'))) {
     throw Error('Face tagging changed depth');
   writeFileSync(join(out, name + '.depth'), normal.depth);
   writeFileSync(join(out, name + '.faces'), decode(tagged));
-  if (name === 'saved') writeFileSync(join(out, name + '.rgba'), normal.pixels);
+  writeFileSync(join(out, name + '.rgba'), normal.pixels);
   // Change only the fog switch. Keep the geometry, lighting and camera intact.
   normal.fog = false;
   normal.render(scene, cam);
+  if (!Buffer.from(normal.depth.buffer).equals(Buffer.from(tagged.depth.buffer)))
+    throw Error('Fog changed depth');
   writeFileSync(join(out, name + '.clear'), normal.pixels);
   normal.fog = true;
   // One-sided control for the five historical flag pixels.
@@ -91,4 +94,18 @@ for (const reversed of [0, 1]) {
     writeFileSync(name + '.rgba', probe.pixels);
     writeFileSync(name + '.depth', probe.depth);
   }
+}
+
+// Fog cases use the same sky and light as Castle. The smooth path stores
+// float32 colors before clipping, while flat triangles keep a centroid color.
+probe.fog = true;
+for (const test of request.probes) {
+  const g = new api.Geometry(test.positions.flat(), [0, 1, 2]);
+  const m = new api.Mesh(g, {color: [1, .8, .2], doubleSided: true});
+  m.flat = test.flat;
+  const cam = api.cameraFromState({target: [0, 0, 0], distance: test.distance, pitch: 0, yaw: 0});
+  const fog = {...scene.fog, near: test.near, far: test.far};
+  probe.render({...scene, meshes: [m], fog}, cam);
+  writeFileSync(join(out, 'fog-' + test.name + '.rgba'), probe.pixels);
+  writeFileSync(join(out, 'fog-' + test.name + '.depth'), probe.depth);
 }

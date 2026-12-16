@@ -177,6 +177,25 @@ def build(scene):
                  np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat)
 
 
+def fog_params(env):
+    """Native layout: near, far, bottom sky RGB in display units. Negative near disables fog."""
+    spec = validation.fog(env)
+    if spec is None:
+        return np.array([-1., 0., 0., 0., 0.])
+    near, far, color = spec
+    return np.array([near, far, *bytes.fromhex(color.lstrip("#"))], dtype=float)
+
+
+def _fog_fraction(relative, fog):
+    distance = np.sqrt(dot(relative, relative))
+    distance[distance == 0] = 1  # Reference fallback for a sample at the eye.
+    near, far = fog[:2]
+    if near == far:
+        return (distance > near).astype(float)
+    with np.errstate(over="ignore"):
+        return np.clip((distance-near)/(far-near), 0, 1)
+
+
 def sky_rows(env, height):
     """Use the reference's truncating display conversion, including height one."""
     bg = env.get("background", {})
@@ -454,6 +473,7 @@ def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False):
 
 def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     v, faces, normals, ids, materials = mesh
+    fog = fog_params(env)
     grad = sky_rows(env, height).astype(float) / 255
     key = env.get("light", {"direction":[.5, .85, .45]})
     lights = [key] + env.get("lights", [])
@@ -462,7 +482,7 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
                         light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2]
                   for light in lights]
         frame = native.shade(mesh, width, height, eye, inv, grid, face, packed,
-                             env.get("reflections") == "studio", shadow, grad)
+                             env.get("reflections") == "studio", shadow, grad, fog)
         return Image.fromarray(frame)
     out = np.repeat(grad, width, axis=0)
     hits = np.flatnonzero(face >= 0)
@@ -505,7 +525,11 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
         # Roll off highlights gradually to keep shape detail in light materials.
         excess = np.maximum(0, linear - .62)
         tone = np.minimum(.62, linear) + .38 * excess / (.38 + excess)
-        out[p] = np.clip(tone, 0, 1)**(1 / 2.2)
+        display = np.clip(tone, 0, 1)**(1 / 2.2)
+        if fog[0] >= 0:
+            fraction = _fog_fraction(eye-point, fog)[:, None]
+            display += (fog[2:]/255 - display)*fraction
+        out[p] = display
     return Image.fromarray(np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8))
 
 
@@ -516,6 +540,7 @@ def main():
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--yaw", type=float)
+    parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--pitch", type=float)
     parser.add_argument("--distance", type=float)
     parser.add_argument("--no-shadows", action="store_true")
@@ -531,6 +556,8 @@ def main():
     if not (1 <= k * opts.width <= 2048 and 1 <= k * opts.height <= 2048):
         parser.error("Internal render size must be between 1 and 2048 pixels per axis")
     scene = json.loads(opts.scene.read_text(encoding="utf-8"))
+    if opts.no_fog:
+        scene.get("environment", {}).pop("fog", None)
     camera = scene["camera"].copy()
     for name in ("yaw", "pitch", "distance"):
         if getattr(opts, name) is not None:

@@ -7,6 +7,10 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_fog.PreviewFog.test_reference_probes",
+    "test_fog.PreviewFog.test_one_sided_and_two_sided_layouts",
+    "test_fog.PreviewFog.test_camera_change_and_return",
+    "test_fog.PreviewFog.test_sweep_color_depth_and_face_ids",
     "test_lighting.CastleLighting.test_full_preview_sweep",
     "test_lighting.CastleLighting.test_shadow_map_against_full_redraw",
     "test_castle.Castle.test_native_preview_and_individual_removal",

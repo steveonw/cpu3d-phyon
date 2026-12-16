@@ -161,6 +161,16 @@ static inline double clip(double x) {
     return x>1 ? 1 : x>0 ? x : 0;
 }
 
+/* Display-space fog. Match the fast reference for coincident endpoints
+ * without dividing by zero. Distances are Euclidean, even off axis. */
+static inline double fog_fraction(Vec relative, const double *fog) {
+    if (fog[0] < 0) return 0;
+    double d = sqrt(dot(relative,relative));
+    if (d == 0) d = 1;
+    if (fog[0] == fog[1]) return d > fog[0];
+    return clip((d-fog[0])/(fog[1]-fog[0]));
+}
+
 static inline double visibility(Vec point, Vec normal, int size, const double *params,
                                 const double *shadow) {
     const double scale = params[11];
@@ -182,7 +192,7 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
                const I *ids, const double *materials, const double *eye,
                int nlights, const double *lights, int studio, int shadow_size,
                const double *params, const double *shadow, const uint8_t *modes,
-               const double *flat_normals, const uint8_t *sky, uint8_t *rgb) {
+               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb) {
     const Vec camera = vec(eye);
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
@@ -211,7 +221,9 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
             Vec point = blend(vertices,a,b,c,u,v,w);
             Vec normal = (modes[face] & FLAT) ? vec(flat_normals+3LL*face) :
                          unit(blend(normals,a,b,c,u,v,w));
-            Vec view = unit(add(camera,mul(point,-1)));
+            Vec relative = add(camera,mul(point,-1));
+            Vec view = unit(relative);
+            double haze = fog_fraction(relative,fog);
             if ((modes[face] & TWO_SIDED) && dot(normal,view)<0) normal = mul(normal,-1);
 
             const double *m = materials + 6*ids[face];
@@ -241,7 +253,9 @@ API void shade(int width, int height, const I *tri, const I *grid, const double 
                 double light = color[k] + rim*rim_tint[k] + panel*panel_tint[k];
                 double excess = light-.62;
                 double tone = excess > 0 ? .62+.38*excess/(.38+excess) : light;
-                dst[k] = (uint8_t)nearbyint(255*pow(clip(tone),1./2.2));
+                double channel = pow(clip(tone),1./2.2);
+                if (haze > 0) channel += (fog[2+k]/255. - channel)*haze;
+                dst[k] = (uint8_t)nearbyint(255*channel);
             }
         }
     }
@@ -332,9 +346,9 @@ API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *sou
     }
 }
 
-API int preview_v5(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
+API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
                 const double *vertices, const double *attributes,
-                const double *view, const double *light, const double *lut,
+                const double *view, const double *light, const double *lut, const double *fog,
                 const uint8_t *sky, I *xy, double *inv, double *colors, uint8_t *codes,
                 float *depth, uint8_t *rgb, int32_t *winner) {
     Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
@@ -369,7 +383,7 @@ API int preview_v5(int w, int h, int nv, int nf, int stride, const I *faces, con
         const double *a = attributes+(I)stride*i;
         Vec normal = vec(a+3);
         Vec v = add(eye, mul(vec(a),-1));
-        int reverse = stride==16 && a[11]!=0 && dot(normal,v)<0;
+        int reverse = stride>=16 && a[11]!=0 && dot(normal,v)<0;
         const double *base = a + (reverse ? 12 : 6);
         double spec = 0;
         if (base[3]>0) {
@@ -378,8 +392,19 @@ API int preview_v5(int w, int h, int nv, int nf, int stride, const I *faces, con
             double c = dot(normal,unit(halfway));
             if (c>0) spec = base[3]*pow(c,a[10]);
         }
-        for (int k=0; k<3; ++k)
-            colors[3*i+k] = display(lut,base[k]+spec*light[3+k]);
+        /* v points from the source vertex or original face centroid to the
+         * eye. Smooth colors pass through float32 before clipping. The flat
+         * path keeps the unrounded value until integer display conversion. */
+        double haze = fog_fraction(v,fog);
+        int flat = fog[0]>=0 && a[stride-1]!=0;
+        for (int k=0; k<3; ++k) {
+            double channel = display(lut,base[k]+spec*light[3+k]);
+            if (haze > 0) {
+                channel += (fog[2+k] - channel)*haze;
+                if (!flat) channel = (float)channel;
+            }
+            colors[3*i+k] = channel;
+        }
     }
     if (needs_clip) return needs_clip;
     preview_projected_v5(w,h,nf,faces,0,modes,xy,inv,colors,sky,depth,rgb,winner);

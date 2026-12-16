@@ -28,6 +28,26 @@ def boolean(value, field):
     return value
 
 
+def fog(environment):
+    """Return the scene's distance limits and display color, or None."""
+    if not isinstance(environment, dict):
+        raise ValueError("environment: expected an object")
+    data = environment.get("fog")
+    if data is None or data is False:
+        return None
+    if not isinstance(data, dict):
+        raise ValueError("environment.fog: expected near and far distances, null or false")
+    near = number(data.get("near"), "environment.fog.near", 0, 1e5)
+    far = number(data.get("far"), "environment.fog.far", 0, 1e5)
+    background = environment.get("background", {})
+    if not isinstance(background, dict):
+        raise ValueError("environment.background: expected an object")
+    color = background.get("bottom", "#545a66")
+    if not isinstance(color, str) or not re.fullmatch(r"#?[0-9a-fA-F]{6}", color):
+        raise ValueError("environment.background.bottom: expected six hex digits")
+    return near, far, color
+
+
 def material(data, path):
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected an object")

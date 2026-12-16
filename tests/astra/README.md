@@ -4,7 +4,7 @@
 
 Use the repository root for every command. The saved measurements target the [Step 03 renderer](https://github.com/steveonw/cpu3d-phyon/tree/30e043a1d5d1c7ce833e5c359021a1539dc02296). It does not change the normal native library or enable an optimization in the application.
 
-The current runner uses the Step 05B shader signature and extracts its lighting block, including source face normals and two-sided lighting. The historical timings still describe Step 03. Clipped frames are excluded because the reuse strategy needs the original draw indices. For an exact replay of the historical setup, use the [Step 03A checkout](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657).
+The current runner uses the Step 05C shader signature and extracts the lighting block with source normals, two-sided lighting and per-pixel fog. The historical timings still describe Step 03. Clipped frames are excluded because the reuse strategy needs the original draw indices. For an exact replay of the historical setup, use the [Step 03A checkout](https://github.com/steveonw/cpu3d-phyon/tree/6412974b026300c414cd91c6b69541237f6e2657).
 
 ## Verify the saved numbers
 

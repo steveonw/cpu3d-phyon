@@ -230,6 +230,7 @@ def prepare_scene(scene, previous, geometry, rotation):
         return scene
     if not isinstance(scene, dict) or not isinstance(scene.get("objects"), list):
         raise ValueError("scene.objects: expected a list")
+    validation.fog(scene.get("environment", {}))
     doc = deepcopy(scene)
     objects = doc["objects"]
     for i, obj in enumerate(objects):

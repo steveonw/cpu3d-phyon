@@ -1,4 +1,4 @@
-"""Step 05B. Verify Castle geometry, lighting and shadows against the original JavaScript."""
+"""Step 05C. Verify Castle geometry, lighting, shadows and fog against the original JavaScript."""
 import argparse
 from hashlib import sha256
 import json
@@ -299,6 +299,123 @@ def compare(doc, ref, out):
                 triangle=triangle_probe(doc, ref), shadows=shadow_redraw(mesh, out))
 
 
+def fog_cases():
+    """Geometry shared with the JS probe, including a near-plane crossing."""
+    panel = [[-1, -.5, 0], [1, -.5, 0], [0, 1, 0]]
+    crossing = [[-1, -.5, 0], [1, -.5, 0], [0, .75, 3.125]]
+    rows = []
+    for distance in (2, 3, 4, 5, 6):
+        rows.append(dict(name=f"flat-{distance}", positions=panel, distance=distance,
+                         flat=True, near=3, far=5))
+    for flat in (False, True):
+        rows.append(dict(name="cut-flat" if flat else "cut-smooth", positions=crossing,
+                         distance=3, flat=flat, near=1, far=3.25))
+    rows.append(dict(name="off-axis", positions=panel, distance=3, flat=False, near=3, far=3.5))
+    for distance in (3, 4):
+        rows.append(dict(name=f"step-{distance}", positions=panel, distance=distance,
+                         flat=True, near=3, far=3))
+    rows.append(dict(name="reversed", positions=panel, distance=3, flat=True, near=5, far=3))
+    return rows
+
+
+def probe_frame(doc, case):
+    """Inject an open triangle into the scene loader for this test only."""
+    camera = dict(yaw=0, pitch=0, distance=case["distance"], target=[0, 0, 0])
+    env = dict(doc["environment"], fog=dict(near=case["near"], far=case["far"]))
+    material = dict(color="#ffcc33", flat=case["flat"], doubleSided=True)
+    obj = dict(id="probe", shape=dict(type="plane"), material=material)
+    geo = np.array(case["positions"], float), np.array([[0, 1, 2]])
+    with patch.object(cpu3d, "_geometry", return_value=geo):
+        view = Preview(dict(camera=camera, objects=[obj], environment=env), 96, 96)
+    image, visible = view.frame_with_ids()
+    if not (visible.faces == 0).any():
+        raise AssertionError("Missing probe triangle")
+    return image, view.depth
+
+
+def verify_fog_probes(doc, ref):
+    results = {}
+    for case in fog_cases():
+        name = case["name"]
+        image, depth = probe_frame(doc, case)
+        rgba = np.fromfile(ref/("fog-"+name+".rgba"), "u1").reshape(96, 96, 4)
+        z = np.fromfile(ref/("fog-"+name+".depth"), "<f4").reshape(96, 96)
+        np.testing.assert_array_equal(image, rgba[:, :, :3], err_msg=name)
+        np.testing.assert_array_equal(depth, z, err_msg=name)
+        results[name] = dict(rgb_sha256=digest(image), depth_sha256=digest(z),
+                             center_rgb=image[48, 48].tolist(), pixels=int((z > 0).sum()))
+    return results
+
+
+def shaded_fog(doc, clear, out):
+    """Compare the independent Python per-pixel shader across backends."""
+    view = cpu3d.StaticView(doc, *SIZE, backend="native")
+    image, visible = view.frame_with_ids()
+    rgb = np.asarray(image)
+    for backend in ("numpy", "hybrid"):
+        other, ids = cpu3d.StaticView(doc, *SIZE, backend=backend).frame_with_ids()
+        np.testing.assert_array_equal(rgb, np.asarray(other), err_msg=backend)
+        np.testing.assert_array_equal(visible.faces, ids.faces, err_msg=backend)
+    before, ids = cpu3d.StaticView(clear, *SIZE, backend="native").frame_with_ids()
+    np.testing.assert_array_equal(visible.faces, ids.faces)
+    changed = np.any(rgb != np.asarray(before), axis=2)
+    if not changed.any() or changed[visible.faces < 0].any():
+        raise AssertionError("Shaded fog must affect geometry and leave the sky unchanged")
+    if out:
+        image.save(out/"castle-shaded-fog.png")
+    return dict(rgb_sha256=digest(rgb), changed_pixels=int(changed.sum()),
+                backend_rgb_errors=0, source_face_changes=0)
+
+
+def compare_fog(doc, ref, out):
+    """Run the original 05B checks on a clear copy and the new fog checks on the original."""
+    clear = dict(doc, environment=dict(doc["environment"], fog=None))
+    previous = compare(clear, ref, out)
+    old = json.loads((HERE/"lighting.json").read_text())
+    if json.loads(json.dumps(previous)) != old:
+        raise AssertionError("Step 05B fog-off result changed")
+    p, off = Preview(doc, *SIZE), Preview(clear, *SIZE)
+    rgb_hash, depth_hash, face_hash = sha256(), sha256(), sha256()
+    changed, saved = [], None
+    for view in cameras(doc):
+        name = view["name"]
+        cam = dict(doc["camera"], distance=view["distance"], yaw=view["yaw"])
+        rgb, ids = p.frame_with_ids(cam)
+        plain, plain_ids = off.frame_with_ids(cam)
+        original = np.fromfile(ref/(name+".rgba"), "u1").reshape(*p.depth.shape, 4)[:, :, :3]
+        np.testing.assert_array_equal(rgb, original, err_msg=name+" fog on")
+        np.testing.assert_array_equal(p.depth, off.depth, err_msg=name+" fog depth")
+        np.testing.assert_array_equal(ids.faces, plain_ids.faces, err_msg=name+" fog faces")
+        delta = np.any(rgb != plain, axis=2)
+        if delta[ids.faces < 0].any():
+            raise AssertionError(f"Sky changed at {name}")
+        changed.append(int(delta.sum()))
+        rgb_hash.update(rgb)
+        depth_hash.update(p.depth.astype("<f4", copy=False))
+        face_hash.update(ids.faces.astype("<i4", copy=False))
+        if name == "saved":
+            if out:
+                Image.fromarray(rgb).save(out/"castle-fog.png")
+            hidden = {key: removal(p.records, rgb, ids.object_ids(), [key])["changed"]
+                      for key in (*FLAGS, GATE)}
+            hidden["all_flags"] = removal(p.records, rgb, ids.object_ids(), FLAGS)["changed"]
+            saved = dict(rgb_sha256=digest(rgb), changed_pixels=changed[-1], hidden=hidden)
+    if saved["changed_pixels"] != old["saved"]["rgb_diagnostic"]["different_pixels"]:
+        raise AssertionError("Saved fog diagnostic changed")
+    sweep = old["sweep"]
+    result = dict(upstream=PIN, size=SIZE, fog=doc["environment"]["fog"],
+                  color=doc["environment"]["background"]["bottom"], saved=saved,
+                  sweep=dict(views=len(changed), pixels_per_mode=sweep["pixels"],
+                             rgb_errors_on=0, rgb_errors_off=0, source_face_errors=0,
+                             fog_depth_changes=0, fog_face_changes=0, fog_sky_changes=0,
+                             changed_pixels=sum(changed), changed_by_view=changed,
+                             rgb_sha256=rgb_hash.hexdigest(), no_fog_rgb_sha256=sweep["no_fog_rgb_sha256"],
+                             depth_sha256=depth_hash.hexdigest(), faces_sha256=face_hash.hexdigest(),
+                             upstream_depth_differences=sweep["depth_differences"]),
+                  probes=verify_fog_probes(doc, ref), shaded=shaded_fog(doc, clear, out))
+    return previous, result
+
+
 def cameras(doc):
     c = doc["camera"]
     return [dict(name="saved" if d == c["distance"] and i == 0 else f"{d}_{i}",
@@ -318,9 +435,11 @@ def main():
         args.output.mkdir(parents=True)
     with TemporaryDirectory() as tmp:
         subprocess.run(["node", HERE/"reference.mjs", args.upstream, tmp],
-                       input=json.dumps(cameras(doc)), text=True, check=True)
-        result = compare(doc, Path(tmp), args.output)
-    for name, data in (("lighting.json", result), ("gallery.json", gallery(args.upstream))):
+                       input=json.dumps(dict(views=cameras(doc), probes=fog_cases())),
+                       text=True, check=True)
+        result, fog = compare_fog(doc, Path(tmp), args.output)
+    for name, data in (("lighting.json", result), ("fog.json", fog),
+                       ("gallery.json", gallery(args.upstream))):
         text = json.dumps(data, indent=2)+"\n"
         if args.output:
             (args.output/name).write_text(text)
@@ -329,6 +448,7 @@ def main():
     print("Castle geometry, saved view, masks and 108 views checked.")
     print("Sweep differences versus upstream:",
           result["sweep"]["two_sided_face_errors"], "faces,",
+          fog["sweep"]["rgb_errors_on"], "RGB with fog,",
           result["sweep"]["no_fog_rgb_errors"], "RGB without fog,",
           len(result["sweep"]["depth_differences"]), "depth values.")
 

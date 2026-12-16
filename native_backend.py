@@ -18,7 +18,7 @@ try:
         _LIB = ct.CDLL(str(_PATH))
 except OSError as exc:
     _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
-if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v5")
+if _LIB and not (hasattr(_LIB, "raster_camera") and hasattr(_LIB, "preview_v6")
                  and hasattr(_LIB, "preview_projected_v5")):
     _LIB = None
     _ERROR = "Outdated native renderer. Run python build_native.py and restart Python."
@@ -117,11 +117,11 @@ def raster(grid, z, faces, w, h, *, shadow=False, modes=None):
 if _LIB:
     _U = pointer(np.uint8)
     _LIB.shade.argtypes = [ct.c_int, ct.c_int, _I, _I, _D, _J, _D, _D, _I, _D, _D,
-                           ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _D, _U, _U]
+                           ct.c_int, _D, ct.c_int, ct.c_int, _D, _D, _U, _D, _D, _U, _U]
     _LIB.shade.restype = None
 
 
-def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient):
+def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog):
     validate_size(width, height)
     v, faces, normals, ids, materials = mesh
     n, nf = len(v), len(faces)
@@ -149,8 +149,9 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
         matrix, center, scale, depths, size = shadow
         params = _array(np.r_[matrix.T.ravel(), center, scale], (12,))
         depths = _array(depths, (size*size,))
+    fog = _array(fog, (5,))
     sky = _array(np.rint(gradient*255), (height, 3), np.uint8)
     rgb = np.empty((height, width, 3), dtype=np.uint8)
     _LIB.shade(width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
-               len(lights), lights, int(studio), size, params, depths, modes, flat, sky, rgb)
+               len(lights), lights, int(studio), size, params, depths, modes, flat, fog, sky, rgb)
     return rgb

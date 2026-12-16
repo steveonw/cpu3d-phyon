@@ -1,13 +1,17 @@
 {
   "numpy": {
     "worker_limit": 0,
-    "discovered": 100,
-    "passed": 88,
+    "discovered": 111,
+    "passed": 95,
     "skipped": [
       "test_castle.Castle.test_native_preview_and_individual_removal",
       "test_cpu3d.TestRenderer.test_invalid_index",
       "test_cpu3d.TestRenderer.test_native_and_numpy",
       "test_cpu3d.TestRenderer.test_native_triangles",
+      "test_fog.PreviewFog.test_camera_change_and_return",
+      "test_fog.PreviewFog.test_one_sided_and_two_sided_layouts",
+      "test_fog.PreviewFog.test_reference_probes",
+      "test_fog.PreviewFog.test_sweep_color_depth_and_face_ids",
       "test_lighting.CastleLighting.test_full_preview_sweep",
       "test_lighting.CastleLighting.test_shadow_map_against_full_redraw",
       "test_preview.TestOrbit.test_against_cpu3d_fast",
@@ -20,20 +24,20 @@
   },
   "serial": {
     "worker_limit": 1,
-    "discovered": 100,
-    "passed": 100,
+    "discovered": 111,
+    "passed": 111,
     "skipped": []
   },
   "openmp-1": {
     "worker_limit": 1,
-    "discovered": 100,
-    "passed": 100,
+    "discovered": 111,
+    "passed": 111,
     "skipped": []
   },
   "openmp-8": {
     "worker_limit": 8,
-    "discovered": 100,
-    "passed": 100,
+    "discovered": 111,
+    "passed": 111,
     "skipped": []
   }
 }

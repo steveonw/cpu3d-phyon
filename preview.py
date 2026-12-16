@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, sky_rows
+from cpu3d import prepare, rotation, rgb, unit, dot, camera_view, fog_params, sky_rows
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
 import native_backend as native
@@ -38,12 +38,12 @@ def _normals(v, faces):
     return normal
 
 
-def _prepare(records, direction, energy):
+def _prepare(records, direction, energy, fog_on):
     positions, triangles, attrs, cache = [], [], [], {}
-    # Fast scenes with only one-sided materials keep the original 11 columns.
+    # Fog adds a flat-face marker for the reference color precision rule.
     modes = records.face_modes()
     two = np.any(modes & TWO_SIDED)
-    stride = 16 if two else 11
+    stride = (16 if two else 11) + int(fog_on)
     offset = 0
     ranges = []
     sky, ground = np.array([.30, .33, .40]), np.array([.12, .10, .09])
@@ -92,6 +92,8 @@ def _prepare(records, direction, energy):
                 row.extend([np.ones_like(shin), *lighting(-normal)])
             else:
                 row.append(np.zeros((len(v), 5)))
+        if fog_on:
+            row.append(np.full_like(shin, mat.get("flat", False)))
         ranges.append((offset, *obj.face_range))
         positions.append(v)
         attrs.append(np.hstack(row))
@@ -117,12 +119,14 @@ class Preview:
         direction = unit(np.asarray(key.get("direction", [.5, .85, .45]), float))
         energy = linear(rgb(key.get("color", "#ffffff"))) * 1.4 * key.get("intensity", 1)
         light = native._array(np.r_[direction, energy], (6,))
-        vertices, faces, attrs, ranges, modes = _prepare(self.records, direction, energy)
+        fog = fog_params(env)
+        fog_on = fog[0] >= 0
+        vertices, faces, attrs, ranges, modes = _prepare(self.records, direction, energy, fog_on)
         n, nf = len(vertices), len(faces)
         if max(n, nf) >= 2**28:
             raise ValueError("Scene exceeds preview index capacity")
         vertices = native._array(vertices, (n, 3))
-        stride = 16 if np.any(modes & TWO_SIDED) else 11
+        stride = (16 if np.any(modes & TWO_SIDED) else 11) + int(fog_on)
         attrs = native._array(attrs, (n, stride))
         self._modes = native._array(modes, (nf,), "u1")
         faces = native._indices(faces, (nf, 3), n)
@@ -136,10 +140,11 @@ class Preview:
         self.depth = np.empty((h, w), "f4")
         self._pixels = np.empty((h, w, 3), "u1")
         self._args = (w, h, n, nf, stride, faces, self._modes, vertices, attrs, self._view,
-                      light, tone_tables()[0], sky)
-        self._draw = native._LIB.preview_v5
+                      light, tone_tables()[0], fog, sky)
+        self._draw = native._LIB.preview_v6
         i64, f64, f32, u8 = [native.pointer(d) for d in ("i8", "f8", "f4", "u1")]
-        self._draw.argtypes = [ct.c_int]*5 + [i64, u8, f64, f64, f64, f64, f64, u8, i64, f64, f64, u8, f32, u8, ct.POINTER(ct.c_int32)]
+        self._draw.argtypes = ([ct.c_int]*5 + [i64, u8, f64, f64, f64, f64, f64, f64, u8,
+                                               i64, f64, f64, u8, f32, u8, ct.POINTER(ct.c_int32)])
         self._draw.restype = ct.c_int
         self._projected = native._LIB.preview_projected_v5
         self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, u8, i64, f64, f64, u8, f32, u8,
@@ -178,9 +183,12 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=512)
     parser.add_argument("--yaw", type=float)
+    parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("-o", "--output", type=Path, default=Path("preview.png"))
     args = parser.parse_args()
     doc = json.loads(args.scene.read_text(encoding="utf-8"))
+    if args.no_fog:
+        doc.get("environment", {}).pop("fog", None)
     if args.yaw is not None:
         doc["camera"]["yaw"] = args.yaw
     try:

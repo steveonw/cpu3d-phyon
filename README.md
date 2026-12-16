@@ -2,17 +2,19 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 05B · Castle lighting.** The fast preview matches JavaScript with fog off at every pixel across 108 views. All five flag-face differences are fixed. The original scene uses fog, which accounts for the remaining 236,825 color differences in the saved view. Four individual depth values still differ by one float32 step across the sweep. [Reproduce the checks](tests/castle/README.md) · [Results](tests/castle/lighting.json).
+**Step 05C · Castle fog.** The Python preview matches JavaScript fast RGB across all 108 views of the original scene. It also matches with fog off. Fog resolves all 236,825 color differences in the saved view. It leaves every face, object and depth unchanged. Four depths in the wider sweep still differ from JavaScript by one float32 step. [Reproduce the checks](tests/castle/README.md) · [Fog results](tests/castle/fog.json).
 
-| Fast preview without fog | Python shaded view with shadows |
+| Fast preview with scene fog | Python shaded view with shadows and fog |
 |---|---|
-| ![Castle fast preview](docs/castle-preview.png) | ![Castle shaded view](docs/castle-shaded.png) |
+| ![Castle fast preview with fog](docs/castle-fog.png) | ![Shaded Castle with fog](docs/castle-shaded-fog.png) |
+
+**Step 05B · Castle lighting.** Both sides of all four flags and the 36 flat objects are covered by the [lighting checks](tests/castle/lighting.json). Reversing all shadow triangles leaves the full shadow map unchanged. Compare the [clear preview](docs/castle-preview.png) and [clear shaded view](docs/castle-shaded.png).
 
 **Step 05A · Castle geometry.** The [original scene](castle.json) loads unchanged. All 156 objects, 5,538 local vertices and 4,703 ordered triangles match upstream. At the saved camera, every depth and source face matches. [Geometry and masks](tests/castle/results.json).
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 100 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/castle/suite.json) cover 111 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -24,9 +26,9 @@
 
 **Step 03A.** [Astra’s cache trials](docs/ASTRA.md) compared six experimental shaders against the Step 03 renderer. All 18,432 candidate frames matched. The last-face cache cut shaded Chess time by 0.91% to 2.67% across the tested configurations. The experimental caches remain disabled. See the [runner and results](tests/astra/README.md).
 
-**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05C, fog](docs/ROADMAP.md#first-work-queue).
+**Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views. Next is [Step 05D, flag motion](docs/ROADMAP.md#first-work-queue).
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 05B changes the native shader interface and requires `preview_v5` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 05C changes the native shader interface and requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -88,6 +90,7 @@ The face map belongs to that draw and survives the next frame. Call `frame()` fo
 
 ## How it works
 
+- Both views use `environment.fog` from the scene. Set it to `{"near": 45, "far": 140}` to use Castle’s distances, or `null` to disable it. Both command-line renderers accept `--no-fog`. The preview blends toward the bottom sky color at each vertex or flat face centroid. The shaded renderer computes fog per visible pixel.
 - The preview prepares world coordinates, normals, diffuse lighting, material constants and a tone table once. Compiled code projects vertices, updates highlights, solves triangle spans and writes interpolated RGB and depth together into reusable buffers. Flat surfaces use face-centroid lighting. This mode skips shadows.
 - A material with `doubleSided: true` accepts both camera windings and turns its normal toward the eye for lighting. Flat preview faces use the original centroid. Flat shaded faces use a constant normal with per-pixel lighting. Every shadow caster accepts both windings, including off-camera triangles. Set `castShadow: false` to keep a visible receiver out of the shadow map.
 - The shaded path computes lighting per pixel, including additional directional lights and a filtered 1024 × 1024 shadow map. The static view computes the map once. The original `cpu3d.render` function rebuilds it every frame.
@@ -134,7 +137,7 @@ OMP_NUM_THREADS=8 python orbit.py --reference reference-buffers
 
 ## Limits
 
-This is a rendering prototype for static scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. The static pose includes the initial local swing phase. Playback and world-pivot swing remain unsupported. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, fog, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for static scenes with boxes, cylinders, planes, cones, full lathes and simple extrusions. The static pose includes the initial local swing phase. Playback and world-pivot swing remain unsupported. It has no browser editor, MCP server, texture mapping, procedural material patterns, ground grid, ambient occlusion or temporal filtering. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

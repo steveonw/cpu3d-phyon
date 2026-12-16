@@ -177,7 +177,8 @@ class CastleLighting(unittest.TestCase):
 
     @unittest.skipUnless(cpu3d.native.threads(), "Requires native fast lighting")
     def test_full_preview_sweep(self):
-        p = Preview(self.doc, 960, 540)
+        clear = dict(self.doc, environment=dict(self.doc["environment"], fog=None))
+        p = Preview(clear, 960, 540)
         checksum = sha256()
         for d in (29, 20, 10):
             for i in range(36):
