@@ -99,7 +99,7 @@ Use the [box fixture](../tests/round2/depth.py) at 64 × 64 with camera distance
 | -1e-9 | -1e-9 | Red | Green |
 | 0 | +5e-7 | Green | Green |
 
-**Pass condition.** Match all 12 winners and stored inverse depths on one and eight workers. Extend the fixture to overlapping triangles across the 1,024-face NumPy batch boundary. Keep draw order and interpolation stable. Replaying an earlier moving object over a cached later object fails the third row if only rounded depth and draw order are retained.
+**Item 02 verified.** Both shaded paths matched all 12 winners and depths at one and eight workers. [Tests](../test_depth.py) cover the 1,024-face boundary, 59,049 candidate sequences, shared edges and faces already clipped into a fan. Near and far clipping remains item 04. The [36-view check](../tests/depth-02.json) found zero differences in camera depth or in triangle choice between C and NumPy.
 
 **Sources.** [Original timing and corruption](../tests/round2/results/compare.json), [one worker](../tests/round2/results/depth-1.json) and [eight workers](../tests/round2/results/depth-8.json). The [historical verifier](../tests/round2/verify.py) expects the original defects. Test fixes separately.
 

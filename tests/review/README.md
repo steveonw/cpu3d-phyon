@@ -1,6 +1,6 @@
 # Reproduce the CPU3D review
 
-The [review](../../docs/REVIEW.md) explains the findings. The five probes here are separate from the 11 ordinary unit tests. They record observations, including failures. The verifier checks those observations and can enforce the proposed behavior separately.
+The [review](../../docs/REVIEW.md) explains the findings. The five probes here are separate from the 11 unit tests in the reviewed build. They record observations, including failures. The verifier checks those observations and can enforce the proposed behavior separately.
 
 ## Inspect saved measurements
 
@@ -24,13 +24,14 @@ The repeat run produced byte-identical motion, flag and two-box JSON files. Only
 
 ## Reproduce from a clean checkout
 
-Use the [reviewed Python source](https://github.com/steveonw/cpu3d-phyon/tree/5b76f47bd354f9335be9fa53a1feabf5a1d7fc37) with these scripts, as included together in this revision. Tested on Linux x86-64 with Python 3.12, GCC 14.2, OpenMP, Node 24.24 and the packages below. Upstream requires Node 18.17 or newer. Allow eight workers and about 108 MiB for reference buffers.
+Use the [reviewed Python source](https://github.com/steveonw/cpu3d-phyon/tree/5b76f47bd354f9335be9fa53a1feabf5a1d7fc37) with its review scripts. The worktree below pins the matching C source and scripts together, because the compiler probe checks the source hash. For current code, use the [live tests](../round2/README.md#testing-a-fix). Tested on Linux x86-64 with Python 3.12, GCC 14.2, OpenMP, Node 24.24 and the packages below. Upstream requires Node 18.17 or newer. Allow eight workers and about 108 MiB for reference buffers.
 
 ```sh
 python -m pip install -r requirements.txt
 git clone https://github.com/alparn/cpu3d.git ../cpu3d-reference
 git -C ../cpu3d-reference checkout --detach 122de8a48c802065fd8a606f075f2939429d155e
-sh tests/review/reproduce.sh ../cpu3d-reference
+git worktree add --detach ../cpu3d-first-review 391c296e60079396b9d8d7b311362656769a55f9
+(cd ../cpu3d-first-review && sh tests/review/reproduce.sh ../cpu3d-reference)
 ```
 
 If the pinned reference is already available, supply its path to the last command. The [runner](reproduce.sh) checks the revision for a Git checkout, rebuilds the project's optional native library, runs the unit tests, generates fresh reference buffers, performs the probes and checks their output. An unpacked source snapshot must match the pinned revision. Keep Python assertions enabled. Use a clean checkout because building replaces the local compiled library.

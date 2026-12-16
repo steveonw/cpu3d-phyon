@@ -73,6 +73,8 @@ A [repeat run](../tests/round2/results/png-rerun.json) on a clean build measured
 
 Across 36 shaded Chess views, I counted 1,217,633 horizontal runs of one visible triangle. Single-pixel runs accounted for 54.37% of runs but only 7.06% of visible pixels. Runs of at least 33 pixels accounted for 7.74% of runs and 57.23% of pixels. Try amortizing setup on long runs while keeping the short path simple. Benchmark both before choosing a threshold.
 
-## Next coding handoff
+## Handoff after the second review
+
+Items 01 and 02 have since passed the [orbit](../tests/orbit-01.json) and [depth](../tests/depth-02.json) checks. Use the [current handoff](../AI_HANDOFF.md) for the next task. The prompt below records the original request.
 
 > Read the [current AI handoff](../AI_HANDOFF.md) and check the latest code against [the tested revision](https://github.com/steveonw/cpu3d-phyon/tree/391c296e60079396b9d8d7b311362656769a55f9). Implement roadmap item 01 with live RGB and depth corruption tests plus dynamic p95 indexing for 4, 36 and 120 poses. Keep historical results unchanged. Then reproduce the 12 two-box cases from the second review before changing either shaded path. Report which object wins and the stored depth, for both draw orders, including cases spanning NumPy batches. Keep 36-view Chess parity with one and eight workers. Report any checks you cannot run.

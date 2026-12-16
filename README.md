@@ -2,7 +2,9 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Roadmap item 01 is complete.** The [orbit command](orbit.py) now fails on RGB or depth differences and computes p95 from the measured sample count. See the [regression tests](test_orbit.py) and [new results](tests/orbit-01.json). Next is the shaded depth test. Both shaded paths chose the wrong surface in six of twelve cases.
+**Roadmap items 01 and 02 are complete.** The [orbit command](orbit.py) catches comparison failures and computes p95 from the sample count. Shaded C and NumPy now match all 12 reference winners and stored depths. See the [live tests](test_depth.py), [depth results](tests/depth-02.json) and [orbit results](tests/orbit-01.json). Next is stable object identity.
+
+**Upgrading from an earlier build?** Run `python build_native.py` and restart Python. The native library has a new camera entry point. An outdated library triggers the NumPy fallback in automatic mode.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 
@@ -56,6 +58,12 @@ The preview returns a NumPy array and exposes the corresponding float32 inverse 
 - The preview prepares world coordinates, normals, diffuse lighting, material constants and a tone table once. Compiled code projects vertices, updates highlights, solves triangle spans and writes interpolated RGB and depth together into reusable buffers. Flat surfaces use face-centroid lighting. This mode skips shadows.
 - The shaded path computes lighting per pixel, including additional directional lights and a filtered 1024 × 1024 shadow map. The static view computes the map once. The original `cpu3d.render` function rebuilds it every frame.
 - The shaded renderer supports NumPy, hybrid (C rasterization and NumPy shading) and native (C rasterization and shading) backends. Run `python benchmark.py` to compare them with shadow rebuilding enabled.
+
+### Camera and shadow depth
+
+The shaded camera compares each unrounded candidate against the stored float32 inverse depth with strict `>`. A successful write updates the triangle and rounds the stored value. The low-level `camera_pass` and default `rasterize` now return float32 depth with zero background and face index -1 for uncovered pixels. Use `rasterize(..., shadow=True)` for signed float64 light-space depth and negative-infinity background.
+
+Run `python -m unittest -v test_depth` to check the pinned JavaScript winners, batch boundaries, shared edges and preclipped input. The [live guide](tests/round2/README.md#testing-a-fix) compares fresh JavaScript and Python frames. The [paired timing runs](tests/timing-02.json) include results before and after this change.
 
 ## Orbit timing and image checks
 

@@ -16,6 +16,9 @@ try:
         _LIB = ct.CDLL(str(_PATH))
 except OSError as exc:
     _ERROR = f"Could not load {_PATH.name}. Try rebuilding. {exc}"
+if _LIB and not hasattr(_LIB, "raster_camera"):
+    _LIB = None
+    _ERROR = "Outdated native renderer. Run python build_native.py and restart Python."
 
 
 def pointer(dtype):
@@ -28,6 +31,8 @@ if _LIB:
     _LIB.thread_count.restype = ct.c_int
     _LIB.raster.argtypes = [ct.c_int] * 3 + [_I, _I, _D, _D, _J]
     _LIB.raster.restype = None
+    _LIB.raster_camera.argtypes = [ct.c_int] * 3 + [_I, _I, _D, pointer(np.float32), _J]
+    _LIB.raster_camera.restype = None
 
 
 def threads():
@@ -58,7 +63,7 @@ def _indices(a, shape, upper, dtype=np.int64):
     return arr
 
 
-def raster(grid, z, faces, w, h):
+def raster(grid, z, faces, w, h, *, shadow=False):
     if not (1 <= w <= 16384 and 1 <= h <= 16384 and 0 < len(faces) < 2**29):
         raise ValueError("Invalid raster dimensions or face count")
     grid = _array(grid, (len(z), 2), np.int64)
@@ -66,9 +71,10 @@ def raster(grid, z, faces, w, h):
         raise ValueError("Projected coordinates out of range")
     faces = _indices(faces, (len(faces), 3), len(z))
     z = _array(z, (len(grid),))
-    depth = np.empty(w*h, dtype=np.float64)
+    depth = np.empty(w*h, dtype=np.float64 if shadow else np.float32)
     winner = np.empty(w*h, dtype=np.int32)
-    _LIB.raster(w, h, len(faces), faces, grid, z, depth, winner)
+    draw = _LIB.raster if shadow else _LIB.raster_camera
+    draw(w, h, len(faces), faces, grid, z, depth, winner)
     return grid, depth, winner
 
 

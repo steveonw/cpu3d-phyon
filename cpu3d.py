@@ -193,27 +193,78 @@ def barycentric(tri, x, y):
     return np.column_stack((1 - b1 - b2, b1, b2))
 
 
-def rasterize(xy, z, faces, w, h, backend="auto"):
-    """Front faces only. Larger depth is nearer. Keep the visible face per pixel."""
+def _camera_samples(tri, values, t, x, y):
+    """Evaluate the reference depth plane in float64, stepping from each span's start."""
+    a, b, c = tri.transpose(1, 0, 2)
+    ux, uy = (b - a).T
+    vx, vy = (c - a).T
+    za, zb, zc = values.T
+    scale = 16. / (ux * vy - vx * uy)
+    dx = ((zb - za) * vy - (zc - za) * uy) * scale
+    dy = ((zc - za) * ux - (zb - za) * vx) * scale
+    base = za + dx * (.5 - a[:, 0] / 16) + dy * (.5 - a[:, 1] / 16)
+
+    # Group spans by length so each row uses exactly the same repeated additions
+    # as the scalar loop. Re-evaluating the plane at each x can change a near tie.
+    starts = np.r_[0, 1 + np.flatnonzero((t[1:] != t[:-1]) | (y[1:] != y[:-1]))]
+    lengths = np.diff(np.r_[starts, len(t)])
+    d = dx[t]
+    first = t[starts]
+    d[starts] = base[first] + dx[first] * x[starts] + dy[first] * y[starts]
+    for length in np.unique(lengths[lengths > 1]):
+        indices = starts[lengths == length, None] + np.arange(length)
+        d[indices] = np.add.accumulate(d[indices], axis=1)
+    return d
+
+
+def _camera_winners(depth, winner, p, face, d):
+    """Reduce one batch exactly as sequential strict tests against float32 storage."""
+    # Discard candidates that cannot beat the depth left by earlier batches.
+    eligible = d > depth[p]
+    p, face, d = p[eligible], face[eligible], d[eligible]
+    rounded = d.astype(np.float32)
+    np.maximum.at(depth, p, rounded)
+
+    # At the greatest stored depth, the first face wins unless another candidate
+    # exceeds that stored value before rounding. The last such candidate wins.
+    best = rounded == depth[p]
+    above = best & (d > rounded)
+    winner[p] = np.iinfo(np.int32).max
+    np.minimum.at(winner, p[best], face[best])
+    np.maximum.at(winner, p[above], face[above])
+
+
+def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False):
+    """Rasterize positive camera inverse depth or signed light-space shadow depth."""
     grid = np.floor(xy * 16 + .5).astype(np.int64)
     if native.resolve(backend) != "numpy":
-        return native.raster(grid, z, faces, w, h)
-    depth = np.full(w * h, -np.inf)
+        return native.raster(grid, z, faces, w, h, shadow=shadow)
+    z = np.asarray(z, dtype=np.float64)
+    depth = np.full(w * h, -np.inf) if shadow else np.zeros(w * h, dtype=np.float32)
     winner = np.full(w * h, -1, dtype=np.int32)
     # Batching bounds temporary arrays for typical scenes with many small faces.
     for start in range(0, len(faces), 1024):
-        batch = faces[start:start + 1024, ::-1]
+        batch = faces[start:start + 1024]
+        # Keep the original first vertex as the camera plane origin.
+        batch = batch[:, ::-1] if shadow else batch[:, [0, 2, 1]]
         tri = grid[batch]
         a, b, c = tri.transpose(1, 0, 2)
         area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
         front = np.flatnonzero(area > 0)
-        t, x, y = spans(tri[front], w, h)
-        t = front[t]
+        visible = tri[front]
+        t, x, y = spans(visible, w, h)
+        if not len(t):
+            continue
         p = y * w + x
-        d = dot(barycentric(tri[t], x, y), z[batch[t]])
-        np.maximum.at(depth, p, d)
-        keep = d == depth[p]
-        winner[p[keep]] = start + t[keep]
+        if shadow:
+            t = front[t]
+            d = dot(barycentric(tri[t], x, y), z[batch[t]])
+            np.maximum.at(depth, p, d)
+            keep = d == depth[p]
+            winner[p[keep]] = start + t[keep]
+        else:
+            d = _camera_samples(visible, z[batch[front]], t, x, y)
+            _camera_winners(depth, winner, p, start + front[t], d)
     return grid, depth, winner
 
 
@@ -245,7 +296,7 @@ def shadow_pass(mesh, direction, resolution, backend="numpy"):
     center = (world.max(0) + world.min(0))[:2] / 2
     scale = (resolution - 8) / np.ptp(world[:, :2], axis=0).max()
     xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
-    _, depth, _ = rasterize(xy, world[:, 2], faces, resolution, resolution, backend)
+    _, depth, _ = rasterize(xy, world[:, 2], faces, resolution, resolution, backend, shadow=True)
 
     if native.resolve(backend) == "native":
         return matrix, center, scale, depth, resolution

@@ -1,0 +1,169 @@
+{
+  "boxes": {
+    "worker_limits": [
+      1,
+      8
+    ],
+    "matched": [
+      "JS fast",
+      "JS high",
+      "preview",
+      "native",
+      "numpy"
+    ],
+    "cases": [
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          0.0,
+          0.0
+        ],
+        "winner": "red",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          0.0,
+          0.0
+        ],
+        "winner": "green",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          -1e-09,
+          -2e-09
+        ],
+        "winner": "red",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          -2e-09,
+          -1e-09
+        ],
+        "winner": "green",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          1e-09,
+          2e-09
+        ],
+        "winner": "green",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          2e-09,
+          1e-09
+        ],
+        "winner": "red",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          1e-09,
+          1e-09
+        ],
+        "winner": "green",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          1e-09,
+          1e-09
+        ],
+        "winner": "red",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          -1e-09,
+          -1e-09
+        ],
+        "winner": "red",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          -1e-09,
+          -1e-09
+        ],
+        "winner": "green",
+        "depth": 0.25
+      },
+      {
+        "order": [
+          "red",
+          "green"
+        ],
+        "z": [
+          0.0,
+          5e-07
+        ],
+        "winner": "green",
+        "depth": 0.2500000298023224
+      },
+      {
+        "order": [
+          "green",
+          "red"
+        ],
+        "z": [
+          5e-07,
+          0.0
+        ],
+        "winner": "green",
+        "depth": 0.2500000298023224
+      }
+    ]
+  },
+  "chess": {
+    "views": 36,
+    "pixels": 14155776,
+    "worker_limit": 8,
+    "native_vs_js_depth_differences": 0,
+    "numpy_vs_js_depth_differences": 0,
+    "native_vs_numpy_face_differences": 0
+  }
+}

@@ -54,9 +54,24 @@ do
   OMP_DYNAMIC=FALSE OMP_NUM_THREADS=$n python orbit.py --preview-only --reference "$out/buffers"
   OMP_DYNAMIC=FALSE OMP_NUM_THREADS=$n python tests/round2/depth.py . ../cpu3d-reference > "$out/depth-$n.json"
 done
+OMP_NUM_THREADS=8 OMP_DYNAMIC=FALSE python tests/check_depth.py "$out" > "$out/depth-02.json"
+diff -u tests/depth-02.json "$out/depth-02.json"
 echo "$out"
 ```
 
 1. Require zero differences and success on both clean orbits. The two corrupted comparisons must identify view 7, name the affected channel and exit nonzero.
 2. Require p95 values of 16, 139 and 462 ms for 4, 36 and 120 synthetic poses. Test an empty workload separately.
-3. Compare all twelve winners and stored depths with the JavaScript reference. Add live assertions for the corrected behavior, including cases that cross the NumPy batch boundary. Keep the saved fixtures unchanged.
+3. The [depth checker](../check_depth.py) validates all twelve box winners and depths against both JavaScript modes, then compares both shaded camera passes to the 36 fresh fast depth buffers. It also compares Python triangle indices. The [unit tests](../../test_depth.py) exercise the NumPy batch boundary and the hybrid renderer. Keep the saved fixtures unchanged.
+
+## Item 02 measurements
+
+The [corrected results](../depth-02.json) summarize the two worker limits and the 36-view check. The original shaded paths each chose six wrong winners. The new paths matched all twelve. Shaded color models still differ from JavaScript.
+
+[Paired timings](../timing-02.json) used the same Linux host, portable builds, fixed geometry and the commands above. At each worker limit, three pairs ran before/after, after/before and before/after. The table gives the median of three preview medians and the slowest p95. All comparisons matched RGB and depth.
+
+| Workers | Before median | After median | Before worst p95 | After worst p95 |
+|---|---:|---:|---:|---:|
+| 1 | 3.35 ms | 3.47 ms | 7.71 ms | 5.26 ms |
+| 8 | 1.18 ms | 1.18 ms | 2.28 ms | 1.56 ms |
+
+In a separate run of `python benchmark.py` at eight workers, shaded medians changed from 16.33 to 16.63 ms in C, 350.50 to 365.13 ms in NumPy and 163.59 to 159.23 ms in hybrid mode. Each build had identical RGB across the three Python backends. These host-specific samples establish correctness and record timing variability. They do not establish a speedup.

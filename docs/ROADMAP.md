@@ -4,7 +4,7 @@
 
 ## From Chess to a moving scene
 
-**Item 01 is complete.** The orbit command fails on mismatches and calculates p95 from the measured sample count. Next, fix shaded depth ties, preserve object IDs and build Castle, where four swinging flags test motion, visibility and shadows.
+**Items 01 and 02 are complete.** The orbit command fails on mismatches and both shaded paths match the reference depth tests. Next, preserve scene IDs and clip faces before projection. Castle’s four swinging flags will test motion, visibility and shadows.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -29,12 +29,12 @@ A Python script should load Castle unchanged, move its camera and show all four 
 
 ## What changed after testing
 
-All 18 tests passed after item 01, including seven new [orbit tests](../test_orbit.py). The [first review](REVIEW.md) and [second review](ROUND2.md) record the earlier behavior.
+All 25 tests passed, including [orbit](../test_orbit.py) and [depth](../test_depth.py) checks. The [first review](REVIEW.md) and [second review](ROUND2.md) record the earlier behavior.
 
 | Priority | Evidence | Decision |
 |---|---|---|
 | M1 · Compare | The [new run](../tests/orbit-01.json) identified view 7 and returned 1 for each corruption. Clean runs returned 0 at one and eight workers. | Complete. The 4, 36 and 120 pose timing tests pass. Missing and malformed files return 2. |
-| M1 · Depth | In 12 box tests, preview always agreed with JavaScript. Native and NumPy shading each picked six incorrect winners. | Test both orders, storage precision and ownership. Include cases spanning batches. |
+| M1 · Depth | Each shaded path went from 6 to 12 correct winners out of 12. Both matched all stored depths. | Complete. Preserve submission order across batches. See the [results](../tests/depth-02.json). |
 | M2 · Visibility | Hiding four flags changed 351 pixels in Castle. The largest channel mean was only 0.037 out of 255. | Check expected objects and local errors along with the global limit of 3. |
 | M4 · Redraw | At 16 × 16, selecting only moving objects missed 1,497,704 changed pixel observations over 1,920 transitions. | Include stationary objects that change brightness. Compare every update to a full redraw. |
 
@@ -79,12 +79,12 @@ Have a second person review the image comparisons and try a clean install. A new
 
 ## First work queue
 
-Continue with item 02 using the [depth probes](../tests/round2/README.md#testing-a-fix). Keep historical measurements intact. Add live tests for each change.
+Continue with item 03. Preserve the [depth results](../tests/depth-02.json) and add tests for identity when objects share geometry or change visibility.
 
 | Item | Change | Acceptance test |
 |---|---|---|
 | 01 · Complete | `orbit.py` reports RGB and depth failures and calculates p95 from the sample count. | Passed both corruption tests, 4, 36 and 120 poses and clean orbits on one and eight workers. |
-| 02 · Depth | Align the native and NumPy depth tests with upstream. Preserve submission order. | Match all 12 winners and depths, then check batch boundaries, shared edges and clipped faces. |
+| 02 · Complete | C and NumPy use the reference camera depth rule. Shadow depth stays signed. | Passed all 12 cases, batch splits, shared edges, preclipped faces and the 36-view depth check. |
 | 03 · Records | Keep geometry, material and instance IDs distinct. Retain ranges, transforms, bounds and change history. | All 109 Chess objects map to the correct IDs. Hiding an object or sharing a material preserves other IDs. |
 | 04 · Clip | Clip near and far crossings before division. Interpolate attributes and retain the top-left fill rule. | Test zero, one, two and three vertices outside a plane. No cracks, invalid values or frame abort. |
 | 05 · Castle | Add plane and cone, then two-sided faces, fog and swing. Separate static and moving shadow casters. | Build 156 objects and 4,703 triangles. Test all flags, their shadow updates and deliberate removal. |

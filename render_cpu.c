@@ -38,10 +38,10 @@ static inline void trim(I ax, I ay, I bx, I by, I sy, I *lo, I *hi) {
     else if (e < 0) *hi = -1;
 }
 
-/* The same pass computes inverse depth for the camera and signed depth
- * for the shadow map. Threads own disjoint bands, so depth writes need no locks. */
-API void raster(int w, int h, int n, const I *faces, const I *xy, const double *z,
-                double *depth, int32_t *winner) {
+/* Camera and shadow passes share coverage. Threads own disjoint row bands
+ * and visit all the faces in submission order within each band. */
+static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                        float *camera, double *shadow, int32_t *winner) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
 #endif
@@ -53,11 +53,16 @@ API void raster(int w, int h, int n, const I *faces, const I *xy, const double *
         stop = (id+1)*h/count;
 #endif
         for (int i = start*w; i < stop*w; ++i) {
-            depth[i] = -INFINITY;
+            if (camera) camera[i] = 0;
+            else shadow[i] = -INFINITY;
             winner[i] = -1;
         }
         for (int t=0; t<n; ++t) {
             I a = faces[3*t+2], b = faces[3*t+1], c = faces[3*t];
+            if (camera) {
+                /* Same winding and plane origin as the reference camera pass. */
+                a = faces[3*t]; b = faces[3*t+2]; c = faces[3*t+1];
+            }
             I ay = xy[2*a+1], by = xy[2*b+1], cy = xy[2*c+1];
             I low = imin(ay, imin(by,cy)), high = imax(ay, imax(by,cy));
             if (high < 16*start+8 || low > 16*(stop-1)+8) continue;
@@ -67,25 +72,55 @@ API void raster(int w, int h, int n, const I *faces, const I *xy, const double *
             if (area <= 0) continue;
             I first = imax(start, floor_div(low+7,16));
             I last = imin(stop-1, floor_div(high-8,16));
+            if (first > last) continue;
+            double base = 0, zdx = 0, zdy = 0;
+            if (camera) {
+                double scale = 16. / area;
+                zdx = ((z[b]-z[a])*vy - (z[c]-z[a])*uy) * scale;
+                zdy = ((z[c]-z[a])*ux - (z[b]-z[a])*vx) * scale;
+                base = z[a] + zdx*(.5-ax/16.) + zdy*(.5-ay/16.);
+            }
             for (I y=first; y<=last; ++y) {
                 I sy = 16*y+8, lo=0, hi=w-1;
                 trim(ax,ay,bx,by,sy,&lo,&hi);
                 trim(bx,by,cx,cy,sy,&lo,&hi);
                 trim(cx,cy,ax,ay,sy,&lo,&hi);
+                if (lo > hi) continue;
+                if (camera) {
+                    double d = base + zdx*lo + zdy*y;
+                    for (I p=y*w+lo; p<=y*w+hi; ++p, d+=zdx) {
+                        /* Compare in double. Round only when writing a winner. */
+                        if (d > camera[p]) {
+                            camera[p] = (float)d;
+                            winner[p] = t;
+                        }
+                    }
+                    continue;
+                }
                 I dy = sy-ay;
                 for (I x=lo; x<=hi; ++x) {
                     I dx = 16*x+8-ax, p = y*w+x;
                     double u = (double)(dx*vy-dy*vx)/area;
                     double v = (double)(dy*ux-dx*uy)/area;
                     double d = (1-u-v)*z[a] + u*z[b] + v*z[c];
-                    if (d >= depth[p]) {
-                        depth[p] = d;
+                    if (d >= shadow[p]) {
+                        shadow[p] = d;
                         winner[p] = t;
                     }
                 }
             }
         }
     }
+}
+
+API void raster(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                double *depth, int32_t *winner) {
+    raster_impl(w, h, n, faces, xy, z, 0, depth, winner);
+}
+
+API void raster_camera(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                       float *depth, int32_t *winner) {
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner);
 }
 
 /* Fuse interpolation, lighting, shadow filtering and display conversion.
