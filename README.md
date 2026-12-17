@@ -98,7 +98,13 @@ The [camera guide](tests/ortho/README.md) covers Python, the [model kit](https:/
 
 ![Kai from the same orthographic camera, with light, without added light and in signed depth](docs/ortho.png)
 
+## Score a reconstruction
+
+From the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model), run `python3 kit/r2_score.py out/check --method triangles` after installing the renderer. Open `out/check/report.html`. For both methods, install SciPy and run `python3 kit/r2_score.py out/compare`. [Reproduction guide, scores and error maps](tests/holdout/README.md).
+
 ## Release history
+
+**Step 08F · Eight held-out views.** On the same Kai mesh, triangle rendering took 81.4 ms per view versus 377.4 ms for the point sampler, with eight workers available. Mean absolute depth error fell from 0.497% to 0.439% of height. The point sampler had slightly higher outline overlap. The kit uses CPU3D 0.8.4 unchanged. [Scores](tests/holdout/results/scores.json) · [Verification](tests/holdout/check_scores.py) · [Builds](tests/holdout/results/suite.json)
 
 **Step 08E · Orthographic cameras.** Version 0.8.4 adds parallel projection, unlit color and signed reference depth. All 18 distinct Kai cameras recovered their original depth codes after reprojection. Native and NumPy agreed on unlit RGB, inverse depth and triangle IDs. The existing perspective jobs are unchanged. [Measurements](tests/ortho/results/cameras.json) · [16 controls](test_ortho.py) · [Builds](tests/ortho/results/suite.json)
 
@@ -191,7 +197,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08e)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08f)
 
 ```sh
 python build_native.py

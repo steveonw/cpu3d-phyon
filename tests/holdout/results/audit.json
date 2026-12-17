@@ -1,0 +1,58 @@
+[
+  {
+    "id": "holdout-1",
+    "shared": 223936,
+    "reference_pixels": 228504,
+    "triangle_pixels": 228840,
+    "inverse_sha256": "7ef2b8d0511d83bad450399446646a4d3d6d1c2882ecb2daf5efd3aa8aa70827"
+  },
+  {
+    "id": "holdout-2",
+    "shared": 189787,
+    "reference_pixels": 194637,
+    "triangle_pixels": 192347,
+    "inverse_sha256": "da44c0c40b8dc717737d684f14dd13820960f7c3d3947fd6c6114feb0ff83f30"
+  },
+  {
+    "id": "holdout-3",
+    "shared": 190206,
+    "reference_pixels": 194742,
+    "triangle_pixels": 192499,
+    "inverse_sha256": "64273916decbff8ed2b5e9957791d85780efb7de1485bcabc087c682e4d37804"
+  },
+  {
+    "id": "holdout-4",
+    "shared": 224609,
+    "reference_pixels": 228448,
+    "triangle_pixels": 229609,
+    "inverse_sha256": "cfa1cb50d4fba1f74107d99a5917a1875b07971d7cfb724bd71fac89548e10eb"
+  },
+  {
+    "id": "holdout-5",
+    "shared": 223937,
+    "reference_pixels": 228504,
+    "triangle_pixels": 228789,
+    "inverse_sha256": "512904a710012420ee7b42ba8367b34bff6111adee612dc47e6419a747701717"
+  },
+  {
+    "id": "holdout-6",
+    "shared": 189776,
+    "reference_pixels": 194637,
+    "triangle_pixels": 192309,
+    "inverse_sha256": "3ff752f27d47cbe683c4f6a92e6cacfad6a02420fb0b9e9dee8c39cfb19dd6d6"
+  },
+  {
+    "id": "holdout-7",
+    "shared": 190197,
+    "reference_pixels": 194742,
+    "triangle_pixels": 192461,
+    "inverse_sha256": "133b7dc3937d34039117d5f3cd896fbebd7992f65043d207973c2cb1ac89399c"
+  },
+  {
+    "id": "holdout-8",
+    "shared": 224615,
+    "reference_pixels": 228448,
+    "triangle_pixels": 229569,
+    "inverse_sha256": "9ead1f924cd22ef4e591a5f1aa63ae17d514ab679a4dab62ff95ac3dcd392b85"
+  }
+]

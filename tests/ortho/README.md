@@ -94,6 +94,6 @@ Open the downloaded HTML locally in a modern browser with JavaScript and Decompr
 | Workers | All 72 images and the camera file matched byte for byte at one and eight workers on the test host. |
 | Independent controls | The [sloped triangle](ramp.json) checks interpolation. The tests also cover intersecting faces, clipping, scale, head offsets, the top view, all 65,536 depth codes, invalid inputs, PNG textures and replay. |
 
-The first row checks calibration using the supplied reference maps. The second checks agreement between renderers on the reconstructed mesh. Keep the reference images separate from generated outputs. Scoring on held-out cameras belongs to [Step 08F](../../AI_HANDOFF.md#step-08f-checks).
+The first row checks calibration using the supplied reference maps. The second checks agreement between renderers on the reconstructed mesh. Keep the reference images separate from generated outputs. [Step 08F](../holdout/README.md) compares the scorers on eight held-out cameras.
 
-[Camera results](results/cameras.json) · [Checks](check_kai.py) · [Unit tests](../../test_ortho.py) · [Builds](results/suite.json) · [OpenMP](results/openmp.json) · [Serial](results/fallback.json) · [Plan](../../docs/ROADMAP.md#after-step-08e) · [Spec](../../docs/SPECIFICATION.md#step-08e-orthographic-cameras)
+[Camera results](results/cameras.json) · [Checks](check_kai.py) · [Unit tests](../../test_ortho.py) · [Builds](results/suite.json) · [OpenMP](results/openmp.json) · [Serial](results/fallback.json) · [Plan](../../docs/ROADMAP.md#after-step-08f) · [Spec](../../docs/SPECIFICATION.md#step-08e-orthographic-cameras)

@@ -1,16 +1,23 @@
 # CPU3D Python handoff
 
-**Plan v1.33 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08e-orthographic-cameras) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.34 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08f-holdout-scoring) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08E is complete.** CPU3D Python 0.8.4 supports [orthographic views](tests/ortho/README.md), unlit rendering and signed depth PNGs. Start [Step 08F](#step-08f-checks) on the reconstruction kit. Step 09 profiling follows the scoring and carving experiments.
+**Step 08F is complete.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) compares two methods for scoring a reconstruction. CPU3D remains at 0.8.4. Start [Step 08G](#step-08g-checks) with a controlled carving experiment.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and start Step 08F. Compare the current Kai scorer with calibrated triangle rendering. Keep the same mesh and evaluate eight held-out cameras. Report outline overlap, missing and excess pixels, signed depth bias, absolute errors, timing and visual differences. Separate camera checks from reconstruction accuracy. Leave carving unchanged. Preserve the 08E checks and all builds. Update the tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and start Step 08G. Compare the current voxel carver with an original signed-distance implementation under matched inputs, masks and settings. Preserve the detailed head, hands, thin features and collar. Keep all held-out data out of training and tuning. Compare the results with the fixed 08F triangle scorer. Record surface distances, mesh defects, timing and memory before trying simplification or GLB. Preserve the old model and scores. Update tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, measured results and untested assumptions.
+
+## Step 08F findings
+
+- [Run the scorer](tests/holdout/README.md) from the kit with `python3 kit/r2_score.py out/check --method triangles`. To compare both methods, install SciPy and run `python3 kit/r2_score.py out/compare --repeat 5`. Use fresh folders. No Node or depth model is needed.
+- The [same mesh](tests/holdout/results/scores.json) gave 96.35% IoU with points and 96.24% with triangles. Triangles predicted fewer extra pixels but missed more. Mean absolute depth errors were 0.497% and 0.439% of height. On identical foreground pixels they were 0.493% and 0.439%. Changing scorers did not change the model.
+- The [eight-worker run](tests/holdout/results/timings-8.json) took 377.4 and 81.4 ms per view respectively. Keep the fixed [camera list](tests/holdout/results/cameras.json), [replay check](tests/holdout/check_scores.py), [build controls](tests/holdout/results/suite.json) and the separate 3D distance measurements.
+- The archived final model used 18 color cameras and estimated depth from eight paired clay images. Do not label it color-only. The published 96.2% and 0.44% scores came from a separate judge. The older `r2_eval.py` uses training cameras 1–8 for its per-camera loop.
 
 ## Step 08E findings
 
-- [Run Kai](tests/ortho/README.md#render-kai) with `--orthographic --unlit --depth-png --buffers`. It uses all supplied orientation vectors and offsets at 1280 × 1280. The original 640 × 640 jobs and all 290 legacy comparisons remain available. The kit still uses its own orthographic carving and scoring logic.
+- [Run Kai](tests/ortho/README.md#render-kai) with `--orthographic --unlit --depth-png --buffers`. It uses all supplied orientation vectors and offsets at 1280 × 1280. The original 640 × 640 jobs and all 290 legacy comparisons remain available. The original carving and point scorer remain available.
 - Orthographic rays share a direction. Interpolate axial depth before taking its reciprocal. Use affine attributes, fixed side planes and the original clipped triangle IDs. [Test controls](test_ortho.py) include all depth codes. The [dataset reader](dataset.py) keeps v1 files readable and supports v2 projection metadata.
 - [All 18 cameras](tests/ortho/results/cameras.json) recovered the exact codes of 6,566,362 reference points. The reconstructed mesh covered 6,406,379 pixels. Native and NumPy unlit frames matched. Lit preview retained the same depth and faces. See [the live check](tests/ortho/check_kai.py) and [installation results](tests/install/README.md).
 - The PNG offset is 32768 and scale is 54500. Cast before subtracting. Zero means background. Positive signed depth points toward the camera. A depth difference can be calculated only on overlapping foreground. Measure the missing and extra silhouette separately.
@@ -204,6 +211,13 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
 4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks, 07J atmosphere tests and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
+## Step 08G checks
+
+1. Pin inputs, view selections, mask rules, grids and cameras. Start with an eight-color-view control. Run a paired-clay trial separately. Reserve ground-truth depths for evaluation. Use a separate validation split for tuning. The eight 08F test views are now a published benchmark.
+2. Compute signed distances from each foreground outline. Respect image bounds and use the same visibility and outlier rules in both carvers. Check whether a distance field still needs the voxel bias. Test a sloped edge, narrow gaps and contradictory silhouettes.
+3. Score both meshes with [the same triangle renderer](tests/holdout/README.md). Save missing and excess maps, overlap, depth errors, head and hand crops, timings and peak memory. Audit the nose, collar and backpack. Add independent surface-to-triangle distances and count components, open and nonmanifold edges before changing density.
+4. Preserve a full-resolution master. Evaluate seam repair, simplification toward 50k triangles and GLB separately. Keep the legacy OBJ usable. Recheck 08F, 08E, 08D, both installs and the four builds. Document regressions and tradeoffs before changing defaults.
+
 ## Step 08F checks
 
 1. Pin both revisions. Inspect the kit's [scorer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/kit/r2_eval.py), [point sampler](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/kit/r2_zbuf.py) and [held-out report](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/results/round2/scores/holdout_same_18_pictures.json). Use all eight actual held-out camera definitions. The current per-camera loop hardcodes the first eight training angles.
@@ -235,7 +249,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available by explicit selection. Step 08B.1 makes Python the default. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08e), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08f), spec, tests and handoff.
 
 ## Step 04 results and constraints
 

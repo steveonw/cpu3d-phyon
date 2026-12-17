@@ -1,0 +1,321 @@
+{
+  "projection": "orthographic",
+  "image_size_px": [
+    1280,
+    1280
+  ],
+  "views": [
+    {
+      "id": "holdout-1",
+      "kind": "body",
+      "azimuth_deg": 22.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        0.9238795042037964,
+        0.0,
+        0.3826834261417389
+      ],
+      "down": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "toward_camera": [
+        -0.3826834261417389,
+        0.0,
+        0.9238795042037964
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        314,
+        95,
+        961,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-2",
+      "kind": "body",
+      "azimuth_deg": 67.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        0.3826834261417389,
+        0.0,
+        0.9238795042037964
+      ],
+      "down": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "toward_camera": [
+        -0.9238795042037964,
+        0.0,
+        0.3826834261417389
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        488,
+        95,
+        786,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-3",
+      "kind": "body",
+      "azimuth_deg": 112.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        -0.3826834261417389,
+        0.0,
+        0.9238795042037964
+      ],
+      "down": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "toward_camera": [
+        -0.9238795042037964,
+        0.0,
+        -0.3826834261417389
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        488,
+        95,
+        786,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-4",
+      "kind": "body",
+      "azimuth_deg": 157.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        -0.9238795042037964,
+        0.0,
+        0.3826834261417389
+      ],
+      "down": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "toward_camera": [
+        -0.3826834261417389,
+        0.0,
+        -0.9238795042037964
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        314,
+        95,
+        961,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-5",
+      "kind": "body",
+      "azimuth_deg": 202.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        -0.9238795042037964,
+        0.0,
+        -0.3826834261417389
+      ],
+      "down": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "toward_camera": [
+        0.3826834261417389,
+        0.0,
+        -0.9238795042037964
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        318,
+        95,
+        965,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-6",
+      "kind": "body",
+      "azimuth_deg": 247.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        -0.3826834261417389,
+        0.0,
+        -0.9238795042037964
+      ],
+      "down": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "toward_camera": [
+        0.9238795042037964,
+        0.0,
+        -0.3826834261417389
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        493,
+        95,
+        791,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-7",
+      "kind": "body",
+      "azimuth_deg": 292.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        0.3826834261417389,
+        0.0,
+        -0.9238795042037964
+      ],
+      "down": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "toward_camera": [
+        0.9238795042037964,
+        0.0,
+        0.3826834261417389
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        493,
+        95,
+        791,
+        1184
+      ]
+    },
+    {
+      "id": "holdout-8",
+      "kind": "body",
+      "azimuth_deg": 337.5,
+      "elevation_deg": 0.0,
+      "origin": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "centre_px": [
+        640.0,
+        640.0
+      ],
+      "pixels_per_unit": 1090.0,
+      "right": [
+        0.9238795042037964,
+        0.0,
+        -0.3826834261417389
+      ],
+      "down": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "toward_camera": [
+        0.3826834261417389,
+        0.0,
+        0.9238795042037964
+      ],
+      "cropped": false,
+      "mask": "registered depth",
+      "bounds_xyxy": [
+        318,
+        95,
+        965,
+        1184
+      ]
+    }
+  ]
+}

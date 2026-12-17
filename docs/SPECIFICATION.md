@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.33 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.34 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). The kit supports [orthographic cameras](#step-08e-orthographic-cameras). [Scoring](ROADMAP.md#after-step-08e) is next.
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). The kit supports [orthographic cameras](#step-08e-orthographic-cameras). [Holdout scoring](#step-08f-holdout-scoring) is ready for carving trials.
 
 ## Identity, depth and visibility
 
@@ -754,6 +754,24 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 **Acceptance.** Across 18 views, all 6,566,362 reference samples returned to their original depth codes. Native and NumPy agreed on the reconstructed mesh over 29,491,200 pixels. Scoring the geometry is a separate comparison.
 
 [Camera guide](../tests/ortho/README.md) · [Results](../tests/ortho/results/cameras.json) · [Builds](../tests/ortho/results/suite.json) · [Step 08F](../AI_HANDOFF.md#step-08f-checks)
+
+## Step 08F Holdout scoring
+
+**Measure a fixed reconstruction.** The [new command](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/kit/r2_score.py) compares both methods using CPU3D 0.8.4 and the same 668,896 triangles. Keep the original geometry, camera records and depth files unchanged.
+
+| ![Eight-view comparison](holdout.png) |
+|---|
+
+| Item | Contract |
+|---|---|
+| Views | Eight 1280 × 1280 orthographic views from 22.5° to 337.5° in 45° steps. No alignment, crop changes, ground, shading or fog. |
+| Geometry | Same float32 vertices. Use the original sampler and closing rule. For triangles, run a two-sided camera pass and convert inverse depth to signed depth. |
+| Scores | Report intersection over union, missing and extra pixels, mean and median absolute error, p90 and signed bias. Compare shared foreground again on identical rays. Leave undefined values null. |
+| Evidence | Keep model and image hashes, cameras, per-view results, depth arrays, error maps, timings and a portable report. Keep 3D point distances separate. |
+
+**Result.** Points and triangles averaged 96.35% and 96.24% silhouette overlap. On the same 1,657,063 foreground pixels, mean absolute depth error averaged 0.493% and 0.439% of height. Use triangles for the next scoring pass and retain the point baseline.
+
+[Reproduce](../tests/holdout/README.md) · [Scores](../tests/holdout/results/scores.json) · [Builds](../tests/holdout/results/suite.json) · [Step 08G](../AI_HANDOFF.md#step-08g-checks)
 
 ## Motion, lighting and speed
 
