@@ -8,7 +8,6 @@ from PIL import Image
 
 from check_castle import PIN, ROOT, SIZE, Preview, cpu3d, digest
 from check_motion_scenes import equal, nearby, verify_pose
-from preview import _normals
 
 
 def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_atol, position_atol):
@@ -37,7 +36,7 @@ def topology(base, doc, data, expected_counts, cap_override, cap_label, normal_a
         else:
             equal(key+" local positions", local, expected)
         equal(key+" ordered indices", faces, item["indices"])
-        nearby(key+" smooth normals", _normals(local, faces), item["normals"], normal_atol.get(key, 0))
+        nearby(key+" smooth normals", base.local_normals(obj.geometry_id), item["normals"], normal_atol.get(key, 0))
         first, end = obj.face_range
         if materials[obj.material_id] != source["material"] or not np.all(ids[first:end] == slot):
             raise AssertionError(key+" material or face assignment mismatch")

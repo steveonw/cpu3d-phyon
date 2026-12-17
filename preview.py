@@ -14,6 +14,7 @@ from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view
                    ground_mesh, camera_at, camera_options, camera_override)
 from scene_records import TWO_SIDED, Visibility
 from clipping import PreviewBuffer
+from procedural import normals as _normals
 import native_backend as native
 from orbit_update import OrbitPlan, SmoothUpdate
 
@@ -69,18 +70,6 @@ def tone_tables():
     return lut.astype(float), inverse.astype(float)
 
 
-def _normals(v, faces):
-    """Match the reference's order of float32 normal accumulation."""
-    a, b, c = v[faces].transpose(1, 0, 2)
-    normal = np.zeros_like(v, dtype="f4")
-    np.add.at(normal, faces.ravel(), np.repeat(np.cross(b-a, c-a), 3, axis=0))
-    # Tiny nonzero walls at coincident arc endpoints still get unit normals.
-    # The reference treats only exactly zero-length vectors as degenerate.
-    normal = normal.astype(float)
-    length = np.linalg.norm(normal, axis=1, keepdims=True)
-    return (normal / np.where(length == 0, 1., length)).astype("f4").astype(float)
-
-
 def _vertex_light(n, albedo, emit, specular, direction, energy, ambient=None):
     """View-independent part of the reference fast shade(). albedo is sRGB 0..1."""
     sky, ground = ambient if ambient is not None else (np.array([.30, .33, .40]), np.array([.12, .10, .09]))
@@ -129,7 +118,7 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
         faces = np.arange(len(v)).reshape(-1, 3)
     else:
         if obj.geometry_id not in cache:
-            cache[obj.geometry_id] = _normals(local, faces)
+            cache[obj.geometry_id] = records.local_normals(obj.geometry_id)
         local_normal = cache[obj.geometry_id]
         if obj.local_turn is not None:
             local_normal = local_normal @ np.asarray(obj.local_turn).T

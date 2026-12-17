@@ -1,6 +1,6 @@
 {
-  "complete": 12,
-  "recipes": 2063,
+  "complete": 15,
+  "recipes": 2074,
   "total": 2126,
   "scenes": {
     "showcase": {
@@ -29,9 +29,9 @@
       "built_faces": 98046
     },
     "plush": {
-      "recipes": 54,
+      "recipes": 62,
       "total": 62,
-      "built_faces": null
+      "built_faces": 76990
     },
     "neon": {
       "recipes": 462,
@@ -49,7 +49,7 @@
       "built_faces": 60220
     },
     "seagrass": {
-      "recipes": 2,
+      "recipes": 3,
       "total": 55,
       "built_faces": null
     },
@@ -74,14 +74,14 @@
       "built_faces": 17694
     },
     "garden": {
-      "recipes": 82,
+      "recipes": 83,
       "total": 83,
-      "built_faces": null
+      "built_faces": 73316
     },
     "lighthouse": {
-      "recipes": 10,
+      "recipes": 11,
       "total": 11,
-      "built_faces": null
+      "built_faces": 52246
     }
   }
 }

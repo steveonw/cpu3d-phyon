@@ -30,10 +30,8 @@ def shape_gap(shape):
     while shape["type"] == "radial":
         shape = shape["shape"]
     kind = shape["type"]
-    if kind in ("scatter", "terrain"):
+    if kind == "scatter":
         return kind
-    if shape.get("noise"):
-        return "noise"
 
 
 def motion_gaps(obj):
@@ -72,16 +70,21 @@ def compare(label, actual, expected, atol=0):
 
 
 def as_mesh(raw):
+    types = ("<f4", "<u4", "<f4") + (("<f4",) if len(raw) == 4 else ())
     return tuple(np.frombuffer(b64decode(part, validate=True), dtype).reshape(-1, 3)
-                 for part, dtype in zip(raw, ("<f4", "<u4", "<f4"), strict=True))
+                 for part, dtype in zip(raw, types, strict=True))
 
 
-def check_mesh(label, geom, reference):
+def check_mesh(label, geom, reference, smooth=None, colors=None):
     vertices, faces = geom
-    pos, indices, normals = reference
+    pos, indices, normals, *tint = reference
+    if bool(tint) != (colors is not None):
+        raise AssertionError(label + " vertex color presence mismatch")
+    if tint:
+        compare(label + " colors", colors, tint[0])
     compare(label + " triangle", faces, indices)
     exact = compare(label + " vertex", vertices, pos, 1e-15)
-    compare(label + " normal", _normals(vertices, faces), normals, 1e-10)
+    compare(label + " normal", _normals(vertices, faces) if smooth is None else smooth, normals, 1e-10)
     return exact
 
 
@@ -156,8 +159,9 @@ def check_scene(name, scene):
             if not 0 <= row["mesh"] < len(meshes):
                 raise AssertionError(label + " invalid mesh index")
             base = cpu3d.prepare({"objects": [dict(id=key, shape=obj["shape"])]})
-            geo = base.geometries[base.instances[0].geometry_id]
-            exact = check_mesh(label, geo, meshes[row["mesh"]])
+            gid = base.instances[0].geometry_id
+            exact = check_mesh(label, base.geometries[gid], meshes[row["mesh"]],
+                               base.local_normals(gid), base.vertex_colors.get(gid))
             stats["geometry"] += 1
             stats["exact_vertices"] += int(exact)
         motion = motion_gaps(obj)

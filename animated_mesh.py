@@ -63,6 +63,7 @@ class MeshPlan:
             if self.kernel(len(vertices), len(faces), len(self.spans), self.spans,
                            vertices, faces, normals, scratch, flat is not None):
                 raise ValueError("Invalid animated mesh range")
+            records.weld_normals(normals, records.motion_slots)
             _readonly(normals)
             if flat is not None:
                 flat = _readonly(scratch)

@@ -31,19 +31,17 @@
   "counts": {
     "camera_paths": 10,
     "objects": 2126,
-    "geometry": 2063,
-    "exact_vertices": 1900,
+    "geometry": 2074,
+    "exact_vertices": 1911,
     "animated": 846,
     "motion_checked": 797,
-    "prepared": 2063,
-    "scenes_loaded": 12,
+    "prepared": 2074,
+    "scenes_loaded": 15,
     "patterns_checked": 72
   },
   "gaps": {
     "animation.wind": 49,
-    "noise": 8,
-    "scatter": 52,
-    "terrain": 3
+    "scatter": 52
   },
   "scenes": {
     "showcase": {
@@ -115,24 +113,14 @@
       "counts": {
         "camera_paths": 1,
         "objects": 62,
+        "geometry": 62,
+        "exact_vertices": 62,
         "animated": 54,
         "motion_checked": 54,
-        "geometry": 54,
-        "exact_vertices": 54,
-        "prepared": 54
+        "prepared": 62,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "noise": [
-          "obj_1",
-          "obj_9",
-          "obj_10",
-          "obj_11",
-          "obj_14",
-          "obj_15",
-          "obj_18",
-          "obj_19"
-        ]
-      }
+      "blocked": {}
     },
     "neon": {
       "counts": {
@@ -179,12 +167,12 @@
       "counts": {
         "camera_paths": 1,
         "objects": 55,
+        "geometry": 3,
+        "exact_vertices": 3,
+        "prepared": 3,
         "animated": 53,
         "patterns_checked": 1,
-        "geometry": 2,
-        "exact_vertices": 2,
-        "motion_checked": 4,
-        "prepared": 2
+        "motion_checked": 4
       },
       "blocked": {
         "animation.wind": [
@@ -291,9 +279,6 @@
           "obj_51",
           "obj_54",
           "obj_55"
-        ],
-        "terrain": [
-          "obj_1"
         ]
       }
     },
@@ -353,33 +338,27 @@
       "counts": {
         "camera_paths": 0,
         "objects": 83,
-        "geometry": 82,
-        "exact_vertices": 32,
+        "geometry": 83,
+        "exact_vertices": 33,
+        "prepared": 83,
         "animated": 62,
         "motion_checked": 62,
-        "prepared": 82
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "terrain": [
-          "obj_1"
-        ]
-      }
+      "blocked": {}
     },
     "lighthouse": {
       "counts": {
         "camera_paths": 0,
         "objects": 11,
-        "geometry": 10,
-        "exact_vertices": 8,
-        "prepared": 10,
+        "geometry": 11,
+        "exact_vertices": 9,
+        "prepared": 11,
         "animated": 3,
-        "motion_checked": 3
+        "motion_checked": 3,
+        "scenes_loaded": 1
       },
-      "blocked": {
-        "terrain": [
-          "obj_1"
-        ]
-      }
+      "blocked": {}
     }
   }
 }

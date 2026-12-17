@@ -29,7 +29,7 @@ for (const {id, objects, triangles} of read('index')) {
       const key = JSON.stringify(o.shape);
       if (!ids.has(key)) {
         ids.set(key, meshes.length);
-        meshes.push([g.positions, g.indices, g.normals].map(encode));
+        meshes.push([g.positions, g.indices, g.normals, ...(g.colors ? [g.colors] : [])].map(encode));
       }
       mesh = ids.get(key);
     }

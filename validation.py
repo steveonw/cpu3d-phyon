@@ -395,7 +395,7 @@ def _path_size(path):
 def _sweep_size(data):
     tube = data["type"] == "tube"
     fields = ("radius", "sides") if tube else ("shape",)
-    check_fields(data, data["type"], ("type", "path", "closed", "caps", "twist", "scaleEnd", *fields))
+    check_fields(data, data["type"], ("type", "noise", "path", "closed", "caps", "twist", "scaleEnd", *fields))
     count = _path_size(data.get("path"))
     closed = closed_path(data)
     if closed and count < 3:
@@ -417,17 +417,42 @@ def _sweep_size(data):
     return count*width + (2*(width+1) if caps else 0), triangles
 
 
+def _integer(value, name, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{name}: expected an integer in [{low}, {high}]")
+    return value
+
+
 def _shape_size(data, depth):
     if not isinstance(data, dict):
         raise ValueError("expected a shape object")
     kind = data.get("type")
     if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere",
-                    "torus", "mesh", "roundedBox", "radial", "sweep", "tube"):
+                    "torus", "mesh", "roundedBox", "radial", "sweep", "tube", "terrain"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
     if "holes" in data and kind != "extrude":
         raise ValueError("holes: require an extrusion")
-    if data.get("noise"):
-        raise ValueError("noise: displacement is unsupported")
+    if "noise" in data:
+        n = data["noise"]
+        if not isinstance(n, dict):
+            raise ValueError("noise: expected an object")
+        check_fields(n, "noise", ("amplitude", "scale", "octaves", "seed"))
+        number(n.get("amplitude", .02), "noise.amplitude", -10, 10)
+        number(n.get("scale", 10), "noise.scale", .001, 1000)
+        _integer(n.get("octaves", 3), "noise.octaves", 1, 6)
+        _integer(n.get("seed", 1), "noise.seed", 0, 1_000_000)
+    if kind == "terrain":
+        check_fields(data, "terrain", ("type", "width", "depth", "resolution", "height",
+                                       "scale", "seed", "waterLevel", "colorize", "noise"))
+        for axis in ("width", "depth"):
+            number(data.get(axis, 20), axis, .001, 1e6)
+        number(data.get("height", 4), "height", 0, 1e6)
+        number(data.get("scale", .08), "scale", 1e-5, 100)
+        number(data.get("waterLevel", .35), "waterLevel", 0, 1)
+        boolean(data.get("colorize", True), "colorize")
+        _integer(data.get("seed", 1), "seed", 0, 1_000_000)
+        res = _integer(data.get("resolution", 96), "resolution", 2, 700)
+        return (res+1)**2, 2*res*res
     angle = number(data.get("phiLength", 360), "phiLength", 1, 360)
     start = number(data.get("phiStart", 0), "phiStart", -36000, 36000)
     if kind != "lathe" and (angle != 360 or start != 0):

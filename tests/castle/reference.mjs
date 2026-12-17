@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair', 'showcase', 'watch', 'garage', 'neon', 'engine'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair', 'showcase', 'watch', 'garage', 'neon', 'engine', 'garden', 'lighthouse', 'plush'].includes(request.example) ? request.example : 'castle';
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 if (example === 'neon') {
   const {decodePNG} = await import(pathToFileURL(join(root, 'server/png.js')));

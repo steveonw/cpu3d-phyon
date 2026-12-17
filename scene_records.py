@@ -9,6 +9,7 @@ from types import MappingProxyType
 import numpy as np
 
 import validation
+import procedural
 from keyframes import Track, compile_track
 
 # Per-source-face material bits, shared with the native renderer.
@@ -55,6 +56,7 @@ class SceneRecords:
     instances: tuple
     _geometries: dict
     _colors: dict
+    _seams: dict
     _materials: dict
     vertices: np.ndarray
     faces: np.ndarray
@@ -89,6 +91,20 @@ class SceneRecords:
     @property
     def removed(self):
         return MappingProxyType(self._removed)
+
+    def local_normals(self, geometry_id):
+        """Reference preview normals, including post-displacement seams."""
+        return procedural.normals(*self._geometries[geometry_id], self._seams.get(geometry_id))
+
+    def weld_normals(self, normals, slots=None):
+        """Share smooth shaded normals across local seams without changing face IDs."""
+        if not self._seams:
+            return
+        for slot in range(len(self.instances)) if slots is None else slots:
+            obj = self.instances[slot]
+            groups = self._seams.get(obj.geometry_id)
+            if obj.visible and groups is not None:
+                procedural.weld(normals[slice(*obj.vertex_range)], groups)
 
     def face_modes(self):
         """Pack flags once in submission order. Clipped pieces inherit the source byte."""
@@ -377,14 +393,16 @@ def _readonly(array):
 
 
 def _local_mesh(shape, geometry):
-    local, indices = geometry(shape)
+    # External mesh adapters return just the two arrays.
+    result = geometry(shape)
+    local, indices, attributes = (*result, {}) if len(result) == 2 else result
     if (local.ndim != 2 or local.shape[1] != 3 or len(local) == 0 or
             not np.isfinite(local).all() or np.max(np.abs(local)) > np.finfo(np.float32).max):
         raise ValueError("expected finite vertices representable in float32")
     if (indices.ndim != 2 or indices.shape[1] != 3 or indices.dtype.kind not in "iu" or
             (indices.size and (indices.min() < 0 or indices.max() >= len(local)))):
         raise ValueError("invalid triangle indices")
-    return _readonly(local.astype(np.float32).astype(float)), _readonly(indices)
+    return (_readonly(local.astype(np.float32).astype(float)), _readonly(indices)), attributes
 
 
 def _assign_ids(objects, reserved):
@@ -538,7 +556,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
     explicit = {o["id"] for o in objects if type(o.get("id")) in (int, str)}
     active = _assign_ids(objects, retired | (old.keys() - explicit))
     removed = {key: old[key].bounds for key in old.keys() - active}
-    instances, geometries, materials, colors = [], {}, {}, {}
+    instances, geometries, materials, colors, seams = [], {}, {}, {}, {}
     vertices, faces, slots, locals_ = [], [], [], []
     swing_slots, motion_slots, turns = [], [], {}
     v0 = f0 = 0
@@ -601,23 +619,19 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         if gid not in geometries:
             if previous and gid in previous._geometries:
                 geometries[gid] = previous._geometries[gid]
+                if gid in previous._colors:
+                    colors[gid] = previous._colors[gid]
+                if gid in previous._seams:
+                    seams[gid] = previous._seams[gid]
             else:
                 try:
-                    geometries[gid] = _local_mesh(shape, geometry)
+                    geometries[gid], attributes = _local_mesh(shape, geometry)
                 except (KeyError, TypeError, ValueError, OverflowError) as exc:
                     raise ValueError(f"{key}.shape: {exc}") from exc
-            leaf, copies = shape, 1
-            while leaf["type"] == "radial":
-                copies *= leaf.get("count", 8)
-                leaf = leaf["shape"]
-            if leaf["type"] == "mesh" and "colors" in leaf:
-                if previous and gid in previous._colors:
-                    colors[gid] = previous._colors[gid]
-                else:
-                    values = np.array(leaf["colors"], dtype="f4").reshape(-1, 3)
-                    if copies > 1:
-                        values = np.tile(values, (copies, 1))
-                    colors[gid] = _readonly(values.astype(float))
+                if "colors" in attributes:
+                    colors[gid] = _readonly(attributes["colors"])
+                if "seams" in attributes:
+                    seams[gid] = attributes["seams"]
         if visible:
             local, indices = geometries[gid]
             world, bounds = _world(local, turn, scale, rotation(angles), position, key,
@@ -646,6 +660,6 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
               np.vstack(faces) if faces else np.empty((0, 3), np.int64),
               np.concatenate(slots) if slots else np.empty(0, np.int32),
               np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
-    return SceneRecords(doc, tuple(instances), geometries, colors, materials,
+    return SceneRecords(doc, tuple(instances), geometries, colors, seams, materials,
                         *map(_readonly, packed), removed, retired.union(removed),
                         frozenset(scene_changes), time, tuple(swing_slots), tuple(motion_slots), camera_track)

@@ -7,6 +7,8 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_noise.NoiseDraw.test_pinned_frames",
+    "test_noise.NoiseDraw.test_shaded_seek",
     "test_profiles.ProfileDraw.test_pinned_playback_and_picking",
     "test_profiles.ProfileDraw.test_pick_through_a_cut",
     "test_profiles.ProfileDraw.test_watch_shaded_and_fixed_cameras",

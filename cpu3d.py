@@ -18,6 +18,7 @@ from PIL import Image
 
 import native_backend as native
 import validation
+import procedural
 from clipping import project
 from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
 
@@ -202,7 +203,7 @@ def extrude(points, depth, *, rounded=False, holes=()):
 
 def geometry(s):
     validation.shape(s)
-    return _geometry(s)
+    return _recipe(s, None)
 
 
 def _rim_faces(count, width, *, closed=False, wrap=True):
@@ -384,9 +385,9 @@ def _rounded_box(s):
     return np.vstack(vertices), np.vstack(faces)
 
 
-def _radial(s):
+def _radial(s, attributes):
     """Transform one child per spoke. The merged mesh keeps one top-level ID."""
-    vertices, faces = _geometry(s["shape"])
+    vertices, faces = _recipe(s["shape"], attributes)
     # Geometry stores float32 both before and after each nested transform.
     vertices = vertices.astype("f4").astype(float)
     count = s.get("count", 8)
@@ -406,6 +407,11 @@ def _radial(s):
     if not np.isfinite(copies).all():
         raise ValueError("radial: transformed vertices must fit float32")
     indices = faces + np.arange(count)[:, None, None] * len(vertices)
+    if attributes is not None:
+        # Each spoke recomputes normals after applying its own transform.
+        attributes.pop("seams", None)
+        if "colors" in attributes:
+            attributes["colors"] = np.tile(attributes["colors"], (count, 1))
     return copies.reshape(-1, 3).astype(float), indices.reshape(-1, 3)
 
 
@@ -433,16 +439,34 @@ def _lathe_arc(profile, segments, start, length):
     return np.vstack((vertices, cuts)), faces
 
 
-def _geometry(s):
-    """Build an already checked recipe. Scene preparation shares the validator."""
+def _recipe(s, attributes):
+    """Build a checked recipe. Scene preparation also keeps vertex attributes."""
+    if "noise" in s:
+        # JS displaceNoise creates new geometry with positions and indices only.
+        vertices, faces = _base_geometry(s, None)
+        vertices = procedural.displace(vertices, faces, s["noise"])
+        if attributes is not None:
+            attributes["seams"] = procedural.seam_groups(vertices)
+        return vertices, faces
+    return _base_geometry(s, attributes)
+
+
+def _base_geometry(s, attributes):
     kind = s["type"]
+    if kind == "terrain":
+        vertices, faces = procedural.terrain(s)
+        if attributes is not None and s.get("colorize", True):
+            attributes["colors"] = procedural.terrain_colors(vertices, faces, s.get("height", 4))
+        return vertices, faces
     if kind in ("sweep", "tube"):
         return _sweep(s)
     if kind == "roundedBox":
         return _rounded_box(s)
     if kind == "radial":
-        return _radial(s)
+        return _radial(s, attributes)
     if kind == "mesh":
+        if attributes is not None and "colors" in s:
+            attributes["colors"] = np.asarray(s["colors"], dtype="f4").reshape(-1, 3).astype(float)
         return (np.asarray(s["positions"], dtype=float).reshape(-1, 3),
                 np.asarray(s["indices"], dtype=np.int64).reshape(-1, 3))
     if kind == "torus":
@@ -455,8 +479,8 @@ def _geometry(s):
     if kind == "cone":
         # Retain both wall triangles per segment, including the zero-area
         # apex triangle. Removing it would renumber every subsequent face.
-        return _geometry(dict(type="cylinder", radiusTop=0, radiusBottom=s.get("radius", .5),
-                              height=s.get("height", 1), segments=s.get("segments", 32)))
+        return _base_geometry(dict(type="cylinder", radiusTop=0, radiusBottom=s.get("radius", .5),
+                              height=s.get("height", 1), segments=s.get("segments", 32)), attributes)
     if kind == "box":
         half = np.array([s.get(key, 1) for key in ("width", "height", "depth")]) / 2
         verts, faces = [], []
@@ -549,6 +573,15 @@ def rotation(angles):
             np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
 
 
+def _geometry(shape):
+    """Scene builder callback, with an optional third result for mesh attributes."""
+    attributes = {}
+    vertices, faces = _recipe(shape, attributes)
+    if attributes:
+        return vertices, faces, attributes
+    return vertices, faces
+
+
 def prepare(scene, *, previous=None, time=None):
     """Sample object animation in seconds. Omit time to keep a snapshot or edit at its current pose."""
     return prepare_scene(scene, previous, _geometry, rotation, time)
@@ -620,7 +653,9 @@ def build(scene, *, time=None):
     flat = unit(face_n) if np.any(modes & FLAT) else None
     if colors is not None:
         colors.flags.writeable = False
-    return Mesh((v, f, unit(normals), ids,
+    normals = unit(normals)
+    records.weld_normals(normals)
+    return Mesh((v, f, normals, ids,
                  np.asarray(materials, dtype=float).reshape(-1, 6)), records, modes, flat, colors)
 
 

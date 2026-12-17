@@ -138,6 +138,22 @@ class Gallery(unittest.TestCase):
                     AssertionError, rf"desk/obj_1 {label}\(0, 1\)"):
                 audit.check_mesh("desk/obj_1", (v.astype(float), f.astype(int)), ref)
 
+    def test_terrain_color_corruption(self):
+        data = self.data["scenes"]["lighthouse"]
+        v, f, normals, colors = audit.as_mesh(data["meshes"][data["rows"][0]["mesh"]])
+        wrong = colors.copy()
+        wrong[7, 2] += .01
+        for values in (None, wrong):
+            with self.assertRaisesRegex(AssertionError, "color"):
+                audit.check_mesh("Island", (v, f), (v, f, normals, colors), normals, values)
+
+    def test_seagrass_boundary(self):
+        row = audit.check_scene("seagrass", self.data["scenes"]["seagrass"])
+        self.assertEqual(row["counts"]["prepared"], 3)
+        self.assertEqual(row["counts"]["motion_checked"], 4)
+        self.assertEqual(len(row["blocked"]["scatter"]), 52)
+        self.assertEqual(len(row["blocked"]["animation.wind"]), 49)
+
     def test_bad_shapes_and_nonfinite_values(self):
         for x, y in (([1], [[1]]), ([np.inf], [np.inf]), ([np.nan], [1]), ([1], [np.nan])):
             with self.assertRaises(AssertionError):
