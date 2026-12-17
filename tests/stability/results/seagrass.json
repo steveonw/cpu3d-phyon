@@ -1,0 +1,38 @@
+[
+  {
+    "time": 9,
+    "atmosphere": "off",
+    "internal": [
+      1920,
+      1080
+    ],
+    "output": [
+      960,
+      540
+    ],
+    "changed_pixels": 76627,
+    "max_delta": 27,
+    "mean_max_channel_delta": 0.39903163580246914,
+    "old_rgb": "5d1ab8ed21a19cce2ee2043030d1d9c191966e68be4f87e4af1866b8f24c5b99",
+    "live_rgb": "7549d868197a262925adacffab27d678626027f47c8d0f35771752d8435af5dd",
+    "shared_faces": "16e7d65231e416b2cc759128d7fcee82e9b219451777b39352d2bc181dff4c1d"
+  },
+  {
+    "time": 9,
+    "atmosphere": "high",
+    "internal": [
+      1920,
+      1080
+    ],
+    "output": [
+      960,
+      540
+    ],
+    "changed_pixels": 118122,
+    "max_delta": 82,
+    "mean_max_channel_delta": 0.8738599537037037,
+    "old_rgb": "4a59e299a93cf4da3f5023a9b559bf28ba6a4b0646cc1856f31d76fab9dc9d0e",
+    "live_rgb": "0c7715e93cb4c67bcc7d88396ac3dfbf23aef67b2d300150dc75f852b39ac704",
+    "shared_faces": "16e7d65231e416b2cc759128d7fcee82e9b219451777b39352d2bc181dff4c1d"
+  }
+]

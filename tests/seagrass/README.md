@@ -1,5 +1,7 @@
 # Step 07I · Seagrass
 
+[Step 08A.1](../stability/README.md#seagrass) adds an optional live-shadow still. These fast previews and reference shadow maps stay unchanged.
+
 [Scene](../../seagrass.json) · [Geometry and wind](../../procedural.py) · [18 tests](../../test_seagrass.py) · [Fast frames](results/seagrass.json) · [Shadow maps](results/shadows.json) · [Builds](results/suite.json) · [Step 07J lighting](../atmosphere/README.md)
 
 **All 16 original scenes now load.** Seagrass has 55 objects, 269,223 vertices, 204,162 triangles and 53 moving objects. Every object won pixels in at least 15 tested views. The seafloor and two fish schools are joined by 52 scatter objects.

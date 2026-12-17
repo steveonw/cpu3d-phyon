@@ -1,5 +1,7 @@
 # Step 08A · Frame and verify a subject
 
+Use the [orrery](../stability/README.md#visibility) to see why the nearest blocker can hide another transit.
+
 [Python helper](../../framing.py) · [19 regression tests](../../test_framing.py) · [180 shots](results/shots.json) · [Build results](results/suite.json) · [Tracking still](../../docs/framing-fair.png) · [Movie generator](animate.py) · [Next step](../../AI_HANDOFF.md#step-08b-checks)
 
 At 15.75 seconds the red cabin is in frame, but a support hides most of its roof. The first view shows 68.5% of the body and 9.9% of the roof. The second direction shows 100% and 98.7%. Both shots use the same pose and compare each part to its own silhouette at that angle.

@@ -2,6 +2,7 @@
 import numpy as np
 
 import cpu3d
+from shadow_tracking import LiveProjection, ShadowTracker, tracker
 from scene_records import NO_SHADOW
 
 
@@ -11,11 +12,13 @@ class ShadowCache:
     Use unmodified meshes from cpu3d.build(). A returned map is borrowed until
     the next update. Only depth is cached. Shade every camera pixel afresh.
     With regional=False the moving layer spans the full map for comparison.
+    An optional ShadowFit is honored even when the cache falls back to a full draw.
     """
 
-    def __init__(self, moving_ids, *, regional=True, max_fraction=.25):
+    def __init__(self, moving_ids, *, regional=True, max_fraction=.25, shadow_fit=None):
         if not 0 < max_fraction <= 1:
             raise ValueError("Expected a fraction in (0, 1]")
+        self.shadow_fit = tracker(shadow_fit)
         self.moving_ids = frozenset(moving_ids)
         self.regional = regional
         self.max_fraction = max_fraction
@@ -38,6 +41,13 @@ class ShadowCache:
 
         env = cpu3d.validation.environment(env)
         light = cpu3d.unit(np.asarray(env["light"]["direction"], float))
+        fit = self.shadow_fit
+        if isinstance(fit, ShadowTracker):
+            fit = fit.update(mesh, light, resolution)
+            if fit is None:
+                self.path = "no-casters"
+                return None
+        live = isinstance(fit, LiveProjection)
         records = mesh.records
         # Flags in Castle are interleaved with towers. Split light-space faces
         # by object slot without changing camera order or local face numbers.
@@ -50,35 +60,42 @@ class ShadowCache:
                        o.orbit, o.world_turn, o.bob, o.pivot_turns, o.wind,
                        records.time if o.wind is not None else None,
                        bool(o.face_range[0] < o.face_range[1] and casts[o.face_range[0]]))
-                      for i, o in enumerate(records.instances) if not moving[i] and o.visible)
-        key = resolution, tuple(light), fixed, len(faces) - len(records.faces)
+                      for i, o in enumerate(records.instances) if not moving[i] and o.visible
+                      and (not live or (o.face_range[0] < o.face_range[1] and casts[o.face_range[0]])))
+        key = resolution, tuple(light), fixed, len(faces) - len(records.faces), fit
 
         def fallback(reason):
             # Leave the last backup intact for a subsequent return to this fit.
             self.path = reason
             self.drawn = resolution**2
-            return cpu3d.shadow_pass(mesh, light, resolution, "native")
+            return cpu3d.shadow_pass(mesh, light, resolution, "native", shadow_fit=fit)
 
         if not np.any(~dynamic & casts):
             return fallback("no-static")
-        ranges = [o.vertex_range for i, o in enumerate(records.instances) if moving[i] and o.visible]
+        # A noncaster cannot affect a live map. Exclude it from the dynamic
+        # grid too, to avoid expanding a patch to its off-screen coordinates.
+        ranges = [o.vertex_range for i, o in enumerate(records.instances)
+                  if moving[i] and o.visible and
+                  (not live or (o.face_range[0] < o.face_range[1] and casts[o.face_range[0]]))]
         if self._key != key:
-            # Include static receivers in the fit, even if castShadow is false.
+            # Per-frame fits need the static bounds for the fallback below.
             stationary = np.ones(len(vertices), bool)
             for start, end in ranges:
                 stationary[start:end] = False
-            matrix, center, scale, xy, z = cpu3d._shadow_projection(vertices, light, resolution)
+            matrix, center, scale, xy, z = cpu3d._shadow_projection(
+                vertices, light, resolution, fit)
             fixed_xy = (vertices @ matrix)[stationary, :2]
             minimum, maximum = fixed_xy.min(0), fixed_xy.max(0)
         else:
             matrix, center, scale, minimum, maximum = self._projection
 
         if ranges:
-            # Include non-casting movers too. If one changes the projection,
-            # render from scratch without touching the previously cached fit.
+            # Keep the original backup intact when a per-frame fit changes.
             indices = np.concatenate([np.arange(start, end) for start, end in ranges])
             world = vertices[indices] @ matrix
-            if np.any(world[:, :2] < minimum) or np.any(world[:, :2] > maximum):
+            if isinstance(fit, cpu3d.ShadowFit):
+                fit._check_bounds(world[:, :2])
+            elif fit is None and (np.any(world[:, :2] < minimum) or np.any(world[:, :2] > maximum)):
                 return fallback("projection")
 
         active = faces[dynamic & casts]

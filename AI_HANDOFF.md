@@ -1,12 +1,20 @@
 # CPU3D Python handoff
 
-**Plan v1.27 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08a-agent-camera) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.28 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08a1-shadow-stability) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08A is complete.** Python agents can now frame and verify objects at a chosen time and resolution. Next is [Step 08B](#step-08b-checks), an optional Python renderer for the reconstruction kit. Start with the [kit camera comparison](tests/camera/README.md), [framing checks](tests/framing/README.md), [gallery audit](tests/gallery/results/audit.json) and [test matrix](tests/framing/results/suite.json).
+**Step 08A.1 is complete.** The [shadow tests](tests/stability/README.md) cover planned and interactive animation. Try the [two-object example](examples/two_objects.py). Next is [Step 08B](#step-08b-checks), an optional Python renderer for the reconstruction kit. Start with the [kit camera comparison](tests/camera/README.md), [framing checks](tests/framing/README.md), [gallery audit](tests/gallery/results/audit.json) and [test matrix](tests/stability/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08B. Inspect https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and its existing Node renderer. Offer Python as an option. Preserve the exact calibrated cameras, image dimensions, depth units and masks. Compare both Kai rounds and the mug against Node. Keep the reference renderer available. Preserve all gallery, framing, lighting and build checks. Update the tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08B. Inspect https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and its existing Node renderer. Offer Python as an option. Preserve the exact calibrated cameras, image dimensions, depth units and masks. Compare both Kai rounds and the mug against Node. Keep the reference renderer available. Preserve all gallery, framing, lighting, shadow stability and build checks. Update the tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+
+## Step 08A.1 findings
+
+- [The globe test](tests/stability/globe.json) moves only an off-camera sphere with `material.castShadow=false`. The 0.01-unit move changed 12,222 pixels with the original fit and zero with either new option. The [panel](tests/stability/panel.json) is a genuine off-camera caster. Its shadow must still move.
+- Keep one `AnimatedView(..., shadow_fit="live")` or `ShadowCache(..., shadow_fit="live")` per stream. The tracker uses caster bounds, stepped radii with a shrink threshold, and a snapped center. [30 controlled cases](tests/stability/results/upstream.json) agree with the pinned JavaScript. Python has a single map and no near cascade.
+- For exact replay use `shadow_fit=cpu3d.fit_shadow(scene, times)`. Pass every output time, including any intermediate extremes. A new direction or a pose outside the fit raises an error. Live tracking can depend on seek order. Keep the default for historical RGB comparisons. See [Seagrass stills and deltas](tests/stability/README.md#seagrass).
+- At one and eight workers, [195 samples](tests/stability/results/shots.json) preserved camera face IDs and matched full versus cached depth. Both modes held the orrery to one projection with 96 distinct depth maps. Fine static lines on spheres remain a bias and sampling question.
+- The [orrery](tests/stability/orrery.json) also exposed a visibility limit. Each pixel has one nearest owner. When Mars completely hides Pearl, inspect a copy with Mars hidden to isolate Pearl. A future query could report deeper overlaps separately. Keep the current counts additive.
 
 ## Step 08A findings
 
@@ -164,7 +172,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available and preserve existing default behavior. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08a), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08a1), spec, tests and handoff.
 
 ## Step 04 results and constraints
 
@@ -250,7 +258,7 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [408 tests](tests/framing/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 322 passed with exactly 86 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [435 tests](tests/stability/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 343 passed with exactly 92 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

@@ -1,0 +1,99 @@
+{
+  "camera": {
+    "position": [
+      0,
+      0,
+      4
+    ],
+    "fov": 35
+  },
+  "environment": {
+    "background": {
+      "top": "#090e24",
+      "bottom": "#354e72"
+    },
+    "ground": false,
+    "fog": null,
+    "light": {
+      "direction": [
+        -0.6,
+        0.95,
+        0.5
+      ],
+      "color": "#ffe8d0",
+      "intensity": 1.25,
+      "softness": 0
+    },
+    "lights": [
+      {
+        "direction": [
+          0.45,
+          0.6,
+          -0.8
+        ],
+        "color": "#a7cffa",
+        "intensity": 0.93
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "globe",
+      "shape": {
+        "type": "sphere",
+        "radius": 1,
+        "segments": 64,
+        "rings": 36
+      },
+      "material": {
+        "color": "#f64",
+        "specular": 0.1,
+        "castShadow": true
+      }
+    },
+    {
+      "id": "offscreen",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "shape": {
+        "type": "sphere",
+        "radius": 0.1
+      },
+      "material": {
+        "castShadow": false
+      },
+      "animation": {
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "position": [
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "t": 1,
+            "position": [
+              4.01,
+              0,
+              0
+            ]
+          },
+          {
+            "t": 2,
+            "position": [
+              4,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

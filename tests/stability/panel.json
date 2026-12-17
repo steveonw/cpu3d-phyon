@@ -1,0 +1,97 @@
+{
+  "camera": {
+    "yaw": 0,
+    "pitch": 0,
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "distance": 4
+  },
+  "environment": {
+    "light": {
+      "direction": [
+        1,
+        0,
+        1
+      ],
+      "color": "#ffffff"
+    },
+    "ground": false,
+    "fog": null
+  },
+  "objects": [
+    {
+      "id": "receiver",
+      "shape": {
+        "type": "plane",
+        "width": 5,
+        "depth": 5
+      },
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "material": {
+        "color": "#eeeeee"
+      }
+    },
+    {
+      "id": "caster",
+      "shape": {
+        "type": "plane",
+        "width": 0.8,
+        "depth": 0.8
+      },
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "position": [
+        2,
+        0,
+        2
+      ],
+      "material": {
+        "color": "#eeeeee"
+      },
+      "animation": {
+        "ease": "linear",
+        "keys": [
+          {
+            "t": 0,
+            "position": [
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "t": 1,
+            "position": [
+              2.6,
+              0,
+              2
+            ]
+          },
+          {
+            "t": 2,
+            "position": [
+              2,
+              0,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

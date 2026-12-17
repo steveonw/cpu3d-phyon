@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.27 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.28 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing is available. Next comes [reconstruction kit integration](ROADMAP.md#after-step-08a).
+**M3 complete.** Agent framing and stable shadow options are available. Next comes [reconstruction kit integration](ROADMAP.md#after-step-08a1).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/framing/results/suite.json) show 408 passes per native build. NumPy passed 322 with 86 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/stability/results/suite.json) show 435 passes per native build. NumPy passed 343 with 92 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/framing/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/stability/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -637,6 +637,23 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Acceptance | At 480 × 270 and 960 × 540, check 16 gondola bodies, an opposite pair and moving kelp at four times plus a backward seek. All 180 reports matched across one and eight workers and passed a separate shaded mask check. |
 
 [Reproduce](../tests/framing/README.md#reproduce) · [19 tests](../test_framing.py) · [Shots](../tests/framing/results/shots.json) · [Builds](../tests/framing/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08b-checks)
+
+## Step 08A.1 Shadow stability
+
+**A stationary globe should stay still.** Moving an unseen sphere that casts no shadow by 0.01 units changed 12,222 pixels under the original fit. At 384 × 384, both new options held the globe pixel for pixel on native and NumPy.
+
+| ![The change map for the globe before and after stabilization](stability-demo.png) |
+|---|
+
+| Mode or check | Contract |
+|---|---|
+| Default | Preserve the per-frame fit and the existing shaded images. Fast preview and camera ownership stay unchanged. |
+| Live | Use `shadow_fit="live"` on a retained view or cache. Fit the casters. Round the radius up in factors of 1.25, delay shrinkage, snap the center and align to texels. Keep a border around all casters. |
+| Planned | Use `fit_shadow(scene, times)` for all output times. Hold the light projection fixed across seeks. Reject a new light direction or poses outside the chosen bounds. |
+| Depth | Update shadows on every pose. Cached and full depth matched over 195 requests at each worker setting. The orrery used one projection and 96 distinct maps in each new mode. |
+| Appearance | [Seagrass comparisons](../tests/stability/README.md#seagrass) record the new shaded pixels. Surface bias and the nearest visible object rule remain unchanged. |
+
+[Reproduce](../tests/stability/README.md#reproduce) · [27 tests](../test_stability.py) · [30 JavaScript checks](../tests/stability/results/upstream.json) · [Builds](../tests/stability/results/suite.json)
 
 ## Motion, lighting and speed
 

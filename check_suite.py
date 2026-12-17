@@ -7,6 +7,12 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_stability.StableNative.test_live_cache_noncasters",
+    "test_stability.StableNative.test_live_cache_reprojection",
+    "test_stability.StableNative.test_cached_and_full_paths",
+    "test_stability.StableNative.test_cache_reject_and_recover",
+    "test_stability.StableNative.test_orrery_and_backward_seek",
+    "test_stability.StableNative.test_wind_with_shaft_shadows",
     "test_framing.GalleryFraming.test_fair_sweep",
     "test_framing.GalleryFraming.test_fair_search_and_seek",
     "test_framing.GalleryFraming.test_kelp",

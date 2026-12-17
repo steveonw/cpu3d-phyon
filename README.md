@@ -2,6 +2,50 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+## Start here
+
+Make a four-second animation of a golden moon orbiting a blue box. Python, NumPy and Pillow are enough for the shaded renderer.
+
+```sh
+git clone https://github.com/steveonw/cpu3d-phyon.git
+cd cpu3d-phyon
+python -m pip install -r requirements.txt
+python examples/two_objects.py
+```
+
+Open **two-objects.gif** in your current folder. The [complete two-object example](examples/two_objects.py) reuses one view for 80 frames. Edit these fields to try another shot.
+
+| Field | What it controls |
+|---|---|
+| `id`, `position` | Give each object a unique ID and a starting point `[x, y, z]` in world units. Y points up. |
+| `shape.type` | Use `"box"` with `width`, `height`, `depth`, or `"sphere"` with `radius`, `segments`, `rings`. Set the surface color in `material.color`. |
+| `animation.orbit.center` | The world point the moon circles. Its initial offset from the axis sets the orbit radius. |
+| `animation.orbit.axis` | A nonzero direction. Use `[0, 1, 0]` for a horizontal orbit. |
+| `animation.orbit.speed` | Degrees per second. At 90 the moon completes one turn in four seconds. Try −90 to reverse it. |
+
+### Build the fast preview
+
+The fast preview requires a C compiler. The same build speeds up shaded rendering. These commands were tested on Linux x86-64 with Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2.
+
+```sh
+python build_native.py
+python preview.py -o preview.png
+python preview.py castle.json --width 960 --height 540 -o preview-castle.png
+python cpu3d.py -o shaded.png
+python -m unittest -v
+python orbit.py
+```
+
+Compile the native backend once on each machine. With a GCC-compatible compiler that lacks OpenMP, try `python build_native.py --serial`. Use `--cc` to specify a compiler path. Run the build again after changing the C source and restart any Python interpreter that imported it. Without a compiler the shaded renderer works with `python cpu3d.py --backend numpy`. The preview requires the local library. OpenMP uses up to eight threads. Set `OMP_NUM_THREADS` before starting Python to request fewer.
+
+## Release history
+
+**Step 08A.1 · Stable shadows for animation.** Moving a sphere that casts no shadow by 0.01 units outside the camera view changed 12,222 pixels on the stationary globe. Both new modes reduced that count to zero. A separate moving panel still casts a moving shadow.
+
+![The old shadow grid changed 12,222 pixels. The live and fixed grids changed zero.](docs/stability-demo.png)
+
+Use `shadow_fit="live"` on one `AnimatedView` for interactive motion. For a planned shot, use `shadow_fit=cpu3d.fit_shadow(scene, times)` with every output time in seconds. Both modes are optional. Existing renders keep the original fit. [Examples and limits](tests/stability/README.md) · [Measurements](tests/stability/results/shots.json) · [27 tests](test_stability.py) · [Demo generator](tests/stability/animate.py)
+
 **Step 08A · A camera that checks its shot.** Give a Python agent an object ID, time, image size and margin. It can now frame a moving subject and check how much of each selected part is visible. It can also check an existing view without moving the camera.
 
 ![The red cabin at the same instant before and after the camera changes angle](docs/framing-search.png)
@@ -47,7 +91,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/framing/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/stability/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -67,7 +111,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08a)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08a1)
 
 ```sh
 python build_native.py
@@ -113,7 +157,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/framing/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/stability/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -191,7 +235,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/framing/results/suite.json) cover 408 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/stability/results/suite.json) cover 435 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -214,24 +258,6 @@ Two ways to render the bundled cpu3d chess scene on the CPU. **Preview** matches
 | Fast preview | Shaded view, supersampled |
 |---|---|
 | ![Fast preview](fast-view.png) | ![Shaded view](cpu3d-chess.png) |
-
-## Start here
-
-The fast preview requires a C compiler. The shaded renderer also runs with just NumPy and Pillow. The following commands were tested on Linux x86-64 with Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2.
-
-```sh
-git clone https://github.com/steveonw/cpu3d-phyon.git
-cd cpu3d-phyon
-python -m pip install -r requirements.txt
-python build_native.py
-python preview.py -o preview.png
-python preview.py castle.json --width 960 --height 540 -o preview-castle.png
-python cpu3d.py -o shaded.png
-python -m unittest -v
-python orbit.py
-```
-
-Compile the native backend once on each machine. With a GCC-compatible compiler that lacks OpenMP, try `python build_native.py --serial`. Use `--cc` to specify a compiler path. Run the build again after changing the C source and restart any Python interpreter that imported it. Without a compiler the shaded renderer works with `python cpu3d.py --backend numpy`. The preview requires the local library. OpenMP uses up to eight threads. Set `OMP_NUM_THREADS` before starting Python to request fewer.
 
 ## Reuse a scene
 

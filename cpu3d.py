@@ -6,6 +6,7 @@ Run python cpu3d.py for a PNG of the bundled chess scene.
 """
 import argparse
 from copy import deepcopy
+from dataclasses import dataclass
 from functools import lru_cache
 from itertools import product
 import json
@@ -21,6 +22,7 @@ import validation
 import procedural
 import atmosphere as medium
 from clipping import project
+from shadow_tracking import LiveProjection, ShadowTracker, tracker
 from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
 
 
@@ -927,16 +929,116 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
     return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
 
 
-def _shadow_projection(v, direction, resolution):
-    """Fit all visible vertices, including receivers that do not cast shadows."""
-    matrix = basis(direction)
+@dataclass(frozen=True)
+class ShadowFit:
+    """Immutable light-space bounds for a shot. Use fit_shadow or fit_shadow_scenes."""
+    direction: tuple
+    low: tuple
+    high: tuple
+
+    def __post_init__(self):
+        for field, length in (("direction", 3), ("low", 2), ("high", 2)):
+            values = getattr(self, field)
+            if not isinstance(values, tuple) or len(values) != length:
+                raise ValueError(f"ShadowFit.{field} requires a {length}-tuple")
+            for x in values:
+                validation.number(x, "ShadowFit."+field)
+        if not math.isclose(math.hypot(*self.direction), 1., rel_tol=1e-12):
+            raise ValueError("ShadowFit requires a unit light direction")
+        if any(a > b or not math.isfinite(b-a) for a, b in zip(self.low, self.high)):
+            raise ValueError("Invalid shadow bounds")
+
+    def _check_bounds(self, points):
+        """Reject unplanned poses, allowing for roundoff in the motion kernels."""
+        if len(points):
+            lo, hi = np.asarray(self.low), np.asarray(self.high)
+            tol = 1e-12 * np.maximum(1., np.maximum(np.abs(lo), np.abs(hi)))
+            if not (np.all(points >= lo-tol) and np.all(points <= hi+tol)):
+                raise ValueError("Pose exceeds shadow fit. Include this pose or increase padding.")
+
+
+def _fit_basis(direction, shadow_fit):
+    if shadow_fit is None:
+        return basis(direction)
+    if not isinstance(shadow_fit, ShadowFit):
+        raise ValueError("Expected a ShadowFit from fit_shadow or fit_shadow_scenes")
+    if not np.allclose(direction, shadow_fit.direction, rtol=0., atol=1e-12):
+        raise ValueError("Light direction changed. Recompute the shadow fit.")
+    return basis(np.asarray(shadow_fit.direction))
+
+
+def fit_shadow_scenes(scenes, *, padding=0.):
+    """Union the bounds of scene documents or prepared poses, including the floor.
+
+    The main directional light must stay fixed. Padding is in world units
+    along both light-plane axes. Only one pose at a time needs to be resident.
+    """
+    padding = validation.number(padding, "padding", 0)
+    if isinstance(scenes, (str, bytes, dict)) or not hasattr(scenes, "__iter__"):
+        raise ValueError("Expected an iterable of shadow poses")
+    direction = None
+    lo, hi = np.full(2, np.inf), np.full(2, -np.inf)
+    floor = False
+    for scene in scenes:
+        pose = prepare(scene)
+        env = pose._document["environment"]
+        light = unit(np.asarray(env["light"]["direction"], float))
+        if direction is None:
+            if not math.isclose(math.hypot(*light), 1., rel_tol=1e-12):
+                raise ValueError("Shadow fit requires a nonzero directional light")
+            direction = light
+            matrix = basis(direction)
+        elif not np.allclose(light, direction, rtol=0., atol=1e-12):
+            raise ValueError("Light direction changed between shadow poses")
+        floor |= env["ground"]
+        if len(pose.vertices):
+            projected = (pose.vertices @ matrix)[:, :2]
+            lo = np.minimum(lo, projected.min(0))
+            hi = np.maximum(hi, projected.max(0))
+    if floor:
+        projected = (ground_mesh()[0] @ matrix)[:, :2]
+        lo = np.minimum(lo, projected.min(0))
+        hi = np.maximum(hi, projected.max(0))
+    if direction is None or not np.isfinite(lo).all():
+        raise ValueError("Shadow fit needs at least one nonempty pose")
+    return ShadowFit(tuple(direction.tolist()), tuple((lo-padding).tolist()), tuple((hi+padding).tolist()))
+
+
+def fit_shadow(scene, times, *, padding=0.):
+    """Fit a shared shadow projection to exact output times in absolute seconds."""
+    if isinstance(times, (str, bytes, dict)) or not hasattr(times, "__iter__"):
+        raise ValueError("Expected an iterable of sample times")
+    base = prepare(scene)
+    poses = (prepare(base, time=validation.number(t, "time")) for t in times)
+    return fit_shadow_scenes(poses, padding=padding)
+
+
+def _shadow_projection(v, direction, resolution, shadow_fit=None):
+    """Fit all enabled vertices or use one validated projection across a shot."""
+    if isinstance(shadow_fit, LiveProjection):
+        matrix, center, scale = shadow_fit.parameters(resolution)
+        world = v @ matrix
+        xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
+        # Only unreferenced noncasters can lie outside this guarded map.
+        # Keep their unused coordinates inside the native integer range.
+        np.clip(xy, -resolution, 2*resolution, out=xy)
+        return matrix, center, scale, xy, world[:, 2]
+    matrix = _fit_basis(direction, shadow_fit)
     world = v @ matrix
-    center, scale = np.zeros(2), 1.
-    if len(world):
-        center = (world.max(0) + world.min(0))[:2] / 2
-        extent = np.ptp(world[:, :2], axis=0).max()
-        if extent > 0 and resolution > 8:
-            scale = (resolution - 8) / extent
+    if shadow_fit is not None:
+        shadow_fit._check_bounds(world[:, :2])
+        if resolution <= 8:
+            raise ValueError("A fixed shadow fit needs a resolution above 8")
+        lo, hi = np.asarray(shadow_fit.low), np.asarray(shadow_fit.high)
+    elif len(world):
+        lo, hi = world.min(0)[:2], world.max(0)[:2]
+    else:
+        lo = hi = np.zeros(2)
+    center = lo*.5 + hi*.5
+    extent = (hi-lo).max()
+    scale = (resolution - 8) / extent if extent > 0 and resolution > 8 else 1.
+    if not np.isfinite(scale):
+        raise ValueError("Invalid shadow scale")
     xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
     return matrix, center, scale, xy, world[:, 2]
 
@@ -966,14 +1068,22 @@ def reference_shadow_depth(xy, z, faces, resolution):
     return depth
 
 
-def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False):
-    """Use reference=True for JS shadow coverage on Python's light projection."""
+def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False, shadow_fit=None):
+    """Rasterize current depths, optionally using a shared ShadowFit.
+
+    Pass the normalized light direction. reference=True uses JS edge coverage.
+    """
     v, faces, *_ = mesh
+    shadow_fit = tracker(shadow_fit)
+    if isinstance(shadow_fit, ShadowTracker):
+        shadow_fit = shadow_fit.update(mesh, direction, resolution)
+        if shadow_fit is None:
+            return None
     # Keep the same projection for receivers and casters. Camera culling and
     # doubleSided never decide which winding casts a shadow.
     if isinstance(mesh, Mesh) and np.any(mesh.modes & NO_SHADOW):
         faces = faces[(mesh.modes & NO_SHADOW) == 0]
-    matrix, center, scale, xy, z = _shadow_projection(v, direction, resolution)
+    matrix, center, scale, xy, z = _shadow_projection(v, direction, resolution, shadow_fit)
     if reference:
         depth = reference_shadow_depth(xy, z, faces, resolution).astype(float)
     else:
@@ -997,20 +1107,21 @@ def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False
     return visibility
 
 
-def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto", *, atmosphere="off"):
+def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto", *,
+           atmosphere="off", shadow_fit=None):
     """Render one static RGB frame. The shading model is specific to this demo."""
     native.validate_size(width, height)
     env = validation.environment(env)  # Missing lights and fog get upstream defaults.
     backend = native.resolve(backend)
-    shadow = _shadow_for(mesh, env, backend) if shadows else None
+    shadow = _shadow_for(mesh, env, backend, shadow_fit) if shadows else None
     return _draw(mesh, camera, env, width, height, backend, shadow, atmosphere=atmosphere)
 
 
-def _shadow_for(mesh, env, backend):
+def _shadow_for(mesh, env, backend, shadow_fit=None):
     if not len(mesh[1]):
         return None
     direction = validation.environment(env)["light"]["direction"]
-    return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend)
+    return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend, shadow_fit=shadow_fit)
 
 
 class AnimatedView:
@@ -1019,12 +1130,15 @@ class AnimatedView:
     Mesh snapshots share read-only geometry and materials. Every frame performs
     a fresh camera pass and, when enabled, a full shadow pass. Reuse one view
     for sequential calls. NumPy and older libraries use the original builder.
+    Pass shadow_fit=fit_shadow(scene, times) to hold the light projection fixed.
     """
 
-    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, atmosphere="off"):
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *,
+                 atmosphere="off", shadow_fit=None):
         native.validate_size(width, height)
         self._backend = native.resolve(backend)
         self._atmosphere = medium.quality(atmosphere)
+        self._shadow_fit = tracker(shadow_fit)
         self._base = prepare(scene)
         doc = self._base.document
         self._camera, self._env = doc["camera"], doc["environment"]
@@ -1043,7 +1157,8 @@ class AnimatedView:
     def _frame(self, time, camera, capture):
         mesh = self.mesh_at(time)
         cam = self._camera if camera is None else camera
-        shadow = _shadow_for(mesh, self._env, self._backend) if self._shadows else None
+        shadow = (_shadow_for(mesh, self._env, self._backend, self._shadow_fit)
+                  if self._shadows else None)
         return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
                      shadow, capture=capture, atmosphere=self._atmosphere)
 
@@ -1059,7 +1174,8 @@ class AnimatedView:
 class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
-    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None, atmosphere="off"):
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None, atmosphere="off",
+                 shadow_fit=None):
         native.validate_size(width, height)
         self._mesh = build(scene, time=time)
         self.records = self._mesh.records
@@ -1069,7 +1185,8 @@ class StaticView:
         self._backend = native.resolve(backend)
         self._atmosphere = medium.quality(atmosphere)
         self._width, self._height = width, height
-        self._shadow = _shadow_for(self._mesh, self._env, self._backend) if shadows else None
+        self._shadow = (_shadow_for(self._mesh, self._env, self._backend, shadow_fit)
+                        if shadows else None)
 
     def frame(self, camera=None):
         """Return an independent Pillow RGB image."""
@@ -1203,7 +1320,12 @@ def main():
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
     camera_options(parser)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
-    parser.add_argument("--no-shadows", action="store_true")
+    shadows = parser.add_mutually_exclusive_group()
+    shadows.add_argument("--no-shadows", action="store_true")
+    shadows.add_argument("--live-shadows", action="store_true",
+                         help="Use a snapped, caster-only fit for this view")
+    shadows.add_argument("--shadow-times", nargs="+", type=float, metavar="T",
+                         help="Fit shadows to these absolute seconds. Use the same list for each still.")
     parser.add_argument("--atmosphere", choices=medium.MODES, default="off",
                         help="Apply the scene's water or haze after shading (default off)")
     parser.add_argument("--supersample", action="store_true",
@@ -1235,8 +1357,11 @@ def main():
     except ValueError as exc:
         parser.error(str(exc))
     try:
+        fit = "live" if opts.live_shadows else None
+        if opts.shadow_times:
+            fit = fit_shadow(mesh.records, opts.shadow_times)
         image = render(mesh, camera, doc["environment"], opts.width * k, opts.height * k,
-                       not opts.no_shadows, backend, atmosphere=opts.atmosphere)
+                       not opts.no_shadows, backend, atmosphere=opts.atmosphere, shadow_fit=fit)
     except ValueError as exc:
         parser.error(str(exc))
     if opts.supersample:
