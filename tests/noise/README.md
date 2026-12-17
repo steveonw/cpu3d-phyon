@@ -1,6 +1,6 @@
 # Step 07H · Terrain and displacement
 
-[Implementation](../../procedural.py) · [Tests](../../test_noise.py) · [Live comparison](check_noise.py) · [Gallery audit](../gallery/README.md) · [Build matrix](results/suite.json) · [Next step](../../AI_HANDOFF.md#step-07i-checks)
+[Implementation](../../procedural.py) · [Tests](../../test_noise.py) · [Live comparison](check_noise.py) · [Gallery audit](../gallery/README.md) · [Build matrix](results/suite.json) · [Seagrass results](../seagrass/README.md)
 
 **All 480 fast views matched the original JavaScript renderer** in RGB, float32 inverse depth and source face IDs. Each run covered 248,832,000 pixel positions at 960 × 540. The reports and stills were identical with one and eight OpenMP workers.
 
@@ -62,4 +62,4 @@ For a single scene add `--scene garden`, `--scene lighthouse` or `--scene plush`
 OMP_NUM_THREADS=8 python tests/noise/animate.py cpu3d-07h.mp4
 ```
 
-[Seagrass](../gallery/results/audit.json) still has 52 blocked scatter objects. Its seafloor and two fish schools now prepare. Wind moves individual vertices, so a future test must compare the deformed mesh along with the object's transform.
+[Step 07I](../seagrass/README.md) subsequently completed Seagrass. The live comparison checks deformed vertices as well as the object's transform.

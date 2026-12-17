@@ -47,7 +47,8 @@ class ShadowCache:
         dynamic[:len(records.faces)] = moving[records.face_instance]
         casts = (mesh.modes & NO_SHADOW) == 0
         fixed = tuple((o.object_id, o.geometry_id, o.position, o.rotation, o.scale, o.local_turn,
-                       o.orbit, o.world_turn, o.bob,
+                       o.orbit, o.world_turn, o.bob, o.pivot_turns, o.wind,
+                       records.time if o.wind is not None else None,
                        bool(o.face_range[0] < o.face_range[1] and casts[o.face_range[0]]))
                       for i, o in enumerate(records.instances) if not moving[i] and o.visible)
         key = resolution, tuple(light), fixed, len(faces) - len(records.faces)

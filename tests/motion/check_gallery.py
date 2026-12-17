@@ -66,6 +66,7 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
     matrices = {o["id"]: o["matrix"] for o in data}
     slots = np.r_[base.face_instance, len(base.instances)]
     rows = []
+    wind = None
     for request in requests:
         name, time = request["name"], request.get("time", 0)
         if "time" in request and not request.get("fixed"):
@@ -81,7 +82,9 @@ def verify_scene(root, folder, example, doc, requests, expected_counts, cap_over
         if "time" in request:
             matrices = json.loads((folder/(name+".json")).read_text())
         rgb, vis = player.frame_with_ids(cam, time=time)
-        verify_pose(player, data, matrices)
+        if example == "seagrass" and ("time" in request or wind is None):
+            wind = np.fromfile(folder/(name+".wind"), "<f8").reshape(-1, 3)
+        verify_pose(player, data, matrices, wind)
         raw = np.fromfile(folder/(name+".rgba"), "u1").reshape(*SIZE[::-1], 4)
         z = np.fromfile(folder/(name+".depth"), "<f4").reshape(SIZE[::-1])
         face = np.fromfile(folder/(name+".faces"), "<i4").reshape(SIZE[::-1])

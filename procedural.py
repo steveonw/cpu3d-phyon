@@ -1,4 +1,5 @@
 """Seeded terrain and displacement from alparn/cpu3d (MIT, see LICENSE-cpu3d)."""
+import math
 import numpy as np
 
 
@@ -145,3 +146,111 @@ def displace(vertices, faces, spec):
         frequency *= 2.03
     distance = total/weight*spec.get("amplitude", .02)
     return (v+n*distance[:, None]).astype("f4").astype(float)
+
+
+def blade(shape):
+    """A two-column ribbon terminated by one shared tip."""
+    height, bend = shape.get("height", .6), shape.get("bend", .15)
+    n = shape.get("segments", 4)
+    t = np.arange(n)/n
+    w = shape.get("width", .05)*.5*(1-shape.get("taper", 1)*t**1.2)
+    v = np.empty((2*n+1, 3), dtype="f4")
+    v[:-1:2, 0], v[1::2, 0] = -w, w
+    v[:-1:2, 1:] = v[1::2, 1:] = np.column_stack((height*t, bend*height*t*t))
+    v[-1] = 0, height, bend*height
+    f = np.empty((2*n-1, 3), dtype=np.int64)
+    f[:-1] = (2*np.arange(n-1)[:, None]+[0, 1, 3, 0, 3, 2]).reshape(-1, 3)
+    f[-1] = 2*n-2, 2*n-1, 2*n
+    return v.astype(float), f
+
+
+def _random_stream(seed):
+    """Mulberry32, with Math.imul's wrap after each multiplication."""
+    mask = 0xffffffff
+    while True:
+        seed = (seed + 0x6d2b79f5) & mask
+        t = ((seed ^ (seed >> 15)) * (1 | seed)) & mask
+        t ^= (t + (t ^ (t >> 7)) * (61 | t)) & mask
+        yield (t ^ (t >> 14)) / 4294967296
+
+
+def _placements(s):
+    """Keep the stream sequential. Rejected locations also consume draws."""
+    stream = _random_stream(s.get("seed", 1))
+    width = s.get("width", 10)
+    depth = s.get("depth", width)
+    cluster, disk = s.get("clump", 0), s.get("round", False)
+    size = s.get("scale", [.75, 1.25])
+    low, high = size if isinstance(size, list) else (size, size)
+    height = s.get("height", 0)
+    bottom, top = height if isinstance(height, list) else (0, height)
+    tilt = s.get("tilt", 0)*(math.pi/180)
+    for _ in range(s.get("count", 100)):
+        tries = 0
+        while True:
+            x, z = (next(stream)-.5)*width, (next(stream)-.5)*depth
+            if not disk or (x/(width/2))**2 + (z/(depth/2))**2 <= 1:
+                if not cluster or tries > 20:
+                    break
+                patch = (.5 + .5*math.sin(.9*x+2*math.sin(.7*z))
+                         * math.sin(.8*z+2*math.sin(.6*x)))
+                if next(stream) < 1-cluster+cluster*patch:
+                    break
+            tries += 1
+        scale = low + (high-low)*next(stream)
+        yaw = next(stream)*math.tau if s.get("yaw", True) else 0.
+        lean, axis = tilt*next(stream), next(stream)*math.tau
+        y = bottom + (top-bottom)*next(stream)
+        yield x, y, z, scale, yaw, lean, axis
+
+
+def scatter(shape, vertices, indices, normals_in=None):
+    """Tilt around a horizontal axis, then turn around Y. Rotate child normals directly."""
+    places = np.asarray(list(_placements(shape)), float)
+    count, nv = len(places), len(vertices)
+    x, y, z, scale, yaw, lean, axis = places.T
+    c, s = np.cos(yaw), np.sin(yaw)
+    cl, sl = np.cos(lean), np.sin(lean)
+    ax, az, t = np.cos(axis), np.sin(axis), 1-cl
+    r00, r01, r02 = t*ax*ax+cl, -sl*az, t*ax*az
+    r21, r22 = sl*ax, t*az*az+cl
+    rows = ((c*r00+s*r02, c*r01+s*r21, c*r02+s*r22),
+            (-r01, cl, -r21),
+            (-s*r00+c*r02, -s*r01+c*r21, -s*r02+c*r22))
+
+    def transform(values, translate):
+        out = np.empty((count, nv, 3), dtype="f4")
+        # Chunk the broadcast to bound scratch space for large clumps.
+        step = max(1, 65536//nv)
+        for start in range(0, count, step):
+            block = slice(start, start+step)
+            for i, (a, b, d) in enumerate(rows):
+                v = (a[block, None]*values[:, 0] + b[block, None]*values[:, 1]
+                     + d[block, None]*values[:, 2])
+                if translate:
+                    v = places[block, i, None]+scale[block, None]*v
+                out[block, :, i] = v
+        if not np.isfinite(out).all():
+            raise ValueError("scatter: transformed attributes must fit float32")
+        return out.reshape(-1, 3).astype(float)
+
+    faces = indices + np.arange(count, dtype=np.int64)[:, None, None]*nv
+    with np.errstate(invalid="ignore", over="ignore"):
+        positions = transform(vertices, True)
+        smooth = transform(normals_in, False) if normals_in is not None else None
+    return positions, faces.reshape(-1, 3), smooth
+
+
+def bend_wind(world, local, wind, time):
+    """Apply upstream wind.js in world space using the original object-space height."""
+    strength, wavelength, speed, dx, dz = wind
+    h = local[:, 1]-local[:, 1].min()
+    x, z = world[:, 0], world[:, 2]
+    with np.errstate(invalid="ignore", over="ignore"):
+        bend = strength*h*h
+        phase = (time*speed - (x*dx+z*dz))*(math.tau/wavelength)
+        wave = .35 + .65*np.sin(phase) + .25*np.sin(phase*1.9+x*.37-z*.53+time*.7)
+        off = bend*wave
+        world[:, 0] += dx*off
+        world[:, 1] -= .3*bend*np.abs(wave)
+        world[:, 2] += dz*off

@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.24 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.25 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07H are complete.** Fifteen of 16 gallery scenes build. [Garden, Lighthouse and Plush](../tests/noise/README.md) matched JavaScript fast in 480 views. Seagrass needs scatter and wind.
+**Steps 01–07I are complete.** All 16 gallery scenes load. [Seagrass](../tests/seagrass/README.md) matched JavaScript fast in 168 views. Next, have a Python agent frame a subject and verify what the camera sees.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -17,8 +17,8 @@
 | Chess preview | 36 camera angles, zero RGB or depth differences | Exact agreement with the reference fast mode for this static scene. |
 | Object identity | 109 instances, 13 geometry recipes and 8 materials | Both Python views chose the same face at 14,155,776 pixel positions. All 109 objects appeared in every view. |
 | Eight workers | Ordinary preview at 1.205 ms median and 1.918 ms worst p95 | The [04B orbit](../tests/selective/orbit.json) met the 3 ms p95 goal. At one worker, 5.456 ms met the 6 ms goal. |
-| [Gallery audit](../tests/gallery/README.md) | 2,074 shapes match. 2,074 of 2,126 objects prepare intact. | All 11 new surfaces match. Seagrass has 52 objects left. |
-| [Animation](../tests/gallery/results/audit.json) | 797 of 846 tracks match at 26 samples each. | Ten camera paths and six fixed cameras match. Check the remaining 49 wind tracks. |
+| [Gallery audit](../tests/gallery/README.md) | All 2,126 objects prepare intact. | All 16 scenes match their authored face counts. |
+| [Animation](../tests/gallery/results/audit.json) | All 846 tracks match at 26 samples each. | Ten camera paths, six fixed cameras and 49 wind tracks pass. |
 
 ### What counts as success
 
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 352 tests passed in three native configurations. NumPy passed 273 with 79 native-only skips. See [the test matrix](../tests/noise/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 370 tests passed in three native configurations. NumPy passed 288 with 82 native-only skips. See [the test matrix](../tests/seagrass/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -59,13 +59,13 @@ Bound NumPy memory by generated fragments. Keep each span’s interpolation orig
 
 ## Milestones and effort
 
-These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 and M2 are complete. M3 is underway. Estimate shaded rendering work separately. Optional performance experiments have no time allocation yet.
+These are the original planning ranges for one experienced full-time developer reusing the native code and browser editor. M1 through M3 are complete. Estimate shaded rendering work separately. Optional performance experiments have no time allocation yet.
 
 | Stage | Work and dependency | Evidence required to finish | Effort |
 |---|---|---|---|
 | M1 · Complete | Comparison failures, depth ties, clipping and stable object records. | Errors identify the view. All 12 winners agree. Near-plane crossings stay valid. Chess still matches. | 1-2 weeks |
 | M2 · Complete | After M1. Build Castle and add swing, two-sided faces, fog and moving shadows. Exercise Chess orbit. | All four flags pass identity and angle checks. Removing one fails. Seek and shadow tests match fresh draws. | 1-2 weeks |
-| M3 · Gallery | Finish Seagrass blades, scatter and wind. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
+| M3 · Complete | Gallery geometry, seeded scatter and wind. | All 16 scenes build. Compare counts, bounds, shared meshes and seeded geometry. | 3-5 weeks |
 | M4 · Scale | After M3. Finish motion, profile large scenes and compare direct drawing with ordered bands. | Deterministic seeking, camera paths and measured frame budgets. Any reuse matches a full redraw. | 3-5 weeks |
 | M5 · Image quality | After M4. Add textures, patterns, materials, occlusion, atmosphere and filtering. | Fixed-view image checks and motion review pass under matched settings. | 3-5 weeks |
 | M6 · Tools | After M4. Finish after M5. Add scene history, exports, HTTP and MCP. | All 19 tools pass contract tests. An agent edits, renders and undoes a scene. | 2-4 weeks |
@@ -106,21 +106,24 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07A · Complete | Build Station, sample bob and pulse, and preserve mesh colors. | [37 objects and 18,876 faces](../tests/station/README.md). All 158 frames matched JS fast. |
 | 07B · Complete | Build City and follow the blimp and camera keys. | [319 objects and 17,694 faces](../tests/city/README.md). All 162 views matched JS fast. |
 | 07C · Complete | Load Phone and test the display separately. | [65 objects and 25,188 faces](../tests/phone/README.md). All 162 fast views matched. |
-| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 20,722 current pose samples and 416 camera samples. |
+| 07C.1 · Complete | Compare shapes, motion, cameras and rejected fields. | [2,126 objects](../tests/gallery/results/audit.json), 21,996 current pose samples and 416 camera samples. |
 | 07D · Complete | Desk straps, spin, pivots and fast pattern color. | [49 objects and 28,308 faces](../tests/desk/README.md). All 166 fast views matched. |
 | 07E · Complete | Position, target, up and vertical field of view. | [34 views on each Kai mesh](../tests/camera/README.md). Exact fast RGB, depth and face IDs. |
 | 07F · Complete | Fair tubes, partial revolutions and flow. | [339 objects, 202 moving](../tests/fair/README.md). All 16 gondolas stay upright. |
 | 07G · Complete | Outlines, holes and world-pivot swing. | [847 views](../tests/profiles/README.md). Every face ID matches. |
 | 07H · Complete | Terrain plus surface displacement. | [480 exact views](../tests/noise/README.md) across three scenes. |
-| 07I · Next | Blade, seeded scatter and wind. | Verify 55 objects and 204,162 Seagrass faces. |
+| 07I · Complete | Blades, seeded scatter and wind. | [168 exact views](../tests/seagrass/README.md) and 14 reference shadow maps. |
+| 08A · Next | Agent camera framing and validation. | Check target visibility and margins at two sizes. |
 
-## After Step 07H
+## After Step 07I
 
-**07I · Complete Seagrass.** Verify the blade ribbon and 52 scatter recipes, including the noisy rocks. Compare deformed vertices on 49 wind tracks. A transform alone misses bending. Test shadow and camera passes over 24 seconds, then seek backward. Target 16 complete gallery scenes. [Acceptance checks](../AI_HANDOFF.md#step-07i-checks)
+**08A · Agent camera.** Frame a named object or group at a chosen time. Use bounds to propose a view, then draw it and report visible pixels, margins and obstruction. Return the chosen camera and a reason if a shot fails. Preserve the authored camera. [Acceptance checks](../AI_HANDOFF.md#step-08a-checks)
 
-### Proposed order for camera and reconstruction work
+### First camera checks
 
-**08A · Agent camera.** Frame named objects using bounds, then measure visible pixels, margins and occlusion. Return the chosen camera and the measurements. Check Fair’s 16 gondolas at two resolutions. An enabled object can be off screen.
+Test the 16 Fair gondolas at two sizes, a moving Seagrass target and a fully occluded object. Measure at the requested output resolution. The visible flag records whether an object is enabled. The face map shows which pixels it wins.
+
+### Proposed order for reconstruction work
 
 **08B · Reconstruction kit.** Offer Python beside Node in [the model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model). Compare the Kai Round 1, Round 2 and mug shots for camera, RGB, depth and masks. Keep the Node reference available until the comparisons pass.
 
@@ -132,7 +135,7 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 
 ### How to accept a new feature
 
-Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
+Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
 
 ### A motion test with a known answer
 

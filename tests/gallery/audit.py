@@ -1,7 +1,7 @@
 """Check all gallery objects against CPU3D, using the saved reference or a pinned checkout."""
 import argparse
 from base64 import b64decode
-from collections import Counter, defaultdict
+from collections import Counter
 import json
 import lzma
 from pathlib import Path
@@ -19,35 +19,15 @@ RESULTS = HERE / "results"
 FIXTURE = "reference.json.xz"
 TIMES = [0, .001, .125, .25, .375, .5, .75, 1, 1.4, 1.999, 2, 2.001,
          2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 15, 24, 60, 1.4, 0]
-# Affine transformations are determined by four points. Probe even when the
-# object's own geometry or pattern cannot yet load, without changing its motion.
+# Four points determine the affine component. Wind needs the actual mesh.
 BASIS = dict(type="mesh", positions=[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
              indices=[0, 1, 2, 0, 2, 3, 0, 3, 1, 1, 3, 2])
 
 
-def shape_gap(shape):
-    """Expected gaps, independent of the implementation. Remove a case when ported."""
-    while shape["type"] == "radial":
-        shape = shape["shape"]
-    kind = shape["type"]
-    if kind == "scatter":
-        return kind
-
-
-def motion_gaps(obj):
-    return ["animation.wind"] if "wind" in obj.get("animation", {}) else []
-
-
 def generate(root):
     pinned(root)  # Check all source files and examples before importing any JS.
-    folder = root / "examples"
-    include = {}
-    for item in json.loads((folder / "index.json").read_text()):
-        name = item["id"]
-        doc = json.loads((folder / (name + ".json")).read_text())
-        include[name] = [o["id"] for o in doc["objects"] if not shape_gap(o["shape"])]
     raw = subprocess.check_output(["node", HERE / "reference.mjs", root],
-                                  input=json.dumps(dict(times=TIMES, include=include)).encode())
+                                  input=json.dumps(dict(times=TIMES)).encode())
     return dict(upstream=PIN, times=TIMES, scenes=json.loads(raw))
 
 
@@ -101,7 +81,20 @@ def reject(label, obj, field):
 
 
 def probe(obj):
-    return dict(obj, shape=BASIS, material={"emissive": obj["material"].get("emissive", 0)})
+    # The matrix excludes wind. Test that deformation separately on real blades.
+    rigid = {k: v for k, v in obj["animation"].items() if k != "wind"}
+    return dict(obj, shape=BASIS, animation=rigid,
+                material={"emissive": obj["material"].get("emissive", 0)})
+
+
+def check_wind(label, obj, wind):
+    base = cpu3d.prepare(dict(objects=[obj]))
+    n = obj["shape"]["shape"]["segments"]
+    rows = [0, 2*(n//2), 2*n, len(base.vertices)-1]
+    compare(label+" wind indices", rows, wind["vertices"])
+    for t, expected in zip(TIMES, wind["points"], strict=True):
+        pose = cpu3d.prepare(base, time=t)
+        compare(f"{label} t={t} wind", pose.vertices[rows], expected, 1e-12)
 
 
 def check_motion(scene, probes, samples):
@@ -133,7 +126,7 @@ def check_motion(scene, probes, samples):
 def check_scene(name, scene):
     doc, rows = scene["input"], scene["rows"]
     meshes = [as_mesh(m) for m in scene["meshes"]]
-    stats, blocked = Counter(), defaultdict(list)
+    stats = Counter()
     camera = cpu3d.prepare(dict(doc, objects=[]))
     stats["camera_paths"] = int(camera.camera_track is not None)
     for t, ref in zip(TIMES, scene["cameras"], strict=True):
@@ -149,22 +142,19 @@ def check_scene(name, scene):
             raise AssertionError(label + " duplicate or misaligned ID")
         ids.add(key)
         stats["objects"] += 1
-        gap = shape_gap(obj["shape"])
-        if bool(gap) != (row["mesh"] is None):
-            raise AssertionError(label + " reference selection changed, regenerate from JS")
-        if gap:
-            blocked[gap].append(key)
-            reject(label, dict(id=key, shape=obj["shape"]), "shape")
-        else:
-            if not 0 <= row["mesh"] < len(meshes):
-                raise AssertionError(label + " invalid mesh index")
-            base = cpu3d.prepare({"objects": [dict(id=key, shape=obj["shape"])]})
-            gid = base.instances[0].geometry_id
-            exact = check_mesh(label, base.geometries[gid], meshes[row["mesh"]],
-                               base.local_normals(gid), base.vertex_colors.get(gid))
-            stats["geometry"] += 1
-            stats["exact_vertices"] += int(exact)
-        motion = motion_gaps(obj)
+        if type(row["mesh"]) is not int or not 0 <= row["mesh"] < len(meshes):
+            raise AssertionError(label + " invalid mesh index")
+        base = cpu3d.prepare({"objects": [dict(id=key, shape=obj["shape"])]})
+        gid = base.instances[0].geometry_id
+        exact = check_mesh(label, base.geometries[gid], meshes[row["mesh"]],
+                           base.local_normals(gid), base.vertex_colors.get(gid))
+        stats["geometry"] += 1
+        stats["exact_vertices"] += int(exact)
+        if ("wind" in obj.get("animation", {})) != ("wind" in row):
+            raise AssertionError(label + " missing or unexpected wind reference")
+        if "wind" in row:
+            check_wind(label, obj, row["wind"])
+            stats["wind_checked"] += 1
         pattern = obj["material"].get("pattern") is not None
         if pattern:
             material = obj["material"]
@@ -178,36 +168,16 @@ def check_scene(name, scene):
             stats["animated"] += 1
             if len(row["samples"]) != len(TIMES):
                 raise AssertionError(label + " incomplete motion reference")
-            for field in motion:
-                blocked[field].append(key)
-                channel = field.split(".")[1]
-                # Isolate each feature, including objects with multiple channels.
-                reject(label, dict(probe(obj), animation={channel: obj["animation"][channel]}), field)
-            if not motion:
-                probes.append(probe(obj))
-                samples.append(row["samples"])
-                stats["motion_checked"] += 1
-        # Exercise the untouched object too. A matching shape alone is insufficient.
-        if motion:
-            reject(label, obj, motion[0])
-        elif gap:
-            reject(label, obj, "shape")
-        else:
-            cpu3d.prepare(dict(objects=[obj]))
-            stats["prepared"] += 1
+            probes.append(probe(obj))
+            samples.append(row["samples"])
+            stats["motion_checked"] += 1
+        cpu3d.prepare(dict(objects=[obj]))
+        stats["prepared"] += 1
     check_motion(name, probes, samples)
-    if not blocked:
-        records = cpu3d.prepare(doc)
-        compare(name + " scene faces", len(records.faces), scene["triangles"])
-        stats["scenes_loaded"] += 1
-    else:
-        try:
-            cpu3d.prepare(doc)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(name + " unexpectedly loaded an incomplete scene")
-    return dict(counts=dict(stats), blocked=dict(sorted(blocked.items())))
+    records = cpu3d.prepare(doc)
+    compare(name + " scene faces", len(records.faces), scene["triangles"])
+    stats["scenes_loaded"] += 1
+    return dict(counts=dict(stats), blocked={})
 
 
 def audit(data):

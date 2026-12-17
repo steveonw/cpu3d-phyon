@@ -1,6 +1,6 @@
 {
-  "complete": 15,
-  "recipes": 2074,
+  "complete": 16,
+  "recipes": 2126,
   "total": 2126,
   "scenes": {
     "showcase": {
@@ -49,9 +49,9 @@
       "built_faces": 60220
     },
     "seagrass": {
-      "recipes": 3,
+      "recipes": 55,
       "total": 55,
-      "built_faces": null
+      "built_faces": 204162
     },
     "castle": {
       "recipes": 156,

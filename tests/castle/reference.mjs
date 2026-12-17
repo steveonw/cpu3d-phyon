@@ -6,7 +6,9 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const api = await import(pathToFileURL(join(root, 'src/index.js')));
 const request = JSON.parse(readFileSync(0, 'utf8'));
-const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair', 'showcase', 'watch', 'garage', 'neon', 'engine', 'garden', 'lighthouse', 'plush'].includes(request.example) ? request.example : 'castle';
+const example = ['chess', 'station', 'city', 'phone', 'desk', 'fair', 'showcase', 'watch', 'garage', 'neon', 'engine', 'garden', 'lighthouse', 'plush', 'seagrass'].includes(request.example) ? request.example : 'castle';
+const wind = example === 'seagrass' ? await import(pathToFileURL(join(root, 'src/wind.js'))) : null;
+const {windFrame} = await import('../seagrass/wind.mjs');
 const doc = new api.SceneDocument(JSON.parse(readFileSync(join(root, 'examples', example + '.json'))));
 if (example === 'neon') {
   const {decodePNG} = await import(pathToFileURL(join(root, 'server/png.js')));
@@ -108,6 +110,9 @@ for (const {name, yaw, distance, time, fixed, pitch = camera.pitch, target = cam
     {...camera, yaw, distance, pitch, target};
   if (request.path) writeFileSync(join(out, name + '.camera'), JSON.stringify(state));
   const cam = api.cameraFromState(state);
+  if (wind && (time !== undefined || name === 'yaw0')) {
+    writeFileSync(join(out, name + '.wind'), new Uint8Array(windFrame(wind, scene).buffer));
+  }
   normal.render(scene, cam);
   tagged.render(taggedScene, cam);
   if (!Buffer.from(normal.depth.buffer).equals(Buffer.from(tagged.depth.buffer)))

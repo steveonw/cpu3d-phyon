@@ -410,6 +410,7 @@ def _radial(s, attributes):
     if attributes is not None:
         # Each spoke recomputes normals after applying its own transform.
         attributes.pop("seams", None)
+        attributes.pop("normals", None)
         if "colors" in attributes:
             attributes["colors"] = np.tile(attributes["colors"], (count, 1))
     return copies.reshape(-1, 3).astype(float), indices.reshape(-1, 3)
@@ -453,6 +454,22 @@ def _recipe(s, attributes):
 
 def _base_geometry(s, attributes):
     kind = s["type"]
+    if kind == "blade":
+        return procedural.blade(s)
+    if kind == "scatter":
+        child = {} if attributes is not None else None
+        v, f = _recipe(s["shape"], child)
+        v = v.astype("f4").astype(float)
+        normal = None
+        if child is not None:
+            normal = child.get("normals")
+            if normal is None:
+                normal = procedural.normals(v, f, child.get("seams"))
+        v, f, normal = procedural.scatter(s, v, f, normal)
+        if attributes is not None:
+            # Upstream scatter rotates the child normals and discards vertex colors.
+            attributes["normals"] = normal
+        return v, f
     if kind == "terrain":
         vertices, faces = procedural.terrain(s)
         if attributes is not None and s.get("colorize", True):
@@ -711,7 +728,7 @@ def expand(first, stop):
     return index, values
 
 
-def spans(tri, w, h):
+def spans(tri, w, h, *, inclusive=False):
     """Positive-area triangles in 1/16-pixel units. Solve three edge inequalities per row."""
     lo = np.maximum(0, (tri[:, :, 1].min(1) + 7) // 16)
     hi = np.minimum(h, (tri[:, :, 1].max(1) - 8) // 16 + 1)
@@ -721,8 +738,10 @@ def spans(tri, w, h):
         ax, ay = tri[t, i].T
         bx, by = tri[t, (i + 1) % 3].T
         dx, dy = bx - ax, by - ay
-        # Include top and left edges. Other edges belong to the adjacent triangle.
-        e = dx * (16 * y + 8 - ay) - dy * (8 - ax) - ((dy > 0) | ((dy == 0) & (dx < 0)))
+        e = dx * (16 * y + 8 - ay) - dy * (8 - ax)
+        if not inclusive:
+            # The camera uses top-left coverage. JS light-space edges are all inclusive.
+            e -= (dy > 0) | ((dy == 0) & (dx < 0))
         bound = e // np.maximum(16 * np.abs(dy), 1)
         left = np.where(dy < 0, np.maximum(left, -bound), left)
         right = np.where(dy > 0, np.minimum(right, bound + 1), right)
@@ -907,14 +926,43 @@ def _shadow_projection(v, direction, resolution):
     return matrix, center, scale, xy, world[:, 2]
 
 
-def shadow_pass(mesh, direction, resolution, backend="numpy"):
+def reference_shadow_depth(xy, z, faces, resolution):
+    """Match JS lighting.js depth on an explicitly shared projection.
+
+    Keep corner zero, include every edge and use float32 for both vertex
+    and stored depths. Signed light-space depth starts at minus infinity.
+    """
+    native.validate_size(resolution, resolution)
+    grid = np.floor(xy*16+.5).astype(np.int64)
+    z = np.asarray(z, dtype="f4").astype(float)
+    oriented = native.orient(grid, faces, True, None)[:, [0, 2, 1]]
+    depth = np.full(resolution**2, -np.inf, dtype="f4")
+    for start in range(0, len(faces), 1024):
+        batch = oriented[start:start+1024]
+        tri = grid[batch]
+        a, b, c = tri.transpose(1, 0, 2)
+        u, v = b-a, c-a
+        valid = u[:, 0]*v[:, 1] > u[:, 1]*v[:, 0]
+        tri = tri[valid]
+        t, x, y = spans(tri, resolution, resolution, inclusive=True)
+        if len(t):
+            d = _camera_samples(tri, z[batch[valid]], t, x, y)
+            np.maximum.at(depth, y*resolution+x, d.astype("f4"))
+    return depth
+
+
+def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False):
+    """Use reference=True for JS shadow coverage on Python's light projection."""
     v, faces, *_ = mesh
     # Keep the same projection for receivers and casters. Camera culling and
     # doubleSided never decide which winding casts a shadow.
     if isinstance(mesh, Mesh) and np.any(mesh.modes & NO_SHADOW):
         faces = faces[(mesh.modes & NO_SHADOW) == 0]
     matrix, center, scale, xy, z = _shadow_projection(v, direction, resolution)
-    _, depth, _ = rasterize(xy, z, faces, resolution, resolution, backend, shadow=True)
+    if reference:
+        depth = reference_shadow_depth(xy, z, faces, resolution).astype(float)
+    else:
+        _, depth, _ = rasterize(xy, z, faces, resolution, resolution, backend, shadow=True)
 
     if native.resolve(backend) == "native":
         return matrix, center, scale, depth, resolution

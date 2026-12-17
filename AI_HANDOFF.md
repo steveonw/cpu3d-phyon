@@ -1,18 +1,25 @@
 # CPU3D Python handoff
 
-**Plan v1.24 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07h-terrain-and-displacement) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.25 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07i-seagrass-and-wind) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Expanded Step 07H is complete.** Python now loads 15 of 16 gallery scenes. [Step 07I](#step-07i-checks) targets Seagrass. Start with [blocked IDs](tests/gallery/results/audit.json), [the new comparisons](tests/noise/README.md) and [the four builds](tests/noise/results/suite.json).
+**Step 07I is complete.** All 16 original gallery scenes load. Next is [Step 08A](#step-08a-checks), automatic framing for an AI agent. Start with [the gallery audit](tests/gallery/results/audit.json), [Seagrass comparisons](tests/seagrass/README.md) and [the test matrix](tests/seagrass/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 07I. Use alparn/cpu3d at 122de8a. Implement blade, seeded scatter and per-vertex wind for Seagrass. Verify the 52 scattered objects, 49 wind tracks, 204,162 triangles, moving shadows, the full 24-second camera path and a backward seek. Compare deformed vertices as well as matrices. Preserve all 15 existing scenes, the 07H and 07G image comparisons, Fair and both Kai meshes. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08A. Implement a Python camera helper that frames selected object IDs at a requested time and resolution. Use bounds to propose shots and the actual face map to verify pixels, edge margins and occlusion. Test the 16 Fair gondolas at two resolutions, a moving Seagrass target and a fully occluded target. Keep the stored camera unchanged. Preserve all 16 gallery scenes, previous image checks and both Kai models. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+
+## Step 07I findings
+
+- [Seagrass](seagrass.json) has 35,222 blades in 49 patches, 36 rocks and 1,400 plankton copies. The [52 scatter recipes](procedural.py) share a deterministic random sequence per recipe. Rejected placements consume draws. Rotate child normals and retain source face order.
+- [The live check](tests/seagrass/check_seagrass.py) measures 35,036,400 wind vertices per worker configuration. The wind formula uses local height and world XZ. Rebuild from the original vertices at each absolute time. Check bounds and shadow casters even for off-camera movers.
+- All 168 views matched JavaScript fast for RGB, inverse depth and face IDs at one and eight workers. All 55 objects appeared. Six shaded draws matched fresh Python. [The shadow control](tests/seagrass/check_shadows.py) checks 14 maps on a common projection. The optional `reference=True` depth pass matches JS. Default coverage differs on one texel per full map and depth can differ on shared pixels. Keep [the measured differences](tests/seagrass/results/shadows.json).
+- [The movie](tests/seagrass/animate.py) uses adjusted framing, a brighter key and experimental water lighting. Fast reference images use the untouched example. Preserve [07H](tests/noise/README.md), [07G exceptions](tests/profiles/results/differences.json), the 318 Fair views, both [Kai orbit results](tests/seagrass/results/kai/) and the 34 camera views per model.
 
 ## Step 07H findings
 
 - [Garden](garden.json), [Lighthouse](lighthouse.json) and [Plush](plush.json) load unchanged. [All 480 views](tests/noise/README.md) agree with JavaScript fast in RGB, inverse depth and source face IDs at both worker settings. Each run covers 248,832,000 pixels. At 18 checkpoints shaded playback matches fresh Python draws. The [24-second demo](tests/noise/animate.py) uses Python shading.
 - [The two noise functions](procedural.py) differ. Terrain uses five octaves of unsigned 2D noise with an additive hash. Displacement uses signed 3D noise with an XOR hash, normalized weights and seed increments of seven. Weld normals before and after moving vertices. Keep float32 stores, ordered indices and vertex colors where the reference supplies them.
-- All eight displaced parts and all three terrains match the pinned geometry. The [offline tests](test_gallery.py) check optional vertex colors and detect a corrupted island color. The Seagrass seafloor and two fish schools prepare. Scatter and wind still fail explicitly.
+- All eight displaced parts and all three terrains match the pinned geometry. The [offline tests](test_gallery.py) check optional vertex colors and detect a corrupted island color. The Seagrass seafloor and two fish schools prepare. Step 07I adds scatter and wind.
 - Keep [Kai](tests/noise/results/kai/) on the original mesh adapter contract. Check the 34 kit views and both 36-angle orbits. Preserve the [previous pixel exceptions](tests/profiles/results/differences.json). These are correctness results. No speed comparison was made.
 
 ## Step 07G findings
@@ -45,9 +52,9 @@
 - [Pattern tint](preview.py) uses the first two sRGB colors. All 72 gallery tints matched. Removing the 30 Desk patterns changed 277,662 pixels and no depth or face IDs. Full relief shading remains open. [Generate the movie](tests/desk/animate.py) with FFmpeg. Stills and the generator are stored in Git.
 - Both [Kai models](tests/desk/results/kai/) retained their earlier RGB and depth hashes at 36 angles with one and eight workers. The 33.3 ms shaded p95 target remains open.
 
-## Step 07C.1 checks after Step 07H
+## Step 07C.1 checks after Step 07I
 
-[The audit](tests/gallery/audit.py) compares 2,074 local meshes, 797 tracks at 26 samples each and all 16 cameras. Of 2,126 whole objects, 2,074 prepare intact. All 58 tubes, seven partial revolutions and 51 flows pass. Wind blocks 49 tracks. Keep field-specific errors and immutable snapshots.
+[The audit](tests/gallery/audit.py) compares all 2,126 meshes, 846 tracks at 26 samples each and all 16 cameras. All objects prepare intact. The 49 wind tracks also have 5,096 world-position checks. Keep field-specific errors and immutable snapshots.
 
 ## Step 07C findings
 
@@ -132,16 +139,16 @@
 - [Selective preview](tests/selective/README.md) reuses valid grid and inverse depth values from C. Classify actual vertex codes per object. Inspect every face in a mixed range. Append cut polygons in global order. A flat object has its own expanded vertex offsets. Never read stale grid slots for an outside vertex. The full Step 04 shaded camera remains the comparison. [Regression tests](test_selective.py) include six-plane cuts and an unused outside vertex.
 - [Paired timings](tests/selective/summary.json) at eight workers improved from 9.42 to 2.33 ms for one extra crossing face and from 7.92 to 2.34 ms for close Chess. Fixed Chess rose from 1.23 to 1.35 ms. The [36-view orbit](tests/selective/orbit.json) improved from 1.37 to 1.21 ms. These are medians on one machine. Tail latency varied.
 
-## Step 07I checks
+## Step 08A checks
 
-1. Use [Seagrass](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/seagrass.json) and [the geometry source](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/geometry.js). Verify taper, bend, winding and the blade tip first. Preserve scatter random draw order, clumping, tilt and scale. Check 49 blade patches, two box groups with flow and one group of noise-displaced rocks. Reject excessive expansion before allocating.
-2. Match [wind.js](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/wind.js) at the blade base, middle and tip at several times. Compare deformed world positions, normals and shadow casters. A rigid transform can agree even if grass stays still. Test zero strength, invalid direction, nonmonotonic seeks and a fresh redraw.
-3. Require all 55 objects, 53 moving objects and 204,162 authored triangles. Use the pinned `SceneDocument` with defaults and preloaded textures. Compare full-resolution fast RGB, depth, face IDs, camera poses and visibility through the 24-second path. Test atmosphere separately. Record any image differences explicitly and measure peak memory.
-4. Remove the expected rejections in [the audit](tests/gallery/audit.py) only with replacement comparisons, including a per-vertex test for all 49 wind tracks. Target 2,126 prepared objects, 846 tracks and 16 complete scenes. Preserve [07H](tests/noise/README.md), [07G](tests/profiles/README.md), [Fair](tests/fair/README.md), [Kai](tests/camera/README.md) and all four build jobs.
+1. Use [camera controls](README.md#camera-controls) and [scene records](scene_records.py). Accept stable object IDs, time, image size and a requested margin. Support name lookup only when unambiguous. Sample the pose first. Fit the group's current bounds at the requested aspect ratio. Return a temporary camera without mutating the document.
+2. Render with `frame_with_ids` and inspect `report()`. The `visible` flag means enabled. Count won pixels, measure the bounding box and report the smallest edge margin. Compare to a target-only control if you need to distinguish occlusion from being outside the frame. Return a useful failure for missing, hidden or fully blocked targets.
+3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
+4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
-### After Seagrass
+### After the camera helper
 
-Follow the [new queue](docs/ROADMAP.md#after-step-07h). Step 08A will use the existing camera and pixel reports to frame a subject. An object’s `visible` flag only records whether it is enabled. Check `pixels > 0`, coverage and the frame margin at the final resolution. In 08B add an optional Python backend to the reconstruction kit. Keep Node as a comparison until Kai and mug images, depths and masks match. Shaded textures, dataset export and speed profiling follow.
+Follow the [queue](docs/ROADMAP.md#after-step-07i). Step 08B adds an optional Python renderer to the reconstruction kit. Keep Node as a reference until the Kai and mug images, depths and masks match. Shaded textures, dataset export and speed profiling follow.
 
 ## Step 04 results and constraints
 
@@ -201,6 +208,8 @@ python preview.py station.json --width 960 --height 540 -o preview-station.png
 python tests/gallery/audit.py --upstream /path/to/cpu3d
 python tests/camera/render_kit.py /path/to/kit kai-output --model full --views 2 10
 python tests/camera/check_camera.py /path/to/cpu3d /path/to/kit --workers 8
+python tests/seagrass/check_seagrass.py /path/to/cpu3d --workers 8
+python tests/seagrass/check_shadows.py /path/to/cpu3d --workers 8
 python tests/noise/check_noise.py /path/to/cpu3d --workers 8
 python tests/profiles/check_profiles.py /path/to/cpu3d --workers 8
 python tests/fair/check_fair.py /path/to/cpu3d --workers 8
@@ -221,10 +230,10 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [352 tests](tests/noise/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 273 passed with exactly 79 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [370 tests](tests/seagrass/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 288 passed with exactly 82 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
 Both views clamp orbit pitch to ±89°. The new shaded sky matches preview truncation. Foreground RGB stayed identical to Step 02 on Chess. Preview RGB and depth matched JS fast. JavaScript high shading uses additional effects. The [two timing series](docs/IDENTITY.md#timing-and-limits) show occasional p95 misses. The [original cache trial](tests/last_face/README.md) used the Step 02 baseline.
 
-Fifteen of 16 gallery scenes build completely. [The shape census](tests/castle/gallery.json) counts 2,074 successful object recipes out of 2,126. Continue with blade, scatter and wind in Seagrass. Kai tests imported geometry separately from the gallery.
+All 16 original gallery scenes now build. [The shape census](tests/castle/gallery.json) covers all 2,126 objects. Rendering tests still distinguish fast preview, Python shading and upstream high-quality lighting. The next task is [agent camera framing](#step-08a-checks).

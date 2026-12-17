@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.24 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.25 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -26,7 +26,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 ## Gallery coverage
 
-**Fifteen complete scene builds out of 16.** Fourteen supported types cover 2,074 of 2,126 top-level recipes. The [full audit](../tests/gallery/README.md) separately counts 2,074 objects that prepare intact and 797 motion tracks that match.
+**All 16 original gallery scenes build.** Sixteen supported shape types cover all 2,126 objects. The [offline audit](../tests/gallery/README.md) verifies 846 motion tracks, including 49 with wind. Image comparisons are recorded separately.
 
 | Scene | Built / total | Triangles | Key work to verify |
 |---|---:|---:|---|
@@ -45,13 +45,13 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 | Neon | 462 / 462 | 29,082 | Ten PNG means and 14 pivot swings match. |
 | Desk | 49 / 49 | 28,308 | Both straps, stepped pivot and fast pattern colors match. |
 | Garage | 131 / 131 | 60,220 | All three lamp parts swing about the same pivot. |
-| Seagrass | 3 / 55 | 204,162 | 52 scatter objects remain. 49 have wind. |
+| Seagrass | 55 / 55 | 204,162 | 52 scatter objects and 49 wind tracks pass. |
 
 ### Reproduce the audit
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 order.** Finish Seagrass, then [camera and reconstruction work](ROADMAP.md#after-step-07h).
+**M3 complete.** Next comes [agent camera framing and reconstruction](ROADMAP.md#after-step-07i).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/noise/results/suite.json) show 352 passes per native build. NumPy passed 273 with 79 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/seagrass/results/suite.json) show 370 passes per native build. NumPy passed 288 with 82 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -478,20 +478,20 @@ Run `python tests/gallery/audit.py` to replay all 16 examples offline. The [refe
 
 | Layer | Acceptance rule |
 |---|---|
-| Local mesh | Compare all 2,074 supported objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,911 objects here. |
-| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 797 supported tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
+| Local mesh | Compare all 2,126 objects. Require identical ordered triangle indices. Compare float32 positions within 1e-15 and smooth normals within 1e-10. Signed zeros compare equal. All vertex values matched exactly on 1,963 objects here. |
+| Animation | Retain the authored transform and emissive value. Test the origin and three unit axes against animatedMatrix and compare animatedEmissive. Check 846 tracks at 24 distinct times, then seek to 1.4 and 0 s. Reject nonfinite values. Absolute tolerance is 1e-12. |
 | Camera | At the same 26 samples compare yaw, pitch, distance and target within 1e-12. All 416 checks passed, including ten camera paths and six fixed views. |
-| Original input | Prepare each unchanged object and load all scenes. Require the expected rejection path for each blocked object. Check full-scene face counts for the fifteen that load. Keep rendered color, depth and picking comparisons separate. |
+| Original input | Prepare each unchanged object and load all scenes. Check all 16 face counts. Compare 5,096 wind-deformed positions to JavaScript within 1e-12. Keep rendered color, depth and picking comparisons separate. |
 
 ### Failure behavior
 
-Reject wind, malformed pivots, invalid flow and malformed patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
+Reject invalid wind directions, malformed pivots, invalid flow and malformed patterns with a ValueError naming the object and field. Check animation channels, options and key fields even on hidden objects. Preserve the previous snapshot and output file after a rejected edit or command.
 
-### Coverage after Step 07H
+### Coverage after Step 07I
 
-Of 2,126 authored objects, 2,074 now prepare intact. The [blocked IDs](../tests/gallery/results/audit.json) overlap by feature. All 51 flow tracks pass. All 30 pivot swings match. The remaining 49 tracks need wind. The audit checks 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
+All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/noise/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/seagrass/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -568,7 +568,7 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 
 ## Step 07H Terrain and displacement
 
-**Three more scenes pass.** Garden, Lighthouse and Plush each match the JavaScript fast renderer in 160 views at one and eight workers. The Seagrass seafloor also matches. Its 52 scatter recipes remain open.
+**Three more scenes pass.** Garden, Lighthouse and Plush each match the JavaScript fast renderer in 160 views at one and eight workers. The Seagrass seafloor also matches. Step 07I covers its 52 scatter recipes.
 
 | ![Plush at its original camera](plush.png) |
 |---|
@@ -583,7 +583,26 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 
 **Acceptance.** All 248,832,000 pixels per worker setting matched for RGB, inverse depth and source face ID. All 18 shaded checkpoints matched fresh Python draws. Keep JavaScript high-quality comparison separate. Run the [live checks](../tests/noise/README.md#reproduce) after edits.
 
-[Noise code](../procedural.py) · [14 tests](../test_noise.py) · [Builds](../tests/noise/results/suite.json) · [Movie](../tests/noise/animate.py) · [Next step](../AI_HANDOFF.md#step-07i-checks)
+[Noise code](../procedural.py) · [14 tests](../test_noise.py) · [Builds](../tests/noise/results/suite.json) · [Movie](../tests/noise/animate.py) · [Seagrass](../tests/seagrass/README.md)
+
+## Step 07I Seagrass and wind
+
+**Gallery complete.** The last scene has 55 objects, 269,223 vertices, 204,162 triangles and 53 moving objects. The image below shows the separate water experiment from the [movie generator](../tests/seagrass/animate.py).
+
+| ![Shaded Seagrass movie with experimental water lighting](seagrass-water.png) |
+|---|
+
+| Component | Contract |
+|---|---|
+| Blade | Accept 1 to 32 segments. Build two columns with a shared tip, quadratic bend and tapered width. Preserve vertex order and both visible sides where authored. |
+| Scatter | Use the original seeded 32-bit draw order for clump and disk rejection, size, turn, lean and height. Rotate stored child normals. Preserve the parent ID and local triangle order. Validate nested expansion before allocation. |
+| Wind | Use local height above the patch minimum and the world XZ position. Combine the travelling wave and gust, including vertical shortening. Recompute world bounds and shadow vertices from the original positions at each absolute time. |
+| Shadows | Only the tall kelp casts among the 49 wind patches. With a shared light projection, `reference=True` matches 14 JavaScript maps. Default top-left coverage differs by one texel per full map. See [depth differences](../tests/seagrass/results/shadows.json). |
+| Atmosphere | In the 320 × 180 JavaScript control, toggling the medium changed zero fast pixels and all high-quality pixels. The Python movie adds its own water effect. High-quality parity remains open. |
+
+**Acceptance.** All 168 fast views matched for RGB, inverse depth and source face IDs at one and eight workers. Compare 35,036,400 wind vertex samples per run within 1e-12. Six shaded checkpoints matched fresh Python draws.
+
+[Reproduce](../tests/seagrass/README.md#reproduce) · [18 tests](../test_seagrass.py) · [Builds](../tests/seagrass/results/suite.json) · [Step 08A](../AI_HANDOFF.md#step-08a-checks)
 
 ## Motion, lighting and speed
 

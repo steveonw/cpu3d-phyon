@@ -423,12 +423,45 @@ def _integer(value, name, low, high):
     return value
 
 
+def _scatter_size(data, depth):
+    check_fields(data, "scatter", ("type", "noise", "shape", "count", "width", "depth",
+                                   "seed", "scale", "yaw", "tilt", "clump", "round", "height"))
+    if depth >= 3:
+        raise ValueError("scatter: at most three nested levels")
+    count = _integer(data.get("count", 100), "count", 1, 200_000)
+    _integer(data.get("seed", 1), "seed", 0, 1_000_000_000)
+    for axis in ("width", "depth"):
+        number(data.get(axis, 10), axis, 1e-4, 1e5)
+    for name in ("scale", "height"):
+        value = data.get(name, 1)
+        if isinstance(value, list):
+            if len(value) != 2:
+                raise ValueError(f"{name}: expected two endpoints")
+            for i, val in enumerate(value):
+                number(val, f"{name}[{i}]", -MAX_FLOAT32, MAX_FLOAT32)
+        elif name == "height":
+            number(value, name, 0, 1e5)
+        else:
+            number(value, name, -MAX_FLOAT32, MAX_FLOAT32)
+    boolean(data.get("yaw", True), "yaw")
+    boolean(data.get("round", False), "round")
+    number(data.get("tilt", 0), "tilt", 0, 90)
+    number(data.get("clump", 0), "clump", 0, 1)
+    try:
+        nv, nf = _shape_size(data.get("shape"), depth+1)
+    except ValueError as exc:
+        raise ValueError(f"shape.{exc}") from exc
+    if count*nf > MAX_TRIANGLES or count*nv > 3*MAX_TRIANGLES:
+        raise ValueError(f"scatter: {count*nf} triangles and {count*nv} vertices exceed the expansion limit")
+    return count*nv, count*nf
+
+
 def _shape_size(data, depth):
     if not isinstance(data, dict):
         raise ValueError("expected a shape object")
     kind = data.get("type")
     if kind not in ("box", "cylinder", "extrude", "lathe", "plane", "cone", "sphere",
-                    "torus", "mesh", "roundedBox", "radial", "sweep", "tube", "terrain"):
+                    "torus", "mesh", "roundedBox", "radial", "sweep", "tube", "terrain", "blade", "scatter"):
         raise ValueError(f"type: unsupported shape type {kind!r}")
     if "holes" in data and kind != "extrude":
         raise ValueError("holes: require an extrusion")
@@ -441,6 +474,16 @@ def _shape_size(data, depth):
         number(n.get("scale", 10), "noise.scale", .001, 1000)
         _integer(n.get("octaves", 3), "noise.octaves", 1, 6)
         _integer(n.get("seed", 1), "noise.seed", 0, 1_000_000)
+    if kind == "blade":
+        check_fields(data, "blade", ("type", "noise", "width", "height", "segments", "bend", "taper"))
+        number(data.get("width", .05), "width", 1e-5, 100)
+        number(data.get("height", .6), "height", 1e-4, 1000)
+        number(data.get("bend", .15), "bend", -10, 10)
+        number(data.get("taper", 1), "taper", 0, 1)
+        segments = _integer(data.get("segments", 4), "segments", 1, 32)
+        return 2*segments+1, 2*segments-1
+    if kind == "scatter":
+        return _scatter_size(data, depth)
     if kind == "terrain":
         check_fields(data, "terrain", ("type", "width", "depth", "resolution", "height",
                                        "scale", "seed", "waterLevel", "colorize", "noise"))

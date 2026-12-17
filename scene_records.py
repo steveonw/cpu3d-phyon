@@ -47,6 +47,7 @@ class Instance:
     track: Track | None = None
     spin: Spin | None = None
     pivot_turns: tuple = ()
+    wind: tuple | None = None
 
 
 @dataclass(frozen=True, eq=False)
@@ -57,6 +58,7 @@ class SceneRecords:
     _geometries: dict
     _colors: dict
     _seams: dict
+    _normals: dict
     _materials: dict
     vertices: np.ndarray
     faces: np.ndarray
@@ -94,6 +96,8 @@ class SceneRecords:
 
     def local_normals(self, geometry_id):
         """Reference preview normals, including post-displacement seams."""
+        if geometry_id in self._normals:
+            return self._normals[geometry_id]
         return procedural.normals(*self._geometries[geometry_id], self._seams.get(geometry_id))
 
     def weld_normals(self, normals, slots=None):
@@ -354,6 +358,27 @@ def _turn(axis, length, angle):
     return tuple(map(tuple, turn.tolist()))
 
 
+def _wind(obj):
+    animation = obj.get("animation") or {}
+    if "wind" not in animation:
+        return None
+    w = animation["wind"]
+    path = f"{obj['id']}.animation.wind"
+    if not isinstance(w, dict):
+        raise ValueError(f"{path}: expected an object")
+    strength = validation.number(w.get("strength", .08), path+".strength", 0, 100)
+    wavelength = validation.number(w.get("wavelength", 4), path+".wavelength", .01, 1e4)
+    speed = validation.number(w.get("speed", 1.5), path+".speed", -1e4, 1e4)
+    d = w.get("direction", [1, 0])
+    if not isinstance(d, list) or len(d) != 2:
+        raise ValueError(f"{path}.direction: expected [x, z]")
+    x, z = (validation.number(v, path+".direction") for v in d)
+    length = math.hypot(x, z)
+    if not length or not math.isfinite(length):
+        raise ValueError(f"{path}.direction: expected a nonzero direction")
+    return strength, wavelength, speed, x/length, z/length
+
+
 def _orbit(obj):
     animation = obj.get("animation")
     if not isinstance(animation, dict) or "orbit" not in animation:
@@ -424,7 +449,8 @@ def _assign_ids(objects, reserved):
     return used
 
 
-def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, pivot_turns):
+def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, pivot_turns, wind, time):
+    source = local
     with np.errstate(over="ignore", invalid="ignore"):
         if turn is not None:
             local = local @ np.asarray(turn).T
@@ -440,6 +466,8 @@ def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, 
         if bob is not None:
             position = np.add(position, bob)  # World-space translation after orbit.
         world = (local * scale) @ rotation.T + position
+    if wind is not None and wind[0]:
+        procedural.bend_wind(world, source, wind, time)
     if not np.isfinite(world).all():
         raise ValueError(f"{key}.shape: nonfinite world vertices")
     return world, (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
@@ -482,7 +510,7 @@ def _sample(records, time, rotation, *, packed=None):
                 bob, scale, pulse = _flow(authored, time, bob, scale, pulse)
             turn, pivot_turns = _pose_turns(authored, obj.spin, time)
             world_turn = _orbit_turn(obj.orbit, time, turns)
-        if (turn == obj.local_turn and pivot_turns == obj.pivot_turns
+        if (obj.wind is None and turn == obj.local_turn and pivot_turns == obj.pivot_turns
                 and world_turn == obj.world_turn and bob == obj.bob
                 and position == obj.position and angles == obj.rotation and scale == obj.scale):
             if pulse != obj.pulse:
@@ -499,7 +527,7 @@ def _sample(records, time, rotation, *, packed=None):
             if angles not in rotations:
                 rotations[angles] = rotation(angles)
             world, bounds = _world(local, turn, scale, rotations[angles],
-                                   position, obj.object_id, obj.orbit, world_turn, bob, pivot_turns)
+                                   position, obj.object_id, obj.orbit, world_turn, bob, pivot_turns, obj.wind, time)
             if vertices is records.vertices:
                 vertices = vertices.copy()
             vertices[slice(*obj.vertex_range)] = world
@@ -558,6 +586,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
     removed = {key: old[key].bounds for key in old.keys() - active}
     instances, geometries, materials, colors, seams = [], {}, {}, {}, {}
     vertices, faces, slots, locals_ = [], [], [], []
+    normals = {}
     swing_slots, motion_slots, turns = [], [], {}
     v0 = f0 = 0
     for slot, obj in enumerate(objects):
@@ -575,6 +604,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         spin = _spin(obj)
         turn, pivot_turns = _pose_turns(obj, spin, time)
         orbit = _orbit(obj)
+        wind = _wind(obj)
         world_turn = _orbit_turn(orbit, time, turns)
         swinging = isinstance(obj.get("animation"), dict) and "swing" in obj["animation"]
         if swinging:
@@ -585,7 +615,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         bob, pulse = _bob(obj, time), _pulse(obj, time, pose.get("emissive"))
         if "flow" in (obj.get("animation") or {}):
             bob, scale, pulse = _flow(obj, time, bob, scale, pulse)
-        if swinging or spin or orbit is not None or bob is not None or pulse is not None or track:
+        if swinging or spin or wind is not None or orbit is not None or bob is not None or pulse is not None or track:
             motion_slots.append(slot)
         try:
             validation.shape(shape)
@@ -602,7 +632,8 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
             if ((prior.position, prior.rotation, prior.scale) != (position, angles, scale)
                     or prior.local_turn != turn or prior.world_turn != world_turn
                     or prior.orbit != orbit or prior.bob != bob or prior.spin != spin
-                    or prior.pivot_turns != pivot_turns):
+                    or prior.pivot_turns != pivot_turns or prior.wind != wind
+                    or (wind is not None and previous.time != time)):
                 changes.add("transform")
             if prior.visible != visible:
                 changes.add("visibility")
@@ -621,6 +652,8 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
                 geometries[gid] = previous._geometries[gid]
                 if gid in previous._colors:
                     colors[gid] = previous._colors[gid]
+                if gid in previous._normals:
+                    normals[gid] = previous._normals[gid]
                 if gid in previous._seams:
                     seams[gid] = previous._seams[gid]
             else:
@@ -630,12 +663,14 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
                     raise ValueError(f"{key}.shape: {exc}") from exc
                 if "colors" in attributes:
                     colors[gid] = _readonly(attributes["colors"])
+                if "normals" in attributes:
+                    normals[gid] = _readonly(attributes["normals"])
                 if "seams" in attributes:
                     seams[gid] = attributes["seams"]
         if visible:
             local, indices = geometries[gid]
             world, bounds = _world(local, turn, scale, rotation(angles), position, key,
-                                   orbit, world_turn, bob, pivot_turns)
+                                   orbit, world_turn, bob, pivot_turns, wind, time)
             vertices.append(world)
             faces.append(indices + v0)
             slots.append(np.full(len(indices), slot, np.int32))
@@ -645,7 +680,7 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
         instances.append(Instance(key, gid, mid, position, angles, scale, visible,
                                   (v0, v1), (f0, f1), bounds, prior.bounds if prior else None,
                                   revision, frozenset(changes), turn, orbit, world_turn, bob, pulse, track,
-                                  spin, pivot_turns))
+                                  spin, pivot_turns, wind))
         v0, f0 = v1, f1
 
     scene_changes = set()
@@ -660,6 +695,6 @@ def prepare_scene(scene, previous, geometry, rotation, time=None):
               np.vstack(faces) if faces else np.empty((0, 3), np.int64),
               np.concatenate(slots) if slots else np.empty(0, np.int32),
               np.concatenate(locals_) if locals_ else np.empty(0, np.int32))
-    return SceneRecords(doc, tuple(instances), geometries, colors, seams, materials,
+    return SceneRecords(doc, tuple(instances), geometries, colors, seams, normals, materials,
                         *map(_readonly, packed), removed, retired.union(removed),
                         frozenset(scene_changes), time, tuple(swing_slots), tuple(motion_slots), camera_track)

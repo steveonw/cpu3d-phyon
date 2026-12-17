@@ -185,7 +185,7 @@ def _orbit_batches(records, offsets, materials, normals, two):
         for slot in records.motion_slots:
             obj = records.instances[slot]
             mat = materials[obj.material_id]
-            if (not obj.visible or slot in swinging or obj.orbit is None or obj.spin is not None
+            if (not obj.visible or obj.wind is not None or slot in swinging or obj.orbit is None or obj.spin is not None
                     or obj.bob is not None or obj.pulse is not None or obj.track is not None
                     or obj.geometry_id in records.vertex_colors
                     or mat.get("flat") or mat.get("emissive")):

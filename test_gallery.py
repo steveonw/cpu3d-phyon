@@ -22,15 +22,15 @@ def scene(**fields):
 
 class SceneGuards(unittest.TestCase):
     def test_unavailable_motion(self):
-        for name in ("wind", "unknown"):
+        for name in ("winds", "unknown"):
             for visible in (True, False):
                 with self.subTest(name=name, visible=visible), self.assertRaisesRegex(
                         ValueError, rf"dial\.animation\.{name}: unsupported"):
                     cpu3d.prepare(scene(animation={name: {}}, visible=visible))
 
     def test_mixed_motion_and_keys(self):
-        for spec in (dict(orbit={}, spin={"step": 2}, wind={}), dict(pulse={}, flow={"distance": 0}),
-                     dict(keys=[dict(t=0, rotation=[0, 30, 0])], wind={})):
+        for spec in (dict(orbit={}, spin={"step": -1}, wind={}), dict(pulse={}, flow={"distance": 0}),
+                     dict(keys=[dict(t=0, rotation=[0, 30, 0])], wind={"wavelength": 0})):
             with self.assertRaisesRegex(ValueError, r"dial\.animation\.(spin|flow|wind)"):
                 cpu3d.build(scene(animation=spec), time=2)
 
@@ -103,6 +103,10 @@ class Gallery(unittest.TestCase):
         totals = report["counts"]
         self.assertEqual(totals["objects"], 2126)
         self.assertEqual(totals["animated"], 846)
+        self.assertEqual(totals["prepared"], 2126)
+        self.assertEqual(totals["motion_checked"], 846)
+        self.assertEqual(totals["wind_checked"], 49)
+        self.assertEqual(totals["scenes_loaded"], 16)
         self.assertEqual(totals["camera_paths"], 10)
         self.assertEqual(totals["scenes_loaded"], baseline["complete"])
         self.assertEqual(report["scenes"].keys(), baseline["scenes"].keys())
@@ -147,12 +151,13 @@ class Gallery(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "color"):
                 audit.check_mesh("Island", (v, f), (v, f, normals, colors), normals, values)
 
-    def test_seagrass_boundary(self):
-        row = audit.check_scene("seagrass", self.data["scenes"]["seagrass"])
-        self.assertEqual(row["counts"]["prepared"], 3)
-        self.assertEqual(row["counts"]["motion_checked"], 4)
-        self.assertEqual(len(row["blocked"]["scatter"]), 52)
-        self.assertEqual(len(row["blocked"]["animation.wind"]), 49)
+    def test_seagrass_wind_reference(self):
+        s = self.data["scenes"]["seagrass"]
+        self.assertEqual(sum("wind" in r for r in s["rows"]), 49)
+        wind = deepcopy(s["rows"][1]["wind"])
+        wind["points"][-2][2][0] += .01
+        with self.assertRaisesRegex(AssertionError, "t=1.4 wind"):
+            audit.check_wind("seagrass", s["input"]["objects"][1], wind)
 
     def test_bad_shapes_and_nonfinite_values(self):
         for x, y in (([1], [[1]]), ([np.inf], [np.inf]), ([np.nan], [1]), ([1], [np.nan])):
@@ -182,7 +187,7 @@ class Gallery(unittest.TestCase):
             audit.check_scene("city", s)
 
     def test_failed_for_wrong_reason(self):
-        obj = dict(id="a", shape=dict(type="box"), animation=dict(wind={}))
+        obj = dict(id="a", shape=dict(type="box"), animation=dict(wind={"strength": -1}))
         with self.assertRaisesRegex(AssertionError, "expected rejection"):
             audit.reject("fair/a", obj, "animation.spin")
         with patch.object(cpu3d, "prepare", return_value=None):

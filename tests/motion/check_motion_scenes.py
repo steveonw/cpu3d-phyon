@@ -25,16 +25,24 @@ def nearby(label, a, b, atol):
         raise AssertionError(f"{label} max error {np.max(np.abs(np.asarray(a)-b))}")
 
 
-def verify_pose(player, geometry, matrices):
+def verify_pose(player, geometry, matrices, wind=None):
     """Matrix transforms, true world bounds and smooth inverse-transpose normals."""
     records = player.records
+    cursor = 0
     for slot, (obj, item) in enumerate(zip(records.instances, geometry, strict=True)):
         key = obj.object_id
         if key != item["id"]:
             raise AssertionError(f"Object order changed at {slot}")
         matrix = np.asarray(matrices[key]).reshape(4, 4).T
         orient = matrix[:3, :3]
-        expected = item["positions"] @ orient.T + matrix[:3, 3]
+        if obj.wind is not None:
+            if wind is None:
+                raise AssertionError(key+" missing wind reference")
+            end = cursor+len(item["positions"])
+            expected = wind[cursor:end]
+            cursor = end
+        else:
+            expected = item["positions"] @ orient.T + matrix[:3, 3]
         nearby(key, records.vertices[slice(*obj.vertex_range)], expected, 1e-12)
         nearby(key+" bounds", obj.bounds, np.stack([expected.min(0), expected.max(0)]), 1e-12)
         normal = player._attrs[player._offsets[slot], 3:6]
@@ -45,6 +53,8 @@ def verify_pose(player, geometry, matrices):
         else:
             n = cpu3d.unit(item["normals"] @ np.linalg.inv(orient))
         nearby(key+" normals", normal, n, 1e-10)
+    if wind is not None:
+        equal("wind vertex count", cursor, len(wind))
 
 
 def verify(example, doc, ref):

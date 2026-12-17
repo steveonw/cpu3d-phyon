@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_seagrass.SeagrassDraw.test_frames_and_seeks",
+    "test_seagrass.SeagrassDraw.test_shaded_frame_and_reference_shadow",
+    "test_seagrass.SeagrassDraw.test_static_shadow_cache_invalidates",
     "test_noise.NoiseDraw.test_pinned_frames",
     "test_noise.NoiseDraw.test_shaded_seek",
     "test_profiles.ProfileDraw.test_pinned_playback_and_picking",
