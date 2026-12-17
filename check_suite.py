@@ -7,6 +7,10 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_install.Native.test_canonical_numbers",
+    "test_install.Native.test_unsupported_numbers",
+    "test_install.Native.test_face_order",
+    "test_install.Native.test_replay_and_memory",
     "test_kit.Native.test_round2_relative_cli",
     "test_kit.Native.test_buffers_preserve_rgb",
     "test_kit.Native.test_mug_exports",

@@ -5,9 +5,14 @@ import math
 
 import numpy as np
 
-import cpu3d as c
-import validation
-from clipping import project
+if __package__:
+    from . import cpu3d as c
+    from . import validation
+    from .clipping import project
+else:
+    import cpu3d as c
+    import validation
+    from clipping import project
 
 
 def _pixels(value, field, low, high):
@@ -127,7 +132,10 @@ class Framer:
     def _pose(self, time):
         if self.backend == "native":
             if self._player is None:
-                from preview import Preview
+                if __package__:
+                    from .preview import Preview
+                else:
+                    from preview import Preview
                 self._player = Preview(self.base, self.width, self.height, **self._options)
             self._player.seek(time)
         elif self._player is None or self._player.records.time != time:

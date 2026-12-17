@@ -3,9 +3,14 @@ import ctypes as ct
 
 import numpy as np
 
-import native_backend as native
-from scene_records import _orbit_turn, _sample
-import validation
+if __package__:
+    from . import native_backend as native
+    from .scene_records import _orbit_turn, _sample
+    from . import validation
+else:
+    import native_backend as native
+    from scene_records import _orbit_turn, _sample
+    import validation
 
 
 def available():

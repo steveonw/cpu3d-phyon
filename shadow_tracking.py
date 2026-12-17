@@ -9,7 +9,10 @@ import math
 
 import numpy as np
 
-from scene_records import Mesh, NO_SHADOW
+if __package__:
+    from .scene_records import Mesh, NO_SHADOW
+else:
+    from scene_records import Mesh, NO_SHADOW
 
 
 def _sphere(vertices):

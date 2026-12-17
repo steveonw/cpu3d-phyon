@@ -1,32 +1,31 @@
 # Step 08B · Reconstruction kit
 
-[Renderer](../../kit_render.py) · [Model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/tree/6cb4340cdee0066985024abf324354d5d6fb7617) · [17 tests](../../test_kit.py) · [Per-view results](results/views.json) · [Builds](results/suite.json) · [Demo generator](animate.py)
+[Renderer](../../kit_render.py) · [Model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) · [17 tests](../../test_kit.py) · [Per-view results](results/views.json) · [Builds](results/suite.json) · [Demo generator](animate.py)
 
 ![Kai and mug comparisons](../../docs/kit.png)
 
 ## Run a job
 
-Run `python -m pip install -r requirements.txt` and `python build_native.py` in this checkout first. The examples below use the native CPU preview. They need no JavaScript installation or depth network.
+Use Python 3.10 or newer and a GCC-compatible compiler. See [installation checks](../install/README.md). The examples below use the native CPU preview. They need no JavaScript installation or depth network.
 
 ```sh
 # In cpu3d-phyon
-python kit_render.py mug out/mug/gt --buffers
-export CPU3D_PYTHON="$PWD"
+python -m pip install .
+cpu3d-kit mug out/mug/gt --buffers
 git clone https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model ../kit
 cd ../kit
-git checkout 6cb4340cdee0066985024abf324354d5d6fb7617
-python kit/kai_view.py replay --archive results/round1/kai_round1.obj.gz --renderer python
-python kit/r2_shots.py results/round2/kai_r2_final.obj.gz out/demo 1,10,18 --turn 72 --renderer python --buffers
-python kit/render.py mug --renderer python
+python kit/kai_view.py replay --archive results/round1/kai_round1.obj.gz
+python kit/r2_shots.py results/round2/kai_r2_final.obj.gz out/demo 1,10,18 --turn 72 --buffers
+python kit/render.py mug
 ```
 
-The kit uses Node by default. Remove `--renderer python` and `--buffers` to run the original scripts with Node and a checkout of alparn/cpu3d. The kit also accepts the original NPZ files. A kit NPZ contains V, F and C. It reverses the second and third triangle indices on JSON export. The colored OBJ archives already use render order. Their published vertex precision may differ from a fresh reconstruction.
+As of Step 08B.1, the kit uses the installed Python package by default. Developers can set `CPU3D_PYTHON` to a built source checkout. Use `--renderer node` without `--buffers` for the original scripts with Node and a checkout of alparn/cpu3d. The kit also accepts the original NPZ files. A kit NPZ contains V, F and C. It reverses the second and third triangle indices on JSON export. The colored OBJ archives already use render order. Their published vertex precision may differ from a fresh reconstruction.
 
 For existing jobs use these commands from the directory where the job was created. Model and output paths are relative to the working directory.
 
 ```sh
-python "$CPU3D_PYTHON/kit_render.py" round1 out/round1/replay_model.json out/other
-python "$CPU3D_PYTHON/kit_render.py" round2 out/demo/job.json --buffers
+cpu3d-kit round1 out/round1/replay_model.json out/other
+cpu3d-kit round2 out/demo/job.json --buffers
 ```
 
 ## Data contract
@@ -62,7 +61,7 @@ Each row was checked at both one and eight Python workers. The [observer](observ
 
 Round 1 includes eight input angles, two new angles and a 72-frame turntable. Each Round 2 model uses 26 camera entries, including repeated clay angles, and 72 turntable views. The largest absolute camera matrix error was 2.84 × 10⁻¹⁴ against a 1 × 10⁻¹³ tolerance. The mug OBJ has identical triangle indices and a maximum coordinate difference below 6 × 10⁻¹⁸. The Round 1 comparison and face sheets matched as well. These checks establish agreement on the same input meshes. They do not measure speed or improve the kit's reconstruction scores.
 
-A separate small NPZ exercise compared the original kit at [f9df5f8](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/tree/f9df5f8c6984ce4cc0b0965e3bb4317f70a2948b), the current Node default and the Python option. Both paths matched the original 95 outputs, including 92 decoded PNGs. The [kit tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6cb4340cdee0066985024abf324354d5d6fb7617/tests/test_render.py) check NPZ conversion, color filling, archives, cameras and selection.
+A separate small NPZ exercise compared the original kit at [f9df5f8](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/tree/f9df5f8c6984ce4cc0b0965e3bb4317f70a2948b), the explicit Node option and the Python default. Both paths matched the original 95 outputs, including 92 decoded PNGs. The [kit tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/tests/test_render.py) check NPZ conversion, color filling, archives, cameras and selection.
 
 ## Reproduce
 
@@ -72,10 +71,11 @@ Use the kit checkout above and the pinned JavaScript sources below. Run from the
 git clone https://github.com/alparn/cpu3d ../upstream
 git -C ../upstream checkout 122de8a48c802065fd8a606f075f2939429d155e
 export OPENBLAS_NUM_THREADS=1 OMP_DYNAMIC=FALSE OMP_WAIT_POLICY=PASSIVE
+python build_native.py  # for the source-tree unit tests
 python -m unittest -v test_kit
 for n in 1 8
 do
-  OMP_NUM_THREADS=$n python tests/kit/check_kit.py ../upstream ../kit --workers "$n" --output "views-$n.json"
+  OMP_NUM_THREADS=$n python tests/kit/check_kit.py ../upstream ../kit --workers "$n" --installed --output "views-$n.json"
 done
 cmp views-1.json views-8.json
 # Install SciPy for the kit's NPZ color-fill test

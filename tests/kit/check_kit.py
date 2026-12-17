@@ -59,11 +59,17 @@ def png_control(kit):
                 max=float(np.nanmax(depth)), roundtrip_errors=0)
 
 
-def run(case, work, kit, upstream, python):
+def run(case, work, kit, upstream, python, installed):
     work.mkdir(parents=True)
     shutil.copytree(kit/"kit", work/"kit", ignore=shutil.ignore_patterns("__pycache__"))
     (work/"data").symlink_to(kit/"data", target_is_directory=True)
     env = dict(os.environ, CPU3D=str(upstream), CPU3D_PYTHON=str(ROOT))
+    if installed:
+        env.pop("CPU3D_PYTHON", None)
+        env.pop("PYTHONPATH", None)
+        if python:
+            env.pop("CPU3D", None)
+            env["PATH"] = str(work)
     if case == "mug":
         cmd = ["kit/render.py", "mug"]
         sub = "out/mug/gt/views"
@@ -75,9 +81,10 @@ def run(case, work, kit, upstream, python):
                ",".join(map(str, range(1, 27))), "--turn", "72"]
         sub = "out"
     if python:
-        cmd.extend(["--renderer", "python", "--buffers"])
+        cmd.append("--buffers")
     else:
-        # Invoke the default selector. Observe Node without replacing its rendering.
+        cmd.extend(["--renderer", "node"])
+        # Observe the original Node renderer without replacing its rendering.
         env.update(NODE_OPTIONS="--import="+(HERE/"observe.mjs").as_uri(),
                    KIT_OBSERVATIONS=str(work))
     subprocess.run([sys.executable, *cmd], cwd=work, env=env, check=True)
@@ -104,9 +111,9 @@ def compare_mug(a, b):
     return float(np.abs(av-bv).max())
 
 
-def compare(case, tmp, kit, upstream):
-    ref = run(case, tmp/"node", kit, upstream, False)
-    py = run(case, tmp/"python", kit, upstream, True)
+def compare(case, tmp, kit, upstream, installed):
+    ref = run(case, tmp/"node", kit, upstream, False, installed)
+    py = run(case, tmp/"python", kit, upstream, True, installed)
     records = [json.loads(s) for s in (tmp/"node/frames.jsonl").read_text().splitlines()]
     matrices = json.loads((py/"matrices.json").read_text())
     w, h, count = {"round1": (512, 640, 82), "mug": (384, 384, 12)}.get(case, (640, 640, 98))
@@ -155,14 +162,21 @@ def main():
     parser.add_argument("kit", type=Path)
     parser.add_argument("--workers", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--installed", action="store_true",
+                        help="Use the installed wheel with an empty executable search path for Python jobs")
     args = parser.parse_args()
     kit, upstream = args.kit.resolve(), args.upstream.resolve()
-    require(args.workers > 0 and cpu3d.native.threads() == args.workers, "native workers")
+    if args.installed:
+        probe = "from cpu3d import native; print(native.threads())"
+        workers = int(subprocess.check_output([sys.executable, "-I", "-c", probe]))
+    else:
+        workers = cpu3d.native.threads()
+    require(args.workers > 0 and workers == args.workers, "native workers")
     check_sources(kit, upstream)
     report = dict(cpu3d=PIN, inputs=BLOBS, reference_png=png_control(kit), cases={})
     for case in ("mug", *ARCHIVES):
         with TemporaryDirectory() as folder:
-            report["cases"][case] = compare(case, Path(folder), kit, upstream)
+            report["cases"][case] = compare(case, Path(folder), kit, upstream, args.installed)
     args.output.write_text(json.dumps(report, indent=2)+"\n")
 
 

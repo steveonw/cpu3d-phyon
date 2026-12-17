@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.29 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.30 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. Next come [shaded textures](ROADMAP.md#after-step-08b).
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. Next come [shaded textures](ROADMAP.md#after-step-08b1).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/kit/results/suite.json) show 452 passes per native build. NumPy passed 357 with 95 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/install/results/suite.json) show 462 passes per native build. NumPy passed 363 with 99 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/kit/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/install/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -664,13 +664,39 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 
 | Interface | Contract |
 |---|---|
-| Selection | Default to Node. Select `--renderer python` for the native CPU preview. Preserve kit output names and working-directory paths. |
+| Selection | Use Python by default as of 08B.1. Select `--renderer node` for the reference. Preserve kit output names and working-directory paths. |
 | Kai | Keep the original cameras, two-sided materials and vertex colors. Flip NPZ triangle corners once. Keep the published OBJ winding. Preserve the small Z offset in R2-18. |
 | Mug | Export 12 RGBA images, depth, cameras and 10,940 triangles. Match the open handle and hollow interior in every mask. |
 | Buffers | Store reciprocal view depth as little-endian float32 with zero background. Optional white masks and column-major matrices share each view. The orthographic reference PNG uses signed depth in height units. |
 | Acceptance | At one and eight workers require exact decoded color, inverse depth and masks. Bound the absolute camera matrix error by 1e-13. Observed maximum was 2.85e-14 or less. |
 
 [Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08c-checks)
+
+## Step 08B.1 Python installation
+
+**Install once and render without Node.** Pip builds the shared library and provides the cpu3d import and three commands. The kit keeps the original JavaScript renderer available for comparisons.
+
+| Interface | Contract |
+|---|---|
+| Package | Install cpu3d-phyon 0.8.1 from source with Python 3.10 or newer, NumPy, Pillow and a GCC-compatible compiler. Include 16 scenes, sample textures and both licenses. |
+| Native build | Try OpenMP. If the compiler rejects the build, try serial C. Report a build failure if neither works. Preserve the manual build for development. |
+| Commands | Provide cpu3d, cpu3d-kit and cpu3d-frame. Select Python unless the caller requests Node. Keep existing JSON jobs and file names valid. |
+| New models | Pass the same rounded vertices, colors and wound faces to Python and the saved JSON. Avoid an extra interpreter and JSON read. |
+| Existing jobs | Read the kit's flat arrays directly. Fall back to the regular JSON decoder for other layouts. Check bounds and values before drawing. Accumulate normals in face order with float32 rounding. |
+| Acceptance | Check OpenMP and serial installation without Node. Replay 290 views at both worker limits. Require the previous color, inverse depth and mask results. |
+
+### Fresh-process timings
+
+The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median includes application startup and writing the output PNG. Six timed runs followed one warmup. Disk caches could remain warm.
+
+| Input | Previous Python | Installed Python |
+|---|---|---|
+| Existing JSON job | 1.42 s | 0.76 s |
+| Colored OBJ archive | 5.09 s | 1.95 s |
+
+The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
+
+[Install and reproduce](../tests/install/README.md) · [Timings](../tests/install/results/benchmark.json) · [Builds](../tests/install/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08c-checks)
 
 ## Motion, lighting and speed
 

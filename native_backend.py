@@ -6,7 +6,10 @@ import sys
 
 import numpy as np
 
-from scene_records import FLAT, TWO_SIDED
+if __package__:
+    from .scene_records import FLAT, TWO_SIDED
+else:
+    from scene_records import FLAT, TWO_SIDED
 
 
 _EXT = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"

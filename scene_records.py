@@ -8,9 +8,14 @@ from types import MappingProxyType
 
 import numpy as np
 
-import validation
-import procedural
-from keyframes import Track, compile_track
+if __package__:
+    from . import validation
+    from . import procedural
+    from .keyframes import Track, compile_track
+else:
+    import validation
+    import procedural
+    from keyframes import Track, compile_track
 
 # Per-source-face material bits, shared with the native renderer.
 TWO_SIDED, FLAT, NO_SHADOW = 1, 2, 4

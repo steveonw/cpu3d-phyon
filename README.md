@@ -4,6 +4,27 @@
 
 ## Start here
 
+Install the CPU renderer with Python 3.10 or newer and a GCC-compatible C compiler. Pip builds the native backend and installs NumPy and Pillow. The kit uses Python by default. Node is optional for comparison.
+
+```sh
+python -m pip install https://github.com/steveonw/cpu3d-phyon/archive/refs/heads/main.zip
+cpu3d-kit mug out/mug/gt --buffers
+```
+
+Open `out/mug/gt/views/00.png` for the first image. The same folder holds the depth, masks and camera matrices. The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) has its own one-command install for this renderer.
+
+```python
+import cpu3d
+
+scene = {"objects": [{"id": "moon", "shape": {"type": "sphere", "radius": 1},
+                     "material": {"color": "#f0ae55"}}]}
+cpu3d.StaticView(scene, 480, 360).frame().save("moon.png")
+```
+
+Already have the repository locally? Run `python -m pip install ./cpu3d-phyon` from its parent folder. Run the installed examples outside the source tree so that local scripts cannot shadow the package. [Install, verification and timings](tests/install/README.md)
+
+### Try the source checkout without a compiler
+
 Make a four-second animation of a golden moon orbiting a blue box. Python, NumPy and Pillow are enough for the shaded renderer.
 
 ```sh
@@ -23,7 +44,7 @@ Open **two-objects.gif** in your current folder. The [complete two-object exampl
 | `animation.orbit.axis` | A nonzero direction. Use `[0, 1, 0]` for a horizontal orbit. |
 | `animation.orbit.speed` | Degrees per second. At 90 the moon completes one turn in four seconds. Try −90 to reverse it. |
 
-### Build the fast preview
+### Build the fast preview in a development checkout
 
 The fast preview requires a C compiler. The same build speeds up shaded rendering. These commands were tested on Linux x86-64 with Python 3.12, NumPy 2.3.5, Pillow 13.0.0 and GCC 14.2.
 
@@ -40,7 +61,9 @@ Compile the native backend once on each machine. With a GCC-compatible compiler 
 
 ## Release history
 
-**Step 08B · Render reconstructions from Python.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) now accepts `--renderer python`. Replay the saved Kai models or generate the hollow mug. Node stays the default. On 290 views, both renderers agreed on every color, inverse depth and silhouette pixel.
+**Step 08B.1 · Python by default.** The [kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) now sends its mesh directly to the installed renderer. It still writes reusable files. On the detailed Kai close-up, the median time to open a saved job and write a PNG fell from 1.42 s to 0.76 s. Starting from the colored OBJ archive took 1.95 s, down from 5.09 s. [Six runs per path](tests/install/results/benchmark.json) · [Tests](test_install.py)
+
+**Step 08B · Render reconstructions from Python.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) supports `--renderer python`. Replay the saved Kai models or generate the hollow mug. Use `--renderer node` for the reference. On 290 views, both renderers agreed on every color, inverse depth and silhouette pixel.
 
 ![Kai and the mug rendered by CPU3D Python](docs/kit.png)
 
@@ -103,7 +126,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/kit/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/install/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -123,7 +146,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08b)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08b1)
 
 ```sh
 python build_native.py
@@ -169,7 +192,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/kit/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/install/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -247,7 +270,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/kit/results/suite.json) cover 452 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/install/results/suite.json) cover 462 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 

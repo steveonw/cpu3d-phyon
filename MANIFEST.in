@@ -1,0 +1,2 @@
+include build_native.py
+include render_cpu.c orbit_update.c atmosphere.c model_io.c

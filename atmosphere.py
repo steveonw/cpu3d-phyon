@@ -4,8 +4,12 @@ import math
 
 import numpy as np
 
-import native_backend as native
-import validation
+if __package__:
+    from . import native_backend as native
+    from . import validation
+else:
+    import native_backend as native
+    import validation
 
 MODES = ("off", "economy", "balanced", "high", "reference")
 _angle = np.arange(512)*math.tau/512

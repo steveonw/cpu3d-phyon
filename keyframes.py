@@ -3,7 +3,10 @@ from bisect import bisect_left
 from dataclasses import dataclass
 import math
 
-import validation
+if __package__:
+    from . import validation
+else:
+    import validation
 
 
 _LIMITS = {"yaw": (-1e5, 1e5), "pitch": (-89, 89), "distance": (.1, 1e4),

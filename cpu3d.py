@@ -17,13 +17,22 @@ from time import perf_counter
 import numpy as np
 from PIL import Image
 
-import native_backend as native
-import validation
-import procedural
-import atmosphere as medium
-from clipping import project
-from shadow_tracking import LiveProjection, ShadowTracker, tracker
-from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
+if __package__:
+    from . import native_backend as native
+    from . import validation
+    from . import procedural
+    from . import atmosphere as medium
+    from .clipping import project
+    from .shadow_tracking import LiveProjection, ShadowTracker, tracker
+    from .scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
+else:
+    import native_backend as native
+    import validation
+    import procedural
+    import atmosphere as medium
+    from clipping import project
+    from shadow_tracking import LiveProjection, ShadowTracker, tracker
+    from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
 
 
 def unit(v):
@@ -626,7 +635,10 @@ def frame_subject(scene, ids=None, *, name=None, time=None, width=768, height=51
     Use framing.Framer for repeated shots or to inspect an existing camera.
     The minimum visible fraction compares each object to its isolated silhouette.
     """
-    from framing import Framer
+    if __package__:
+        from .framing import Framer
+    else:
+        from framing import Framer
     framer = Framer(scene, width, height, backend=backend, texture_root=texture_root)
     return framer.frame(ids, name=name, time=time, margin=margin, min_visible=min_visible,
                         min_pixels=min_pixels, camera=camera, search=search)
@@ -1145,7 +1157,10 @@ class AnimatedView:
         self._width, self._height, self._shadows = width, height, shadows
         self._plan = None
         if self._backend == "native" and hasattr(native._LIB, "motion_normals_v1"):
-            from animated_mesh import MeshPlan
+            if __package__:
+                from .animated_mesh import MeshPlan
+            else:
+                from animated_mesh import MeshPlan
             self._plan = MeshPlan(build(self._base), rotation)
 
     def mesh_at(self, time):

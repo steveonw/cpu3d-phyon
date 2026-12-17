@@ -3,9 +3,14 @@ import ctypes as ct
 
 import numpy as np
 
-import native_backend as native
-from orbit_update import OrbitPlan
-from scene_records import Mesh, _readonly
+if __package__:
+    from . import native_backend as native
+    from .orbit_update import OrbitPlan
+    from .scene_records import Mesh, _readonly
+else:
+    import native_backend as native
+    from orbit_update import OrbitPlan
+    from scene_records import Mesh, _readonly
 
 
 def _ranges(records):

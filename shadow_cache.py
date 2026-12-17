@@ -1,9 +1,14 @@
 """Experimental native shadow reuse. One caller per cache, no camera culling."""
 import numpy as np
 
-import cpu3d
-from shadow_tracking import LiveProjection, ShadowTracker, tracker
-from scene_records import NO_SHADOW
+if __package__:
+    from . import cpu3d
+    from .shadow_tracking import LiveProjection, ShadowTracker, tracker
+    from .scene_records import NO_SHADOW
+else:
+    import cpu3d
+    from shadow_tracking import LiveProjection, ShadowTracker, tracker
+    from scene_records import NO_SHADOW
 
 
 class ShadowCache:

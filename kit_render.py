@@ -1,5 +1,6 @@
 """Native CPU preview for the reconstruction kit's Round 1, Round 2 and mug jobs."""
 import argparse
+import ctypes as ct
 import json
 import math
 from pathlib import Path
@@ -8,30 +9,87 @@ import re
 import numpy as np
 from PIL import Image
 
-import cpu3d
-import preview
-from scene_records import prepare_scene
+if __package__:
+    from . import cpu3d
+    from . import preview
+    from .scene_records import prepare_scene
+else:
+    import cpu3d
+    import preview
+    from scene_records import prepare_scene
+
+
+# Only match the three bare arrays in the order written by the kit. Unusual
+# field orders, extra metadata and other encodings use the JSON decoder.
+_FLAT = re.compile(rb'\{ *"positions": *\[([^\[\]]*)\], *"indices": *\[([^\[\]]*)\], *"colors": *\[([^\[\]]*)\]\}')
+
+
+def _flat_model(data):
+    lib = cpu3d.native._LIB
+    if not hasattr(lib, "kit_numbers_v1"):
+        return None
+    match = _FLAT.fullmatch(data)
+    if not match:
+        return None
+    parse = lib.kit_numbers_v1
+    parse.argtypes = [ct.c_char_p, ct.c_size_t, ct.c_size_t, ct.c_size_t,
+                      ct.c_void_p, ct.c_void_p]
+    parse.restype = ct.c_int
+    arrays = []
+    for i in (1, 2, 3):
+        start, end = match.span(i)
+        a = np.empty(data.count(b",", start, end)+1, dtype="i8" if i == 2 else "f8")
+        args = (None, a.ctypes.data) if i == 2 else (a.ctypes.data, None)
+        if not parse(data, start, end, a.size, *args):
+            return None
+        arrays.append(a)
+    return arrays
+
+
+def _normals(vertices, faces):
+    if vertices.ndim != 2 or faces.ndim != 2 or vertices.shape[1] != 3 or faces.shape[1] != 3:
+        raise ValueError("Expected three columns for positions and faces")
+    accumulate = cpu3d.native._LIB.kit_accumulate_v1
+    ptr = cpu3d.native.pointer
+    accumulate.argtypes = [ct.c_int64, ct.c_int64, ptr("f8"), ptr("i8"), ptr("f4")]
+    accumulate.restype = ct.c_int
+    normals = np.zeros(vertices.shape, "f4")
+    if not accumulate(len(vertices), len(faces), vertices.astype(float, order='C'), faces, normals):
+        raise ValueError("Invalid vertex index")
+    return cpu3d.procedural._unit(normals.astype(float)).astype("f4").astype(float)
 
 
 def load_model(path):
     """Read the kit's already-wound, zero-based JSON. Never flip these indices again."""
-    model = json.loads(Path(path).read_bytes())
-    if not isinstance(model, dict):
-        raise ValueError("Expected a model object")
-    arrays = []
-    for name in ("positions", "indices", "colors"):
-        raw = np.asarray(model.get(name))
-        if raw.ndim != 1 or not raw.size or raw.size % 3 or raw.dtype.kind not in "iuf":
-            raise ValueError(f"Expected flat numeric {name} triples")
-        arrays.append(raw.reshape(-1, 3))
-    vertices, faces, colors = arrays
+    data = Path(path).read_bytes()
+    arrays = _flat_model(data)
+    if arrays is None:
+        model = json.loads(data)
+        if not isinstance(model, dict):
+            raise ValueError("Expected a model object")
+        arrays = [np.asarray(model.get(k)) for k in ("positions", "indices", "colors")]
+    if any(a.ndim != 1 or not a.size or a.size % 3 or a.dtype.kind not in "iuf" for a in arrays):
+        raise ValueError("Expected flat numeric triples for positions, indices and colors")
+    return _model_arrays(*(a.reshape(-1, 3) for a in arrays))
+
+
+def _model_arrays(vertices, faces, colors):
+    for a in (vertices, faces, colors):
+        if (not isinstance(a, np.ndarray) or a.ndim != 2 or a.shape[1] != 3
+                or not len(a) or a.dtype.kind not in "iuf"):
+            raise ValueError("Expected nonempty numeric arrays with three columns")
     if faces.dtype.kind not in "iu" or faces.min() < 0 or faces.max() >= len(vertices):
         raise ValueError("Invalid vertex index")
     if not np.isfinite(vertices).all() or np.abs(vertices).max() > np.finfo("f4").max:
         raise ValueError("Positions must be finite float32 values")
     if colors.shape != vertices.shape or not np.isfinite(colors).all() or colors.min() < 0 or colors.max() > 1:
         raise ValueError("Expected one RGB triple in [0, 1] per vertex")
-    return vertices.astype("f4"), faces.astype("i8"), {"colors": colors.astype("f4").astype(float)}
+    v = vertices.astype("f4", order="C")
+    f = faces.astype("i8", order="C")
+    attrs = {"colors": colors.astype("f4").astype(float)}
+    if hasattr(cpu3d.native._LIB, "kit_accumulate_v1"):
+        attrs["normals"] = _normals(v, f)
+    return v, f, attrs
 
 
 def _scene(objects, bg, direction, color, geometry):
@@ -40,12 +98,15 @@ def _scene(objects, bg, direction, color, geometry):
     return prepare_scene(dict(environment=env, objects=objects), None, geometry, cpu3d.rotation)
 
 
-def kai_scene(model, *, first=False):
+def kai_scene(model, *, first=False, arrays=None):
     # Key lights round to the nearest sRGB byte. Background bytes truncate.
     bg, key, spec = ("#e5e5e5", "#8c8c8c", .05) if first else ("#e6e6e6", "#808080", .04)
     obj = dict(id="kai", shape=dict(type="box"),
                material=dict(color="#ffffff", specular=spec, doubleSided=True))
-    return _scene([obj], bg, [.3, .6, .8], key, lambda _: load_model(model))
+    def geometry(_):
+        return load_model(model) if arrays is None else _model_arrays(*arrays)
+
+    return _scene([obj], bg, [.3, .6, .8], key, geometry)
 
 
 class KitPreview(preview.Preview):
@@ -190,6 +251,23 @@ def render_mug(out, *, buffers=False):
     _write_obj(records, out/"mug.obj")
 
 
+def render_kit(mode, paths, *, buffers=False, arrays=None):
+    """Render exported data in this interpreter, optionally reusing the arrays just written."""
+    cpu3d.native.resolve("native")
+    if mode == "mug":
+        render_mug(Path(paths[0]), buffers=buffers)
+    elif mode == "round1":
+        scene = kai_scene(paths[0], first=True, arrays=arrays)
+        player = KitPreview(scene, 512, 640, .75, .55)
+        render_shots(player, round1_shots(), paths[1], buffers=buffers)
+    elif mode == "round2":
+        model, out, w, h, shots = round2_job(paths[0])
+        player = KitPreview(kai_scene(model, arrays=arrays), w, h, .78, .6)
+        render_shots(player, shots, out, buffers=buffers)
+    else:
+        raise ValueError("Expected round1, round2 or mug")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cmds = parser.add_subparsers(dest="mode", required=True)
@@ -204,16 +282,9 @@ def main():
         command.add_argument("--buffers", action="store_true",
                              help="Also export inverse depth, coverage masks and camera matrices")
     args = parser.parse_args()
+    paths = {"mug": ("out",), "round1": ("model", "out"), "round2": ("job",)}
     try:
-        if args.mode == "mug":
-            render_mug(args.out, buffers=args.buffers)
-        elif args.mode == "round1":
-            player = KitPreview(kai_scene(args.model, first=True), 512, 640, .75, .55)
-            render_shots(player, round1_shots(), args.out, buffers=args.buffers)
-        else:
-            model, out, w, h, shots = round2_job(args.job)
-            player = KitPreview(kai_scene(model), w, h, .78, .6)
-            render_shots(player, shots, out, buffers=args.buffers)
+        render_kit(args.mode, [getattr(args, k) for k in paths[args.mode]], buffers=args.buffers)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
 

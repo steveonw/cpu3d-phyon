@@ -1,0 +1,12 @@
+{
+  "version": "0.8.1",
+  "workers": 8,
+  "scenes": 16,
+  "node_on_path": false,
+  "verified_views": 15,
+  "commands": [
+    "cpu3d",
+    "cpu3d-frame",
+    "cpu3d-kit"
+  ]
+}

@@ -10,13 +10,22 @@ import argparse
 import numpy as np
 from PIL import Image
 
-from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
-                   ground_mesh, camera_at, camera_options, camera_override)
-from scene_records import TWO_SIDED, Visibility
-from clipping import PreviewBuffer
-from procedural import normals as _normals
-import native_backend as native
-from orbit_update import OrbitPlan, SmoothUpdate
+if __package__:
+    from .cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
+                       ground_mesh, camera_at, camera_options, camera_override)
+    from .scene_records import TWO_SIDED, Visibility
+    from .clipping import PreviewBuffer
+    from .procedural import normals as _normals
+    from . import native_backend as native
+    from .orbit_update import OrbitPlan, SmoothUpdate
+else:
+    from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
+                       ground_mesh, camera_at, camera_options, camera_override)
+    from scene_records import TWO_SIDED, Visibility
+    from clipping import PreviewBuffer
+    from procedural import normals as _normals
+    import native_backend as native
+    from orbit_update import OrbitPlan, SmoothUpdate
 
 
 def _png_average(root, src):

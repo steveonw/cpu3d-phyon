@@ -14,3 +14,8 @@ _cpu3d.dylib
 /shaded.png
 /preview-*.png
 /shaded-*.png
+
+# Local package builds
+/build/
+/dist/
+*.egg-info/

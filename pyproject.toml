@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cpu3d-phyon"
+version = "0.8.1"
+description = "CPU-only scene rendering, camera framing and reconstruction previews"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "Pillow>=9.1"]
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-cpu3d"]
+
+[project.urls]
+Repository = "https://github.com/steveonw/cpu3d-phyon"
+
+[project.scripts]
+cpu3d = "cpu3d.cpu3d:main"
+cpu3d-kit = "cpu3d.kit_render:main"
+cpu3d-frame = "cpu3d.framing:main"
+
+[tool.setuptools]
+packages = ["cpu3d"]
+package-dir = {cpu3d = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+cpu3d = [
+    "castle.json",
+    "chess.json",
+    "city.json",
+    "desk.json",
+    "engine.json",
+    "fair.json",
+    "garage.json",
+    "garden.json",
+    "lighthouse.json",
+    "neon.json",
+    "phone.json",
+    "plush.json",
+    "seagrass.json",
+    "showcase.json",
+    "station.json",
+    "watch.json",
+    "examples/textures/*.png",
+]
