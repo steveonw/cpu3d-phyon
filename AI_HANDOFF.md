@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.28 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08a1-shadow-stability) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.29 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08b-reconstruction-kit) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08A.1 is complete.** The [shadow tests](tests/stability/README.md) cover planned and interactive animation. Try the [two-object example](examples/two_objects.py). Next is [Step 08B](#step-08b-checks), an optional Python renderer for the reconstruction kit. Start with the [kit camera comparison](tests/camera/README.md), [framing checks](tests/framing/README.md), [gallery audit](tests/gallery/results/audit.json) and [test matrix](tests/stability/results/suite.json).
+**Step 08B is complete.** The reconstruction kit can use Python for both Kai rounds and the hollow mug. [Step 08C](#step-08c-checks) extends shaded textures. Start with the [kit guide](tests/kit/README.md), [Phone](tests/phone/README.md), [gallery audit](tests/gallery/results/audit.json) and [build reports](tests/kit/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08B. Inspect https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and its existing Node renderer. Offer Python as an option. Preserve the exact calibrated cameras, image dimensions, depth units and masks. Compare both Kai rounds and the mug against Node. Keep the reference renderer available. Preserve all gallery, framing, lighting, shadow stability and build checks. Update the tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08C. Extend shaded texture mapping from Phone to planar, box, cylinder and sphere projection with repeat. Check Phone, Neon and a painted model. Keep fast preview averages, calibrated cameras, depth and pixel ownership unchanged. Rerun the kit, gallery, shadow, lighting and build checks. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+
+## Step 08B findings
+
+- The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) still defaults to Node. Install the native build and pass `--renderer python` to run [kit_render.py](kit_render.py). Use `CPU3D_PYTHON` for the Python checkout and `CPU3D` for upstream JavaScript. [Commands and limits](tests/kit/README.md).
+- [290 views](tests/kit/results/views.json) passed at both one and eight workers. All 108,920,832 positions per run matched decoded RGBA, float32 inverse depth and silhouette. The largest matrix difference was 2.84 × 10⁻¹⁴. These checks compare renderers on shared geometry. The kit scores reconstruction accuracy separately.
+- Preserve the Round 1 and Round 2 lights and clip planes. Keep R2-18's tiny Z offset. Flip NPZ faces once, never re-flip exported OBJ indices. The raw depth file stores reciprocal camera depth with zero background. Use the original 16-bit orthographic PNGs for scoring.
+- Reproduce the [live comparison](tests/kit/README.md#reproduce) with the kit's unmodified Node scripts. The [offline tests](test_kit.py) include a fresh mug render and validate the saved Kai results. The [demo](tests/kit/animate.py) adds a separate orbit around the mug.
 
 ## Step 08A.1 findings
 
@@ -168,11 +175,17 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
 4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks, 07J atmosphere tests and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
+## Step 08C checks
+
+1. Read the existing [Phone screen implementation](tests/phone/README.md). Check the upstream texture coordinates, projection choice, scale and repeat behavior. Cover planar, box, cylinder and sphere mapping. Document any unsupported fields.
+2. Compare Phone, Neon and a painted model with fixed cameras. Test seams, repeats, poles, transformed surfaces and clipped triangles. Check native and NumPy colors and keep the fast preview's PNG averages, masks and depth stable.
+3. Keep the [kit comparisons](tests/kit/README.md), 16 gallery scenes, framing controls, original and stable shadow tests, and underwater references. Run all four builds and update the plan, specification, tests and handoff.
+
 ## Step 08B checks
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available and preserve existing default behavior. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08a1), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08b), spec, tests and handoff.
 
 ## Step 04 results and constraints
 
@@ -258,7 +271,7 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [435 tests](tests/stability/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 343 passed with exactly 92 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [452 tests](tests/kit/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 357 passed with exactly 95 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

@@ -40,6 +40,18 @@ Compile the native backend once on each machine. With a GCC-compatible compiler 
 
 ## Release history
 
+**Step 08B · Render reconstructions from Python.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) now accepts `--renderer python`. Replay the saved Kai models or generate the hollow mug. Node stays the default. On 290 views, both renderers agreed on every color, inverse depth and silhouette pixel.
+
+![Kai and the mug rendered by CPU3D Python](docs/kit.png)
+
+After the native build above, try the mug directly from this checkout.
+
+```sh
+python kit_render.py mug out/mug/gt --buffers
+```
+
+Open `out/mug/gt/views/00.png` and `00.mask.png`. The raw `00.depth` file stores float32 reciprocal view depth. [Kai commands and buffer formats](tests/kit/README.md) · [Per-view differences](tests/kit/results/views.json) · [17 tests](test_kit.py) · [Demo generator](tests/kit/animate.py)
+
 **Step 08A.1 · Stable shadows for animation.** Moving a sphere that casts no shadow by 0.01 units outside the camera view changed 12,222 pixels on the stationary globe. Both new modes reduced that count to zero. A separate moving panel still casts a moving shadow.
 
 ![The old shadow grid changed 12,222 pixels. The live and fixed grids changed zero.](docs/stability-demo.png)
@@ -91,7 +103,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/stability/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/kit/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -111,7 +123,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08a1)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08b)
 
 ```sh
 python build_native.py
@@ -157,7 +169,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/stability/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/kit/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -235,7 +247,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/stability/results/suite.json) cover 435 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/kit/results/suite.json) cover 452 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 

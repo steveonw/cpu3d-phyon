@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.28 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.29 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–08A.1 are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Animators can [stabilize the shadows](../tests/stability/README.md). Next, add Python rendering as an option in the reconstruction kit and compare against Node.
+**Steps 01–08B are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Animators can [stabilize the shadows](../tests/stability/README.md). The [model kit](../tests/kit/README.md) can render with Python. Shaded textures are next.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 435 tests passed in three native configurations. NumPy passed 343 with 92 native-only skips. See [the test matrix](../tests/stability/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 452 tests passed in three native configurations. NumPy passed 357 with 95 native-only skips. See [the test matrix](../tests/kit/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -116,9 +116,10 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07J · Complete | Water, haze and shadowed beams. | [22 matched captures](../tests/atmosphere/README.md) and full-frame timings. |
 | 08A · Complete | Fit a subject and verify visibility. | [180 shots](../tests/framing/README.md) at two sizes, plus occlusion and clipping controls. |
 | 08A.1 · Complete | Stabilize shadows for live and planned shots. | [195 samples](../tests/stability/README.md). Zero false changes on the globe. The panel still casts a moving shadow. |
-| 08B · Next | Optional Python rendering in the model kit. | Compare Kai and mug images, depths and masks with Node. |
+| 08B · Complete | Render kit jobs from Python. | [290 views](../tests/kit/README.md). Color, inverse depth and masks matched Node. |
+| 08C · Next | Extend shaded texture mapping. | Test Phone, Neon and a painted model. Preserve fast preview. |
 
-## After Step 08A.1
+## After Step 08B
 
 **The camera helper is ready for Python callers.** Supply stable IDs or one unique name. Check the returned status before using a shot. An obstructed subject can still be centered in the picture. [Examples](../tests/framing/README.md) · [Camera checks](../AI_HANDOFF.md#step-08a-checks)
 
@@ -130,9 +131,9 @@ All 16 Fair bodies, an opposite pair and the moving kelp passed at both sizes. T
 
 [Live and fixed shadows](../tests/stability/README.md) both stopped the globe flicker. Study fine lines on still surfaces separately. For overlapping transits, consider a query for objects behind the nearest blocker. Preserve the current one-owner pixel counts.
 
-### Proposed order for reconstruction work
+### Reconstruction and image quality
 
-**08B · Reconstruction kit.** Offer Python beside Node in [the model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model). Compare the Kai Round 1, Round 2 and mug shots for camera, RGB, depth and masks. Keep the Node reference available until the comparisons pass.
+**08B · Complete.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) accepts Python for both Kai rounds and the mug. Keep Node as the default. [All 290 comparisons](../tests/kit/results/views.json) passed at both worker settings.
 
 **08C · Shaded textures.** Extend the Phone screen experiment to planar, box, cylinder and sphere projection with repeat. Check Phone, Neon and a painted model. Preserve fast preview’s PNG averages.
 
@@ -142,7 +143,7 @@ All 16 Fair bodies, an opposite pair and the moving kelp passed at both sizes. T
 
 ### How to accept a new feature
 
-Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08A.1](../tests/stability/README.md), [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
+Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08B](../tests/kit/README.md), [08A.1](../tests/stability/README.md), [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
 
 ### A motion test with a known answer
 

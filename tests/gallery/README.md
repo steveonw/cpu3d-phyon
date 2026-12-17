@@ -1,6 +1,6 @@
 # Gallery checks · Updated for Step 08A
 
-[Run the audit](audit.py) · [JavaScript reference](reference.mjs) · [Gallery results](results/audit.json) · [20 regression tests](../../test_gallery.py) · [Build results](../stability/results/suite.json)
+[Run the audit](audit.py) · [JavaScript reference](reference.mjs) · [Gallery results](results/audit.json) · [20 regression tests](../../test_gallery.py) · [Build results](../kit/results/suite.json)
 
 From the project root, install the [Python dependencies](../../requirements.txt) and run the following commands. The audit reads a [compressed reference](results/reference.json.xz) and works offline with NumPy. All four GitHub builds run it through test discovery.
 

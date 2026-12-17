@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.28 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.29 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. Next comes [reconstruction kit integration](ROADMAP.md#after-step-08a1).
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. Next come [shaded textures](ROADMAP.md#after-step-08b).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/stability/results/suite.json) show 435 passes per native build. NumPy passed 343 with 92 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/kit/results/suite.json) show 452 passes per native build. NumPy passed 357 with 95 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/stability/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/kit/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -654,6 +654,23 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Appearance | [Seagrass comparisons](../tests/stability/README.md#seagrass) record the new shaded pixels. Surface bias and the nearest visible object rule remain unchanged. |
 
 [Reproduce](../tests/stability/README.md#reproduce) · [27 tests](../test_stability.py) · [30 JavaScript checks](../tests/stability/results/upstream.json) · [Builds](../tests/stability/results/suite.json)
+
+## Step 08B Reconstruction kit
+
+**Node and Python matched on all 290 views.** Each worker setting checked 108,920,832 pixel positions. The comparison used both Round 2 meshes, the original Round 1 reconstruction and the hollow mug.
+
+| ![Python renders of Kai and the mug](kit.png) |
+|---|
+
+| Interface | Contract |
+|---|---|
+| Selection | Default to Node. Select `--renderer python` for the native CPU preview. Preserve kit output names and working-directory paths. |
+| Kai | Keep the original cameras, two-sided materials and vertex colors. Flip NPZ triangle corners once. Keep the published OBJ winding. Preserve the small Z offset in R2-18. |
+| Mug | Export 12 RGBA images, depth, cameras and 10,940 triangles. Match the open handle and hollow interior in every mask. |
+| Buffers | Store reciprocal view depth as little-endian float32 with zero background. Optional white masks and column-major matrices share each view. The orthographic reference PNG uses signed depth in height units. |
+| Acceptance | At one and eight workers require exact decoded color, inverse depth and masks. Bound the absolute camera matrix error by 1e-13. Observed maximum was 2.85e-14 or less. |
+
+[Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08c-checks)
 
 ## Motion, lighting and speed
 

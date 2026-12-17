@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_kit.Native.test_round2_relative_cli",
+    "test_kit.Native.test_buffers_preserve_rgb",
+    "test_kit.Native.test_mug_exports",
     "test_stability.StableNative.test_live_cache_noncasters",
     "test_stability.StableNative.test_live_cache_reprojection",
     "test_stability.StableNative.test_cached_and_full_paths",

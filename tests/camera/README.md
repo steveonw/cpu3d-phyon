@@ -1,5 +1,7 @@
 # Step 07E · Kai cameras
 
+For the integrated Round 1, Round 2 and mug commands, use the [Step 08B guide](../kit/README.md). This page records the earlier camera experiment.
+
 The two frames show the same calibrated mesh from the same azimuth. Moving the target from the body to the head and narrowing the lens changes the framing.
 
 | R2-02 · Full body, 2.24248° | R2-10 · Head, 0.45585° |
