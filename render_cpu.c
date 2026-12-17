@@ -1,3 +1,4 @@
+#include <stddef.h>
 /*
  * CPU kernels for cpu3d.py. The Python/C interface and row partitioning
  * follow steveonw/map-on-video (tools/terrain_raster.c). Coverage follows
@@ -192,13 +193,77 @@ static inline double visibility(Vec point, Vec normal, int size, const double *p
 API int dynamic_shading_v1(void) { return 2; }
 #endif
 
-API void shade_colors_v1(int width, int height, const I *tri, const I *grid, const double *inv,
+/* Borrowed image storage remains live for one shade call. Coordinates are local
+ * even when projection split the source face. See textures.py and LICENSE-cpu3d. */
+typedef struct {
+    const uint8_t *pixels;
+    int width, height, mode, thin;
+    double ru, rv, big, lo[3], inverse[3], center[3], columns[9];
+} Texture;
+
+static inline int address(int i, int size, int wrap) {
+    if (i < 0) return wrap ? size-1 : 0;
+    if (i >= size) return wrap ? 0 : size-1;
+    return i;
+}
+
+static inline Vec texel(const Texture *t, double u, double v, int wrap) {
+    if (!isfinite(u) || !isfinite(v)) return (Vec){0,0,0};
+    if (wrap) { u -= floor(u); v -= floor(v); }
+    else { u = clip(u); v = clip(v); }
+    double x = u*t->width-.5, y = v*t->height-.5;
+    int i = (int)floor(x), j = (int)floor(y);
+    double a = x-i, b = y-j;
+    int x0 = address(i,t->width,wrap), x1 = address(i+1,t->width,wrap);
+    int y0 = address(j,t->height,wrap), y1 = address(j+1,t->height,wrap);
+    const uint8_t *p = t->pixels;
+    double val[3];
+    for (int k=0; k<3; ++k) {
+        val[k] = (p[3*(y0*t->width+x0)+k]*((1-a)*(1-b)) +
+                  p[3*(y0*t->width+x1)+k]*(a*(1-b)) +
+                  p[3*(y1*t->width+x0)+k]*((1-a)*b) +
+                  p[3*(y1*t->width+x1)+k]*(a*b))/255.;
+    }
+    return vec(val);
+}
+
+static inline Vec project_texture(const Texture *t, Vec p, Vec n) {
+    const double ru=t->ru, rv=t->rv, pi=3.14159265358979323846;
+    if (t->mode == 0) {
+        double x=(p.x-t->lo[0])*t->inverse[0], y=(p.y-t->lo[1])*t->inverse[1];
+        double z=(p.z-t->lo[2])*t->inverse[2];
+        return texel(t, (t->thin==0 ? 1-z : x)*ru, (t->thin==1 ? z : 1-y)*rv, ru!=1 || rv!=1);
+    }
+    if (t->mode >= 2) {
+        Vec d=add(p,mul(vec(t->center),-1));
+        double u=.5+atan2(d.x,d.z)/(2*pi), v;
+        if (t->mode==2) v=1-(p.y-t->lo[1])*t->inverse[1];
+        else {
+            double length=sqrt(dot(d,d)), q=length ? d.y/length : 0;
+            v=acos(fmin(1,fmax(-1,q)))/pi;
+        }
+        return texel(t,u*ru,v*rv,1);
+    }
+    double weight[3], total=0, k=t->big;
+    for (int i=0; i<3; ++i) {
+        double a=dot(vec(t->columns+3*i),n);
+        weight[i]=a*a*a*a;
+        total+=weight[i];
+    }
+    Vec sum={0,0,0};
+    if (weight[0]>.01*total) sum=add(sum,mul(texel(t,-p.z*k*ru,1-p.y*k*rv,1),weight[0]));
+    if (weight[1]>.01*total) sum=add(sum,mul(texel(t,p.x*k*ru,p.z*k*rv,1),weight[1]));
+    if (weight[2]>.01*total) sum=add(sum,mul(texel(t,p.x*k*ru,1-p.y*k*rv,1),weight[2]));
+    return total ? mul(sum,1/total) : sum;
+}
+
+API void shade_textures_v1(int width, int height, const I *tri, const I *grid, const double *inv,
                const int32_t *winner, const double *vertices, const double *normals,
                const I *ids, const double *materials, const double *eye,
                int nlights, const double *lights, int studio, int shadow_size,
                const double *params, const double *shadow, const uint8_t *modes,
                const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb,
-               const double *colors) {
+               const double *colors, const double *local, const Texture *maps) {
     const Vec camera = vec(eye);
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
@@ -245,6 +310,13 @@ API void shade_colors_v1(int width, int height, const I *tri, const I *grid, con
                 tinted[3]=m[3]; tinted[4]=m[4]; tinted[5]=m[5];
                 m = tinted;
             }
+            if (maps && maps[ids[face]].pixels) {
+                Vec tex = project_texture(maps+ids[face],blend(local,a,b,c,u,v,w),normal);
+                tinted[0]=m[0]*pow(tex.x,2.2); tinted[1]=m[1]*pow(tex.y,2.2);
+                tinted[2]=m[2]*pow(tex.z,2.2);
+                tinted[3]=m[3]; tinted[4]=m[4]; tinted[5]=m[5];
+                m = tinted;
+            }
             double ambient = .10 + .18*clip(normal.y*.5+.5) + m[5];
             double color[3] = {ambient*m[0], ambient*m[1], ambient*m[2]};
             for (int j=0; j<nlights; ++j) {
@@ -277,6 +349,18 @@ API void shade_colors_v1(int width, int height, const I *tri, const I *grid, con
             }
         }
     }
+}
+
+API void shade_colors_v1(int width, int height, const I *tri, const I *grid, const double *inv,
+               const int32_t *winner, const double *vertices, const double *normals,
+               const I *ids, const double *materials, const double *eye,
+               int nlights, const double *lights, int studio, int shadow_size,
+               const double *params, const double *shadow, const uint8_t *modes,
+               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb,
+               const double *colors) {
+    shade_textures_v1(width, height, tri, grid, inv, winner, vertices, normals, ids,
+                      materials, eye, nlights, lights, studio, shadow_size, params,
+                      shadow, modes, flat_normals, fog, sky, rgb, colors, NULL, NULL);
 }
 
 /* Keep the original ABI for material-only draws and experimental kernels. */

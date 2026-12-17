@@ -1,0 +1,1105 @@
+{
+  "format": "cpu3d-scene",
+  "version": 1,
+  "camera": {
+    "yaw": 22,
+    "pitch": 10,
+    "distance": 7.55,
+    "target": [
+      0,
+      1.99,
+      0
+    ],
+    "fov": 39
+  },
+  "environment": {
+    "ground": false,
+    "fog": null,
+    "background": {
+      "top": "#091d37",
+      "bottom": "#4c7a95"
+    },
+    "light": {
+      "direction": [
+        -0.5,
+        0.84,
+        0.68
+      ],
+      "color": "#ffebdc",
+      "intensity": 1.07
+    },
+    "lights": [
+      {
+        "direction": [
+          0.85,
+          0.4,
+          -0.66
+        ],
+        "color": "#a9edff",
+        "intensity": 1.44
+      },
+      {
+        "direction": [
+          0.76,
+          0.25,
+          0.85
+        ],
+        "color": "#dcf9ff",
+        "intensity": 0.38
+      }
+    ]
+  },
+  "objects": [
+    {
+      "id": "stage",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 2.19,
+        "radiusBottom": 2.19,
+        "height": 0.15,
+        "segments": 64
+      },
+      "position": [
+        0,
+        -0.095,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "rim",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 2.16,
+        "radiusBottom": 2.16,
+        "height": 0.044,
+        "segments": 64
+      },
+      "position": [
+        0,
+        -0.06,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#64f5ef",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0.5
+      }
+    },
+    {
+      "id": "deck",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 2.13,
+        "radiusBottom": 2.13,
+        "height": 0.03,
+        "segments": 64
+      },
+      "position": [
+        0,
+        -0.015,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#35617c",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "pack",
+      "shape": {
+        "type": "roundedBox",
+        "width": 1.69,
+        "height": 1.43,
+        "depth": 0.77,
+        "radius": 0.19,
+        "segments": 6
+      },
+      "position": [
+        0,
+        1.55,
+        -0.58
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "chest",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.79,
+        "radiusBottom": 0.79,
+        "height": 1.17,
+        "segments": 64
+      },
+      "position": [
+        0,
+        1.53,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0,
+        "texture": "textures/dial.png",
+        "mapping": "cylinder",
+        "repeat": 1
+      }
+    },
+    {
+      "id": "neck",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.52,
+        "radiusBottom": 0.52,
+        "height": 0.25,
+        "segments": 64
+      },
+      "position": [
+        0,
+        2.17,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "helmet",
+      "shape": {
+        "type": "roundedBox",
+        "width": 2.27,
+        "height": 1.44,
+        "depth": 1.49,
+        "radius": 0.36,
+        "segments": 6
+      },
+      "position": [
+        0,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffedcb",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "bezel",
+      "shape": {
+        "type": "roundedBox",
+        "width": 2.06,
+        "height": 1.16,
+        "depth": 0.33,
+        "radius": 0.16,
+        "segments": 6
+      },
+      "position": [
+        0,
+        2.96,
+        0.624
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#18445a",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "face",
+      "shape": {
+        "type": "extrude",
+        "depth": 0.055,
+        "shape": {
+          "type": "roundedRect",
+          "width": 1.87,
+          "height": 0.962,
+          "radius": 0.2,
+          "segments": 12
+        }
+      },
+      "position": [
+        0,
+        2.96,
+        0.792
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0.64,
+        "texture": "textures/pilot.png",
+        "mapping": "planar",
+        "repeat": 1
+      }
+    },
+    {
+      "id": "stem",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.042,
+        "radiusBottom": 0.042,
+        "height": 0.42,
+        "segments": 64
+      },
+      "position": [
+        0.59,
+        3.88,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "signal",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.165,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        0.59,
+        4.12,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0.27
+      }
+    },
+    {
+      "id": "left-ear",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.42,
+        "radiusBottom": 0.42,
+        "height": 0.18,
+        "segments": 64
+      },
+      "position": [
+        -1.17,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-headset",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.25,
+        "radiusBottom": 0.25,
+        "height": 0.2,
+        "segments": 64
+      },
+      "position": [
+        -1.19,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-lamp",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.13,
+        "radiusBottom": 0.13,
+        "height": 0.21,
+        "segments": 64
+      },
+      "position": [
+        -1.2,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#64f5ef",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0.51
+      }
+    },
+    {
+      "id": "left-joint",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.213,
+        "radiusBottom": 0.213,
+        "height": 0.6,
+        "segments": 64
+      },
+      "position": [
+        -0.96,
+        1.85,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-arm",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.245,
+        "radiusBottom": 0.245,
+        "height": 0.75,
+        "segments": 64
+      },
+      "position": [
+        -1.26,
+        1.43,
+        0.04
+      ],
+      "rotation": [
+        0,
+        0,
+        -12
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-pad",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.414,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        -1.18,
+        1.87,
+        0
+      ],
+      "rotation": [
+        8,
+        -30,
+        -16
+      ],
+      "scale": [
+        1,
+        1.08,
+        0.92
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0,
+        "texture": "textures/dial.png",
+        "mapping": "sphere",
+        "repeat": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "left-hand",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.32,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        -1.36,
+        1.03,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1.14,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-thumb",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.145,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        -1.17,
+        1.09,
+        0.303
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffedcb",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-shin",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.266,
+        "radiusBottom": 0.266,
+        "height": 0.7,
+        "segments": 64
+      },
+      "position": [
+        -0.46,
+        0.69,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#2c4656",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-sole",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.82,
+        "height": 0.19,
+        "depth": 1.08,
+        "radius": 0.09,
+        "segments": 6
+      },
+      "position": [
+        -0.48,
+        0.112,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "left-boot",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.825,
+        "height": 0.48,
+        "depth": 1.08,
+        "radius": 0.155,
+        "segments": 6
+      },
+      "position": [
+        -0.48,
+        0.4,
+        0.12
+      ],
+      "rotation": [
+        0,
+        -7,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0,
+        "texture": "textures/chevrons.png",
+        "mapping": "box",
+        "repeat": 1.5
+      }
+    },
+    {
+      "id": "right-ear",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.42,
+        "radiusBottom": 0.42,
+        "height": 0.18,
+        "segments": 64
+      },
+      "position": [
+        1.17,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-headset",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.25,
+        "radiusBottom": 0.25,
+        "height": 0.2,
+        "segments": 64
+      },
+      "position": [
+        1.19,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-lamp",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.13,
+        "radiusBottom": 0.13,
+        "height": 0.21,
+        "segments": 64
+      },
+      "position": [
+        1.2,
+        2.98,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#64f5ef",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0.51
+      }
+    },
+    {
+      "id": "right-joint",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.213,
+        "radiusBottom": 0.213,
+        "height": 0.6,
+        "segments": 64
+      },
+      "position": [
+        0.96,
+        1.85,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-arm",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.245,
+        "radiusBottom": 0.245,
+        "height": 0.75,
+        "segments": 64
+      },
+      "position": [
+        1.26,
+        1.43,
+        0.04
+      ],
+      "rotation": [
+        0,
+        0,
+        12
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-pad",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.414,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        1.18,
+        1.87,
+        0
+      ],
+      "rotation": [
+        8,
+        30,
+        16
+      ],
+      "scale": [
+        1,
+        1.08,
+        0.92
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0,
+        "texture": "textures/dial.png",
+        "mapping": "sphere",
+        "repeat": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "right-hand",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.32,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        1.36,
+        1.03,
+        0.08
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1.14,
+        1
+      ],
+      "material": {
+        "color": "#eb5230",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-thumb",
+      "shape": {
+        "type": "sphere",
+        "radius": 0.145,
+        "segments": 48,
+        "rings": 24
+      },
+      "position": [
+        1.17,
+        1.09,
+        0.303
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffedcb",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-shin",
+      "shape": {
+        "type": "cylinder",
+        "radiusTop": 0.266,
+        "radiusBottom": 0.266,
+        "height": 0.7,
+        "segments": 64
+      },
+      "position": [
+        0.46,
+        0.69,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#2c4656",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-sole",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.82,
+        "height": 0.19,
+        "depth": 1.08,
+        "radius": 0.09,
+        "segments": 6
+      },
+      "position": [
+        0.48,
+        0.112,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#102440",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0
+      }
+    },
+    {
+      "id": "right-boot",
+      "shape": {
+        "type": "roundedBox",
+        "width": 0.825,
+        "height": 0.48,
+        "depth": 1.08,
+        "radius": 0.155,
+        "segments": 6
+      },
+      "position": [
+        0.48,
+        0.4,
+        0.12
+      ],
+      "rotation": [
+        0,
+        7,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "material": {
+        "color": "#ffffff",
+        "specular": 0.19,
+        "shininess": 52,
+        "emissive": 0,
+        "texture": "textures/chevrons.png",
+        "mapping": "box",
+        "repeat": 1.5
+      }
+    }
+  ]
+}

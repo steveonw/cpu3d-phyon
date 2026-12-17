@@ -22,6 +22,7 @@ if __package__:
     from . import validation
     from . import procedural
     from . import atmosphere as medium
+    from .textures import TexturePlan, modulate
     from .clipping import project
     from .shadow_tracking import LiveProjection, ShadowTracker, tracker
     from .scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
@@ -30,6 +31,7 @@ else:
     import validation
     import procedural
     import atmosphere as medium
+    from textures import TexturePlan, modulate
     from clipping import project
     from shadow_tracking import LiveProjection, ShadowTracker, tracker
     from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
@@ -903,7 +905,7 @@ class CameraPass(tuple):
         return result
 
 
-def camera_pass(mesh, camera, w, h, backend="auto"):
+def camera_pass(mesh, camera, w, h, backend="auto", *, local=None):
     """Project and rasterize with source IDs in the fifth output, as before."""
     native.validate_size(w, h)
     view = camera_view(camera, h)
@@ -912,6 +914,8 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
     colors = getattr(mesh, "colors", None)
     if colors is not None:
         attributes += (colors,)
+    if local is not None:
+        attributes += (local,)
     scene_faces = order = None
     if isinstance(mesh, Mesh) and len(faces) > len(mesh.records.faces):
         # Ground geometry is stored last. Submit it first for exact depth ties,
@@ -938,7 +942,9 @@ def camera_pass(mesh, camera, w, h, backend="auto"):
                                  None if flat is None else flat[sources], colors)
     grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend,
                                     modes=getattr(draw_mesh, "modes", None))
-    return CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
+    result = CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
+    result.local = payload[:, -3:] if local is not None and payload is not None else local
+    return result
 
 
 @dataclass(frozen=True)
@@ -1120,13 +1126,14 @@ def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False
 
 
 def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto", *,
-           atmosphere="off", shadow_fit=None):
+           atmosphere="off", shadow_fit=None, texture_root=None):
     """Render one static RGB frame. The shading model is specific to this demo."""
     native.validate_size(width, height)
     env = validation.environment(env)  # Missing lights and fog get upstream defaults.
     backend = native.resolve(backend)
     shadow = _shadow_for(mesh, env, backend, shadow_fit) if shadows else None
-    return _draw(mesh, camera, env, width, height, backend, shadow, atmosphere=atmosphere)
+    return _draw(mesh, camera, env, width, height, backend, shadow, atmosphere=atmosphere,
+                 texture_root=texture_root)
 
 
 def _shadow_for(mesh, env, backend, shadow_fit=None):
@@ -1146,12 +1153,13 @@ class AnimatedView:
     """
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *,
-                 atmosphere="off", shadow_fit=None):
+                 atmosphere="off", shadow_fit=None, texture_root=None):
         native.validate_size(width, height)
         self._backend = native.resolve(backend)
         self._atmosphere = medium.quality(atmosphere)
         self._shadow_fit = tracker(shadow_fit)
         self._base = prepare(scene)
+        self._textures = TexturePlan(self._base, texture_root)
         doc = self._base.document
         self._camera, self._env = doc["camera"], doc["environment"]
         self._width, self._height, self._shadows = width, height, shadows
@@ -1175,7 +1183,7 @@ class AnimatedView:
         shadow = (_shadow_for(mesh, self._env, self._backend, self._shadow_fit)
                   if self._shadows else None)
         return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
-                     shadow, capture=capture, atmosphere=self._atmosphere)
+                     shadow, capture=capture, atmosphere=self._atmosphere, plan=self._textures)
 
     def frame(self, time, camera=None):
         """Return an independent Pillow image."""
@@ -1190,10 +1198,11 @@ class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None, atmosphere="off",
-                 shadow_fit=None):
+                 shadow_fit=None, texture_root=None):
         native.validate_size(width, height)
         self._mesh = build(scene, time=time)
         self.records = self._mesh.records
+        self._textures = TexturePlan(self.records, texture_root)
         scene = self.records.document
         self._env = deepcopy(scene.get("environment", {}))
         self._camera = deepcopy(scene["camera"])
@@ -1207,21 +1216,28 @@ class StaticView:
         """Return an independent Pillow RGB image."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow, atmosphere=self._atmosphere)
+                     self._backend, self._shadow, atmosphere=self._atmosphere, plan=self._textures)
 
     def frame_with_ids(self, camera=None):
         """Return (image, visibility) using the very same camera pass."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow, capture=True, atmosphere=self._atmosphere)
+                     self._backend, self._shadow, capture=True, atmosphere=self._atmosphere, plan=self._textures)
 
 
-def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, atmosphere="off"):
+def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, atmosphere="off",
+          plan=None, texture_root=None):
     mode = medium.quality(atmosphere)
-    result = camera_pass(mesh, camera, width, height, backend)
+    if plan is None and isinstance(mesh, Mesh):
+        plan = TexturePlan(mesh.records, texture_root)
+    textures = plan.bind(mesh, rotation) if plan is not None else None
+    result = camera_pass(mesh, camera, width, height, backend,
+                         local=None if textures is None else textures[0])
+    if textures is not None:
+        textures = (result.local, textures[1])
     eye, inv, grid, _, face = result
     pixels = _shade_rgb(result.draw_mesh, env, width, height, backend, shadow,
-                        eye, inv, grid, result.pieces)
+                        eye, inv, grid, result.pieces, textures)
     if mode != "off" and env.get("atmosphere") is not None:
         time = mesh.records.time if isinstance(mesh, Mesh) else 0.
         pixels = medium.apply(pixels, result[3], camera_view(camera, height), env,
@@ -1236,7 +1252,7 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     return Image.fromarray(_shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face))
 
 
-def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
+def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, textures=None):
     v, faces, normals, ids, materials = mesh
     env = validation.environment(env)
     fog = fog_params(env)
@@ -1244,12 +1260,13 @@ def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     key = env["light"]
     lights = [key] + env.get("lights", [])
     colors = getattr(mesh, "colors", None)
-    if backend == "native" and (colors is None or hasattr(native._LIB, "shade_colors_v1")):
+    if (backend == "native" and (colors is None or hasattr(native._LIB, "shade_colors_v1"))
+            and (textures is None or hasattr(native._LIB, "shade_textures_v1"))):
         packed = [np.r_[unit(np.array(light["direction"])),
                         light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2]
                   for light in lights]
         frame = native.shade(mesh, width, height, eye, inv, grid, face, packed,
-                             env.get("reflections") == "studio", shadow, grad, fog)
+                             env.get("reflections") == "studio", shadow, grad, fog, textures)
         return frame
     out = np.repeat(grad, width, axis=0)
     hits = np.flatnonzero(face >= 0)
@@ -1271,6 +1288,8 @@ def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
         m = materials[ids[face[p]]]
         albedo = (m[:, :3]**2.2 if colors is None else
                   np.einsum("ij,ijk->ik", weights, colors[idx]))
+        if textures is not None:
+            modulate(textures, ids[face[p]], idx, weights, normal, albedo)
         linear = albedo * (.10 + .18 * np.clip(normal[:, 1:2] * .5 + .5, 0, 1) + m[:, 5:6])
         for j, light in enumerate(lights):
             light_dir = unit(np.array(light["direction"]))
@@ -1376,7 +1395,8 @@ def main():
         if opts.shadow_times:
             fit = fit_shadow(mesh.records, opts.shadow_times)
         image = render(mesh, camera, doc["environment"], opts.width * k, opts.height * k,
-                       not opts.no_shadows, backend, atmosphere=opts.atmosphere, shadow_fit=fit)
+                       not opts.no_shadows, backend, atmosphere=opts.atmosphere, shadow_fit=fit,
+                       texture_root=opts.scene.resolve().parent)
     except ValueError as exc:
         parser.error(str(exc))
     if opts.supersample:

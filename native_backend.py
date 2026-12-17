@@ -117,6 +117,35 @@ def raster(grid, z, faces, w, h, *, shadow=False, modes=None):
     return grid, depth, winner
 
 
+class _Texture(ct.Structure):
+    _fields_ = [("pixels", ct.c_void_p), ("width", ct.c_int), ("height", ct.c_int),
+                ("mode", ct.c_int), ("thin", ct.c_int), ("ru", ct.c_double),
+                ("rv", ct.c_double), ("big", ct.c_double), ("lo", ct.c_double*3),
+                ("inverse", ct.c_double*3), ("center", ct.c_double*3),
+                ("columns", ct.c_double*9)]
+
+
+def _texture_table(count, maps):
+    """The caller keeps the original arrays alive throughout the synchronous draw."""
+    table = (_Texture*count)()
+    for row, (mapping, model) in maps.items():
+        pixels = mapping.image
+        if (not 0 <= row < count or pixels.ndim != 3 or pixels.shape[2] != 3
+                or pixels.dtype != np.uint8 or not pixels.flags.c_contiguous
+                or not 0 < pixels.size <= 3*16_777_216):
+            raise ValueError("Expected a packed RGB texture and valid material index")
+        item = table[row]
+        item.pixels = pixels.ctypes.data
+        item.height, item.width = pixels.shape[:2]
+        item.mode = ("planar", "box", "cylinder", "sphere").index(mapping.mode)
+        item.thin, item.big = mapping.thin, mapping.big
+        item.ru, item.rv = mapping.repeat
+        item.lo[:], item.inverse[:], item.center[:] = mapping.minimum, mapping.inverse, mapping.center
+        if model is not None:
+            item.columns[:] = model.T.ravel()
+    return table
+
+
 if _LIB:
     _U = pointer(np.uint8)
     _LIB.shade.argtypes = [ct.c_int, ct.c_int, _I, _I, _D, _J, _D, _D, _I, _D, _D,
@@ -125,9 +154,12 @@ if _LIB:
     if hasattr(_LIB, "shade_colors_v1"):
         _LIB.shade_colors_v1.argtypes = _LIB.shade.argtypes + [_D]
         _LIB.shade_colors_v1.restype = None
+    if hasattr(_LIB, "shade_textures_v1"):
+        _LIB.shade_textures_v1.argtypes = _LIB.shade.argtypes + [ct.c_void_p, _D, ct.POINTER(_Texture)]
+        _LIB.shade_textures_v1.restype = None
 
 
-def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog):
+def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog, textures=None):
     validate_size(width, height)
     v, faces, normals, ids, materials = mesh
     n, nf = len(v), len(faces)
@@ -161,7 +193,13 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     args = (width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
             len(lights), lights, int(studio), size, params, depths, modes, flat, fog, sky, rgb)
     colors = getattr(mesh, "colors", None)
-    if colors is None:
+    if textures is not None:
+        local, maps = textures
+        table = _texture_table(len(materials), maps)
+        values = None if colors is None else _array(colors, (n, 3))
+        _LIB.shade_textures_v1(*args, None if values is None else values.ctypes.data,
+                               _array(local, (n, 3)), table)
+    elif colors is None:
         _LIB.shade(*args)
     else:
         _LIB.shade_colors_v1(*args, _array(colors, (n, 3)))

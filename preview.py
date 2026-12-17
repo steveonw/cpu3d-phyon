@@ -3,7 +3,6 @@ import ctypes as ct
 from copy import deepcopy
 from functools import lru_cache
 import json
-import re
 from pathlib import Path
 import argparse
 
@@ -11,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 if __package__:
+    from .textures import load_png
     from .cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
                        ground_mesh, camera_at, camera_options, camera_override)
     from .scene_records import TWO_SIDED, Visibility
@@ -19,6 +19,7 @@ if __package__:
     from . import native_backend as native
     from .orbit_update import OrbitPlan, SmoothUpdate
 else:
+    from textures import load_png
     from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
                        ground_mesh, camera_at, camera_options, camera_override)
     from scene_records import TWO_SIDED, Visibility
@@ -30,19 +31,7 @@ else:
 
 def _png_average(root, src):
     """Match fast mode's average sRGB, including RGB from transparent pixels."""
-    if (not isinstance(src, str) or not re.fullmatch(r"[A-Za-z0-9_./-]+\.png", src)
-            or ".." in src or src.startswith("/")):
-        raise ValueError("texture: expected a project-relative PNG path")
-    try:
-        path = (root/src).resolve()
-        if not path.is_relative_to(root) or not path.is_file():
-            raise ValueError(f"texture: missing or outside the project: {src}")
-        with Image.open(path, formats=["PNG"]) as image:
-            if image.width * image.height > 16_777_216:
-                raise ValueError("texture: PNG exceeds 16 megapixels")
-            return np.asarray(image.convert("RGB")).mean(axis=(0, 1)) / 255
-    except (OSError, RuntimeError, Image.DecompressionBombError) as exc:
-        raise ValueError(f"texture: could not load {src}") from exc
+    return load_png(root, src).mean(axis=(0, 1)) / 255
 
 
 def _preview_materials(records, texture_root):

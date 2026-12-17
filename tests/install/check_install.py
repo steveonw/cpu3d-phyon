@@ -33,7 +33,7 @@ from pathlib import Path
 import importlib.metadata as md
 import json, sys
 import cpu3d
-from cpu3d import Preview, Framer, ShadowCache
+from cpu3d import Preview, Framer, ShadowCache, StaticView
 root = Path(cpu3d.__file__).resolve().parent
 assert root.is_relative_to(Path(sys.prefix).resolve())
 assert cpu3d.native.threads() > 0
@@ -43,7 +43,12 @@ assert len(scenes) == 16
 for scene in ('phone', 'neon'):
     doc = json.loads((root/(scene+'.json')).read_bytes())
     assert Preview(doc, 96, 64).frame().shape == (64,96,3)
-print(json.dumps(dict(version=md.version('cpu3d-phyon'), workers=cpu3d.native.threads(),
+sample = root/"examples"
+painted = json.loads((sample/"painted.json").read_bytes())
+view = StaticView(painted, 112, 104, False, texture_root=sample)
+assert len(view._textures.assets) == 6
+assert view.frame().tobytes() == StaticView(painted, 112, 104, False, "numpy", texture_root=sample).frame().tobytes()
+print(json.dumps(dict(painted_surfaces=6, version=md.version('cpu3d-phyon'), workers=cpu3d.native.threads(),
                       scenes=len(scenes), node_on_path=False)))
 """
     def run(*args):

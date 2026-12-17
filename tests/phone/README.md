@@ -34,7 +34,7 @@ The [live checker](check_phone.py) verifies the pinned JS sources, original scen
 
 [Fast preview](../../preview.py) resolves visible relative PNG paths from the scene directory on the command line or the project directory by default in Python. Pass `texture_root` to Preview for another asset directory. Each player reads a texture once. Absolute paths, traversal, links outside the root, unsupported formats and images above 16,777,216 pixels are rejected. An absent texture field uses the material color. A referenced file must exist.
 
-The [movie experiment](screen.py) follows the visible source triangles of the fully emissive white display. It interpolates local UV coordinates with perspective correction and clamps bilinear samples at image borders. The camera island occludes the screen and the artwork disappears behind the phone. The test compares this surface with the original JS texture samples before illumination. The general Python shaded path still uses material color. Full JS high-quality lighting, other texture projections, tiling and patterns remain open.
+The [movie experiment](screen.py) follows the visible source triangles of the fully emissive white display. It interpolates local UV coordinates with perspective correction and clamps bilinear samples at image borders. The camera island occludes the screen and the artwork disappears behind the phone. The test compares this surface with the original JS texture samples before illumination. As of [Step 08C](../textures/README.md) regular Python shading samples the PNG with four projections and repeat. The saved shaded hashes now include the screen. Full JS lighting and procedural patterns remain open.
 
 ## Reproduce
 

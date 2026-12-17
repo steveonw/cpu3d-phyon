@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.30 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.31 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. Next come [shaded textures](ROADMAP.md#after-step-08b1).
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. [Dataset export](ROADMAP.md#after-step-08c) is next.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/install/results/suite.json) show 462 passes per native build. NumPy passed 363 with 99 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/textures/results/suite.json) show 478 passes per native build. NumPy passed 374 with 104 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -466,7 +466,7 @@ The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does
 | Fast preview | Use mean sRGB from each visible relative PNG. The screen tint is `#606895`. Removing the PNG changes exactly 42,365 opening pixels. Depth and owners stay fixed. |
 | Movie experiment | Map the emissive screen using perspective-correct UVs and bilinear sampling. In eight views, 59,657 of 698,011 screen pixels differed from JS before lighting. Maximum error was one level out of 255. |
 
-**Acceptance.** At one and eight workers, all 162 fast views matched JavaScript RGB, depth and face IDs exactly. Six shaded checkpoints matched fresh Python draws. General shaded texture mapping remains open.
+**Acceptance.** At one and eight workers, all 162 fast views matched JavaScript RGB, depth and face IDs exactly. Six shaded checkpoints matched fresh Python draws. Step 08C adds shaded PNG mapping.
 
 **Reuse.** The Desk straps need the same rounded profile along two open paths. Use the [gallery checks](../tests/gallery/README.md) to track the motion and material gaps separately.
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/install/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/textures/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -670,7 +670,7 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Buffers | Store reciprocal view depth as little-endian float32 with zero background. Optional white masks and column-major matrices share each view. The orthographic reference PNG uses signed depth in height units. |
 | Acceptance | At one and eight workers require exact decoded color, inverse depth and masks. Bound the absolute camera matrix error by 1e-13. Observed maximum was 2.85e-14 or less. |
 
-[Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08c-checks)
+[Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
 
 ## Step 08B.1 Python installation
 
@@ -696,7 +696,26 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
 
-[Install and reproduce](../tests/install/README.md) · [Timings](../tests/install/results/benchmark.json) · [Builds](../tests/install/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08c-checks)
+[Install and reproduce](../tests/install/README.md) · [Timings](../tests/install/results/benchmark.json) · [Builds](../tests/install/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
+
+## Step 08C Shaded textures
+
+**PNG artwork stays on the mesh.** Version 0.8.2 clips local positions with the original triangles, then interpolates them with perspective correction at each winning pixel. Both backends modulate the base color before lighting. Fast preview keeps its mean tint.
+
+| ![Phone, Neon and the Pilot robot](textures.png) |
+|---|
+
+| Projection | Contract |
+|---|---|
+| Planar | Project along the thinnest local axis, preferring Z, Y, X in a tie. Clamp a single tile. |
+| Box | Blend three projections by fourth-power local normal weights. Use the largest extent. |
+| Cylinder | Wrap around local Y with the front at +Z. Map height over the bounds. |
+| Sphere | Use longitude and polar angle from the bounds center. Interpolate positions before angles. |
+| Repeat | Use one number or a pair from 0.01 to 1000. Bilinear filtering wraps both axes except for a single planar tile. |
+
+**Acceptance.** Twelve 480 × 270 views covered 474,217 textured pixels. Before lighting, 37,201 differed from JavaScript by one level and none by more. Depth matched. Native and NumPy shaded RGB agreed exactly with shadows off. The 162 Phone and 169 Neon fast checks retained their previous results.
+
+[Examples and limits](../tests/textures/README.md) · [Measurements](../tests/textures/results/views.json) · [Builds](../tests/textures/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
 
 ## Motion, lighting and speed
 
@@ -719,7 +738,7 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 
 ### M5 · Visual quality
 
-Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 procedural patterns. Add metalness, roughness, emissive materials, reflections, the key light and up to four fill lights. Add soft shadows, ambient occlusion and tone mapping. Keep the 07J atmosphere tests. Use temporal filtering in motion and progressive sampling when still.
+Preserve the four PNG projections. Extend the 11 procedural patterns beyond their mean tints. Add metalness, roughness, emissive materials, reflections, the key light and up to four fill lights. Add soft shadows, ambient occlusion and tone mapping. Keep the 07J atmosphere tests. Use temporal filtering in motion and progressive sampling when still.
 
 **Review set.** Phone tests texture alignment, Desk tests material relief, Watch tests thin edges, and Seagrass tests wind and light shafts. Compare matched exposure, resolution, sample count, camera and time. Disable adaptive resolution in comparison runs.
 
@@ -743,7 +762,7 @@ The reference fast renderer produced 120 transitions per scene at 60 Hz with fix
 ### Requirements for partial updates
 
 1. Compare 8 × 8, 16 × 16, 32 × 32, 32 × 4 and full-width rows. Record missed pixels, selected area, prediction time, restoration time and total frame time. Require zero misses and matching RGB, depth and object IDs against a full draw.
-2. All five masks covered every RGB or depth change in this survey. Plush, Neon and Seagrass used a full frame for wind or near-plane uncertainty. Phone and Neon reported missing texture loaders. Test moving cameras, lighting and shadows separately.
+2. All five masks covered every RGB or depth change in this survey. Plush, Neon and Seagrass used a full frame for wind or near-plane uncertainty. That survey predates the PNG loaders for Phone and Neon. Test moving cameras, lighting and shadows separately.
 3. Keep the direct path until a measured alternative saves time. On shaded Chess, 54.37% of same-face runs were one pixel long. Runs of at least 33 pixels covered 57.23% of visible pixels. Profile short and long runs separately.
 
 ### Lossless output

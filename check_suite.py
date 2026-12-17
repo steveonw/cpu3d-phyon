@@ -7,6 +7,11 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_textures.Native.test_all_cameras",
+    "test_textures.Native.test_pose_and_seek",
+    "test_textures.Native.test_shadows_and_cached_draw",
+    "test_textures.Native.test_repeated_clipped_vertex_tint",
+    "test_textures.Native.test_texture_table_validation",
     "test_install.Native.test_canonical_numbers",
     "test_install.Native.test_unsupported_numbers",
     "test_install.Native.test_face_order",

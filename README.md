@@ -59,7 +59,21 @@ python orbit.py
 
 Compile the native backend once on each machine. With a GCC-compatible compiler that lacks OpenMP, try `python build_native.py --serial`. Use `--cc` to specify a compiler path. Run the build again after changing the C source and restart any Python interpreter that imported it. Without a compiler the shaded renderer works with `python cpu3d.py --backend numpy`. The preview requires the local library. OpenMP uses up to eight threads. Set `OMP_NUM_THREADS` before starting Python to request fewer.
 
+### Render a textured model
+
+From the checkout, try the [33-part Pilot robot](examples/painted.json). The face, chest, shoulders and boots use four different ways to project a PNG. The shaded renderer loads the artwork automatically.
+
+```sh
+python cpu3d.py examples/painted.json --width 720 --height 720 --supersample -o pilot.png
+```
+
+![Phone, Neon and the painted Pilot model](docs/textures.png)
+
+[Installed package example and controls](tests/textures/README.md) · [Camera comparison](tests/textures/results/views.json) · [Movie generator](tests/textures/animate.py)
+
 ## Release history
+
+**Step 08C · Shaded textures.** Version 0.8.2 supports planar, box, cylinder and sphere mapping with scalar or two-axis repeat. In 12 fixed views the native and NumPy colors matched exactly. Before lighting, the largest difference from JavaScript was one level out of 255 across 474,217 textured pixels. Fast preview keeps its PNG averages. [16 new tests](test_textures.py) · [Build results](tests/textures/results/suite.json)
 
 **Step 08B.1 · Python by default.** The [kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) now sends its mesh directly to the installed renderer. It still writes reusable files. On the detailed Kai close-up, the median time to open a saved job and write a PNG fell from 1.42 s to 0.76 s. Starting from the colored OBJ archive took 1.95 s, down from 5.09 s. [Six runs per path](tests/install/results/benchmark.json) · [Tests](test_install.py)
 
@@ -126,7 +140,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/install/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/textures/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -146,7 +160,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08b1)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08c)
 
 ```sh
 python build_native.py
@@ -175,7 +189,7 @@ python preview.py desk.json --position 0 1 3 --target 0 .5 0 --fov 40 --width 51
 
 ![Python shaded Desk frame at three seconds](docs/desk-shaded.png)
 
-The shaded frame above uses cast shadows. Both Python paths use upstream fast mode’s single tint for each pattern. Full surface texture and relief remain open.
+The shaded frame above uses cast shadows. Both Python paths use upstream fast mode’s single tint for each pattern. Full procedural patterns and relief remain open.
 
 ```sh
 python build_native.py
@@ -192,7 +206,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/install/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/textures/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -270,7 +284,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/install/results/suite.json) cover 462 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/textures/results/suite.json) cover 478 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -483,7 +497,7 @@ The [defaults tests](test_defaults.py) compare preview color and depth in 128 vi
 
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full and partial lathes, extrusions with named or point-list outlines and holes, spheres, tori, indexed meshes, rounded boxes, open and closed sweeps, tubes, radial copies, seeded terrain, noise-displaced surfaces, blades and scattered copies. Time sampling supports continuous or stepped spin with an optional world pivot, local or world-pivot swing, orbit, bob, pulse, flow, object keyframes and camera paths. Wind deforms vertices in both camera and shadow passes. Atmosphere is optional. Full parity with upstream shaded lighting remains open. Fast preview supports the mean color of project-relative PNGs. The planar movie demo applies only to Phone. General shaded texture mapping, procedural relief, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full and partial lathes, extrusions with named or point-list outlines and holes, spheres, tori, indexed meshes, rounded boxes, open and closed sweeps, tubes, radial copies, seeded terrain, noise-displaced surfaces, blades and scattered copies. Time sampling supports continuous or stepped spin with an optional world pivot, local or world-pivot swing, orbit, bob, pulse, flow, object keyframes and camera paths. Wind deforms vertices in both camera and shadow passes. Atmosphere is optional. Full parity with upstream shaded lighting remains open. Fast preview supports the mean color of project-relative PNGs. Shaded mode samples local PNGs on four projections. Procedural relief, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

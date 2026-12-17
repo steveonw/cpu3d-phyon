@@ -9,7 +9,7 @@ from setuptools.command.build_py import build_py
 native = runpy.run_path(str(Path(__file__).with_name("build_native.py")))
 MODULES = set("""
 __init__ __main__ animated_mesh atmosphere clipping cpu3d framing keyframes kit_render
-native_backend orbit_update preview procedural scene_records shadow_cache shadow_tracking validation
+native_backend orbit_update preview procedural scene_records shadow_cache shadow_tracking textures validation
 """.split())
 
 

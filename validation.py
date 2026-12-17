@@ -248,6 +248,20 @@ def _pattern(spec, path):
 def material(data, path):
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected an object")
+    src = data.get("texture")
+    if src is not None and not isinstance(src, str):
+        raise ValueError(f"{path}.texture: expected a project-relative PNG path")
+    if data.get("mapping") not in (None, "planar", "box", "cylinder", "sphere"):
+        raise ValueError(f"{path}.mapping: expected planar, box, cylinder or sphere")
+    repeat = data.get("repeat")
+    if repeat is not None:
+        if isinstance(repeat, (tuple, list)):
+            if len(repeat) != 2:
+                raise ValueError(f"{path}.repeat: expected a number or [u, v]")
+            for i, value in enumerate(repeat):
+                number(value, f"{path}.repeat[{i}]", .01, 1000)
+        else:
+            number(repeat, f"{path}.repeat", .01, 1000)
     if data.get("pattern") is not None:
         _pattern(data["pattern"], path+".pattern")
     if "color" in data:
