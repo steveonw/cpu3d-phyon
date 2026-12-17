@@ -1,0 +1,568 @@
+{
+  "depth_sha256": {
+    "R2-01.png": "fb9bf0fe05a446321259aab88f227925c4857dd1d840f5c8872ffd0441a2b28e",
+    "R2-02.png": "c026eb838fb5bff18a38f4149945ec13eb897362975ac76238c122ebd71f4773",
+    "R2-03.png": "3123117632033f080430a3d23b3d1c01b39523a3f735ab13cd1049a134d4ae9a",
+    "R2-04.png": "4e702e3f989b45ddcaf06c68e61ba259841f570faf417e3c7fac7c9b6acebb99",
+    "R2-05.png": "b17142eead38c6cd43d818b9f7e55bc0a458c2407c4a7d52968a3dac0249802d",
+    "R2-06.png": "1c304e784f465df9e8daf07be4cd715cdbedf8def1c4ceac69e18ceb1025c3fa",
+    "R2-07.png": "c56b80401edbc4ea64359f17c879af89842d26fc3c66d6853a54f82495587320",
+    "R2-08.png": "69d5241ea927593129972580b0e38e0ac462c7c013a8b53022f81382f6ff034d",
+    "R2-09.png": "1c3606c9ba9cad2a5cd87a336defa32448c25b078b68713e957960fe08d1d751",
+    "R2-10.png": "6f25e66d351dd3b546632d00cb297436de5bca91e51f82d18f718ad424f1737f",
+    "R2-11.png": "1d61fcfd9a3350580a86af79fa14b25b9e118e278a9d737606d346ba4ab072d4",
+    "R2-12.png": "b62612a9249cb09abfc50a44791c5b196ef6f59bf840bc4f981d7e29f04ab846",
+    "R2-13.png": "32b6a3965ead50b0051ca586da91482de7bcfc6b48fbca057f000a6178fef3b4",
+    "R2-14.png": "63566f5a082aa55a5f0ae33c383a7b30807934b93c87d07a8c05c94e613e04f2",
+    "R2-15.png": "a6e499d94a801aeac19e52e47c357d292c470295509f59e871051c970f51ccdb",
+    "R2-16.png": "ee0aae96511947c9a2d85f7f6a4afde27f3d06e48eca58f63f267541e805b5c9",
+    "R2-17.png": "a9a7f89bb5dd6127fdf4d22284d4d8aeb596baa3038f79061543d27a6c88e3b2",
+    "R2-18.png": "3db799e59f1ee7740b6a332667bdd80a13741d6db87f205bb819d7ea9951a771"
+  },
+  "sample_stride": 8,
+  "units": "percent of Kai height",
+  "models": {
+    "voxel-slack": {
+      "sha256": "e36d8fe7022a0ccd9ae1de799e8e32cb819bae78bbc4fbce0bc95c8b43b531cf",
+      "topology": {
+        "vertices": 187920,
+        "triangles": 375868,
+        "components": 8,
+        "largest_faces": 375812,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8536860739392769,
+        "oriented_volume": 0.019961191667205724
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.33577019410231695,
+          "mean_pct": 0.44920610480045914,
+          "p90_pct": 0.8614698112786126,
+          "p99_pct": 1.9258587961847586,
+          "within_one_pct": 0.9289194863532054
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.304351862529864,
+          "mean_pct": 0.47981150738905215,
+          "p90_pct": 1.0539001554524114,
+          "p99_pct": 2.510327117284723,
+          "within_one_pct": 0.8908708922979347
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.2840148567233621,
+          "mean_pct": 0.45288603391493065,
+          "p90_pct": 0.9584227430025964,
+          "p99_pct": 2.4761761888199985,
+          "within_one_pct": 0.906562291805463
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.33437967869384716,
+          "mean_pct": 0.4198455730574744,
+          "p90_pct": 0.7704063981800079,
+          "p99_pct": 1.6172175193752483,
+          "within_one_pct": 0.9392170884177989
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.41780146648849037,
+          "mean_pct": 0.47816029714265273,
+          "p90_pct": 0.8802111076019417,
+          "p99_pct": 1.075946960727026,
+          "within_one_pct": 0.9615384615384616
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.2720686305018749,
+          "mean_pct": 0.33795635047402045,
+          "p90_pct": 0.6491746445381397,
+          "p99_pct": 0.9447665493992756,
+          "within_one_pct": 0.9924528301886792
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.3426681818837138,
+          "mean_pct": 0.384118892836144,
+          "p90_pct": 0.7110455692987124,
+          "p99_pct": 1.0443251730577847,
+          "within_one_pct": 0.9822289921299823
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.1896818004114536,
+          "mean_pct": 0.3045969784918953,
+          "p90_pct": 0.6953967642578559,
+          "p99_pct": 1.289678492677175,
+          "within_one_pct": 0.9754901960784313
+        }
+      }
+    },
+    "voxel-slack-bias": {
+      "sha256": "481ef46451f61ad1517f67740a968cb1b954a018a79ca08d0b297ee5184e3482",
+      "topology": {
+        "vertices": 187920,
+        "triangles": 375868,
+        "components": 8,
+        "largest_faces": 375812,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8390947114907796,
+        "oriented_volume": 0.017786272602721507
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.12831824150898902,
+          "mean_pct": 0.25162098178571,
+          "p90_pct": 0.6032865926574629,
+          "p99_pct": 1.6648804205728593,
+          "within_one_pct": 0.9600019530296372
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.1269138101895028,
+          "mean_pct": 0.2986632323272717,
+          "p90_pct": 0.7962632146980727,
+          "p99_pct": 2.2531627933954903,
+          "within_one_pct": 0.92523883141079
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.11661660635701995,
+          "mean_pct": 0.2762142552099339,
+          "p90_pct": 0.7078436832262024,
+          "p99_pct": 2.2197863005516387,
+          "within_one_pct": 0.9346269153897402
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.115042147706993,
+          "mean_pct": 0.21420097790820083,
+          "p90_pct": 0.5095712735934488,
+          "p99_pct": 1.3546985808243968,
+          "within_one_pct": 0.9724343152407096
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.18690711961605994,
+          "mean_pct": 0.261443964695161,
+          "p90_pct": 0.6177327281611258,
+          "p99_pct": 0.8133938783228916,
+          "within_one_pct": 1.0
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.09610113012760697,
+          "mean_pct": 0.14703899427642445,
+          "p90_pct": 0.3867864821141789,
+          "p99_pct": 0.6821630457785616,
+          "within_one_pct": 1.0
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.10738392622936413,
+          "mean_pct": 0.17334794565862377,
+          "p90_pct": 0.45835104889198797,
+          "p99_pct": 0.791263435529657,
+          "within_one_pct": 1.0
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.08027381716518289,
+          "mean_pct": 0.15985424344445961,
+          "p90_pct": 0.43279280368124423,
+          "p99_pct": 1.0402825676672136,
+          "within_one_pct": 0.9828431372549019
+        }
+      }
+    },
+    "signed-slack": {
+      "sha256": "4cd602fc3cc677c10a95503b172774dee12fb179c80bd7f6db89984a4e83a02f",
+      "topology": {
+        "vertices": 186596,
+        "triangles": 373256,
+        "components": 1,
+        "largest_faces": 373256,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8442347648813406,
+        "oriented_volume": 0.02021397246533675
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.3659958480692799,
+          "mean_pct": 0.4890444617559436,
+          "p90_pct": 0.9136598002251879,
+          "p99_pct": 2.0215225838467763,
+          "within_one_pct": 0.91918363361164
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.33334880368399494,
+          "mean_pct": 0.52041090527978,
+          "p90_pct": 1.1057419415327008,
+          "p99_pct": 2.6095307417478457,
+          "within_one_pct": 0.8807626749118008
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.30838551771590783,
+          "mean_pct": 0.49486033809270136,
+          "p90_pct": 1.0169580487436418,
+          "p99_pct": 2.5965192690418513,
+          "within_one_pct": 0.895819453697535
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.36114322582469166,
+          "mean_pct": 0.4557988863145176,
+          "p90_pct": 0.8164944544745629,
+          "p99_pct": 1.7002535122582305,
+          "within_one_pct": 0.9310973218610874
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.45436834877696974,
+          "mean_pct": 0.5126209991644132,
+          "p90_pct": 0.9038845995755618,
+          "p99_pct": 1.1051233324163914,
+          "within_one_pct": 0.9487179487179487
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.3044113314277498,
+          "mean_pct": 0.36901610455404826,
+          "p90_pct": 0.6630034611022473,
+          "p99_pct": 0.9841310157776986,
+          "within_one_pct": 0.9913746630727763
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.361637572457284,
+          "mean_pct": 0.39415174771070255,
+          "p90_pct": 0.6914460459085653,
+          "p99_pct": 1.0221953909810648,
+          "within_one_pct": 0.9875602944909876
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.1579038926732655,
+          "mean_pct": 0.2975981147673967,
+          "p90_pct": 0.7247892768558029,
+          "p99_pct": 1.379051282790697,
+          "within_one_pct": 0.9607843137254902
+        }
+      }
+    },
+    "signed-slack-bias": {
+      "sha256": "33623ce43781bc0023c8cb8cba18096b270942e6b4b2b4e17e605bbcc7e7ca40",
+      "topology": {
+        "vertices": 186596,
+        "triangles": 373256,
+        "components": 1,
+        "largest_faces": 373256,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8234350492487956,
+        "oriented_volume": 0.018059896973283012
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.11752700800057383,
+          "mean_pct": 0.2656769967598831,
+          "p90_pct": 0.6546582342084595,
+          "p99_pct": 1.7593649836769125,
+          "within_one_pct": 0.9533030613739564
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.10794008175328296,
+          "mean_pct": 0.308824703748345,
+          "p90_pct": 0.848177763004062,
+          "p99_pct": 2.3555345107736407,
+          "within_one_pct": 0.9190946208427478
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.0925315899093279,
+          "mean_pct": 0.28592434203982114,
+          "p90_pct": 0.7586000205368971,
+          "p99_pct": 2.3431445731720095,
+          "within_one_pct": 0.9267155229846769
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.10408855394151335,
+          "mean_pct": 0.2274940375151006,
+          "p90_pct": 0.5555435888333461,
+          "p99_pct": 1.4408027287637553,
+          "within_one_pct": 0.9647297640192845
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.19181445443101103,
+          "mean_pct": 0.27648752929549997,
+          "p90_pct": 0.6416785778152313,
+          "p99_pct": 0.8427332731671614,
+          "within_one_pct": 1.0
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.07776315210074311,
+          "mean_pct": 0.14751116390944982,
+          "p90_pct": 0.40100020760612304,
+          "p99_pct": 0.7225999854625306,
+          "within_one_pct": 1.0
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.11214273366720634,
+          "mean_pct": 0.17419884467121566,
+          "p90_pct": 0.436718316823682,
+          "p99_pct": 0.7608228347563923,
+          "within_one_pct": 1.0
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.1249809918690113,
+          "mean_pct": 0.18159482247522182,
+          "p90_pct": 0.4621749372657302,
+          "p99_pct": 1.1178027308618579,
+          "within_one_pct": 0.9828431372549019
+        }
+      }
+    },
+    "voxel-zero": {
+      "sha256": "7868b6bd4151d4da21fe75cd9567aea17e4d1473f2a6c4877a676bb43d27eb09",
+      "topology": {
+        "vertices": 184984,
+        "triangles": 370016,
+        "components": 4,
+        "largest_faces": 366940,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8420471549596233,
+        "oriented_volume": 0.018695968469525096
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.2154580571559316,
+          "mean_pct": 0.33389004601581324,
+          "p90_pct": 0.740517196055389,
+          "p99_pct": 1.7834971457285413,
+          "within_one_pct": 0.9468678287193009
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.19639735463289396,
+          "mean_pct": 0.3742459577129717,
+          "p90_pct": 0.9389631822131645,
+          "p99_pct": 2.3125683712612504,
+          "within_one_pct": 0.9096206445475086
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.17008641312105505,
+          "mean_pct": 0.34107177601120925,
+          "p90_pct": 0.8424333758463233,
+          "p99_pct": 2.324943470516265,
+          "within_one_pct": 0.9229680213191206
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.21091154137235388,
+          "mean_pct": 0.30236115781298556,
+          "p90_pct": 0.6531751408744663,
+          "p99_pct": 1.4640601666871034,
+          "within_one_pct": 0.9566099974625729
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.3176419909419925,
+          "mean_pct": 0.38155894374077204,
+          "p90_pct": 0.770259160724309,
+          "p99_pct": 0.9700671233442046,
+          "within_one_pct": 1.0
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.1549027202948304,
+          "mean_pct": 0.21715772837234334,
+          "p90_pct": 0.5102445079818833,
+          "p99_pct": 0.8069391058949628,
+          "within_one_pct": 0.9989218328840971
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.14230516541062144,
+          "mean_pct": 0.1904600966009743,
+          "p90_pct": 0.4213669331861217,
+          "p99_pct": 0.747817115912862,
+          "within_one_pct": 1.0
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.06765998421459085,
+          "mean_pct": 0.14072154878978785,
+          "p90_pct": 0.47402550858252823,
+          "p99_pct": 0.9003976795731403,
+          "within_one_pct": 1.0
+        }
+      }
+    },
+    "signed-zero": {
+      "sha256": "cf41faefbb9571c0d676b707ad165da2c40fc60cd781037cf6a66eb5a8d173a0",
+      "topology": {
+        "vertices": 181909,
+        "triangles": 363854,
+        "components": 6,
+        "largest_faces": 363350,
+        "open_edges": 0,
+        "collar_open_edges": 0,
+        "nonmanifold_edges": 0,
+        "winding_conflicts": 0,
+        "split_fans": 0,
+        "degenerate_faces": 0,
+        "duplicate_positions": 0,
+        "area": 0.8253749368998256,
+        "oriented_volume": 0.018748456916322244
+      },
+      "reference_to_mesh": {
+        "all_views": {
+          "n": 102405,
+          "median_pct": 0.21804365407437631,
+          "mean_pct": 0.3374480151838411,
+          "p90_pct": 0.7528698573063846,
+          "p99_pct": 1.8019199406655761,
+          "within_one_pct": 0.9448855036375177
+        },
+        "level": {
+          "n": 25227,
+          "median_pct": 0.19538458336896777,
+          "mean_pct": 0.3771056990734418,
+          "p90_pct": 0.9553347492443789,
+          "p99_pct": 2.2985818089312247,
+          "within_one_pct": 0.907044040115749
+        },
+        "high_top": {
+          "n": 12008,
+          "median_pct": 0.1682655990999072,
+          "mean_pct": 0.3441224039510682,
+          "p90_pct": 0.8566631854788962,
+          "p99_pct": 2.316153421086589,
+          "within_one_pct": 0.9209693537641572
+        },
+        "head": {
+          "n": 43351,
+          "median_pct": 0.21392852023552894,
+          "mean_pct": 0.3025383952353586,
+          "p90_pct": 0.6456003106810911,
+          "p99_pct": 1.481394055880449,
+          "within_one_pct": 0.9553643514567138
+        },
+        "nose": {
+          "n": 156,
+          "median_pct": 0.30752972606195383,
+          "mean_pct": 0.36308749351939235,
+          "p90_pct": 0.7549399205877598,
+          "p99_pct": 0.9557713127939766,
+          "within_one_pct": 1.0
+        },
+        "hands": {
+          "n": 1855,
+          "median_pct": 0.15329621799320567,
+          "mean_pct": 0.21792450769999522,
+          "p90_pct": 0.5128374466889639,
+          "p99_pct": 0.8253873533195422,
+          "within_one_pct": 0.997843665768194
+        },
+        "collar": {
+          "n": 3939,
+          "median_pct": 0.17089535830676778,
+          "mean_pct": 0.2183054395547138,
+          "p90_pct": 0.4970773623557618,
+          "p99_pct": 0.8199634707950831,
+          "within_one_pct": 0.9997461284589998
+        },
+        "backpack": {
+          "n": 408,
+          "median_pct": 0.01900866298080374,
+          "mean_pct": 0.1318349696964805,
+          "p90_pct": 0.5174497179139299,
+          "p99_pct": 0.9747962010146621,
+          "within_one_pct": 0.9975490196078431
+        }
+      }
+    }
+  },
+  "surface_deltas": {
+    "voxel-zero / signed-zero": {
+      "a_to_b": {
+        "n": 50000,
+        "median_pct": 0.03236817921338221,
+        "mean_pct": 0.04369816395628657,
+        "p90_pct": 0.08315162395781743,
+        "p99_pct": 0.26111873149339443,
+        "within_one_pct": 1.0
+      },
+      "b_to_a": {
+        "n": 50000,
+        "median_pct": 0.03166631147560067,
+        "mean_pct": 0.040031912322743814,
+        "p90_pct": 0.08031483127282714,
+        "p99_pct": 0.17005278853234018,
+        "within_one_pct": 1.0
+      }
+    },
+    "voxel-slack-bias / signed-zero": {
+      "a_to_b": {
+        "n": 50000,
+        "median_pct": 0.13854901187604907,
+        "mean_pct": 0.15138743645459862,
+        "p90_pct": 0.21272030111768622,
+        "p99_pct": 0.7433323407290068,
+        "within_one_pct": 0.99234
+      },
+      "b_to_a": {
+        "n": 50000,
+        "median_pct": 0.13818988762275286,
+        "mean_pct": 0.1460885547024755,
+        "p90_pct": 0.21099708775382148,
+        "p99_pct": 0.538077645336293,
+        "within_one_pct": 0.99676
+      }
+    }
+  }
+}

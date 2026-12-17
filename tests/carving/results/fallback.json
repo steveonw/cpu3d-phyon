@@ -1,0 +1,16 @@
+{
+  "painted_surfaces": 6,
+  "version": "0.8.4",
+  "workers": 1,
+  "scenes": 16,
+  "node_on_path": false,
+  "dataset_frames": 3,
+  "orthographic_views": 4,
+  "verified_views": 15,
+  "commands": [
+    "cpu3d",
+    "cpu3d-frame",
+    "cpu3d-kit",
+    "cpu3d-dataset"
+  ]
+}

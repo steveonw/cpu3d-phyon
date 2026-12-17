@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.34 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.35 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–08F are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now provide a baseline for testing signed-distance carving.
+**Steps 01–08G are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md).
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 510 tests passed in three native configurations. NumPy passed 401 with 109 native-only skips. See [the test matrix](../tests/ortho/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 521 tests passed in three native configurations. NumPy passed 412 with 109 native-only skips. See [the test matrix](../tests/carving/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -122,11 +122,11 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 08D · Complete | Export aligned datasets. | [19 frames](../tests/dataset/README.md). All 469 files replayed exactly. |
 | 08E · Complete | Match orthographic cameras. | [18 views](../tests/ortho/README.md). Every reference depth code recovered. |
 | 08F · Complete | Score reconstructions. | [Eight held-out views](../tests/holdout/README.md). Triangle depth error averaged 0.439% of height. |
-| 08G · Next | Test carving and mesh repair. | Compare outline, depth, open edges and reduced GLB meshes. |
-| 09 · Planned | Profile motion and shadows. | Record p95, memory and pixel differences. Include Kai. |
+| 08G · Complete | Test carving and mesh repair. | [14 comparisons](../tests/carving/README.md) and one closed 50k GLB. |
+| 09 · Next | Profile motion and shadows. | Record p95, memory and pixel differences. Include Kai. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
-## After Step 08F
+## After Step 08G
 
 **Cameras and reconstruction.** Use [fixed inputs](../tests/ortho/README.md) for comparisons. A framing search changes the camera. Keep it separate from the calibration checks.
 
@@ -138,11 +138,11 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 
 - [08F](../tests/holdout/README.md) measured 96.24% outline overlap and 0.439% mean absolute depth error with triangles. Keep these cameras out of fitting. Track the 18 colors and eight paired clay images separately.
 
+- [08G](../tests/carving/README.md) reached 96.48% overlap with the corrected signed version, which still has open edges. Keep the default voxel carver and the original controls. Use the separate sealed 50k GLB for render tests. Its overlap was 94.85%.
+
 ### Next work
 
-**08G · [Reconstruction](../AI_HANDOFF.md#step-08g-checks).** Trial signed distances with the same images and settings. Keep the detailed head, protect thin features and check the collar seam. Compare a sealed master with smaller OBJ and GLB meshes. Use surface distances to avoid penalizing lower vertex density.
-
-**09 · [Performance](../AI_HANDOFF.md#step-09-checks).** Profile posing, shadow fitting and drawing. Measure median and p95 times, memory and differences versus full redraws. Seagrass took 154 ms median at 960 × 540 with eight workers and atmosphere off. The 33.3 ms shaded p95 goal remains open.
+**09 · [Performance](../AI_HANDOFF.md#step-09-checks).** Profile posing, shadow fitting and drawing on Castle, animated Chess, Fair and Seagrass. Time original and compact Kai separately. Measure median and p95 times, memory and differences versus full redraws. Seagrass took 154 ms median at 960 × 540 with eight workers and atmosphere off. The 33.3 ms shaded p95 goal remains open.
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 

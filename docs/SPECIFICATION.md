@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.34 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.35 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). The kit supports [orthographic cameras](#step-08e-orthographic-cameras). [Holdout scoring](#step-08f-holdout-scoring) is ready for carving trials.
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). The kit supports [orthographic cameras](#step-08e-orthographic-cameras). [Holdout scoring](#step-08f-holdout-scoring) now covers [carving and mesh reduction](#step-08g-signed-distance-carving).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/ortho/results/suite.json) show 510 passes per native build. NumPy passed 401 with 109 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/carving/results/suite.json) show 521 passes per native build. NumPy passed 412 with 109 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -772,6 +772,22 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 **Result.** Points and triangles averaged 96.35% and 96.24% silhouette overlap. On the same 1,657,063 foreground pixels, mean absolute depth error averaged 0.493% and 0.439% of height. Use triangles for the next scoring pass and retain the point baseline.
 
 [Reproduce](../tests/holdout/README.md) · [Scores](../tests/holdout/results/scores.json) · [Builds](../tests/holdout/results/suite.json) · [Step 08G](../AI_HANDOFF.md#step-08g-checks)
+
+## Step 08G Signed-distance carving
+
+**Keep voxel carving as the default.** Run the [signed method](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/kit/r2_field.py) in the model kit. CPU3D 0.8.4 supplies the calibrated camera, triangle scoring and unlit previews. Geometry dependencies belong to the optional reconstruction environment.
+
+![Paired clay trial with the original correction](carving.png)
+
+| Item | Contract |
+|---|---|
+| Inputs | Separate eight colors from 18 colors and eight paired clay images. Freeze camera lists, masks, grids and all options in each pair. Reserve measured depth and the eight published test angles for evaluation. |
+| Field | Sample signed pixel distances bilinearly. Add padding before converting to world units. Intersect visible views with the minimum. For k allowed misses take the (k+1)th smallest. Ignore cropped views and reject insufficient support. Preserve depth vetoes and smooth the clipped three-voxel band. |
+| Controls | Compare zero padding, 1.5 px and 1.5 px with the original inward offset. Score all six pairs with the fixed 08F triangle path. Save hashes, memory, timings, maps, region crops, topology and surface distances. |
+| Export | Join intact solids at the collar. Validate one outward shell, no edge or fan defects, degeneracies, duplicates or detected self-intersections. Reload OBJ and GLB. Measure bidirectional point-to-triangle drift using 50,000 area samples per side. |
+| Result | Corrected signed geometry reached 96.48% overlap and 0.414% depth error but had 378 open edges. The unpadded master and 50k reduction reached 94.852% and 94.846%. Both are closed. Keep the original geometry and scores. |
+
+[Results](../tests/carving/README.md) · [Builds](../tests/carving/results/suite.json) · [Reproduce](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) · [Step 09](../AI_HANDOFF.md#step-09-checks)
 
 ## Motion, lighting and speed
 

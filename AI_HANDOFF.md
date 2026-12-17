@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.34 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08f-holdout-scoring) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.35 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08g-signed-distance-carving) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08F is complete.** The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) compares two methods for scoring a reconstruction. CPU3D remains at 0.8.4. Start [Step 08G](#step-08g-checks) with a controlled carving experiment.
+**Step 08G is complete.** Start [Step 09](#step-09-checks) with a performance baseline. CPU3D remains at 0.8.4. The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) has an optional signed carver and a sealed, static Kai.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and start Step 08G. Compare the current voxel carver with an original signed-distance implementation under matched inputs, masks and settings. Preserve the detailed head, hands, thin features and collar. Keep all held-out data out of training and tuning. Compare the results with the fixed 08F triangle scorer. Record surface distances, mesh defects, timing and memory before trying simplification or GLB. Preserve the old model and scores. Update tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, measured results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09-checks and start Step 09. Profile Castle, animated Chess, Fair and Seagrass at 960 × 540 with eight workers and 120 fixed times. Time the original and compact Kai separately. Record the environment, medians, worst p95, memory and costs of posing, shadow fitting and drawing before optimizing. Preserve full redraws as the reference. Compare pixels, depth, faces, masks and object IDs. Protect dataset replay, camera calibration and the 08F and 08G results. Update GitHub tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, measured results and untested assumptions.
+
+## Step 08G findings
+
+- [Compare 14 reconstructions](tests/carving/README.md) or download the [offline study](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/study.html). The kit at [97a2337](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) keeps voxel carving as the default. Signed carving improved both metrics in two of six comparisons and took longer in these runs.
+- With the detailed head, paired clay and original correction, outline IoU rose from 96.24% to 96.48% and depth MAE fell from 0.439% to 0.414% of height. Bias rose and the nose and collar got worse. The best-scoring trial still has 378 open edges. Keep the original OBJ and all test cameras unchanged.
+- The [compact GLB](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/kai-compact.glb) and [OBJ](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/kai-compact.obj.gz) use the unpadded signed solids. The sealed master has 438,352 triangles. The reduction has 50,000 and reached 94.85% overlap. Both are static. Fingers still touch. Delay skinning until Step 10.
+- Keep the [build matrix](tests/carving/results/suite.json), [five engine checks](test_carving.py), [kit controls](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/tests/test_field.py) and separate [surface audit](tests/carving/results/paired-surfaces.json). Never tune on the eight test views.
 
 ## Step 08F findings
 
@@ -227,7 +234,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 ## Step 09 checks
 
-1. Record the machine, compiler, flags and [benchmark settings](docs/SPECIFICATION.md#run-and-record). Sample Castle, animated Chess, Fair and Seagrass at 120 evenly spaced times over one duration, excluding the duplicate endpoint. Fix resolution at 960 × 540 with eight workers and preserve each camera path. Save the inputs and times.
+1. Record the machine, compiler, flags and [benchmark settings](docs/SPECIFICATION.md#run-and-record). Sample Castle, animated Chess, Fair and Seagrass at 120 evenly spaced times over one duration, excluding the duplicate endpoint. Fix resolution at 960 × 540 with eight workers and preserve each camera path. Save the inputs and times. Compare the original and compact Kai on a separate matching camera path. Keep the four scene measurements separate.
 2. Warm up, measure three passes and repeat the test three times. Report median and slowest p95 per scene and mode, memory, pose, shadow fitting and drawing costs. Keep encoding and disk I/O separate. Compare preview against 16.7 ms p95 and shaded against 33.3 ms p95. Record misses. Measure high atmosphere separately.
 3. Optimize the largest measured cost first. Use paired runs on the same machine. Compare RGB, inverse depth, faces, masks and object IDs with fresh renders at each time. Test backward seeks, loop boundaries, wind and moving shadow receivers. Keep a full redraw fallback.
 4. Protect [dataset replay](tests/dataset/README.md), the [08D checks](#step-08d-checks) and previous comparisons. Run the four build jobs. Update the plan, specification, tests and handoff with timings and any remaining differences.
@@ -249,7 +256,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available by explicit selection. Step 08B.1 makes Python the default. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08f), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08g), spec, tests and handoff.
 
 ## Step 04 results and constraints
 

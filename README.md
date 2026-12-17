@@ -102,7 +102,13 @@ The [camera guide](tests/ortho/README.md) covers Python, the [model kit](https:/
 
 From the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model), run `python3 kit/r2_score.py out/check --method triangles` after installing the renderer. Open `out/check/report.html`. For both methods, install SciPy and run `python3 kit/r2_score.py out/compare`. [Reproduction guide, scores and error maps](tests/holdout/README.md).
 
+## Compare carving methods
+
+[Compare 14 Kai models](tests/carving/README.md) using the same eight test cameras. The [offline viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/study.html) shows face and hand crops, depth errors and outline differences. Download it and open it locally.
+
 ## Release history
+
+**Step 08G · Signed carving and mesh repair.** The detailed signed reconstruction reached 96.48% outline overlap and 0.414% depth error with the original correction. Its seam remains open. The separate [50,000-triangle GLB](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/kai-compact.glb) is one closed shell at 94.85% overlap. Voxel carving remains the default. [Results](tests/carving/README.md) · [Tests](test_carving.py) · [Builds](tests/carving/results/suite.json)
 
 **Step 08F · Eight held-out views.** On the same Kai mesh, triangle rendering took 81.4 ms per view versus 377.4 ms for the point sampler, with eight workers available. Mean absolute depth error fell from 0.497% to 0.439% of height. The point sampler had slightly higher outline overlap. The kit uses CPU3D 0.8.4 unchanged. [Scores](tests/holdout/results/scores.json) · [Verification](tests/holdout/check_scores.py) · [Builds](tests/holdout/results/suite.json)
 
@@ -197,7 +203,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08f)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08g)
 
 ```sh
 python build_native.py
