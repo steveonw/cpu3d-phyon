@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.26 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.27 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Next comes [agent camera framing and reconstruction](ROADMAP.md#after-step-07j).
+**M3 complete.** Agent framing is available. Next comes [reconstruction kit integration](ROADMAP.md#after-step-08a).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/atmosphere/results/suite.json) show 389 passes per native build. NumPy passed 306 with 83 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/framing/results/suite.json) show 408 passes per native build. NumPy passed 322 with 86 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/atmosphere/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/framing/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -619,7 +619,24 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Accuracy | High and reference matched 12,670,283 RGB positions across 22 JavaScript captures with and without shaft shadows, at one and eight workers. These checks share buffers. Complete shaded frames still differ. |
 | Speed | At 960 × 540 with eight workers, high mode took 12.61 ms for the effect and 169.08 ms per full frame at the median. The complete frame took 234.71 ms at 1080p. The 33.3 ms target remains open. |
 
-[Reproduce](../tests/atmosphere/README.md#reproduce) · [19 tests](../test_atmosphere.py) · [Results](../tests/atmosphere/results/live-8.json) · [Timing](../tests/atmosphere/results/frames-8.json) · [Next step](../AI_HANDOFF.md#step-08a-checks)
+[Reproduce](../tests/atmosphere/README.md#reproduce) · [19 tests](../test_atmosphere.py) · [Results](../tests/atmosphere/results/live-8.json) · [Timing](../tests/atmosphere/results/frames-8.json) · [Step 08A](../tests/framing/README.md)
+
+## Step 08A Agent camera
+
+**Fit a temporary camera and verify it at the requested size.** A support covers most of the roof at 15.75 seconds. The second direction passes both part checks. The scene, time and original camera path stay fixed.
+
+| ![A different angle clears the gondola roof](framing-search.png) |
+|---|
+
+| Component | Contract |
+|---|---|
+| Input | Use `cpu3d.frame_subject` or reuse a [Framer](../framing.py). Accept typed IDs or a unique name. Return matches for an ambiguous name. Reject missing, hidden or empty selections before drawing. |
+| Fit | Sample the pose and camera path at absolute seconds. Union the current bounds. Fit all eight corners at the requested aspect and pixel margin. Preserve the preferred up and field of view for the initial shot. |
+| Verify | Use `frame_with_ids` and `report()`. Count won pixels, exclusive bounds and the smallest edge margin. Compare every part to its own isolated mask. Report blockers and crossed planes. Require one pixel and 50% visibility per part by default. |
+| Search | Stop at the first pass in up to 14 directions. Otherwise return the best failed attempt and the per-part reasons. Use `inspect` to check the original view exactly. This measures geometry. Dense water can still hide detail. |
+| Acceptance | At 480 × 270 and 960 × 540, check 16 gondola bodies, an opposite pair and moving kelp at four times plus a backward seek. All 180 reports matched across one and eight workers and passed a separate shaded mask check. |
+
+[Reproduce](../tests/framing/README.md#reproduce) · [19 tests](../test_framing.py) · [Shots](../tests/framing/results/shots.json) · [Builds](../tests/framing/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08b-checks)
 
 ## Motion, lighting and speed
 

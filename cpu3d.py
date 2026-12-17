@@ -616,6 +616,20 @@ def camera_at(scene, time):
     return camera
 
 
+def frame_subject(scene, ids=None, *, name=None, time=None, width=768, height=512,
+                  margin=0, min_visible=.5, min_pixels=1, camera=None, search=True,
+                  backend="auto", texture_root=None):
+    """Fit stable IDs or a unique name and return a verified, temporary camera report.
+
+    Use framing.Framer for repeated shots or to inspect an existing camera.
+    The minimum visible fraction compares each object to its isolated silhouette.
+    """
+    from framing import Framer
+    framer = Framer(scene, width, height, backend=backend, texture_root=texture_root)
+    return framer.frame(ids, name=name, time=time, margin=margin, min_visible=min_visible,
+                        min_pixels=min_pixels, camera=camera, search=search)
+
+
 def pattern_color(spec):
     """CPU3D fast mode replaces the base color with the mean of two sRGB colors."""
     a, b = (rgb(validation.color(c, "pattern.colors")) for c in spec["colors"][:2])

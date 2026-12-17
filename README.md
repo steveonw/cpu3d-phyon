@@ -2,6 +2,16 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 08A · A camera that checks its shot.** Give a Python agent an object ID, time, image size and margin. It can now frame a moving subject and check how much of each selected part is visible. It can also check an existing view without moving the camera.
+
+![The red cabin at the same instant before and after the camera changes angle](docs/framing-search.png)
+
+At 15.75 seconds a support hides most of the roof. The second angle brings roof visibility from 9.9% to 98.7%. The camera change is temporary. [Try it in Python](tests/framing/README.md#try-it) · [180 shot reports](tests/framing/results/shots.json) · [Tests](test_framing.py) · [Demo generator](tests/framing/animate.py)
+
+```sh
+python framing.py fair.json --id obj_29 --id obj_30 --time 6 --width 960 --height 540 --margin 54
+```
+
 **Step 07J · Underwater lighting and haze.** The shaded renderer now supports moving light shafts, depth-dependent color and shadows. The original camera and lights are used here. [How it works and what passed](tests/atmosphere/README.md) · [Full-frame timings](tests/atmosphere/results/frames-8.json) · [24-second demo generator](tests/atmosphere/animate.py)
 
 ![Seagrass with high-quality atmospheric lighting at nine seconds](docs/atmosphere-high.png)
@@ -18,7 +28,7 @@ High and reference modes matched the JavaScript atmosphere pass in all 22 shared
 
 **Step 07I · All 16 original scenes now load.** The last scene, [Seagrass](seagrass.json), matched JavaScript fast in all 168 tested views. Color, inverse depth and face IDs agreed across 87,091,200 pixel positions per run. The [gallery audit](tests/gallery/README.md) now covers every object and animation track.
 
-The [earlier demo](docs/seagrass-water.png) used experimental water lighting and reframed the camera. See the [unaltered preview](docs/seagrass.png), [frame comparisons and shadow differences](tests/seagrass/README.md), [18 tests](test_seagrass.py) and [movie generator](tests/seagrass/animate.py). [Step 08A](AI_HANDOFF.md#step-08a-checks) will let an agent choose and verify a camera view.
+The [earlier demo](docs/seagrass-water.png) used experimental water lighting and reframed the camera. See the [unaltered preview](docs/seagrass.png), [frame comparisons and shadow differences](tests/seagrass/README.md), [18 tests](test_seagrass.py) and [movie generator](tests/seagrass/animate.py).
 
 **Step 07H · Terrain and surface displacement.** Garden, Lighthouse and Plush matched JavaScript fast in all 480 tested views.
 
@@ -28,7 +38,7 @@ The [earlier demo](docs/seagrass-water.png) used experimental water lighting and
 
 ### What you can do with it
 
-Render stills and animation on the CPU, move a camera along a path, or find which object owns a pixel. A Python agent can use [camera controls](#camera-controls) and [visible pixel counts](#identify-a-visible-object) to check a shot. Automatic shot selection is [planned](docs/ROADMAP.md#after-step-07j).
+Render stills and animation on the CPU, move a camera along a path, or find which object owns a pixel. A Python agent can use [camera controls](#camera-controls) and [visible pixel counts](#identify-a-visible-object) to check a shot. Use [automatic framing](tests/framing/README.md) to look for another angle when an object gets in the way.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -37,7 +47,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/atmosphere/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/framing/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -57,7 +67,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-07j)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08a)
 
 ```sh
 python build_native.py
@@ -103,7 +113,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/atmosphere/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/framing/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -181,7 +191,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/atmosphere/results/suite.json) cover 389 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/framing/results/suite.json) cover 408 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -412,7 +422,7 @@ The [defaults tests](test_defaults.py) compare preview color and depth in 128 vi
 
 ## Limits
 
-This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full and partial lathes, extrusions with named or point-list outlines and holes, spheres, tori, indexed meshes, rounded boxes, open and closed sweeps, tubes, radial copies, seeded terrain, noise-displaced surfaces, blades and scattered copies. Time sampling supports continuous or stepped spin with an optional world pivot, local or world-pivot swing, orbit, bob, pulse, flow, object keyframes and camera paths. Wind deforms vertices in both camera and shadow passes. Full atmospheric lighting remains open. Fast preview supports the mean color of project-relative PNGs. The planar movie demo applies only to Phone. General shaded texture mapping, procedural relief, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
+This is a rendering prototype for scenes with boxes, cylinders, planes, cones, full and partial lathes, extrusions with named or point-list outlines and holes, spheres, tori, indexed meshes, rounded boxes, open and closed sweeps, tubes, radial copies, seeded terrain, noise-displaced surfaces, blades and scattered copies. Time sampling supports continuous or stepped spin with an optional world pivot, local or world-pivot swing, orbit, bob, pulse, flow, object keyframes and camera paths. Wind deforms vertices in both camera and shadow passes. Atmosphere is optional. Full parity with upstream shaded lighting remains open. Fast preview supports the mean color of project-relative PNGs. The planar movie demo applies only to Phone. General shaded texture mapping, procedural relief, ambient occlusion, temporal filtering, the browser editor and MCP server remain open. The side guards bound large projections. The rasterizer trims spans at the viewport edges. Preview requires positive scales. Use trusted local scenes. Large overlapping meshes can use considerable memory in NumPy.
 
 ## Credits
 

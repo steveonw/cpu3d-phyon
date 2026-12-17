@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.26 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.27 · 16 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–07J are complete.** All 16 gallery scenes load. [Seagrass](../tests/seagrass/README.md) matched JavaScript fast in 168 views. [Water and haze](../tests/atmosphere/README.md) matched 22 JavaScript atmosphere captures with shared inputs. Next comes automatic framing.
+**Steps 01–08A are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Next, add Python rendering as an option in the reconstruction kit and compare against Node.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 389 tests passed in three native configurations. NumPy passed 306 with 83 native-only skips. See [the test matrix](../tests/atmosphere/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 408 tests passed in three native configurations. NumPy passed 322 with 86 native-only skips. See [the test matrix](../tests/framing/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -114,15 +114,16 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 07H · Complete | Terrain plus surface displacement. | [480 exact views](../tests/noise/README.md) across three scenes. |
 | 07I · Complete | Blades, seeded scatter and wind. | [168 exact views](../tests/seagrass/README.md) and 14 reference shadow maps. |
 | 07J · Complete | Water, haze and shadowed beams. | [22 matched captures](../tests/atmosphere/README.md) and full-frame timings. |
-| 08A · Next | Agent camera framing and validation. | Check target visibility and margins at two sizes. |
+| 08A · Complete | Fit a subject and verify visibility. | [180 shots](../tests/framing/README.md) at two sizes, plus occlusion and clipping controls. |
+| 08B · Next | Optional Python rendering in the model kit. | Compare Kai and mug images, depths and masks with Node. |
 
-## After Step 07J
+## After Step 08A
 
-**08A · Agent camera.** Frame a named object or group at a chosen time. Use bounds to propose a view, then draw it and report visible pixels, margins and obstruction. Return the chosen camera and a reason if a shot fails. Preserve the authored camera. [Acceptance checks](../AI_HANDOFF.md#step-08a-checks)
+**The camera helper is ready for Python callers.** Supply stable IDs or one unique name. Check the returned status before using a shot. An obstructed subject can still be centered in the picture. [Examples](../tests/framing/README.md) · [Camera checks](../AI_HANDOFF.md#step-08a-checks)
 
-### First camera checks
+### What the first camera checks showed
 
-Test the 16 Fair gondolas at two sizes, a moving Seagrass target and a fully occluded object. Measure at the requested output resolution. The visible flag records whether an object is enabled. The face map shows which pixels it wins.
+All 16 Fair bodies, an opposite pair and the moving kelp passed at both sizes. The [two-angle example](framing-search.png) shows why each part needs its own check. Keep calibrated kit cameras fixed during reference comparisons.
 
 ### Proposed order for reconstruction work
 
@@ -136,7 +137,7 @@ Test the 16 Fair gondolas at two sizes, a moving Seagrass target and a fully occ
 
 ### How to accept a new feature
 
-Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
+Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
 
 ### A motion test with a known answer
 

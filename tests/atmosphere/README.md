@@ -1,6 +1,6 @@
 # Step 07J · Underwater lighting and haze
 
-[Renderer](../../cpu3d.py) · [C11 kernel](../../atmosphere.c) · [NumPy and validation](../../atmosphere.py) · [19 offline tests](../../test_atmosphere.py) · [Build results](results/suite.json) · [Next step](../../AI_HANDOFF.md#step-08a-checks)
+[Renderer](../../cpu3d.py) · [C11 kernel](../../atmosphere.c) · [NumPy and validation](../../atmosphere.py) · [19 offline tests](../../test_atmosphere.py) · [Build results](results/suite.json) · [Step 08A framing](../framing/README.md)
 
 Seagrass now uses its own camera, key light and atmosphere through the regular shaded renderer. The [07I demo](../seagrass/animate.py) is preserved for comparison. The [new film](animate.py) uses high mode for all 720 frames. It renders each frame at 1920 × 1080 and downsamples to 960 × 540 for playback at 30 fps. It has no movie-specific water pass.
 
