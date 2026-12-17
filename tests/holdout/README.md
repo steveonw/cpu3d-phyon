@@ -83,4 +83,4 @@ Measured on one AMD EPYC 9V74 host with Python 3.12.16 and OpenBLAS limited to o
 | [One worker](results/timings-1.json) | 374.7 / 409.4 ms | 94.2 / 108.5 ms | 3.98× |
 | [Eight workers](results/timings-8.json) | 377.4 / 436.5 ms | 81.4 / 105.3 ms | 4.64× |
 
-[Builds](results/suite.json) · [Installed OpenMP](results/openmp.json) · [Installed serial](results/fallback.json) · [Plan](../../docs/ROADMAP.md#after-step-08g) · [Specification](../../docs/SPECIFICATION.md#step-08f-holdout-scoring) · [Step 08G](../../AI_HANDOFF.md#step-08g-checks)
+[Builds](results/suite.json) · [Installed OpenMP](results/openmp.json) · [Installed serial](results/fallback.json) · [Plan](../../docs/ROADMAP.md#after-step-09) · [Specification](../../docs/SPECIFICATION.md#step-08f-holdout-scoring) · [Step 08G](../../AI_HANDOFF.md#step-08g-checks)

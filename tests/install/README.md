@@ -49,4 +49,4 @@ git -C ../kit worktree add --detach ../old-kit 6cb4340cdee0066985024abf324354d5d
 ../clean/bin/python tests/install/benchmark.py ../old-engine ../old-kit ../kit ../upstream --output timings.json
 ```
 
-[Plan](../../docs/ROADMAP.md#after-step-08g) · [Specification](../../docs/SPECIFICATION.md#step-08b1-python-installation) · [Handoff](../../AI_HANDOFF.md)
+[Plan](../../docs/ROADMAP.md#after-step-09) · [Specification](../../docs/SPECIFICATION.md#step-08b1-python-installation) · [Handoff](../../AI_HANDOFF.md)

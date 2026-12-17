@@ -44,7 +44,8 @@ static inline void trim(I ax, I ay, I bx, I by, I sy, I *lo, I *hi) {
 /* Camera and shadow passes share coverage. Threads own disjoint row bands
  * and visit all the faces in submission order within each band. */
 static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const double *z,
-                        float *camera, double *shadow, int32_t *winner, int ortho) {
+                        float *camera, double *shadow, int32_t *winner, int ortho,
+                        const uint8_t *modes) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
 #endif
@@ -72,6 +73,15 @@ static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const 
             I ax = xy[2*a], bx = xy[2*b], cx = xy[2*c];
             I ux = bx-ax, uy = by-ay, vx = cx-ax, vy = cy-ay;
             I area = ux*vy-vx*uy;
+            if (modes && area < 0 && (modes[t] & TWO_SIDED)) {
+                /* Reverse a camera triangle in registers after rejecting other
+                 * row bands. Keep corner zero and the submitted face ID. */
+                I tmp=b; b=c; c=tmp;
+                tmp=bx; bx=cx; cx=tmp;
+                tmp=by; by=cy; cy=tmp;
+                ux=bx-ax; uy=by-ay; vx=cx-ax; vy=cy-ay;
+                area=-area;
+            }
             if (shadow && area < 0) {
                 /* A reversed caster has the same plane. Keep the original
                  * input corner zero (c) fixed, as in the NumPy path. */
@@ -128,17 +138,22 @@ static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const 
 
 API void raster(int w, int h, int n, const I *faces, const I *xy, const double *z,
                 double *depth, int32_t *winner) {
-    raster_impl(w, h, n, faces, xy, z, 0, depth, winner, 0);
+    raster_impl(w, h, n, faces, xy, z, 0, depth, winner, 0, NULL);
 }
 
 API void raster_camera(int w, int h, int n, const I *faces, const I *xy, const double *z,
                        float *depth, int32_t *winner) {
-    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 0);
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 0, NULL);
 }
 
 API void raster_ortho_v1(int w, int h, int n, const I *faces, const I *xy, const double *z,
                          float *depth, int32_t *winner) {
-    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 1);
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 1, NULL);
+}
+
+API void raster_modes_v1(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                         float *depth, int32_t *winner, const uint8_t *modes, int ortho) {
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, ortho, modes);
 }
 
 /* Fuse interpolation, lighting, shadow filtering and display conversion.

@@ -1,0 +1,14 @@
+{
+  "eight": {
+    "models": 6,
+    "views": 48,
+    "scores_sha256": "01007102ad9cf8bb96b9113df751ab0573f6516da7c5edba95588401445f29cd",
+    "changed_depth_pixels": 0
+  },
+  "paired": {
+    "models": 8,
+    "views": 64,
+    "scores_sha256": "bbecb7b37c47de86bb6e8a4e478bf03cf260f171b14cce833287103e9d6cfb6c",
+    "changed_depth_pixels": 0
+  }
+}

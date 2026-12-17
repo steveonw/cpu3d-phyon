@@ -1,0 +1,6677 @@
+{
+  "castle": {
+    "times": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0,
+      4.1,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6,
+      4.7,
+      4.8,
+      4.9,
+      5.0,
+      5.1,
+      5.2,
+      5.3,
+      5.4,
+      5.5,
+      5.6,
+      5.7,
+      5.8,
+      5.9,
+      6.0,
+      6.1,
+      6.2,
+      6.3,
+      6.4,
+      6.5,
+      6.6,
+      6.7,
+      6.8,
+      6.9,
+      7.0,
+      7.1,
+      7.2,
+      7.3,
+      7.4,
+      7.5,
+      7.6,
+      7.7,
+      7.8,
+      7.9,
+      8.0,
+      8.1,
+      8.2,
+      8.3,
+      8.4,
+      8.5,
+      8.6,
+      8.7,
+      8.8,
+      8.9,
+      9.0,
+      9.1,
+      9.2,
+      9.3,
+      9.4,
+      9.5,
+      9.6,
+      9.7,
+      9.8,
+      9.9,
+      10.0,
+      10.1,
+      10.2,
+      10.3,
+      10.4,
+      10.5,
+      10.6,
+      10.7,
+      10.8,
+      10.9,
+      11.0,
+      11.1,
+      11.2,
+      11.3,
+      11.4,
+      11.5,
+      11.6,
+      11.7,
+      11.8,
+      11.9
+    ],
+    "duration": 12,
+    "extra": [
+      1.7,
+      12.0,
+      0.0,
+      11.7,
+      0.25,
+      0.25
+    ],
+    "cameras": [
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      },
+      {
+        "yaw": 32,
+        "pitch": 22,
+        "distance": 29,
+        "target": [
+          0,
+          2.8,
+          0
+        ]
+      }
+    ]
+  },
+  "chess": {
+    "times": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5,
+      5.0,
+      5.5,
+      6.0,
+      6.5,
+      7.0,
+      7.5,
+      8.0,
+      8.5,
+      9.0,
+      9.5,
+      10.0,
+      10.5,
+      11.0,
+      11.5,
+      12.0,
+      12.5,
+      13.0,
+      13.5,
+      14.0,
+      14.5,
+      15.0,
+      15.5,
+      16.0,
+      16.5,
+      17.0,
+      17.5,
+      18.0,
+      18.5,
+      19.0,
+      19.5,
+      20.0,
+      20.5,
+      21.0,
+      21.5,
+      22.0,
+      22.5,
+      23.0,
+      23.5,
+      24.0,
+      24.5,
+      25.0,
+      25.5,
+      26.0,
+      26.5,
+      27.0,
+      27.5,
+      28.0,
+      28.5,
+      29.0,
+      29.5,
+      30.0,
+      30.5,
+      31.0,
+      31.5,
+      32.0,
+      32.5,
+      33.0,
+      33.5,
+      34.0,
+      34.5,
+      35.0,
+      35.5,
+      36.0,
+      36.5,
+      37.0,
+      37.5,
+      38.0,
+      38.5,
+      39.0,
+      39.5,
+      40.0,
+      40.5,
+      41.0,
+      41.5,
+      42.0,
+      42.5,
+      43.0,
+      43.5,
+      44.0,
+      44.5,
+      45.0,
+      45.5,
+      46.0,
+      46.5,
+      47.0,
+      47.5,
+      48.0,
+      48.5,
+      49.0,
+      49.5,
+      50.0,
+      50.5,
+      51.0,
+      51.5,
+      52.0,
+      52.5,
+      53.0,
+      53.5,
+      54.0,
+      54.5,
+      55.0,
+      55.5,
+      56.0,
+      56.5,
+      57.0,
+      57.5,
+      58.0,
+      58.5,
+      59.0,
+      59.5
+    ],
+    "duration": 60,
+    "extra": [
+      8.5,
+      60.0,
+      0.0,
+      58.5,
+      1.25,
+      1.25
+    ],
+    "cameras": [
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      },
+      {
+        "yaw": 20,
+        "pitch": 30,
+        "distance": 10.5,
+        "target": [
+          0,
+          0.2,
+          0.4
+        ]
+      }
+    ]
+  },
+  "fair": {
+    "times": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0,
+      1.2,
+      1.4,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4,
+      2.6,
+      2.8,
+      3.0,
+      3.2,
+      3.4,
+      3.6,
+      3.8,
+      4.0,
+      4.2,
+      4.4,
+      4.6,
+      4.8,
+      5.0,
+      5.2,
+      5.4,
+      5.6,
+      5.8,
+      6.0,
+      6.2,
+      6.4,
+      6.6,
+      6.8,
+      7.0,
+      7.2,
+      7.4,
+      7.6,
+      7.8,
+      8.0,
+      8.2,
+      8.4,
+      8.6,
+      8.8,
+      9.0,
+      9.2,
+      9.4,
+      9.6,
+      9.8,
+      10.0,
+      10.2,
+      10.4,
+      10.6,
+      10.8,
+      11.0,
+      11.2,
+      11.4,
+      11.6,
+      11.8,
+      12.0,
+      12.2,
+      12.4,
+      12.6,
+      12.8,
+      13.0,
+      13.2,
+      13.4,
+      13.6,
+      13.8,
+      14.0,
+      14.2,
+      14.4,
+      14.6,
+      14.8,
+      15.0,
+      15.2,
+      15.4,
+      15.6,
+      15.8,
+      16.0,
+      16.2,
+      16.4,
+      16.6,
+      16.8,
+      17.0,
+      17.2,
+      17.4,
+      17.6,
+      17.8,
+      18.0,
+      18.2,
+      18.4,
+      18.6,
+      18.8,
+      19.0,
+      19.2,
+      19.4,
+      19.6,
+      19.8,
+      20.0,
+      20.2,
+      20.4,
+      20.6,
+      20.8,
+      21.0,
+      21.2,
+      21.4,
+      21.6,
+      21.8,
+      22.0,
+      22.2,
+      22.4,
+      22.6,
+      22.8,
+      23.0,
+      23.2,
+      23.4,
+      23.6,
+      23.8
+    ],
+    "duration": 24,
+    "extra": [
+      3.4,
+      24.0,
+      0.0,
+      23.4,
+      0.5,
+      0.5
+    ],
+    "cameras": [
+      {
+        "yaw": 18,
+        "pitch": 17,
+        "distance": 66,
+        "target": [
+          1.0,
+          9.0,
+          -6.0
+        ]
+      },
+      {
+        "yaw": 18.90211111111111,
+        "pitch": 16.797851851851853,
+        "distance": 65.05055555555555,
+        "target": [
+          1.4177222222222223,
+          8.861833333333333,
+          -5.790333333333333
+        ]
+      },
+      {
+        "yaw": 19.87022222222222,
+        "pitch": 16.591703703703708,
+        "distance": 64.07111111111112,
+        "target": [
+          1.8684444444444444,
+          8.714666666666666,
+          -5.562666666666667
+        ]
+      },
+      {
+        "yaw": 20.897,
+        "pitch": 16.382,
+        "distance": 63.065,
+        "target": [
+          2.3484999999999996,
+          8.5595,
+          -5.319
+        ]
+      },
+      {
+        "yaw": 21.97511111111111,
+        "pitch": 16.16918518518518,
+        "distance": 62.035555555555554,
+        "target": [
+          2.854222222222222,
+          8.397333333333334,
+          -5.061333333333333
+        ]
+      },
+      {
+        "yaw": 23.09722222222222,
+        "pitch": 15.953703703703702,
+        "distance": 60.986111111111114,
+        "target": [
+          3.3819444444444446,
+          8.229166666666668,
+          -4.791666666666666
+        ]
+      },
+      {
+        "yaw": 24.256,
+        "pitch": 15.736,
+        "distance": 59.92,
+        "target": [
+          3.928,
+          8.056,
+          -4.5120000000000005
+        ]
+      },
+      {
+        "yaw": 25.44411111111111,
+        "pitch": 15.516518518518518,
+        "distance": 58.840555555555554,
+        "target": [
+          4.488722222222222,
+          7.8788333333333345,
+          -4.224333333333333
+        ]
+      },
+      {
+        "yaw": 26.65422222222222,
+        "pitch": 15.295703703703703,
+        "distance": 57.7511111111111,
+        "target": [
+          5.060444444444444,
+          7.698666666666667,
+          -3.930666666666666
+        ]
+      },
+      {
+        "yaw": 27.878999999999998,
+        "pitch": 15.074000000000002,
+        "distance": 56.655,
+        "target": [
+          5.6395,
+          7.516499999999999,
+          -3.633000000000001
+        ]
+      },
+      {
+        "yaw": 29.11111111111111,
+        "pitch": 14.851851851851851,
+        "distance": 55.55555555555555,
+        "target": [
+          6.222222222222221,
+          7.333333333333332,
+          -3.3333333333333335
+        ]
+      },
+      {
+        "yaw": 30.343222222222224,
+        "pitch": 14.629703703703704,
+        "distance": 54.45611111111112,
+        "target": [
+          6.804944444444446,
+          7.150166666666667,
+          -3.033666666666666
+        ]
+      },
+      {
+        "yaw": 31.568,
+        "pitch": 14.408,
+        "distance": 53.36,
+        "target": [
+          7.3839999999999995,
+          6.968,
+          -2.7359999999999998
+        ]
+      },
+      {
+        "yaw": 32.77811111111111,
+        "pitch": 14.187185185185184,
+        "distance": 52.27055555555556,
+        "target": [
+          7.955722222222223,
+          6.787833333333333,
+          -2.4423333333333335
+        ]
+      },
+      {
+        "yaw": 33.96622222222222,
+        "pitch": 13.967703703703704,
+        "distance": 51.19111111111111,
+        "target": [
+          8.516444444444444,
+          6.610666666666667,
+          -2.1546666666666665
+        ]
+      },
+      {
+        "yaw": 35.125,
+        "pitch": 13.75,
+        "distance": 50.125,
+        "target": [
+          9.0625,
+          6.4375,
+          -1.875
+        ]
+      },
+      {
+        "yaw": 36.24711111111111,
+        "pitch": 13.534518518518517,
+        "distance": 49.07555555555556,
+        "target": [
+          9.590222222222222,
+          6.269333333333334,
+          -1.6053333333333337
+        ]
+      },
+      {
+        "yaw": 37.32522222222222,
+        "pitch": 13.321703703703704,
+        "distance": 48.04611111111112,
+        "target": [
+          10.095944444444443,
+          6.107166666666667,
+          -1.347666666666667
+        ]
+      },
+      {
+        "yaw": 38.352000000000004,
+        "pitch": 13.112,
+        "distance": 47.03999999999999,
+        "target": [
+          10.576,
+          5.952,
+          -1.1039999999999992
+        ]
+      },
+      {
+        "yaw": 39.32011111111111,
+        "pitch": 12.905851851851851,
+        "distance": 46.06055555555555,
+        "target": [
+          11.026722222222222,
+          5.804833333333334,
+          -0.8763333333333339
+        ]
+      },
+      {
+        "yaw": 40.222222222222214,
+        "pitch": 12.703703703703704,
+        "distance": 45.111111111111114,
+        "target": [
+          11.444444444444445,
+          5.666666666666667,
+          -0.666666666666667
+        ]
+      },
+      {
+        "yaw": 41.051,
+        "pitch": 12.506,
+        "distance": 44.195,
+        "target": [
+          11.825499999999998,
+          5.5385,
+          -0.4770000000000001
+        ]
+      },
+      {
+        "yaw": 41.79911111111112,
+        "pitch": 12.313185185185185,
+        "distance": 43.315555555555555,
+        "target": [
+          12.166222222222224,
+          5.421333333333333,
+          -0.3093333333333328
+        ]
+      },
+      {
+        "yaw": 42.45922222222222,
+        "pitch": 12.125703703703705,
+        "distance": 42.47611111111112,
+        "target": [
+          12.462944444444442,
+          5.316166666666667,
+          -0.16566666666666707
+        ]
+      },
+      {
+        "yaw": 43.023999999999994,
+        "pitch": 11.943999999999999,
+        "distance": 41.68,
+        "target": [
+          12.712,
+          5.224,
+          -0.048000000000000376
+        ]
+      },
+      {
+        "yaw": 43.48611111111111,
+        "pitch": 11.768518518518519,
+        "distance": 40.93055555555556,
+        "target": [
+          12.909722222222221,
+          5.145833333333334,
+          0.04166666666666585
+        ]
+      },
+      {
+        "yaw": 43.838222222222214,
+        "pitch": 11.599703703703703,
+        "distance": 40.23111111111111,
+        "target": [
+          13.052444444444443,
+          5.082666666666667,
+          0.10133333333333239
+        ]
+      },
+      {
+        "yaw": 44.073,
+        "pitch": 11.438,
+        "distance": 39.585,
+        "target": [
+          13.1365,
+          5.0355,
+          0.12899999999999978
+        ]
+      },
+      {
+        "yaw": 44.18311111111112,
+        "pitch": 11.283851851851852,
+        "distance": 38.99555555555555,
+        "target": [
+          13.158222222222223,
+          5.005333333333334,
+          0.12266666666666692
+        ]
+      },
+      {
+        "yaw": 44.16122222222222,
+        "pitch": 11.137703703703703,
+        "distance": 38.46611111111111,
+        "target": [
+          13.113944444444444,
+          4.993166666666666,
+          0.08033333333333337
+        ]
+      },
+      {
+        "yaw": 44.0,
+        "pitch": 11.0,
+        "distance": 38.0,
+        "target": [
+          13.0,
+          5.0,
+          0.0
+        ]
+      },
+      {
+        "yaw": 43.69025925925926,
+        "pitch": 10.863518518518518,
+        "distance": 37.59192592592593,
+        "target": [
+          12.79837037037037,
+          5.029185185185185,
+          -0.12718518518518532
+        ]
+      },
+      {
+        "yaw": 43.233185185185185,
+        "pitch": 10.721481481481481,
+        "distance": 37.23318518518518,
+        "target": [
+          12.498074074074074,
+          5.08237037037037,
+          -0.3063703703703706
+        ]
+      },
+      {
+        "yaw": 42.637,
+        "pitch": 10.575,
+        "distance": 36.922,
+        "target": [
+          12.106,
+          5.157999999999999,
+          -0.5339999999999996
+        ]
+      },
+      {
+        "yaw": 41.90992592592593,
+        "pitch": 10.425185185185187,
+        "distance": 36.656592592592595,
+        "target": [
+          11.629037037037039,
+          5.254518518518519,
+          -0.8065185185185183
+        ]
+      },
+      {
+        "yaw": 41.06018518518518,
+        "pitch": 10.273148148148147,
+        "distance": 36.43518518518518,
+        "target": [
+          11.074074074074073,
+          5.37037037037037,
+          -1.1203703703703702
+        ]
+      },
+      {
+        "yaw": 40.09599999999999,
+        "pitch": 10.119999999999997,
+        "distance": 36.256,
+        "target": [
+          10.447999999999999,
+          5.504,
+          -1.4720000000000004
+        ]
+      },
+      {
+        "yaw": 39.02559259259259,
+        "pitch": 9.966851851851851,
+        "distance": 36.117259259259264,
+        "target": [
+          9.7577037037037,
+          5.653851851851852,
+          -1.8578518518518523
+        ]
+      },
+      {
+        "yaw": 37.85718518518519,
+        "pitch": 9.814814814814815,
+        "distance": 36.01718518518519,
+        "target": [
+          9.010074074074076,
+          5.81837037037037,
+          -2.2743703703703697
+        ]
+      },
+      {
+        "yaw": 36.599,
+        "pitch": 9.665000000000001,
+        "distance": 35.954,
+        "target": [
+          8.212,
+          5.996,
+          -2.7180000000000004
+        ]
+      },
+      {
+        "yaw": 35.25925925925925,
+        "pitch": 9.518518518518517,
+        "distance": 35.925925925925924,
+        "target": [
+          7.37037037037037,
+          6.185185185185185,
+          -3.1851851851851847
+        ]
+      },
+      {
+        "yaw": 33.84618518518519,
+        "pitch": 9.376481481481482,
+        "distance": 35.931185185185186,
+        "target": [
+          6.492074074074078,
+          6.38437037037037,
+          -3.672370370370368
+        ]
+      },
+      {
+        "yaw": 32.368,
+        "pitch": 9.240000000000002,
+        "distance": 35.968,
+        "target": [
+          5.583999999999999,
+          6.5920000000000005,
+          -4.176000000000002
+        ]
+      },
+      {
+        "yaw": 30.832925925925924,
+        "pitch": 9.110185185185184,
+        "distance": 36.03459259259259,
+        "target": [
+          4.653037037037037,
+          6.806518518518518,
+          -4.692518518518518
+        ]
+      },
+      {
+        "yaw": 29.249185185185173,
+        "pitch": 8.988148148148147,
+        "distance": 36.129185185185186,
+        "target": [
+          3.70607407407407,
+          7.026370370370371,
+          -5.218370370370373
+        ]
+      },
+      {
+        "yaw": 27.625,
+        "pitch": 8.875,
+        "distance": 36.25,
+        "target": [
+          2.75,
+          7.25,
+          -5.75
+        ]
+      },
+      {
+        "yaw": 25.968592592592596,
+        "pitch": 8.771851851851851,
+        "distance": 36.39525925925926,
+        "target": [
+          1.7917037037037058,
+          7.475851851851852,
+          -6.283851851851852
+        ]
+      },
+      {
+        "yaw": 24.288185185185178,
+        "pitch": 8.679814814814815,
+        "distance": 36.56318518518519,
+        "target": [
+          0.83807407407407,
+          7.702370370370371,
+          -6.816370370370373
+        ]
+      },
+      {
+        "yaw": 22.591999999999995,
+        "pitch": 8.599999999999998,
+        "distance": 36.752,
+        "target": [
+          -0.1040000000000022,
+          7.928,
+          -7.344000000000001
+        ]
+      },
+      {
+        "yaw": 20.888259259259257,
+        "pitch": 8.533518518518518,
+        "distance": 36.95992592592593,
+        "target": [
+          -1.0276296296296314,
+          8.151185185185186,
+          -7.863185185185186
+        ]
+      },
+      {
+        "yaw": 19.185185185185183,
+        "pitch": 8.481481481481483,
+        "distance": 37.18518518518518,
+        "target": [
+          -1.925925925925925,
+          8.370370370370368,
+          -8.37037037037037
+        ]
+      },
+      {
+        "yaw": 17.491000000000007,
+        "pitch": 8.445,
+        "distance": 37.425999999999995,
+        "target": [
+          -2.7919999999999963,
+          8.583999999999998,
+          -8.861999999999998
+        ]
+      },
+      {
+        "yaw": 15.81392592592592,
+        "pitch": 8.425185185185185,
+        "distance": 37.680592592592596,
+        "target": [
+          -3.618962962962966,
+          8.79051851851852,
+          -9.33451851851852
+        ]
+      },
+      {
+        "yaw": 14.162185185185187,
+        "pitch": 8.423148148148147,
+        "distance": 37.947185185185184,
+        "target": [
+          -4.399925925925926,
+          8.98837037037037,
+          -9.78437037037037
+        ]
+      },
+      {
+        "yaw": 12.543999999999986,
+        "pitch": 8.440000000000001,
+        "distance": 38.224000000000004,
+        "target": [
+          -5.128000000000007,
+          9.176000000000002,
+          -10.208000000000004
+        ]
+      },
+      {
+        "yaw": 10.967592592592595,
+        "pitch": 8.476851851851853,
+        "distance": 38.50925925925925,
+        "target": [
+          -5.796296296296294,
+          9.351851851851851,
+          -10.601851851851851
+        ]
+      },
+      {
+        "yaw": 9.441185185185184,
+        "pitch": 8.534814814814814,
+        "distance": 38.80118518518518,
+        "target": [
+          -6.397925925925927,
+          9.51437037037037,
+          -10.96237037037037
+        ]
+      },
+      {
+        "yaw": 7.972999999999999,
+        "pitch": 8.614999999999998,
+        "distance": 39.098,
+        "target": [
+          -6.925999999999999,
+          9.661999999999999,
+          -11.286
+        ]
+      },
+      {
+        "yaw": 6.5712592592592625,
+        "pitch": 8.718518518518518,
+        "distance": 39.39792592592593,
+        "target": [
+          -7.3736296296296295,
+          9.793185185185186,
+          -11.569185185185185
+        ]
+      },
+      {
+        "yaw": 5.2441851851851915,
+        "pitch": 8.846481481481481,
+        "distance": 39.699185185185186,
+        "target": [
+          -7.733925925925922,
+          9.90637037037037,
+          -11.808370370370367
+        ]
+      },
+      {
+        "yaw": 4.0,
+        "pitch": 9.0,
+        "distance": 40.0,
+        "target": [
+          -8.0,
+          10.0,
+          -12.0
+        ]
+      },
+      {
+        "yaw": 2.7668518518518566,
+        "pitch": 9.190555555555555,
+        "distance": 40.31851851851852,
+        "target": [
+          -8.181222222222223,
+          10.07840740740741,
+          -12.152444444444445
+        ]
+      },
+      {
+        "yaw": 1.4725925925925907,
+        "pitch": 9.426666666666666,
+        "distance": 40.67259259259259,
+        "target": [
+          -8.294222222222222,
+          10.14725925925926,
+          -12.277333333333333
+        ]
+      },
+      {
+        "yaw": 0.12500000000000222,
+        "pitch": 9.704999999999998,
+        "distance": 41.059999999999995,
+        "target": [
+          -8.343,
+          10.206999999999999,
+          -12.376
+        ]
+      },
+      {
+        "yaw": -1.268148148148153,
+        "pitch": 10.022222222222224,
+        "distance": 41.47851851851853,
+        "target": [
+          -8.331555555555555,
+          10.258074074074074,
+          -12.449777777777777
+        ]
+      },
+      {
+        "yaw": -2.6990740740740726,
+        "pitch": 10.375,
+        "distance": 41.925925925925924,
+        "target": [
+          -8.26388888888889,
+          10.300925925925926,
+          -12.5
+        ]
+      },
+      {
+        "yaw": -4.159999999999995,
+        "pitch": 10.76,
+        "distance": 42.39999999999999,
+        "target": [
+          -8.144,
+          10.336,
+          -12.528
+        ]
+      },
+      {
+        "yaw": -5.643148148148152,
+        "pitch": 11.17388888888889,
+        "distance": 42.898518518518514,
+        "target": [
+          -7.975888888888889,
+          10.363740740740742,
+          -12.535111111111112
+        ]
+      },
+      {
+        "yaw": -7.140740740740739,
+        "pitch": 11.613333333333333,
+        "distance": 43.419259259259256,
+        "target": [
+          -7.7635555555555555,
+          10.384592592592593,
+          -12.522666666666668
+        ]
+      },
+      {
+        "yaw": -8.645000000000005,
+        "pitch": 12.075000000000003,
+        "distance": 43.96,
+        "target": [
+          -7.510999999999998,
+          10.399000000000001,
+          -12.491999999999999
+        ]
+      },
+      {
+        "yaw": -10.148148148148147,
+        "pitch": 12.555555555555555,
+        "distance": 44.51851851851852,
+        "target": [
+          -7.222222222222221,
+          10.407407407407407,
+          -12.444444444444445
+        ]
+      },
+      {
+        "yaw": -11.6424074074074,
+        "pitch": 13.051666666666664,
+        "distance": 45.09259259259259,
+        "target": [
+          -6.9012222222222235,
+          10.41025925925926,
+          -12.381333333333334
+        ]
+      },
+      {
+        "yaw": -13.120000000000001,
+        "pitch": 13.560000000000002,
+        "distance": 45.68000000000001,
+        "target": [
+          -6.552,
+          10.408,
+          -12.303999999999998
+        ]
+      },
+      {
+        "yaw": -14.57314814814815,
+        "pitch": 14.07722222222222,
+        "distance": 46.27851851851852,
+        "target": [
+          -6.178555555555556,
+          10.401074074074074,
+          -12.213777777777777
+        ]
+      },
+      {
+        "yaw": -15.994074074074081,
+        "pitch": 14.600000000000003,
+        "distance": 46.88592592592593,
+        "target": [
+          -5.784888888888887,
+          10.389925925925926,
+          -12.112
+        ]
+      },
+      {
+        "yaw": -17.375,
+        "pitch": 15.125,
+        "distance": 47.5,
+        "target": [
+          -5.375,
+          10.375,
+          -12.0
+        ]
+      },
+      {
+        "yaw": -18.708148148148144,
+        "pitch": 15.648888888888887,
+        "distance": 48.11851851851852,
+        "target": [
+          -4.952888888888889,
+          10.35674074074074,
+          -11.879111111111111
+        ]
+      },
+      {
+        "yaw": -19.985740740740745,
+        "pitch": 16.168333333333337,
+        "distance": 48.73925925925926,
+        "target": [
+          -4.522555555555554,
+          10.335592592592592,
+          -11.750666666666666
+        ]
+      },
+      {
+        "yaw": -21.200000000000003,
+        "pitch": 16.68,
+        "distance": 49.36000000000001,
+        "target": [
+          -4.087999999999999,
+          10.312,
+          -11.616
+        ]
+      },
+      {
+        "yaw": -22.34314814814815,
+        "pitch": 17.180555555555557,
+        "distance": 49.97851851851852,
+        "target": [
+          -3.653222222222221,
+          10.286407407407408,
+          -11.476444444444443
+        ]
+      },
+      {
+        "yaw": -23.407407407407405,
+        "pitch": 17.666666666666668,
+        "distance": 50.592592592592595,
+        "target": [
+          -3.2222222222222223,
+          10.25925925925926,
+          -11.333333333333334
+        ]
+      },
+      {
+        "yaw": -24.384999999999994,
+        "pitch": 18.134999999999998,
+        "distance": 51.199999999999996,
+        "target": [
+          -2.799000000000002,
+          10.231,
+          -11.188
+        ]
+      },
+      {
+        "yaw": -25.268148148148136,
+        "pitch": 18.582222222222217,
+        "distance": 51.79851851851851,
+        "target": [
+          -2.3875555555555605,
+          10.202074074074075,
+          -11.041777777777778
+        ]
+      },
+      {
+        "yaw": -26.04907407407408,
+        "pitch": 19.005000000000003,
+        "distance": 52.38592592592593,
+        "target": [
+          -1.9918888888888864,
+          10.172925925925925,
+          -10.895999999999999
+        ]
+      },
+      {
+        "yaw": -26.72000000000001,
+        "pitch": 19.400000000000002,
+        "distance": 52.96,
+        "target": [
+          -1.6159999999999968,
+          10.144,
+          -10.751999999999999
+        ]
+      },
+      {
+        "yaw": -27.273148148148145,
+        "pitch": 19.76388888888889,
+        "distance": 53.51851851851852,
+        "target": [
+          -1.2638888888888895,
+          10.11574074074074,
+          -10.61111111111111
+        ]
+      },
+      {
+        "yaw": -27.700740740740745,
+        "pitch": 20.093333333333334,
+        "distance": 54.059259259259264,
+        "target": [
+          -0.9395555555555554,
+          10.088592592592592,
+          -10.474666666666666
+        ]
+      },
+      {
+        "yaw": -27.994999999999997,
+        "pitch": 20.384999999999998,
+        "distance": 54.58,
+        "target": [
+          -0.6470000000000031,
+          10.063,
+          -10.344000000000001
+        ]
+      },
+      {
+        "yaw": -28.148148148148152,
+        "pitch": 20.63555555555556,
+        "distance": 55.07851851851853,
+        "target": [
+          -0.39022222222221953,
+          10.039407407407408,
+          -10.220444444444444
+        ]
+      },
+      {
+        "yaw": -28.1524074074074,
+        "pitch": 20.84166666666667,
+        "distance": 55.55259259259259,
+        "target": [
+          -0.17322222222222405,
+          10.01825925925926,
+          -10.105333333333334
+        ]
+      },
+      {
+        "yaw": -28.0,
+        "pitch": 21.0,
+        "distance": 56.0,
+        "target": [
+          0.0,
+          10.0,
+          -10.0
+        ]
+      },
+      {
+        "yaw": -27.68144444444445,
+        "pitch": 21.115851851851854,
+        "distance": 56.42677777777778,
+        "target": [
+          0.1423518518518514,
+          9.982240740740743,
+          -9.897814814814817
+        ]
+      },
+      {
+        "yaw": -27.198222222222228,
+        "pitch": 21.197925925925926,
+        "distance": 56.84088888888889,
+        "target": [
+          0.26992592592592507,
+          9.962370370370373,
+          -9.79140740740741
+        ]
+      },
+      {
+        "yaw": -26.558999999999997,
+        "pitch": 21.247999999999998,
+        "distance": 57.243,
+        "target": [
+          0.3835000000000008,
+          9.9405,
+          -9.681
+        ]
+      },
+      {
+        "yaw": -25.772444444444446,
+        "pitch": 21.26785185185185,
+        "distance": 57.63377777777779,
+        "target": [
+          0.4838518518518522,
+          9.91674074074074,
+          -9.566814814814816
+        ]
+      },
+      {
+        "yaw": -24.847222222222225,
+        "pitch": 21.25925925925926,
+        "distance": 58.013888888888886,
+        "target": [
+          0.5717592592592591,
+          9.891203703703704,
+          -9.449074074074074
+        ]
+      },
+      {
+        "yaw": -23.79200000000001,
+        "pitch": 21.224,
+        "distance": 58.384,
+        "target": [
+          0.6479999999999997,
+          9.863999999999999,
+          -9.328
+        ]
+      },
+      {
+        "yaw": -22.61544444444445,
+        "pitch": 21.163851851851852,
+        "distance": 58.74477777777778,
+        "target": [
+          0.7133518518518513,
+          9.83524074074074,
+          -9.203814814814816
+        ]
+      },
+      {
+        "yaw": -21.326222222222214,
+        "pitch": 21.08059259259259,
+        "distance": 59.096888888888884,
+        "target": [
+          0.7685925925925929,
+          9.805037037037037,
+          -9.076740740740739
+        ]
+      },
+      {
+        "yaw": -19.932999999999996,
+        "pitch": 20.975999999999996,
+        "distance": 59.440999999999995,
+        "target": [
+          0.8145,
+          9.773499999999999,
+          -8.947
+        ]
+      },
+      {
+        "yaw": -18.444444444444446,
+        "pitch": 20.85185185185185,
+        "distance": 59.77777777777778,
+        "target": [
+          0.8518518518518519,
+          9.74074074074074,
+          -8.814814814814813
+        ]
+      },
+      {
+        "yaw": -16.86922222222223,
+        "pitch": 20.709925925925926,
+        "distance": 60.10788888888889,
+        "target": [
+          0.8814259259259258,
+          9.706870370370371,
+          -8.680407407407408
+        ]
+      },
+      {
+        "yaw": -15.216000000000012,
+        "pitch": 20.552000000000003,
+        "distance": 60.431999999999995,
+        "target": [
+          0.9039999999999999,
+          9.671999999999999,
+          -8.544000000000002
+        ]
+      },
+      {
+        "yaw": -13.493444444444437,
+        "pitch": 20.379851851851853,
+        "distance": 60.750777777777785,
+        "target": [
+          0.9203518518518519,
+          9.636240740740742,
+          -8.405814814814814
+        ]
+      },
+      {
+        "yaw": -11.710222222222214,
+        "pitch": 20.19525925925926,
+        "distance": 61.06488888888889,
+        "target": [
+          0.9312592592592595,
+          9.599703703703703,
+          -8.266074074074073
+        ]
+      },
+      {
+        "yaw": -9.875,
+        "pitch": 20.0,
+        "distance": 61.375,
+        "target": [
+          0.9375,
+          9.5625,
+          -8.125
+        ]
+      },
+      {
+        "yaw": -7.996444444444446,
+        "pitch": 19.79585185185185,
+        "distance": 61.68177777777778,
+        "target": [
+          0.9398518518518518,
+          9.524740740740741,
+          -7.982814814814816
+        ]
+      },
+      {
+        "yaw": -6.08322222222224,
+        "pitch": 19.584592592592596,
+        "distance": 61.98588888888889,
+        "target": [
+          0.9390925925925926,
+          9.486537037037037,
+          -7.839740740740743
+        ]
+      },
+      {
+        "yaw": -4.143999999999987,
+        "pitch": 19.368,
+        "distance": 62.288000000000004,
+        "target": [
+          0.9359999999999997,
+          9.448,
+          -7.695999999999999
+        ]
+      },
+      {
+        "yaw": -2.1874444444444414,
+        "pitch": 19.14785185185185,
+        "distance": 62.58877777777778,
+        "target": [
+          0.9313518518518517,
+          9.40924074074074,
+          -7.551814814814814
+        ]
+      },
+      {
+        "yaw": -0.2222222222222241,
+        "pitch": 18.925925925925927,
+        "distance": 62.888888888888886,
+        "target": [
+          0.9259259259259258,
+          9.37037037037037,
+          -7.407407407407408
+        ]
+      },
+      {
+        "yaw": 1.7429999999999914,
+        "pitch": 18.704,
+        "distance": 63.189,
+        "target": [
+          0.9205000000000001,
+          9.331500000000002,
+          -7.263000000000001
+        ]
+      },
+      {
+        "yaw": 3.6995555555555306,
+        "pitch": 18.483851851851856,
+        "distance": 63.48977777777777,
+        "target": [
+          0.9158518518518519,
+          9.29274074074074,
+          -7.118814814814817
+        ]
+      },
+      {
+        "yaw": 5.638777777777793,
+        "pitch": 18.267259259259255,
+        "distance": 63.79188888888889,
+        "target": [
+          0.9127592592592596,
+          9.254203703703704,
+          -6.975074074074073
+        ]
+      },
+      {
+        "yaw": 7.5520000000000165,
+        "pitch": 18.056,
+        "distance": 64.096,
+        "target": [
+          0.912,
+          9.216,
+          -6.831999999999999
+        ]
+      },
+      {
+        "yaw": 9.430555555555554,
+        "pitch": 17.851851851851855,
+        "distance": 64.40277777777779,
+        "target": [
+          0.9143518518518517,
+          9.17824074074074,
+          -6.689814814814816
+        ]
+      },
+      {
+        "yaw": 11.265777777777778,
+        "pitch": 17.656592592592595,
+        "distance": 64.71288888888888,
+        "target": [
+          0.9205925925925927,
+          9.141037037037036,
+          -6.54874074074074
+        ]
+      },
+      {
+        "yaw": 13.048999999999987,
+        "pitch": 17.472,
+        "distance": 65.027,
+        "target": [
+          0.9315000000000002,
+          9.1045,
+          -6.409000000000002
+        ]
+      },
+      {
+        "yaw": 14.771555555555572,
+        "pitch": 17.29985185185185,
+        "distance": 65.34577777777778,
+        "target": [
+          0.9478518518518522,
+          9.06874074074074,
+          -6.270814814814814
+        ]
+      },
+      {
+        "yaw": 16.42477777777777,
+        "pitch": 17.141925925925925,
+        "distance": 65.66988888888889,
+        "target": [
+          0.970425925925926,
+          9.033870370370371,
+          -6.134407407407407
+        ]
+      }
+    ]
+  },
+  "seagrass": {
+    "times": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0,
+      1.2,
+      1.4,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4,
+      2.6,
+      2.8,
+      3.0,
+      3.2,
+      3.4,
+      3.6,
+      3.8,
+      4.0,
+      4.2,
+      4.4,
+      4.6,
+      4.8,
+      5.0,
+      5.2,
+      5.4,
+      5.6,
+      5.8,
+      6.0,
+      6.2,
+      6.4,
+      6.6,
+      6.8,
+      7.0,
+      7.2,
+      7.4,
+      7.6,
+      7.8,
+      8.0,
+      8.2,
+      8.4,
+      8.6,
+      8.8,
+      9.0,
+      9.2,
+      9.4,
+      9.6,
+      9.8,
+      10.0,
+      10.2,
+      10.4,
+      10.6,
+      10.8,
+      11.0,
+      11.2,
+      11.4,
+      11.6,
+      11.8,
+      12.0,
+      12.2,
+      12.4,
+      12.6,
+      12.8,
+      13.0,
+      13.2,
+      13.4,
+      13.6,
+      13.8,
+      14.0,
+      14.2,
+      14.4,
+      14.6,
+      14.8,
+      15.0,
+      15.2,
+      15.4,
+      15.6,
+      15.8,
+      16.0,
+      16.2,
+      16.4,
+      16.6,
+      16.8,
+      17.0,
+      17.2,
+      17.4,
+      17.6,
+      17.8,
+      18.0,
+      18.2,
+      18.4,
+      18.6,
+      18.8,
+      19.0,
+      19.2,
+      19.4,
+      19.6,
+      19.8,
+      20.0,
+      20.2,
+      20.4,
+      20.6,
+      20.8,
+      21.0,
+      21.2,
+      21.4,
+      21.6,
+      21.8,
+      22.0,
+      22.2,
+      22.4,
+      22.6,
+      22.8,
+      23.0,
+      23.2,
+      23.4,
+      23.6,
+      23.8
+    ],
+    "duration": 24,
+    "extra": [
+      3.4,
+      24.0,
+      0.0,
+      23.4,
+      0.5,
+      0.5
+    ],
+    "cameras": [
+      {
+        "yaw": 20,
+        "pitch": 6,
+        "distance": 10,
+        "target": [
+          -6.0,
+          1.1,
+          5.0
+        ]
+      },
+      {
+        "yaw": 20.86890625,
+        "pitch": 6.1539609375,
+        "distance": 10.026218749999998,
+        "target": [
+          -5.824695312499999,
+          1.10765234375,
+          4.8753046875
+        ]
+      },
+      {
+        "yaw": 21.72625,
+        "pitch": 6.3154375,
+        "distance": 10.05475,
+        "target": [
+          -5.6488125,
+          1.1155937500000002,
+          4.7511875
+        ]
+      },
+      {
+        "yaw": 22.57296875,
+        "pitch": 6.4838203125,
+        "distance": 10.08540625,
+        "target": [
+          -5.4723984375,
+          1.1238007812500002,
+          4.6276015625
+        ]
+      },
+      {
+        "yaw": 23.409999999999997,
+        "pitch": 6.6585,
+        "distance": 10.117999999999999,
+        "target": [
+          -5.2955000000000005,
+          1.13225,
+          4.504499999999999
+        ]
+      },
+      {
+        "yaw": 24.23828125,
+        "pitch": 6.8388671875,
+        "distance": 10.15234375,
+        "target": [
+          -5.1181640625,
+          1.14091796875,
+          4.3818359375
+        ]
+      },
+      {
+        "yaw": 25.05875,
+        "pitch": 7.024312500000001,
+        "distance": 10.18825,
+        "target": [
+          -4.940437500000001,
+          1.1497812500000002,
+          4.2595625
+        ]
+      },
+      {
+        "yaw": 25.87234375,
+        "pitch": 7.2142265624999995,
+        "distance": 10.22553125,
+        "target": [
+          -4.7623671875,
+          1.15881640625,
+          4.1376328125
+        ]
+      },
+      {
+        "yaw": 26.680000000000003,
+        "pitch": 7.408,
+        "distance": 10.264000000000001,
+        "target": [
+          -4.5840000000000005,
+          1.1680000000000001,
+          4.016
+        ]
+      },
+      {
+        "yaw": 27.48265625,
+        "pitch": 7.6050234375,
+        "distance": 10.303468749999999,
+        "target": [
+          -4.4053828125,
+          1.17730859375,
+          3.8946171874999997
+        ]
+      },
+      {
+        "yaw": 28.28125,
+        "pitch": 7.8046875,
+        "distance": 10.34375,
+        "target": [
+          -4.2265625,
+          1.18671875,
+          3.7734375
+        ]
+      },
+      {
+        "yaw": 29.076718750000005,
+        "pitch": 8.0063828125,
+        "distance": 10.384656249999999,
+        "target": [
+          -4.047585937499999,
+          1.1962070312500002,
+          3.6524140624999997
+        ]
+      },
+      {
+        "yaw": 29.87,
+        "pitch": 8.2095,
+        "distance": 10.426000000000002,
+        "target": [
+          -3.8685000000000005,
+          1.20575,
+          3.5315
+        ]
+      },
+      {
+        "yaw": 30.66203125,
+        "pitch": 8.4134296875,
+        "distance": 10.467593749999999,
+        "target": [
+          -3.6893515625,
+          1.21532421875,
+          3.4106484375000004
+        ]
+      },
+      {
+        "yaw": 31.45375,
+        "pitch": 8.6175625,
+        "distance": 10.50925,
+        "target": [
+          -3.5101875000000002,
+          1.22490625,
+          3.2898125000000005
+        ]
+      },
+      {
+        "yaw": 32.24609375,
+        "pitch": 8.8212890625,
+        "distance": 10.55078125,
+        "target": [
+          -3.3310546875,
+          1.2344726562500001,
+          3.1689453125
+        ]
+      },
+      {
+        "yaw": 33.040000000000006,
+        "pitch": 9.024,
+        "distance": 10.592,
+        "target": [
+          -3.152,
+          1.244,
+          3.0479999999999996
+        ]
+      },
+      {
+        "yaw": 33.836406249999996,
+        "pitch": 9.225085937500001,
+        "distance": 10.63271875,
+        "target": [
+          -2.9730703125000004,
+          1.25346484375,
+          2.9269296875000004
+        ]
+      },
+      {
+        "yaw": 34.63625,
+        "pitch": 9.423937500000001,
+        "distance": 10.67275,
+        "target": [
+          -2.7943125,
+          1.2628437499999998,
+          2.8056875
+        ]
+      },
+      {
+        "yaw": 35.44046875,
+        "pitch": 9.6199453125,
+        "distance": 10.711906250000002,
+        "target": [
+          -2.6157734374999997,
+          1.27211328125,
+          2.6842265625
+        ]
+      },
+      {
+        "yaw": 36.25,
+        "pitch": 9.8125,
+        "distance": 10.75,
+        "target": [
+          -2.4375,
+          1.28125,
+          2.5625
+        ]
+      },
+      {
+        "yaw": 37.06578125,
+        "pitch": 10.0009921875,
+        "distance": 10.78684375,
+        "target": [
+          -2.2595390625,
+          1.29023046875,
+          2.4404609375
+        ]
+      },
+      {
+        "yaw": 37.88875000000001,
+        "pitch": 10.184812500000001,
+        "distance": 10.822250000000002,
+        "target": [
+          -2.0819374999999996,
+          1.29903125,
+          2.3180625
+        ]
+      },
+      {
+        "yaw": 38.71984375,
+        "pitch": 10.3633515625,
+        "distance": 10.85603125,
+        "target": [
+          -1.9047421875000001,
+          1.30762890625,
+          2.1952578125
+        ]
+      },
+      {
+        "yaw": 39.56000000000001,
+        "pitch": 10.536000000000001,
+        "distance": 10.888,
+        "target": [
+          -1.7279999999999993,
+          1.316,
+          2.071999999999999
+        ]
+      },
+      {
+        "yaw": 40.41015625,
+        "pitch": 10.7021484375,
+        "distance": 10.91796875,
+        "target": [
+          -1.5517578125,
+          1.3241210937499999,
+          1.9482421875
+        ]
+      },
+      {
+        "yaw": 41.27125,
+        "pitch": 10.8611875,
+        "distance": 10.94575,
+        "target": [
+          -1.3760625000000006,
+          1.33196875,
+          1.8239375000000004
+        ]
+      },
+      {
+        "yaw": 42.14421875000001,
+        "pitch": 11.0125078125,
+        "distance": 10.97115625,
+        "target": [
+          -1.2009609374999985,
+          1.3395195312500001,
+          1.699039062499999
+        ]
+      },
+      {
+        "yaw": 43.029999999999994,
+        "pitch": 11.1555,
+        "distance": 10.994,
+        "target": [
+          -1.026500000000001,
+          1.34675,
+          1.573500000000001
+        ]
+      },
+      {
+        "yaw": 43.92953124999999,
+        "pitch": 11.2895546875,
+        "distance": 11.014093749999999,
+        "target": [
+          -0.8527265625000006,
+          1.3536367187499998,
+          1.4472734375000003
+        ]
+      },
+      {
+        "yaw": 44.84375,
+        "pitch": 11.4140625,
+        "distance": 11.03125,
+        "target": [
+          -0.6796875,
+          1.36015625,
+          1.3203125
+        ]
+      },
+      {
+        "yaw": 45.77359375,
+        "pitch": 11.528414062500001,
+        "distance": 11.04528125,
+        "target": [
+          -0.5074296874999991,
+          1.3662851562499998,
+          1.1925703124999993
+        ]
+      },
+      {
+        "yaw": 46.720000000000006,
+        "pitch": 11.632000000000001,
+        "distance": 11.056000000000001,
+        "target": [
+          -0.33599999999999974,
+          1.3719999999999999,
+          1.0639999999999996
+        ]
+      },
+      {
+        "yaw": 47.68390624999999,
+        "pitch": 11.724210937499999,
+        "distance": 11.063218749999999,
+        "target": [
+          -0.16544531250000105,
+          1.3772773437499999,
+          0.9345546875000008
+        ]
+      },
+      {
+        "yaw": 48.66624999999999,
+        "pitch": 11.804437499999999,
+        "distance": 11.066749999999999,
+        "target": [
+          0.004187499999998234,
+          1.3820937499999997,
+          0.8041875000000012
+        ]
+      },
+      {
+        "yaw": 49.66796875,
+        "pitch": 11.8720703125,
+        "distance": 11.06640625,
+        "target": [
+          0.1728515625,
+          1.38642578125,
+          0.6728515625
+        ]
+      },
+      {
+        "yaw": 50.690000000000005,
+        "pitch": 11.9265,
+        "distance": 11.062000000000001,
+        "target": [
+          0.34050000000000014,
+          1.3902499999999998,
+          0.5404999999999999
+        ]
+      },
+      {
+        "yaw": 51.73328125000001,
+        "pitch": 11.967117187500001,
+        "distance": 11.05334375,
+        "target": [
+          0.5070859375000019,
+          1.3935429687499998,
+          0.40708593749999866
+        ]
+      },
+      {
+        "yaw": 52.798750000000005,
+        "pitch": 11.993312500000002,
+        "distance": 11.04025,
+        "target": [
+          0.6725625000000005,
+          1.3962812500000001,
+          0.2725624999999997
+        ]
+      },
+      {
+        "yaw": 53.88734374999999,
+        "pitch": 12.004476562499999,
+        "distance": 11.02253125,
+        "target": [
+          0.8368828124999991,
+          1.3984414062499997,
+          0.13688281250000067
+        ]
+      },
+      {
+        "yaw": 55.0,
+        "pitch": 12.0,
+        "distance": 11.0,
+        "target": [
+          1.0,
+          1.4,
+          0.0
+        ]
+      },
+      {
+        "yaw": 56.18152343749999,
+        "pitch": 11.9770390625,
+        "distance": 10.9710078125,
+        "target": [
+          1.1676718749999995,
+          1.4009109375,
+          -0.14329687499999946
+        ]
+      },
+      {
+        "yaw": 57.4709375,
+        "pitch": 11.9338125,
+        "distance": 10.934312499999999,
+        "target": [
+          1.3451250000000003,
+          1.4011624999999999,
+          -0.29762500000000025
+        ]
+      },
+      {
+        "yaw": 58.860507812499996,
+        "pitch": 11.871304687500002,
+        "distance": 10.8903359375,
+        "target": [
+          1.5315156249999995,
+          1.4007828125000001,
+          -0.46214062499999964
+        ]
+      },
+      {
+        "yaw": 60.34250000000001,
+        "pitch": 11.7905,
+        "distance": 10.839500000000001,
+        "target": [
+          1.7260000000000009,
+          1.3998,
+          -0.6360000000000007
+        ]
+      },
+      {
+        "yaw": 61.9091796875,
+        "pitch": 11.6923828125,
+        "distance": 10.7822265625,
+        "target": [
+          1.927734375,
+          1.3982421875,
+          -0.818359375
+        ]
+      },
+      {
+        "yaw": 63.552812499999995,
+        "pitch": 11.577937499999999,
+        "distance": 10.7189375,
+        "target": [
+          2.1358749999999995,
+          1.3961375,
+          -1.0083749999999991
+        ]
+      },
+      {
+        "yaw": 65.26566406250001,
+        "pitch": 11.4481484375,
+        "distance": 10.6500546875,
+        "target": [
+          2.3495781250000003,
+          1.3935140624999998,
+          -1.2052031250000004
+        ]
+      },
+      {
+        "yaw": 67.03999999999999,
+        "pitch": 11.304,
+        "distance": 10.575999999999999,
+        "target": [
+          2.5679999999999996,
+          1.3904,
+          -1.4079999999999995
+        ]
+      },
+      {
+        "yaw": 68.86808593750001,
+        "pitch": 11.146476562499998,
+        "distance": 10.497195312499999,
+        "target": [
+          2.7902968750000006,
+          1.3868234374999997,
+          -1.6159218750000006
+        ]
+      },
+      {
+        "yaw": 70.7421875,
+        "pitch": 10.9765625,
+        "distance": 10.4140625,
+        "target": [
+          3.015625,
+          1.3828125,
+          -1.828125
+        ]
+      },
+      {
+        "yaw": 72.6545703125,
+        "pitch": 10.7952421875,
+        "distance": 10.3270234375,
+        "target": [
+          3.243140624999999,
+          1.3783953125,
+          -2.0437656249999994
+        ]
+      },
+      {
+        "yaw": 74.5975,
+        "pitch": 10.6035,
+        "distance": 10.236499999999998,
+        "target": [
+          3.4720000000000004,
+          1.3736,
+          -2.2620000000000005
+        ]
+      },
+      {
+        "yaw": 76.5632421875,
+        "pitch": 10.4023203125,
+        "distance": 10.1429140625,
+        "target": [
+          3.7013593749999996,
+          1.3684546874999999,
+          -2.4819843749999997
+        ]
+      },
+      {
+        "yaw": 78.5440625,
+        "pitch": 10.1926875,
+        "distance": 10.046687499999999,
+        "target": [
+          3.930375000000001,
+          1.3629874999999998,
+          -2.702875000000001
+        ]
+      },
+      {
+        "yaw": 80.5322265625,
+        "pitch": 9.9755859375,
+        "distance": 9.9482421875,
+        "target": [
+          4.158203125,
+          1.3572265625,
+          -2.923828125
+        ]
+      },
+      {
+        "yaw": 82.51999999999998,
+        "pitch": 9.752,
+        "distance": 9.848,
+        "target": [
+          4.3839999999999995,
+          1.3512,
+          -3.1439999999999992
+        ]
+      },
+      {
+        "yaw": 84.4996484375,
+        "pitch": 9.522914062499998,
+        "distance": 9.7463828125,
+        "target": [
+          4.606921875,
+          1.3449359374999998,
+          -3.3625468750000005
+        ]
+      },
+      {
+        "yaw": 86.4634375,
+        "pitch": 9.289312500000001,
+        "distance": 9.6438125,
+        "target": [
+          4.826124999999999,
+          1.3384625,
+          -3.5786249999999997
+        ]
+      },
+      {
+        "yaw": 88.4036328125,
+        "pitch": 9.0521796875,
+        "distance": 9.5407109375,
+        "target": [
+          5.040765625000001,
+          1.3318078125,
+          -3.791390625000001
+        ]
+      },
+      {
+        "yaw": 90.3125,
+        "pitch": 8.8125,
+        "distance": 9.4375,
+        "target": [
+          5.25,
+          1.3249999999999997,
+          -4.0
+        ]
+      },
+      {
+        "yaw": 92.1823046875,
+        "pitch": 8.571257812500003,
+        "distance": 9.334601562500001,
+        "target": [
+          5.452984374999999,
+          1.3180671874999998,
+          -4.203609374999999
+        ]
+      },
+      {
+        "yaw": 94.00531250000002,
+        "pitch": 8.3294375,
+        "distance": 9.232437499999998,
+        "target": [
+          5.648875000000001,
+          1.3110375,
+          -4.401375000000001
+        ]
+      },
+      {
+        "yaw": 95.77378906250001,
+        "pitch": 8.0880234375,
+        "distance": 9.1314296875,
+        "target": [
+          5.836828124999999,
+          1.3039390624999998,
+          -4.5924531250000005
+        ]
+      },
+      {
+        "yaw": 97.48000000000002,
+        "pitch": 7.847999999999999,
+        "distance": 9.032,
+        "target": [
+          6.016000000000002,
+          1.2968,
+          -4.776000000000001
+        ]
+      },
+      {
+        "yaw": 99.1162109375,
+        "pitch": 7.6103515625,
+        "distance": 8.9345703125,
+        "target": [
+          6.185546875,
+          1.2896484375,
+          -4.951171875
+        ]
+      },
+      {
+        "yaw": 100.67468749999999,
+        "pitch": 7.376062500000001,
+        "distance": 8.8395625,
+        "target": [
+          6.344625000000001,
+          1.2825125,
+          -5.117125
+        ]
+      },
+      {
+        "yaw": 102.1476953125,
+        "pitch": 7.146117187499998,
+        "distance": 8.747398437499998,
+        "target": [
+          6.4923906250000005,
+          1.2754203124999999,
+          -5.273015625000001
+        ]
+      },
+      {
+        "yaw": 103.5275,
+        "pitch": 6.921500000000001,
+        "distance": 8.6585,
+        "target": [
+          6.627999999999999,
+          1.2683999999999997,
+          -5.417999999999999
+        ]
+      },
+      {
+        "yaw": 104.8063671875,
+        "pitch": 6.7031953125,
+        "distance": 8.5732890625,
+        "target": [
+          6.750609375,
+          1.2614796875,
+          -5.551234375
+        ]
+      },
+      {
+        "yaw": 105.9765625,
+        "pitch": 6.4921875,
+        "distance": 8.4921875,
+        "target": [
+          6.859375,
+          1.2546875,
+          -5.671875
+        ]
+      },
+      {
+        "yaw": 107.03035156249999,
+        "pitch": 6.289460937500002,
+        "distance": 8.4156171875,
+        "target": [
+          6.9534531249999985,
+          1.2480515625,
+          -5.779078124999998
+        ]
+      },
+      {
+        "yaw": 107.96000000000001,
+        "pitch": 6.095999999999999,
+        "distance": 8.344,
+        "target": [
+          7.032000000000001,
+          1.2415999999999998,
+          -5.872000000000001
+        ]
+      },
+      {
+        "yaw": 108.75777343749999,
+        "pitch": 5.912789062500002,
+        "distance": 8.2777578125,
+        "target": [
+          7.094171874999999,
+          1.2353609374999999,
+          -5.949796874999999
+        ]
+      },
+      {
+        "yaw": 109.4159375,
+        "pitch": 5.7408125,
+        "distance": 8.2173125,
+        "target": [
+          7.139125,
+          1.2293625000000001,
+          -6.011625
+        ]
+      },
+      {
+        "yaw": 109.9267578125,
+        "pitch": 5.5810546875,
+        "distance": 8.1630859375,
+        "target": [
+          7.166015625,
+          1.2236328125,
+          -6.056640625
+        ]
+      },
+      {
+        "yaw": 110.28250000000001,
+        "pitch": 5.434499999999999,
+        "distance": 8.115499999999999,
+        "target": [
+          7.174000000000001,
+          1.2181999999999997,
+          -6.084000000000001
+        ]
+      },
+      {
+        "yaw": 110.47542968750003,
+        "pitch": 5.302132812499998,
+        "distance": 8.0749765625,
+        "target": [
+          7.162234375000001,
+          1.2130921875,
+          -6.0928593750000015
+        ]
+      },
+      {
+        "yaw": 110.49781250000002,
+        "pitch": 5.184937499999998,
+        "distance": 8.0419375,
+        "target": [
+          7.129875000000002,
+          1.2083374999999998,
+          -6.082375000000002
+        ]
+      },
+      {
+        "yaw": 110.34191406250001,
+        "pitch": 5.083898437499999,
+        "distance": 8.0168046875,
+        "target": [
+          7.076078125,
+          1.2039640624999999,
+          -6.051703125
+        ]
+      },
+      {
+        "yaw": 110.0,
+        "pitch": 5.0,
+        "distance": 8.0,
+        "target": [
+          7.0,
+          1.2,
+          -6.0
+        ]
+      },
+      {
+        "yaw": 109.47300781249999,
+        "pitch": 4.929937499999999,
+        "distance": 7.9905859375,
+        "target": [
+          6.900773437500001,
+          1.19631171875,
+          -5.9270078125
+        ]
+      },
+      {
+        "yaw": 108.7715625,
+        "pitch": 4.8695,
+        "distance": 7.9871875,
+        "target": [
+          6.7786875,
+          1.19274375,
+          -5.8335625
+        ]
+      },
+      {
+        "yaw": 107.9024609375,
+        "pitch": 4.818312499999999,
+        "distance": 7.989570312500001,
+        "target": [
+          6.6346328125,
+          1.18929140625,
+          -5.720460937499999
+        ]
+      },
+      {
+        "yaw": 106.8725,
+        "pitch": 4.776,
+        "distance": 7.9975000000000005,
+        "target": [
+          6.4695,
+          1.18595,
+          -5.588499999999999
+        ]
+      },
+      {
+        "yaw": 105.6884765625,
+        "pitch": 4.7421875,
+        "distance": 8.0107421875,
+        "target": [
+          6.2841796875,
+          1.1827148437500001,
+          -5.4384765625
+        ]
+      },
+      {
+        "yaw": 104.35718750000001,
+        "pitch": 4.7165,
+        "distance": 8.029062499999998,
+        "target": [
+          6.0795625,
+          1.17958125,
+          -5.2711875
+        ]
+      },
+      {
+        "yaw": 102.88542968750002,
+        "pitch": 4.6985625,
+        "distance": 8.052226562500001,
+        "target": [
+          5.856539062500001,
+          1.17654453125,
+          -5.087429687500001
+        ]
+      },
+      {
+        "yaw": 101.27999999999997,
+        "pitch": 4.687999999999999,
+        "distance": 8.08,
+        "target": [
+          5.615999999999999,
+          1.1736,
+          -4.887999999999998
+        ]
+      },
+      {
+        "yaw": 99.54769531249998,
+        "pitch": 4.684437499999999,
+        "distance": 8.1121484375,
+        "target": [
+          5.358835937499999,
+          1.1707429687499997,
+          -4.6736953125
+        ]
+      },
+      {
+        "yaw": 97.6953125,
+        "pitch": 4.6875,
+        "distance": 8.1484375,
+        "target": [
+          5.0859375,
+          1.16796875,
+          -4.4453125
+        ]
+      },
+      {
+        "yaw": 95.72964843749999,
+        "pitch": 4.6968125,
+        "distance": 8.1886328125,
+        "target": [
+          4.798195312500001,
+          1.16527265625,
+          -4.203648437500001
+        ]
+      },
+      {
+        "yaw": 93.65750000000001,
+        "pitch": 4.712000000000001,
+        "distance": 8.2325,
+        "target": [
+          4.496500000000002,
+          1.1626500000000002,
+          -3.949500000000002
+        ]
+      },
+      {
+        "yaw": 91.48566406249998,
+        "pitch": 4.732687499999999,
+        "distance": 8.2798046875,
+        "target": [
+          4.181742187499998,
+          1.16009609375,
+          -3.6836640624999983
+        ]
+      },
+      {
+        "yaw": 89.22093749999999,
+        "pitch": 4.758500000000001,
+        "distance": 8.330312500000002,
+        "target": [
+          3.8548124999999986,
+          1.1576062500000002,
+          -3.4069374999999984
+        ]
+      },
+      {
+        "yaw": 86.8701171875,
+        "pitch": 4.7890625,
+        "distance": 8.3837890625,
+        "target": [
+          3.5166015625,
+          1.15517578125,
+          -3.1201171875
+        ]
+      },
+      {
+        "yaw": 84.44,
+        "pitch": 4.824,
+        "distance": 8.440000000000001,
+        "target": [
+          3.168000000000002,
+          1.1528,
+          -2.8240000000000007
+        ]
+      },
+      {
+        "yaw": 81.93738281250002,
+        "pitch": 4.862937499999999,
+        "distance": 8.4987109375,
+        "target": [
+          2.809898437500002,
+          1.1504742187499999,
+          -2.5193828125000017
+        ]
+      },
+      {
+        "yaw": 79.36906249999998,
+        "pitch": 4.9055,
+        "distance": 8.5596875,
+        "target": [
+          2.443187499999997,
+          1.14819375,
+          -2.2070624999999975
+        ]
+      },
+      {
+        "yaw": 76.7418359375,
+        "pitch": 4.9513125,
+        "distance": 8.622695312500001,
+        "target": [
+          2.068757812499999,
+          1.14595390625,
+          -1.8878359374999993
+        ]
+      },
+      {
+        "yaw": 74.0625,
+        "pitch": 5.0,
+        "distance": 8.6875,
+        "target": [
+          1.6875,
+          1.1437499999999998,
+          -1.5625
+        ]
+      },
+      {
+        "yaw": 71.33785156250002,
+        "pitch": 5.051187499999999,
+        "distance": 8.753867187500001,
+        "target": [
+          1.300304687500002,
+          1.14157734375,
+          -1.2318515625000015
+        ]
+      },
+      {
+        "yaw": 68.57468750000001,
+        "pitch": 5.1045,
+        "distance": 8.8215625,
+        "target": [
+          0.9080625000000011,
+          1.13943125,
+          -0.896687500000001
+        ]
+      },
+      {
+        "yaw": 65.77980468749998,
+        "pitch": 5.159562500000002,
+        "distance": 8.890351562500001,
+        "target": [
+          0.5116640624999957,
+          1.13730703125,
+          -0.5578046874999969
+        ]
+      },
+      {
+        "yaw": 62.95999999999999,
+        "pitch": 5.215999999999999,
+        "distance": 8.959999999999999,
+        "target": [
+          0.11199999999999877,
+          1.1352,
+          -0.21599999999999864
+        ]
+      },
+      {
+        "yaw": 60.1220703125,
+        "pitch": 5.2734375,
+        "distance": 9.0302734375,
+        "target": [
+          -0.2900390625,
+          1.1331054687500002,
+          0.1279296875
+        ]
+      },
+      {
+        "yaw": 57.272812500000015,
+        "pitch": 5.331499999999999,
+        "distance": 9.100937499999999,
+        "target": [
+          -0.6935624999999983,
+          1.1310187500000002,
+          0.47318749999999854
+        ]
+      },
+      {
+        "yaw": 54.41902343750001,
+        "pitch": 5.389812500000001,
+        "distance": 9.1717578125,
+        "target": [
+          -1.0976796874999986,
+          1.12893515625,
+          0.8189765624999983
+        ]
+      },
+      {
+        "yaw": 51.567499999999974,
+        "pitch": 5.448,
+        "distance": 9.242500000000001,
+        "target": [
+          -1.5015000000000045,
+          1.12685,
+          1.1645000000000039
+        ]
+      },
+      {
+        "yaw": 48.7250390625,
+        "pitch": 5.5056875,
+        "distance": 9.3129296875,
+        "target": [
+          -1.9041328124999994,
+          1.12475859375,
+          1.5089609375
+        ]
+      },
+      {
+        "yaw": 45.8984375,
+        "pitch": 5.5625,
+        "distance": 9.3828125,
+        "target": [
+          -2.3046875,
+          1.1226562500000001,
+          1.8515625
+        ]
+      },
+      {
+        "yaw": 43.09449218750002,
+        "pitch": 5.618062499999999,
+        "distance": 9.4519140625,
+        "target": [
+          -2.702273437499996,
+          1.12053828125,
+          2.1915078124999976
+        ]
+      },
+      {
+        "yaw": 40.32000000000002,
+        "pitch": 5.671999999999999,
+        "distance": 9.52,
+        "target": [
+          -3.0959999999999956,
+          1.1184,
+          2.527999999999997
+        ]
+      },
+      {
+        "yaw": 37.581757812499966,
+        "pitch": 5.7239375,
+        "distance": 9.586835937500002,
+        "target": [
+          -3.4849765625000053,
+          1.11623671875,
+          2.8602421875000053
+        ]
+      },
+      {
+        "yaw": 34.88656249999999,
+        "pitch": 5.773499999999999,
+        "distance": 9.6521875,
+        "target": [
+          -3.868312500000001,
+          1.11404375,
+          3.1874375000000015
+        ]
+      },
+      {
+        "yaw": 32.2412109375,
+        "pitch": 5.8203125,
+        "distance": 9.7158203125,
+        "target": [
+          -4.2451171875,
+          1.11181640625,
+          3.5087890625
+        ]
+      },
+      {
+        "yaw": 29.65249999999999,
+        "pitch": 5.863999999999999,
+        "distance": 9.7775,
+        "target": [
+          -4.614500000000001,
+          1.1095500000000003,
+          3.823500000000001
+        ]
+      },
+      {
+        "yaw": 27.12722656250004,
+        "pitch": 5.904187499999999,
+        "distance": 9.8369921875,
+        "target": [
+          -4.975570312499993,
+          1.10723984375,
+          4.130773437499995
+        ]
+      },
+      {
+        "yaw": 24.672187499999982,
+        "pitch": 5.9405,
+        "distance": 9.8940625,
+        "target": [
+          -5.327437500000002,
+          1.10488125,
+          4.4298125000000015
+        ]
+      },
+      {
+        "yaw": 22.29417968749998,
+        "pitch": 5.9725625,
+        "distance": 9.9484765625,
+        "target": [
+          -5.669210937500003,
+          1.1024695312500001,
+          4.719820312500002
+        ]
+      }
+    ]
+  },
+  "kai": {
+    "times": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0,
+      4.1,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6,
+      4.7,
+      4.8,
+      4.9,
+      5.0,
+      5.1,
+      5.2,
+      5.3,
+      5.4,
+      5.5,
+      5.6,
+      5.7,
+      5.8,
+      5.9,
+      6.0,
+      6.1,
+      6.2,
+      6.3,
+      6.4,
+      6.5,
+      6.6,
+      6.7,
+      6.8,
+      6.9,
+      7.0,
+      7.1,
+      7.2,
+      7.3,
+      7.4,
+      7.5,
+      7.6,
+      7.7,
+      7.8,
+      7.9,
+      8.0,
+      8.1,
+      8.2,
+      8.3,
+      8.4,
+      8.5,
+      8.6,
+      8.7,
+      8.8,
+      8.9,
+      9.0,
+      9.1,
+      9.2,
+      9.3,
+      9.4,
+      9.5,
+      9.6,
+      9.7,
+      9.8,
+      9.9,
+      10.0,
+      10.1,
+      10.2,
+      10.3,
+      10.4,
+      10.5,
+      10.6,
+      10.7,
+      10.8,
+      10.9,
+      11.0,
+      11.1,
+      11.2,
+      11.3,
+      11.4,
+      11.5,
+      11.6,
+      11.7,
+      11.8,
+      11.9
+    ],
+    "duration": 12.0,
+    "extra": [
+      1.7,
+      12.0,
+      0.0,
+      11.7,
+      0.25,
+      0.25
+    ],
+    "cameras": [
+      {
+        "yaw": 0.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 3.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 6.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 9.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 12.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 15.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 18.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 20.999999999999996,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 24.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 27.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 30.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 33.00000000000001,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 36.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 39.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 41.99999999999999,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 45.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 48.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 51.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 54.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 57.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 60.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 63.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 66.00000000000001,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 68.99999999999999,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 72.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 75.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 78.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 81.00000000000001,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 83.99999999999999,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 87.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 90.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 93.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 96.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 99.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 102.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 105.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 108.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 111.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 114.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 117.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 120.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 122.99999999999999,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 126.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 129.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 132.00000000000003,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 135.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 137.99999999999997,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 141.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 144.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 147.00000000000003,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 150.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 152.99999999999997,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 156.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 159.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 162.00000000000003,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 165.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 167.99999999999997,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 171.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 174.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 177.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 180.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 183.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 186.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 189.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 192.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 195.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 198.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 201.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 204.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 207.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 210.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 213.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 216.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 219.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 222.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 225.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 228.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 231.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 234.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 237.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 240.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 243.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 245.99999999999997,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 249.00000000000003,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 252.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 255.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 258.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 260.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 264.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 267.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 270.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 273.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 275.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 279.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 282.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 285.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 288.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 290.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 294.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 297.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 300.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 303.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 305.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 309.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 312.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 315.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 318.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 320.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 324.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 327.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 330.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 333.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 335.99999999999994,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 339.00000000000006,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 342.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 345.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 348.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 351.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 354.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      },
+      {
+        "yaw": 357.0,
+        "pitch": 3.0,
+        "distance": 1.17,
+        "target": [
+          0.0,
+          0.503,
+          0.0
+        ]
+      }
+    ]
+  }
+}

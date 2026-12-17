@@ -475,6 +475,10 @@ def _world(local, turn, scale, rotation, position, key, orbit, world_turn, bob, 
         procedural.bend_wind(world, source, wind, time)
     if not np.isfinite(world).all():
         raise ValueError(f"{key}.shape: nonfinite world vertices")
+    # For long XYZ blocks avoid a three-element reduction per vertex.
+    if len(world) >= 512:
+        return world, (tuple(float(axis.min()) for axis in world.T),
+                       tuple(float(axis.max()) for axis in world.T))
     return world, (tuple(world.min(0).tolist()), tuple(world.max(0).tolist()))
 
 

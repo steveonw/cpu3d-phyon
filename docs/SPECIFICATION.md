@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.35 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.36 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/carving/results/suite.json) show 521 passes per native build. NumPy passed 412 with 109 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/speed/results/suite.json) show 535 passes per native build. NumPy passed 420 with 115 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -787,7 +787,22 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 | Export | Join intact solids at the collar. Validate one outward shell, no edge or fan defects, degeneracies, duplicates or detected self-intersections. Reload OBJ and GLB. Measure bidirectional point-to-triangle drift using 50,000 area samples per side. |
 | Result | Corrected signed geometry reached 96.48% overlap and 0.414% depth error but had 378 open edges. The unpadded master and 50k reduction reached 94.852% and 94.846%. Both are closed. Keep the original geometry and scores. |
 
-[Results](../tests/carving/README.md) · [Builds](../tests/carving/results/suite.json) · [Reproduce](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) · [Step 09](../AI_HANDOFF.md#step-09-checks)
+[Results](../tests/carving/README.md) · [Builds](../tests/carving/results/suite.json) · [Reproduce](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) · [Step 09](../AI_HANDOFF.md#step-09-findings)
+
+## Step 09 Playback performance
+
+**CPU3D 0.8.5** preserves the rendering interfaces. Rebuild the native library to enable the fused two-sided camera path. Keep the NumPy orientation calculation and the original native entry points for compatibility.
+
+| Item | Contract |
+|---|---|
+| Motion | Use 120 times per loop at 960 × 540 with eight workers. Sample Castle, animated Chess, Fair and Seagrass with their authored cameras. Use a matching orbit for the two static Kai meshes. |
+| Timing | Use one warm-up loop and three measured loops in each of three new processes. Report the median trial and worst trial p95. Keep the separate paired control, peak process memory and setup time. Record atmosphere separately. Exclude encoding and writes. |
+| Preview | Refresh smooth positions and lighting points together when normals and emission remain valid. Rebuild on changes to scale, orientation or pulse. Flat and custom blocks require full updates. |
+| Shaded | Preserve XYZ bounds and the original shadow fit. Use dense indices only for crossing polygons. Reinsert the fan pieces in draw order. Swap two-sided corners inside the row worker without changing corner zero, vertex arrays or face ID. |
+| Correctness | Compare all five output buffers against fresh reference draws at all 120 samples plus six seek controls. Replay datasets, orthographic cameras, original 08F scores and the 14 saved 08G meshes. |
+| Outcome | All 1,638 render pairs matched. Fair and Seagrass still miss 16.7 ms preview and 33.3 ms shaded p95. Original Kai shaded reached 33.81 ms. Seven of 13 workloads met their goals. |
+
+[Protocol](../tests/speed/README.md) · [Times and memory](../tests/speed/results/summary.json) · [Builds](../tests/speed/results/suite.json) · [Next experiment](../AI_HANDOFF.md#step-09a-proposal)
 
 ## Motion, lighting and speed
 

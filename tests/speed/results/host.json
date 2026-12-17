@@ -1,0 +1,104 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "env": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "8",
+    "OMP_WAIT_POLICY": "PASSIVE",
+    "OMP_DYNAMIC": "FALSE"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "workers": 8,
+  "size": [
+    960,
+    540
+  ],
+  "flags": "-std=c11 -O3 -ffp-contract=off -fno-math-errno -Wall -Wextra -shared -fPIC -fopenmp",
+  "engine_base": "d87ef764dccf952f5c1304dd78a147e614c5d5af",
+  "kit": "97a2337d616110e811cca40d281febf1a3227795",
+  "stages": [
+    "frame",
+    "pose",
+    "shadow_fit",
+    "shadow_other",
+    "camera",
+    "color",
+    "atmosphere"
+  ],
+  "builds": {
+    "before": {
+      "binary": "76ff231a8bbcbc5f1e745ae2691998d8be3134dc8b946aa50202cb21e3756779",
+      "files": {
+        "__init__.py": "9c0cf2e7c49aee4393f93ff8b1ec8f6a7c90a1c098f85b5cbf02ceca4ee2835b",
+        "__main__.py": "dabfafb188071af882831258f976d15f0394ed8e0f43481683003ac968d19e55",
+        "animated_mesh.py": "f3140fced7bca00dc184d8791e59c96273d5f741f29446b6cd285b9b3b304809",
+        "atmosphere.c": "340d0ed6084a60f692c20e2d5329ceb182c1a3ea904b68c617c2d72600faa606",
+        "atmosphere.py": "44c51c694171fb2c897721e7b911d06950709b57f70a13b5c9e7aeb37fe8ad77",
+        "build_native.py": "1471c9480fcdc9a050fab0d7601325f5e72d602aeb5ae31a5b877b94ff6feb58",
+        "clipping.py": "819786e9f238c5550eaa6384ee89843eca7045141480327e0c0673618147dc01",
+        "cpu3d.py": "e2fe545abf068aa3e08e3584835432f0a7248bd26a7169a9394227f1c15eb70f",
+        "dataset.py": "60e96c70316721660765fa37048bf3f6fb6f0036a431c84be0f6c1c89a4d5aed",
+        "framing.py": "1bd6f102f8362c385211eafc569ffb0e36dd77d38e9e80feca47c2b161509009",
+        "keyframes.py": "0f288fc46f92a82117349b32dc556ad938a0ec2d536300e0ea4f93d8ddb67aec",
+        "kit_render.py": "c6ecd40325f9fb1e4177649fa90d05b6d539cad7c538a7f078937452e64d78da",
+        "model_io.c": "34127fa8b55e00d463ce3ab0df3b01b7655d4a9b531ce645f7aebdf6b4759225",
+        "native_backend.py": "e5b91e9e44b4db36822cb3b277e00df6655abcd7851fafb01f3fbd1c9e8f1d23",
+        "orbit.py": "990ae082a985063f8e0ef949142dceb22ede0a675d3d9d7e7a2dd665a32094e6",
+        "orbit_update.c": "ca3265c69918ee513bb97e34ab59afcfec776a9e70b26216a0e327f4b3f2f18f",
+        "orbit_update.py": "c599908aa82a88162286943e24c22596f3f9d277cd3d15105aacf03ee48668b2",
+        "preview.py": "a82671aaaa08a1733b4a3d8a21110a3b40d61796e67f0bf1fa3b956aa78d9c64",
+        "procedural.py": "ce5967084b33211e805ce42d8a65fd4b8eb5a0b8797bc21a752985f536a94a38",
+        "render_cpu.c": "f8a37854ed142e03420d9584e2e3cea8795630d056bbed18b9438fe54d29e6ea",
+        "scene_records.py": "a794f8c2cb4a75b663d31a61ead6eb76af97df4698fe3d153f2c4858fb28fe99",
+        "shadow_cache.py": "a0204b635e306af495c2eae51ea43d88493920bf87d9745f8447fd8e792c56d4",
+        "shadow_tracking.py": "1719834e5dfed2c78b7bc81e7bae04472efb6e3e2f663fd249a19d37e7852c80",
+        "textures.py": "06197033aa05b85610afd9b016dbff1fa29a8c59a3c02188eeadfea8655978c9",
+        "validation.py": "1d79655c646f3ce08aa7b264f3b6477c68028528129eb013e32db7b784a9506f"
+      }
+    },
+    "after": {
+      "binary": "a2c80b3fe6c6b2264a54ced4ae7a6e313bde36dd00a0ce4227d61a7f1399267c",
+      "files": {
+        "__init__.py": "9c0cf2e7c49aee4393f93ff8b1ec8f6a7c90a1c098f85b5cbf02ceca4ee2835b",
+        "__main__.py": "dabfafb188071af882831258f976d15f0394ed8e0f43481683003ac968d19e55",
+        "animated_mesh.py": "f3140fced7bca00dc184d8791e59c96273d5f741f29446b6cd285b9b3b304809",
+        "atmosphere.c": "340d0ed6084a60f692c20e2d5329ceb182c1a3ea904b68c617c2d72600faa606",
+        "atmosphere.py": "44c51c694171fb2c897721e7b911d06950709b57f70a13b5c9e7aeb37fe8ad77",
+        "build_native.py": "1471c9480fcdc9a050fab0d7601325f5e72d602aeb5ae31a5b877b94ff6feb58",
+        "clipping.py": "8c8778357835b69045b5a90ae4c5ff40ba9f14e848a94570ba0cf97f458cdd18",
+        "cpu3d.py": "efa3ac15557bc362342eecffad21e1a34ec1d6e7e2936286c86299734a4010fd",
+        "dataset.py": "60e96c70316721660765fa37048bf3f6fb6f0036a431c84be0f6c1c89a4d5aed",
+        "framing.py": "1bd6f102f8362c385211eafc569ffb0e36dd77d38e9e80feca47c2b161509009",
+        "keyframes.py": "0f288fc46f92a82117349b32dc556ad938a0ec2d536300e0ea4f93d8ddb67aec",
+        "kit_render.py": "c6ecd40325f9fb1e4177649fa90d05b6d539cad7c538a7f078937452e64d78da",
+        "model_io.c": "34127fa8b55e00d463ce3ab0df3b01b7655d4a9b531ce645f7aebdf6b4759225",
+        "native_backend.py": "da3326b3d1dce4fb7484c605226b96f00866ac924b8e36a94cb37f395c237f47",
+        "orbit.py": "990ae082a985063f8e0ef949142dceb22ede0a675d3d9d7e7a2dd665a32094e6",
+        "orbit_update.c": "ca3265c69918ee513bb97e34ab59afcfec776a9e70b26216a0e327f4b3f2f18f",
+        "orbit_update.py": "c599908aa82a88162286943e24c22596f3f9d277cd3d15105aacf03ee48668b2",
+        "preview.py": "b627b85afb85866ba2a4e4500ac49a4d02ebf3853f6c0e7d92f6bfcc62852e8a",
+        "procedural.py": "ce5967084b33211e805ce42d8a65fd4b8eb5a0b8797bc21a752985f536a94a38",
+        "render_cpu.c": "c8e87721a366c1198f676c534d3646952159ab661083d57cc6b9899cb0ffbeca",
+        "scene_records.py": "8dcf2fea61794b6d587eab7f9458078750ed7a5dad58a445166e4c1ab0c44542",
+        "shadow_cache.py": "a0204b635e306af495c2eae51ea43d88493920bf87d9745f8447fd8e792c56d4",
+        "shadow_tracking.py": "1719834e5dfed2c78b7bc81e7bae04472efb6e3e2f663fd249a19d37e7852c80",
+        "textures.py": "06197033aa05b85610afd9b016dbff1fa29a8c59a3c02188eeadfea8655978c9",
+        "validation.py": "1d79655c646f3ce08aa7b264f3b6477c68028528129eb013e32db7b784a9506f"
+      }
+    }
+  },
+  "node": "v24.24.0"
+}

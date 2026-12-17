@@ -47,12 +47,12 @@ def _cut(rows, owner, axis, bound, sign, ortho=False):
 def _clip(x, y, z, faces, codes, planes, attributes):
     if faces.size and (faces.min() < 0 or faces.max() >= len(z)):
         raise ValueError("Out-of-range mesh index")
-    flags = codes[faces]
-    accepted = ~np.any(flags, axis=1)
+    a, b, c = codes[faces].T
+    accepted = (a | b | c) == 0
     # A common outside bit rejects the whole face, even behind the eye.
-    crossing = np.flatnonzero(~accepted & (np.bitwise_and.reduce(flags, axis=1) == 0))
+    crossing = np.flatnonzero(~accepted & ((a & b & c) == 0))
     indices = faces[crossing].ravel()
-    owner = np.repeat(crossing, 3)
+    owner = np.repeat(np.arange(len(crossing)), 3)
     inside = codes == 0
     values = np.column_stack((x, y, z, *attributes))
     rows = values[indices]
@@ -61,18 +61,20 @@ def _clip(x, y, z, faces, codes, planes, attributes):
 
     # Keep uncut vertices shared. Each surviving polygon adds n-2 consecutive
     # pieces at its original submission position, even across batch boundaries.
-    lengths = np.bincount(owner, minlength=len(faces))
-    counts = np.maximum(lengths-2, 0) + accepted
+    lengths = np.bincount(owner, minlength=len(crossing))
+    pieces = np.maximum(lengths-2, 0)
+    counts = accepted.astype(np.intp)
+    counts[crossing] = pieces
     sources = np.repeat(np.arange(len(faces)), counts)
-    direct = accepted[sources]
-    triangles = np.empty((len(sources), 3), np.int64)
     slots = inside.cumsum() - 1
-    triangles[direct] = slots[faces[accepted]]
-    fan = sources[~direct]
-    start = (lengths.cumsum()-lengths)[fan] + inside.sum()
-    offset = np.flatnonzero(~direct) - (counts.cumsum()-counts)[fan]
-    triangles[~direct] = np.column_stack((start, start+1+offset, start+2+offset))
-    vertices = np.concatenate((values[inside], rows))
+    triangles = slots[faces.take(sources, axis=0)]
+    retained = np.flatnonzero(inside)
+    if len(crossing):
+        offset = np.arange(pieces.sum()) - np.repeat(pieces.cumsum()-pieces, pieces)
+        fan = np.repeat(counts.cumsum()[crossing]-pieces, pieces) + offset
+        start = len(retained) + np.repeat(lengths.cumsum()-lengths, pieces)
+        triangles[fan] = np.column_stack((start, start+1+offset, start+2+offset))
+    vertices = np.concatenate((values.take(retained, axis=0), rows))
     return vertices, triangles, sources
 
 

@@ -1,0 +1,821 @@
+{
+  "castle-preview": {
+    "triangles": 4703,
+    "input_sha256": "8ac09cd3115395680357ff57b503320c166b891968520237905bcc98585d7758",
+    "repeated": {
+      "median_ms": 2.347,
+      "slowest_p95_ms": 6.627,
+      "goal_ms": 16.7,
+      "passed": true,
+      "over_budget": 0,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        2.321,
+        2.397,
+        2.347
+      ],
+      "trial_p95_ms": [
+        4.273,
+        6.627,
+        3.642
+      ],
+      "peak_mib": 35.43,
+      "load_prepare_ms": 59.728,
+      "player_ms": 22.347,
+      "stage_medians_ms": {
+        "frame": 2.347,
+        "pose": 0.801,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 1.493,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 2.222,
+      "after_ms": 2.276,
+      "change_pct": 2.42,
+      "faster_frames": 40,
+      "frames": 120,
+      "median_difference_ms": 0.068,
+      "stages_ms": {
+        "before": {
+          "frame": 2.222,
+          "pose": 0.754,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.46,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 2.276,
+          "pose": 0.768,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.476,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "castle-shaded": {
+    "triangles": 4703,
+    "input_sha256": "8ac09cd3115395680357ff57b503320c166b891968520237905bcc98585d7758",
+    "repeated": {
+      "median_ms": 19.461,
+      "slowest_p95_ms": 28.376,
+      "goal_ms": 33.3,
+      "passed": true,
+      "over_budget": 20,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        19.476,
+        19.38,
+        19.461
+      ],
+      "trial_p95_ms": [
+        28.376,
+        24.7,
+        25.583
+      ],
+      "peak_mib": 48.61,
+      "load_prepare_ms": 38.771,
+      "player_ms": 4.525,
+      "stage_medians_ms": {
+        "frame": 19.461,
+        "pose": 1.255,
+        "shadow_fit": 0.228,
+        "shadow_other": 1.78,
+        "camera": 3.135,
+        "color": 11.342,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 21.833,
+      "after_ms": 19.687,
+      "change_pct": -9.83,
+      "faster_frames": 97,
+      "frames": 120,
+      "median_difference_ms": -1.774,
+      "stages_ms": {
+        "before": {
+          "frame": 21.833,
+          "pose": 1.305,
+          "shadow_fit": 0.649,
+          "shadow_other": 1.905,
+          "camera": 3.886,
+          "color": 11.947,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 19.687,
+          "pose": 1.267,
+          "shadow_fit": 0.216,
+          "shadow_other": 1.779,
+          "camera": 3.191,
+          "color": 11.43,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "chess-preview": {
+    "triangles": 40224,
+    "input_sha256": "f6f70315ec27ff5a08b38fb103591302111ae8d65cca5fe529d4fe4b98a91311",
+    "repeated": {
+      "median_ms": 3.363,
+      "slowest_p95_ms": 5.908,
+      "goal_ms": 16.7,
+      "passed": true,
+      "over_budget": 3,
+      "frames": 1080,
+      "middle_trial": 0,
+      "trial_medians_ms": [
+        3.363,
+        3.274,
+        3.603
+      ],
+      "trial_p95_ms": [
+        5.584,
+        4.353,
+        5.908
+      ],
+      "peak_mib": 46.11,
+      "load_prepare_ms": 43.942,
+      "player_ms": 26.505,
+      "stage_medians_ms": {
+        "frame": 3.363,
+        "pose": 1.895,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 1.444,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 3.808,
+      "after_ms": 3.612,
+      "change_pct": -5.14,
+      "faster_frames": 78,
+      "frames": 120,
+      "median_difference_ms": -0.329,
+      "stages_ms": {
+        "before": {
+          "frame": 3.808,
+          "pose": 2.184,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.584,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 3.612,
+          "pose": 2.003,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.531,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "chess-shaded": {
+    "triangles": 40224,
+    "input_sha256": "f6f70315ec27ff5a08b38fb103591302111ae8d65cca5fe529d4fe4b98a91311",
+    "repeated": {
+      "median_ms": 21.725,
+      "slowest_p95_ms": 31.512,
+      "goal_ms": 33.3,
+      "passed": true,
+      "over_budget": 35,
+      "frames": 1080,
+      "middle_trial": 0,
+      "trial_medians_ms": [
+        21.725,
+        21.559,
+        21.991
+      ],
+      "trial_p95_ms": [
+        31.512,
+        29.268,
+        28.158
+      ],
+      "peak_mib": 52.78,
+      "load_prepare_ms": 41.921,
+      "player_ms": 33.127,
+      "stage_medians_ms": {
+        "frame": 21.725,
+        "pose": 2.306,
+        "shadow_fit": 0.459,
+        "shadow_other": 4.176,
+        "camera": 1.83,
+        "color": 11.248,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 23.763,
+      "after_ms": 21.731,
+      "change_pct": -8.55,
+      "faster_frames": 110,
+      "frames": 120,
+      "median_difference_ms": -2.344,
+      "stages_ms": {
+        "before": {
+          "frame": 23.763,
+          "pose": 2.374,
+          "shadow_fit": 2.126,
+          "shadow_other": 4.175,
+          "camera": 1.982,
+          "color": 11.458,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 21.731,
+          "pose": 2.256,
+          "shadow_fit": 0.53,
+          "shadow_other": 4.165,
+          "camera": 1.822,
+          "color": 11.219,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "fair-preview": {
+    "triangles": 98046,
+    "input_sha256": "40de72899f476b7a644e5c10fd83d0cf2d20a1f31d66a92a78c2a14ffd7838b0",
+    "repeated": {
+      "median_ms": 35.378,
+      "slowest_p95_ms": 52.853,
+      "goal_ms": 16.7,
+      "passed": false,
+      "over_budget": 1080,
+      "frames": 1080,
+      "middle_trial": 1,
+      "trial_medians_ms": [
+        38.662,
+        35.378,
+        35.337
+      ],
+      "trial_p95_ms": [
+        52.853,
+        45.025,
+        46.594
+      ],
+      "peak_mib": 74.38,
+      "load_prepare_ms": 127.772,
+      "player_ms": 132.002,
+      "stage_medians_ms": {
+        "frame": 35.378,
+        "pose": 30.933,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 4.175,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 36.432,
+      "after_ms": 37.247,
+      "change_pct": 2.24,
+      "faster_frames": 58,
+      "frames": 120,
+      "median_difference_ms": 0.222,
+      "stages_ms": {
+        "before": {
+          "frame": 36.432,
+          "pose": 31.992,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 4.073,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 37.247,
+          "pose": 31.944,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 4.999,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "fair-shaded": {
+    "triangles": 98046,
+    "input_sha256": "40de72899f476b7a644e5c10fd83d0cf2d20a1f31d66a92a78c2a14ffd7838b0",
+    "repeated": {
+      "median_ms": 50.356,
+      "slowest_p95_ms": 80.475,
+      "goal_ms": 33.3,
+      "passed": false,
+      "over_budget": 1076,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        49.868,
+        51.316,
+        50.356
+      ],
+      "trial_p95_ms": [
+        66.073,
+        80.475,
+        67.61
+      ],
+      "peak_mib": 86.46,
+      "load_prepare_ms": 120.657,
+      "player_ms": 57.941,
+      "stage_medians_ms": {
+        "frame": 50.356,
+        "pose": 14.587,
+        "shadow_fit": 1.346,
+        "shadow_other": 3.971,
+        "camera": 13.162,
+        "color": 13.79,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 61.9,
+      "after_ms": 51.105,
+      "change_pct": -17.44,
+      "faster_frames": 107,
+      "frames": 120,
+      "median_difference_ms": -10.615,
+      "stages_ms": {
+        "before": {
+          "frame": 61.9,
+          "pose": 15.436,
+          "shadow_fit": 5.585,
+          "shadow_other": 3.487,
+          "camera": 19.488,
+          "color": 14.21,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 51.105,
+          "pose": 15.335,
+          "shadow_fit": 1.457,
+          "shadow_other": 3.86,
+          "camera": 13.556,
+          "color": 13.742,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "seagrass-preview": {
+    "triangles": 204162,
+    "input_sha256": "3e0bd6b7ace15b5b9c69a11bf3de2fd97af3c759c901ad6f8688a527617c234a",
+    "repeated": {
+      "median_ms": 40.8,
+      "slowest_p95_ms": 56.538,
+      "goal_ms": 16.7,
+      "passed": false,
+      "over_budget": 1080,
+      "frames": 1080,
+      "middle_trial": 1,
+      "trial_medians_ms": [
+        40.446,
+        40.8,
+        42.948
+      ],
+      "trial_p95_ms": [
+        50.441,
+        55.418,
+        56.538
+      ],
+      "peak_mib": 156.79,
+      "load_prepare_ms": 290.899,
+      "player_ms": 125.976,
+      "stage_medians_ms": {
+        "frame": 40.8,
+        "pose": 22.503,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 18.038,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 107.766,
+      "after_ms": 43.24,
+      "change_pct": -59.88,
+      "faster_frames": 119,
+      "frames": 120,
+      "median_difference_ms": -62.539,
+      "stages_ms": {
+        "before": {
+          "frame": 107.766,
+          "pose": 87.113,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 19.007,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 43.24,
+          "pose": 23.296,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 19.623,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "seagrass-shaded": {
+    "triangles": 204162,
+    "input_sha256": "3e0bd6b7ace15b5b9c69a11bf3de2fd97af3c759c901ad6f8688a527617c234a",
+    "repeated": {
+      "median_ms": 87.413,
+      "slowest_p95_ms": 128.057,
+      "goal_ms": 33.3,
+      "passed": false,
+      "over_budget": 1080,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        88.584,
+        86.829,
+        87.413
+      ],
+      "trial_p95_ms": [
+        122.022,
+        128.057,
+        113.557
+      ],
+      "peak_mib": 176.61,
+      "load_prepare_ms": 342.215,
+      "player_ms": 96.234,
+      "stage_medians_ms": {
+        "frame": 87.413,
+        "pose": 20.691,
+        "shadow_fit": 2.657,
+        "shadow_other": 5.312,
+        "camera": 40.543,
+        "color": 15.402,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 145.4,
+      "after_ms": 89.631,
+      "change_pct": -38.36,
+      "faster_frames": 115,
+      "frames": 120,
+      "median_difference_ms": -54.941,
+      "stages_ms": {
+        "before": {
+          "frame": 145.4,
+          "pose": 36.268,
+          "shadow_fit": 22.21,
+          "shadow_other": 5.213,
+          "camera": 61.743,
+          "color": 15.668,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 89.631,
+          "pose": 21.286,
+          "shadow_fit": 2.794,
+          "shadow_other": 5.215,
+          "camera": 42.061,
+          "color": 15.538,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "kai-full-preview": {
+    "triangles": 668896,
+    "input_sha256": "7b8f4d4a338fa5243b42a83cd93a63eef62310b8ef5f791d4bc060da3532498a",
+    "repeated": {
+      "median_ms": 9.74,
+      "slowest_p95_ms": 13.17,
+      "goal_ms": 16.7,
+      "passed": true,
+      "over_budget": 19,
+      "frames": 1080,
+      "middle_trial": 1,
+      "trial_medians_ms": [
+        9.688,
+        9.74,
+        10.164
+      ],
+      "trial_p95_ms": [
+        13.17,
+        12.683,
+        12.792
+      ],
+      "peak_mib": 222.55,
+      "load_prepare_ms": 1171.688,
+      "player_ms": 248.009,
+      "stage_medians_ms": {
+        "frame": 9.74,
+        "pose": 0.0,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 9.726,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 9.832,
+      "after_ms": 9.795,
+      "change_pct": -0.38,
+      "faster_frames": 62,
+      "frames": 120,
+      "median_difference_ms": -0.029,
+      "stages_ms": {
+        "before": {
+          "frame": 9.832,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 9.817,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 9.795,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 9.78,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "kai-full-shaded": {
+    "triangles": 668896,
+    "input_sha256": "7b8f4d4a338fa5243b42a83cd93a63eef62310b8ef5f791d4bc060da3532498a",
+    "repeated": {
+      "median_ms": 20.505,
+      "slowest_p95_ms": 33.815,
+      "goal_ms": 33.3,
+      "passed": false,
+      "over_budget": 35,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        22.315,
+        19.345,
+        20.505
+      ],
+      "trial_p95_ms": [
+        33.815,
+        24.994,
+        27.553
+      ],
+      "peak_mib": 252.87,
+      "load_prepare_ms": 941.798,
+      "player_ms": 225.327,
+      "stage_medians_ms": {
+        "frame": 20.505,
+        "pose": 0.0,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 15.928,
+        "color": 4.125,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 88.133,
+      "after_ms": 20.637,
+      "change_pct": -76.58,
+      "faster_frames": 120,
+      "frames": 120,
+      "median_difference_ms": -67.579,
+      "stages_ms": {
+        "before": {
+          "frame": 88.133,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 82.644,
+          "color": 4.706,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 20.637,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 16.008,
+          "color": 4.097,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "kai-compact-preview": {
+    "triangles": 50000,
+    "input_sha256": "e9df608c849c33e1eb44d3e6561198a2900343e4a182b3c6c74b456b7562371d",
+    "repeated": {
+      "median_ms": 1.494,
+      "slowest_p95_ms": 2.266,
+      "goal_ms": 16.7,
+      "passed": true,
+      "over_budget": 0,
+      "frames": 1080,
+      "middle_trial": 0,
+      "trial_medians_ms": [
+        1.494,
+        1.455,
+        1.553
+      ],
+      "trial_p95_ms": [
+        2.171,
+        1.785,
+        2.266
+      ],
+      "peak_mib": 45.38,
+      "load_prepare_ms": 93.784,
+      "player_ms": 23.831,
+      "stage_medians_ms": {
+        "frame": 1.494,
+        "pose": 0.0,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 1.489,
+        "color": 0.0,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 1.504,
+      "after_ms": 1.501,
+      "change_pct": -0.21,
+      "faster_frames": 66,
+      "frames": 120,
+      "median_difference_ms": -0.026,
+      "stages_ms": {
+        "before": {
+          "frame": 1.504,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.498,
+          "color": 0.0,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 1.501,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 1.496,
+          "color": 0.0,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "kai-compact-shaded": {
+    "triangles": 50000,
+    "input_sha256": "e9df608c849c33e1eb44d3e6561198a2900343e4a182b3c6c74b456b7562371d",
+    "repeated": {
+      "median_ms": 4.933,
+      "slowest_p95_ms": 10.707,
+      "goal_ms": 33.3,
+      "passed": true,
+      "over_budget": 4,
+      "frames": 1080,
+      "middle_trial": 1,
+      "trial_medians_ms": [
+        4.63,
+        4.933,
+        5.287
+      ],
+      "trial_p95_ms": [
+        5.947,
+        9.602,
+        10.707
+      ],
+      "peak_mib": 52.21,
+      "load_prepare_ms": 107.802,
+      "player_ms": 18.32,
+      "stage_medians_ms": {
+        "frame": 4.933,
+        "pose": 0.0,
+        "shadow_fit": 0.0,
+        "shadow_other": 0.0,
+        "camera": 2.103,
+        "color": 1.772,
+        "atmosphere": 0.0
+      }
+    },
+    "paired": {
+      "before_ms": 9.453,
+      "after_ms": 4.828,
+      "change_pct": -48.92,
+      "faster_frames": 120,
+      "frames": 120,
+      "median_difference_ms": -4.655,
+      "stages_ms": {
+        "before": {
+          "frame": 9.453,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 6.836,
+          "color": 1.741,
+          "atmosphere": 0.0
+        },
+        "after": {
+          "frame": 4.828,
+          "pose": 0.0,
+          "shadow_fit": 0.0,
+          "shadow_other": 0.0,
+          "camera": 2.039,
+          "color": 1.753,
+          "atmosphere": 0.0
+        }
+      }
+    }
+  },
+  "seagrass-high": {
+    "triangles": 204162,
+    "input_sha256": "3e0bd6b7ace15b5b9c69a11bf3de2fd97af3c759c901ad6f8688a527617c234a",
+    "repeated": {
+      "median_ms": 95.894,
+      "slowest_p95_ms": 141.433,
+      "goal_ms": 33.3,
+      "passed": false,
+      "over_budget": 1080,
+      "frames": 1080,
+      "middle_trial": 2,
+      "trial_medians_ms": [
+        98.891,
+        95.792,
+        95.894
+      ],
+      "trial_p95_ms": [
+        139.378,
+        120.569,
+        141.433
+      ],
+      "peak_mib": 176.81,
+      "load_prepare_ms": 277.669,
+      "player_ms": 68.662,
+      "stage_medians_ms": {
+        "frame": 95.894,
+        "pose": 19.79,
+        "shadow_fit": 2.534,
+        "shadow_other": 4.773,
+        "camera": 38.504,
+        "color": 15.393,
+        "atmosphere": 13.051
+      }
+    },
+    "paired": {
+      "before_ms": 162.841,
+      "after_ms": 99.046,
+      "change_pct": -39.18,
+      "faster_frames": 120,
+      "frames": 120,
+      "median_difference_ms": -64.024,
+      "stages_ms": {
+        "before": {
+          "frame": 162.841,
+          "pose": 36.904,
+          "shadow_fit": 22.43,
+          "shadow_other": 5.396,
+          "camera": 63.721,
+          "color": 16.339,
+          "atmosphere": 13.614
+        },
+        "after": {
+          "frame": 99.046,
+          "pose": 19.973,
+          "shadow_fit": 2.774,
+          "shadow_other": 4.874,
+          "camera": 39.61,
+          "color": 15.837,
+          "atmosphere": 13.212
+        }
+      }
+    }
+  }
+}

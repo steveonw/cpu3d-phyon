@@ -1,12 +1,26 @@
 # CPU3D Python handoff
 
-**Plan v1.35 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08g-signed-distance-carving) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.36 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09-playback-performance) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08G is complete.** Start [Step 09](#step-09-checks) with a performance baseline. CPU3D remains at 0.8.4. The [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/docs/round2/STEP_08G.md) has an optional signed carver and a sealed, static Kai.
+**Step 09 is complete.** CPU3D 0.8.5 keeps the public API and changes the native camera kernel. [Results](tests/speed/README.md) cover four animated scenes and two Kai meshes. The proposed next experiment is [09A](#step-09a-proposal). Step 10 remains weighted skinning.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09-checks and start Step 09. Profile Castle, animated Chess, Fair and Seagrass at 960 × 540 with eight workers and 120 fixed times. Time the original and compact Kai separately. Record the environment, medians, worst p95, memory and costs of posing, shadow fitting and drawing before optimizing. Preserve full redraws as the reference. Compare pixels, depth, faces, masks and object IDs. Protect dataset replay, camera calibration and the 08F and 08G results. Update GitHub tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, measured results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a-proposal and the model kit at https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model. For Step 09A, prototype a reversible visual correction tool in the kit. Lock cameras and keep the eight published Kai test angles out of tuning. Distinguish observed evidence from inferred hidden features. Test a mechanical part and an organic model. Compare the original, each isolated edit and the combination. Check fresh views, depth, surfaces, topology, exact rollback and timing. Keep the current defaults. Preserve Step 09's renderer checks. Update the tests, plan, specification and handoff. For read-only access return the proposed diff, commands, measured results and open questions.
+
+## Step 09 findings
+
+- In the [paired study](tests/speed/README.md#matched-comparison), Seagrass preview dropped from 107.77 to 43.24 ms and shaded dropped from 145.40 to 89.63 ms. Castle and Fair preview medians increased slightly. Seven of 13 cases passed. Fair and Seagrass missed both p95 goals. Original Kai shaded missed by 0.51 ms. Avoid a blanket speed claim.
+- On the original 668,896 triangles, Kai shaded fell from 88.13 to 20.64 ms. The separate 50k mesh took 4.83 ms after the change. Switching geometry affects reconstruction quality. The compact model remains static.
+- Preserve [all 1,638 frame comparisons](tests/speed/results/verified.json), the [timing samples](tests/speed/results/samples.json.gz), [14 new tests](test_speed.py), [build matrix](tests/speed/results/suite.json), old native fallback and full redraw. Leave Seagrass camera and depth work and Fair pose updates on the performance backlog.
+- [Rebuild and replay](tests/speed/README.md#reproduce) with the exact kit inputs. The kit keeps its historical engine pin. Use the source override for renderer development. [0.8.4](https://github.com/steveonw/cpu3d-phyon/tree/d87ef764dccf952f5c1304dd78a147e614c5d5af) is the reference for Step 09.
+
+## Step 09A proposal
+
+1. Register the source views and record masks, bounds, camera confidence and any symmetry assumptions. Preserve the original mesh and occupied grid. Reserve a separate validation split for selecting edits.
+2. Produce calibrated side-by-side images, unlit color, neutral shading, depth, masks and disagreements. Keep landmarks and supporting views with each proposed edit. Distinguish evidence for a through-hole from a guessed recess.
+3. Try plane trimming and local cutouts independently and together. Record deleted and restored cells. Protect supported silhouettes. Reject uncertain cuts or retain a labeled alternative. Demonstrate an exact rollback.
+4. Use more than one shape. Check unseen views, symmetric surface distance, thin features, component count and intersections. Include inspection, inference, editing and rendering times separately. Keep the original carver default and avoid tuning on the final test views.
 
 ## Step 08G findings
 
@@ -256,7 +270,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available by explicit selection. Step 08B.1 makes Python the default. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08g), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-09), spec, tests and handoff.
 
 ## Step 04 results and constraints
 

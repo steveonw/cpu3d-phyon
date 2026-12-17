@@ -7,6 +7,12 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_speed.Playback.test_wind_changes_points_only",
+    "test_speed.Playback.test_relight_for_deformation_or_material_change",
+    "test_speed.Playback.test_custom_lighting_gets_the_updated_points",
+    "test_speed.Playback.test_wind_receiver_and_moving_caster",
+    "test_speed.Playback.test_fused_winding_matches_explicit_swaps",
+    "test_speed.Playback.test_older_library_uses_orientation_fallback",
     "test_ortho.Native.test_preview_seeks",
     "test_ortho.Native.test_textures_ground_and_lighting",
     "test_dataset.Native.test_preview_retains_buffers",

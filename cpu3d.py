@@ -1105,7 +1105,10 @@ def _shadow_projection(v, direction, resolution, shadow_fit=None):
             raise ValueError("A fixed shadow fit needs a resolution above 8")
         lo, hi = np.asarray(shadow_fit.low), np.asarray(shadow_fit.high)
     elif len(world):
-        lo, hi = world.min(0)[:2], world.max(0)[:2]
+        # Only light-plane coordinates affect the fit. Reduce each long
+        # column directly, including non-casters for the historical default.
+        x, y = world[:, 0], world[:, 1]
+        lo, hi = np.array([x.min(), y.min()]), np.array([x.max(), y.max()])
     else:
         lo = hi = np.zeros(2)
     center = lo*.5 + hi*.5
@@ -1113,7 +1116,9 @@ def _shadow_projection(v, direction, resolution, shadow_fit=None):
     scale = (resolution - 8) / extent if extent > 0 and resolution > 8 else 1.
     if not np.isfinite(scale):
         raise ValueError("Invalid shadow scale")
-    xy = (world[:, :2] - center) * [scale, -scale] + resolution / 2
+    xy = np.empty((len(world), 2), dtype=world.dtype)
+    for i, factor in enumerate((scale, -scale)):
+        xy[:, i] = (world[:, i] - center[i]) * factor + resolution / 2
     return matrix, center, scale, xy, world[:, 2]
 
 

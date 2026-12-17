@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPU3D · Playback timings</title>
+<style>
+:root{--ink:#152f3b;--muted:#46626e;--paper:#f4f6f4;--teal:#00695d;--sea:#d8eee7;--line:#d8e1df;--old:#627b9d;--new:#008674;--warn:#aa451f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 system-ui,Arial,"Liberation Sans",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;margin:auto;padding:22px 36px 50px}
+header,.row,.picker,.switch,#stats,footer,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid #c9d6d5;padding-bottom:13px;font-size:12px;letter-spacing:1.7px;font-weight:700;color:var(--teal)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.2vw,41px);line-height:1.2;letter-spacing:-1.6px}h2{font-size:19px;letter-spacing:-.4px}small,.hint,p{color:var(--muted)}.lead{margin:21px 0 19px}.lead p{margin-top:6px}button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none}select,.switch{font-size:14px;background:white;border:1px solid #c8d4d2;border-radius:8px}.switch{padding:3px}.switch button{padding:6px 14px;border-radius:5px;font-weight:550}.switch button[aria-pressed=true]{background:var(--teal);color:white}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d98b34}
+select{padding:8px 12px;font-weight:600}#scene{min-width:165px}.picker>*{margin-left:10px}.picker,.row{row-gap:9px}
+#stats{margin:12px 0 16px;background:var(--ink);color:white;border-radius:12px;padding:18px 0}#stats>div{width:25%;padding:0 20px;border-right:1px solid #43616b}#stats>div:last-child{border-right:none}#stats small{color:#b8d2da;font-size:13px}#stats strong{font-size:clamp(21px,2.1vw,29px);display:block;letter-spacing:-.7px}.good{color:var(--teal)}.miss{color:var(--warn)}#stats .good{color:#88efce}#stats .miss{color:#ffbb91}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:16px}section,details{padding:20px 22px;background:white;border-radius:12px;border:1px solid var(--line);min-width:0}
+.legend{justify-content:flex-start;gap:0;margin:9px 0;color:var(--muted);font-size:13px}.legend span{margin-right:14px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+canvas{width:100%;height:216px;display:block;cursor:crosshair;touch-action:pan-y}input{width:calc(100% - 56px);margin:0 8px 6px 48px;accent-color:var(--teal)}#readout{font-size:14px;min-height:23px;color:var(--ink)}
+#stages{min-height:172px;margin:12px 0}.stage{margin:0 0 12px;font-size:14px}.track{height:5px;background:var(--paper);margin-top:4px;border-radius:3px}.track div{height:100%;border-radius:3px}p.hint{font-size:13px;margin-top:7px}
+#overview{margin-top:16px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:13px;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}td:first-child,th:first-child{text-align:left}td:first-child button{padding:0;font-weight:600;text-align:left}tr[data-selected=true]{background:var(--sea)}tbody tr{cursor:pointer}tbody tr:hover{background:#e7f5f2}td:last-child{font-weight:650}details{margin-top:16px}summary{cursor:pointer;font-weight:650}details p{max-width:98ch;margin-top:9px}footer{margin:18px 0;color:var(--muted);font-size:13px}a{color:var(--teal)}[hidden]{display:none!important}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.picker>*{margin-left:0;margin-right:7px}#stages{min-height:0}main{padding:18px}#stats>div{padding:0 13px}.lead{margin:15px 0}.picker{margin-top:5px}}
+@media(max-width:620px){header{font-size:10px;letter-spacing:1px}.lead p{font-size:14px}.picker{display:block;width:100%}.picker select{width:100%;margin:5px 0 8px}.switch{width:100%;margin:0}.switch button{padding:6px 9px;flex:1}#stats>div{width:50%;padding:5px 11px}#stats{padding:6px 0}#stats>div:nth-child(even){border:0}#stats small{font-size:12px}section,details{padding:14px}main{padding:14px}.legend{font-size:12px}.legend span{margin-right:10px}canvas{height:185px}.row h2{font-size:17px}table{font-size:13px}th,td{padding:8px}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:white}tr[data-selected=true] td:first-child{background:var(--sea)}#readout{font-size:12px}}
+</style></head>
+<body><main>
+<header><span>CPU3D &nbsp; / &nbsp; PYTHON</span><span>STEP 09 &nbsp; · &nbsp; 0.8.5</span></header>
+<div class="row lead"><div><h1>Playback timings</h1><p>960 × 540 &nbsp;·&nbsp; 8 workers &nbsp;·&nbsp; 120 poses per loop</p></div>
+<div class="picker"><select id="scene" aria-label="Scene"></select><div class="switch" id="mode"><button>Preview</button><button>Shaded</button><button>High atmosphere</button></div></div></div>
+<div id="stats"></div>
+<div class="grid">
+<section><div class="row"><h2 id="plotTitle">Same 120 poses</h2><select id="trial" aria-label="Which measurements"><option value="-1">Before and after</option><option value="0">Trial 1</option><option value="1">Trial 2</option><option value="2">Trial 3</option></select></div>
+<div id="key" class="legend"></div><canvas id="chart" aria-label="Frame time in milliseconds for each pose"></canvas>
+<input type="range" id="index" aria-label="Pose" min="0" max="119" value="0"><div id="readout"></div>
+<p class="hint" id="pairNote"></p></section>
+<section><div class="row"><h2 id="breakTitle">Median stage times</h2><small>ms</small></div><div id="stages"></div><p id="costNote" class="hint"></p></section></div>
+<section id="overview"><div class="row"><h2>Playback targets</h2><small>Select a row to inspect its timings</small></div>
+<div class="scroll"><table><thead><tr><th>Scene and mode</th><th>Median</th><th>Worst p95</th><th>Target</th><th>Over budget</th><th>Peak memory</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">Times in milliseconds. Each row includes three trials of 360 timed frames. The goal applies to the slowest trial p95. Peak memory covers the whole process, including setup.</p></section>
+<details><summary>How to read the results</summary>
+<p>Each full trial starts in a new process, warms up for one loop and records three loops. The headline median is the middle of the three trial medians. Worst p95 is the largest 95th percentile across those trials. Over budget counts individual frames across all three trials.</p>
+<p>Before and after uses a separate paired test. Both engine versions rendered the same poses in alternating blocks. Each version rendered each pose once after a short warm-up. The blue and teal lines connect the logged samples in scene-time order. Small changes can reflect host scheduling.</p>
+<p>The camera follows the scene’s original path. Castle and Chess have fixed cameras. The two Kai meshes share a 12-second turntable with a static light. Their shadow setup runs once before timing. Mesh reduction changes the geometry. Compare each version of Kai against its own baseline for image accuracy.</p>
+<p>Fresh reference renders and optimized playback matched in all 1,638 comparisons across five outputs. They covered RGB, inverse depth, source faces, foreground masks and object IDs. The renderer runs on the CPU. Timing excludes encoding and file writes.</p>
+</details>
+<footer><span>AMD EPYC 9V74 &nbsp;·&nbsp; Linux &nbsp;·&nbsp; GCC 14.2</span><a href="https://github.com/steveonw/cpu3d-phyon/tree/main/tests/speed">Methods and raw measurements</a></footer>
+</main><script>
+const results=__RESULTS__;
+const $=id=>document.getElementById(id),modes=['preview','shaded','high'],names={castle:'Castle',chess:'Chess',fair:'Fair',seagrass:'Seagrass','kai-full':'Kai · original','kai-compact':'Kai · compact'},labels=['Preview','Shaded','High atmosphere'];
+const colors=['#627b9d','#008674','#976392'],ms=n=>n.toFixed(2)+' ms',fmt=n=>n.toLocaleString('en-US');
+let scene='seagrass',mode='preview',series=[],sel=[],info;
+Object.keys(names).forEach(k=>$('scene').add(new Option(names[k],k)));
+function stat(name,value,cls=''){return '<div><small>'+name+'</small><strong class="'+cls+'">'+value+'</strong></div>'}
+function legend(label,color){return '<span><i style="background:'+color+'"></i>'+label+'</span>'}
+function select(s,m,reset){
+ scene=s;mode=(s!=='seagrass'&&m==='high')?'shaded':m;
+ if(reset){$('index').value=0}
+ $('scene').value=s;
+ [...$('mode').children].forEach((b,i)=>{b.hidden=i===2&&s!=='seagrass';b.setAttribute('aria-pressed',modes[i]===mode)});
+ info=results[s+'-'+mode];
+ const t=info.repeated,p=info.paired,r=+$('trial').value;
+ $('stats').innerHTML=stat('Median frame',ms(t.median_ms))+stat('Worst trial p95',ms(t.slowest_p95_ms),t.passed?'good':'miss')+stat('Target p95',ms(t.goal_ms))+stat('Frames over budget',fmt(t.over_budget)+' / 1,080');
+ const paired=r<0;
+ series=paired?[info.control,info.pairs]:[0,1,2].map(i=>info.runs[r].slice(i*120,(i+1)*120));
+ sel=paired?['0.8.4','0.8.5']:['Loop 1','Loop 2','Loop 3'];
+ $('plotTitle').textContent=paired?'Same 120 poses':'Three measured loops';
+ $('key').innerHTML=sel.map((s,i)=>legend(s,colors[i])).join('')+legend('Target','#b66036');
+ $('pairNote').textContent=paired?'Paired medians of '+ms(p.before_ms)+' and '+ms(p.after_ms)+'. The new build was faster at '+p.faster_frames+' of 120 poses.':'Trial '+(r+1)+' had a median of '+ms(t.trial_medians_ms[r])+' and a p95 of '+ms(t.trial_p95_ms[r])+'.';
+ const a=p.stages_ms.before,b=p.stages_ms.after;
+ const stages={pose:'Pose and updates',shadow_fit:'Shadow projection',shadow_other:'Other shadow work',camera:mode==='preview'?'Preview draw':'Camera and depth',color:'Shading',atmosphere:'Atmosphere'};
+ const max=Math.max(...Object.keys(stages).map(k=>Math.max(a[k],b[k])));
+ $('stages').innerHTML=Object.keys(stages).filter(k=>a[k]+b[k]>0).map(k=>'<div class="stage"><div class="row"><span>'+stages[k]+'</span><b>'+a[k].toFixed(2)+' to '+b[k].toFixed(2)+'</b></div>'+[a[k],b[k]].map((v,i)=>'<div class="track"><div style="background:'+colors[i]+';width:'+100*v/max+'%"></div></div>').join('')+'</div>').join('');
+ $('costNote').textContent='Paired stage medians for 0.8.4 and 0.8.5. Medians need not add up to total frame time. '+fmt(info.triangles)+' scene triangles.';
+ [...$('rows').children].forEach(tr=>tr.dataset.selected=tr.dataset.key===s+'-'+mode);
+ draw()
+}
+function draw(){
+ if(!info)return;
+ const el=$('chart'),w=el.clientWidth,h=el.clientHeight,scale=window.devicePixelRatio||1;
+ el.width=w*scale;el.height=h*scale;
+ const ctx=el.getContext('2d');ctx.scale(scale,scale);
+ let hi=Math.max(info.repeated.goal_ms,...series.map(a=>Math.max(...a)));
+ const step=hi<=25?5:hi<=65?10:hi<=135?25:hi<=300?50:100;
+ hi=Math.ceil(hi/step)*step;
+ const x=i=>48+(w-56)*i/119,y=n=>h-26-(h-38)*n/hi;
+ function path(points,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();points.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.stroke()}
+ ctx.fillStyle='#4f6671';ctx.font='11px sans-serif';ctx.textAlign='right';
+ for(let n=0;n<=hi;n+=step){path([[48,y(n)],[w-8,y(n)]],'#dde5e5');ctx.fillText(n+(n===hi?' ms':''),40,y(n)+3)}
+ ctx.textAlign='center';
+ [0,30,60,90,119].forEach(i=>ctx.fillText((i*info.duration/120).toFixed(1)+'s',Math.min(w-19,x(i)),h-6));
+ ctx.setLineDash([5,4]);path([[48,y(info.repeated.goal_ms)],[w-8,y(info.repeated.goal_ms)]],'#b66036',1.5);ctx.setLineDash([]);
+ const index=+$('index').value;
+ path([[x(index),10],[x(index),h-26]],'#3a5362');
+ series.forEach((a,j)=>{path(a.map((n,i)=>[x(i),y(n)]),colors[j],1.7);ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(x(index),y(a[index]),4,0,7);ctx.fill()});
+ $('readout').textContent=(index*info.duration/120).toFixed(2)+' s   ·   '+series.map((a,i)=>sel[i]+'  '+ms(a[index])).join('    /    ')
+}
+for(let s of Object.keys(names))for(let i=0;i<3;i++){
+ const k=s+'-'+modes[i];if(!results[k])continue;
+ const a=results[k].repeated,tr=document.createElement('tr');tr.dataset.key=k;
+ tr.innerHTML='<td><button>'+names[s]+' · '+labels[i]+'</button></td><td>'+a.median_ms.toFixed(2)+'</td><td>'+a.slowest_p95_ms.toFixed(2)+'</td><td>'+a.goal_ms.toFixed(1)+'</td><td>'+fmt(a.over_budget)+'</td><td>'+a.peak_mib.toFixed(1)+' MiB</td><td class="'+(a.passed?'good':'miss')+'">'+(a.passed?'Met':'Missed')+'</td>';
+ tr.onclick=()=>{select(s,modes[i],true);window.scrollTo(0,0)};$('rows').appendChild(tr)
+}
+$('scene').onchange=()=>select($('scene').value,mode,true);
+[...$('mode').children].forEach((b,i)=>b.onclick=()=>select(scene,modes[i],true));
+$('trial').onchange=()=>select(scene,mode,false);
+$('index').oninput=draw;
+$('chart').onpointermove=e=>{const r=e.target.getBoundingClientRect();$('index').value=Math.max(0,Math.min(119,Math.round(119*(e.clientX-r.left-48)/(r.width-56))));draw()};
+window.onresize=draw;select(scene,mode,true)
+</script></body></html>

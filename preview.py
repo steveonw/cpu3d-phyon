@@ -339,6 +339,16 @@ class Preview:
             return self._plan.sample(self.records, time)
         return prepare(self.records, time=time)
 
+    def _positions_only(self, obj, previous):
+        # Smooth preview lighting uses the transformed *local* normal. Wind and
+        # translation move the lighting point but leave the diffuse/specular
+        # inputs unchanged. Flat faces derive new normals from world positions.
+        return (type(self)._block is Preview._block
+                and not self._materials[obj.material_id].get("flat")
+                and obj.rotation == previous.rotation and obj.scale == previous.scale
+                and obj.local_turn == previous.local_turn and obj.world_turn == previous.world_turn
+                and obj.pivot_turns == previous.pivot_turns and obj.pulse == previous.pulse)
+
     def _updates(self, records):
         updates = []
         direction, energy = self._lighting[1:3]
@@ -367,6 +377,11 @@ class Preview:
         for slot in self._individual:
             obj = records.instances[slot]
             if obj.visible and ("transform" in obj.changes or "emission" in obj.changes):
+                if self._positions_only(obj, self.records.instances[slot]):
+                    # prepare() already rejected nonfinite world coordinates.
+                    v = records.vertices[slice(*obj.vertex_range)]
+                    updates.append((self._offsets[slot], v, v))
+                    continue
                 v, _, attrs = self._block(records, obj)
                 if not (np.isfinite(v).all() and np.isfinite(attrs).all()):
                     raise ValueError(f"{obj.object_id}: nonfinite preview data")

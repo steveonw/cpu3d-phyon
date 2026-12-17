@@ -1,0 +1,10 @@
+{
+  "seed": 91805,
+  "baseline_clipper_sha256": "819786e9f238c5550eaa6384ee89843eca7045141480327e0c0673618147dc01",
+  "workers": 8,
+  "perspective": 500,
+  "orthographic": 500,
+  "input_faces": 81164,
+  "output_faces": 140132,
+  "different_arrays": 0
+}

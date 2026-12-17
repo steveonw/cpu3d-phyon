@@ -39,6 +39,9 @@ if _LIB:
     _LIB.raster.restype = None
     _LIB.raster_camera.argtypes = [ct.c_int] * 3 + [_I, _I, _D, pointer(np.float32), _J]
     _LIB.raster_camera.restype = None
+    if hasattr(_LIB, "raster_modes_v1"):
+        _LIB.raster_modes_v1.argtypes = _LIB.raster_camera.argtypes + [pointer(np.uint8), ct.c_int]
+        _LIB.raster_modes_v1.restype = None
     if hasattr(_LIB, "raster_ortho_v1"):
         _LIB.raster_ortho_v1.argtypes = _LIB.raster_camera.argtypes
         _LIB.raster_ortho_v1.restype = None
@@ -110,7 +113,8 @@ def raster(grid, z, faces, w, h, *, shadow=False, modes=None, ortho=False):
     faces = _indices(faces, (len(faces), 3), len(z))
     if modes is not None:
         modes = _array(modes, (len(faces),), np.uint8)
-    if not shadow:
+    fused = not shadow and modes is not None and hasattr(_LIB, "raster_modes_v1")
+    if not shadow and not fused:
         faces = orient(grid, faces, shadow, modes)
     z = _array(z, (len(grid),))
     depth = np.empty(w*h, dtype=np.float64 if shadow else np.float32)
@@ -122,7 +126,10 @@ def raster(grid, z, faces, w, h, *, shadow=False, modes=None, ortho=False):
         if not hasattr(_LIB, "raster_ortho_v1"):
             raise RuntimeError("Rebuild the native library for orthographic rendering")
         draw = _LIB.raster_ortho_v1
-    draw(w, h, len(faces), faces, grid, z, depth, winner)
+    if fused:
+        _LIB.raster_modes_v1(w, h, len(faces), faces, grid, z, depth, winner, modes, int(ortho))
+    else:
+        draw(w, h, len(faces), faces, grid, z, depth, winner)
     return grid, depth, winner
 
 

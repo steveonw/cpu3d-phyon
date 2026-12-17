@@ -106,7 +106,13 @@ From the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-mo
 
 [Compare 14 Kai models](tests/carving/README.md) using the same eight test cameras. The [offline viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/study.html) shows face and hand crops, depth errors and outline differences. Download it and open it locally.
 
+## Check playback speed
+
+[Step 09 measurements](tests/speed/README.md) cover Castle, moving Chess, Fair, Seagrass and two Kai meshes at 960 × 540. To open the saved results as an interactive chart, run `python3 tests/speed/viewer.py tests/speed/results step09.html` and open that file in a browser.
+
 ## Release history
+
+**Step 09 · CPU3D 0.8.5.** In matched eight-worker runs, Seagrass preview fell from 107.77 to 43.24 ms median. Shaded time fell from 145.40 to 89.63 ms. Both scenes with heavy motion, Fair and Seagrass, still missed their p95 targets. All 1,638 render comparisons matched the previous build. Reinstall or run `python3 build_native.py` to enable the new two-sided camera kernel. [Timings](tests/speed/results/summary.json) · [Reproduction](tests/speed/README.md#reproduce) · [Tests](test_speed.py)
 
 **Step 08G · Signed carving and mesh repair.** The detailed signed reconstruction reached 96.48% outline overlap and 0.414% depth error with the original correction. Its seam remains open. The separate [50,000-triangle GLB](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/97a2337d616110e811cca40d281febf1a3227795/results/round2/08g/kai-compact.glb) is one closed shell at 94.85% overlap. Voxel carving remains the default. [Results](tests/carving/README.md) · [Tests](test_carving.py) · [Builds](tests/carving/results/suite.json)
 
@@ -203,7 +209,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08g)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-09)
 
 ```sh
 python build_native.py
