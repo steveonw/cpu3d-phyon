@@ -2,11 +2,23 @@
 
 [AI handoff](AI_HANDOFF.md) · [One-page handoff PDF](docs/cpu3d-ai-handoff.pdf) · [Roadmap](docs/ROADMAP.md) · [Specification](docs/SPECIFICATION.md) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
+**Step 07J · Underwater lighting and haze.** The shaded renderer now supports moving light shafts, depth-dependent color and shadows. The original camera and lights are used here. [How it works and what passed](tests/atmosphere/README.md) · [Full-frame timings](tests/atmosphere/results/frames-8.json) · [24-second demo generator](tests/atmosphere/animate.py)
+
+![Seagrass with high-quality atmospheric lighting at nine seconds](docs/atmosphere-high.png)
+
+```sh
+python -m pip install -r requirements.txt
+python build_native.py
+python cpu3d.py seagrass.json --camera-path --time 9 --atmosphere high --width 960 --height 540 --supersample -o water.png
+```
+
+Use `atmosphere="high"` in `render`, `StaticView`, `AnimatedView` or `ShadowCache.render` with a scene that declares `environment.atmosphere`. Choose `economy` for distance tint, `balanced` for approximate beams or `reference` for direct calculations. The default is `off`. Fast preview and picking are unchanged.
+
+High and reference modes matched the JavaScript atmosphere pass in all 22 shared-buffer checks. Complete shaded frames still use Python's own surface lighting and shadow projection. On this machine Seagrass took 169 ms per frame at 960 × 540 with high mode and eight workers. The movie is rendered offline.
+
 **Step 07I · All 16 original scenes now load.** The last scene, [Seagrass](seagrass.json), matched JavaScript fast in all 168 tested views. Color, inverse depth and face IDs agreed across 87,091,200 pixel positions per run. The [gallery audit](tests/gallery/README.md) now covers every object and animation track.
 
-![Seagrass in the Python shaded movie with experimental water lighting](docs/seagrass-water.png)
-
-The movie adds water lighting and reframes the camera. See the [unaltered preview](docs/seagrass.png), [frame comparisons and shadow differences](tests/seagrass/README.md), [18 tests](test_seagrass.py) and [movie generator](tests/seagrass/animate.py). [Step 08A](AI_HANDOFF.md#step-08a-checks) will let an agent choose and verify a camera view.
+The [earlier demo](docs/seagrass-water.png) used experimental water lighting and reframed the camera. See the [unaltered preview](docs/seagrass.png), [frame comparisons and shadow differences](tests/seagrass/README.md), [18 tests](test_seagrass.py) and [movie generator](tests/seagrass/animate.py). [Step 08A](AI_HANDOFF.md#step-08a-checks) will let an agent choose and verify a camera view.
 
 **Step 07H · Terrain and surface displacement.** Garden, Lighthouse and Plush matched JavaScript fast in all 480 tested views.
 
@@ -16,7 +28,7 @@ The movie adds water lighting and reframes the camera. See the [unaltered previe
 
 ### What you can do with it
 
-Render stills and animation on the CPU, move a camera along a path, or find which object owns a pixel. A Python agent can use [camera controls](#camera-controls) and [visible pixel counts](#identify-a-visible-object) to check a shot. Automatic shot selection is [planned](docs/ROADMAP.md#after-step-07i).
+Render stills and animation on the CPU, move a camera along a path, or find which object owns a pixel. A Python agent can use [camera controls](#camera-controls) and [visible pixel counts](#identify-a-visible-object) to check a shot. Automatic shot selection is [planned](docs/ROADMAP.md#after-step-07j).
 
 ```sh
 python -m pip install -r requirements.txt
@@ -25,7 +37,7 @@ python preview.py seagrass.json --camera-path --time 8 --width 960 --height 540 
 python tests/gallery/audit.py
 ```
 
-[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/seagrass/results/suite.json)
+[How terrain and fur work](tests/noise/README.md) · [14 tests](test_noise.py) · [Reproduce the movie](tests/noise/animate.py) · [Full test matrix](tests/atmosphere/results/suite.json)
 
 **Step 07G · Watch and Showcase.** This step brought the gallery to 12 of 16 scenes. Cutouts reveal the moving gears, and eight parts swing together around the watch’s balance pivot. Garage and Neon also load. Engine now has a full image comparison.
 
@@ -45,7 +57,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-07i)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-07j)
 
 ```sh
 python build_native.py
@@ -91,7 +103,7 @@ python tests/desk/animate.py desk.mp4
 | Cameras and materials | All 416 camera samples and all 72 fast pattern tints matched. |
 | Whole inputs | All 2,126 objects prepare individually. All 16 scenes load unchanged. |
 
-[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/seagrass/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
+[Gallery guide](tests/gallery/README.md) · [Results by scene](tests/gallery/results/audit.json) · [Tests](test_gallery.py) · [All four builds](tests/atmosphere/results/suite.json) · [Next steps](docs/ROADMAP.md#first-work-queue)
 
 **Step 07C · Phone.** Python renders both phones, the podium and the floor from the [original scene](phone.json). All **65 objects and 25,188 triangles** load. The fast preview matched JavaScript in color, depth and source face IDs across 162 views at one and eight workers.
 
@@ -169,7 +181,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/seagrass/results/suite.json) cover 370 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/atmosphere/results/suite.json) cover 389 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 
@@ -183,7 +195,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Steps 01–03** cover comparison failures, depth and [object identity](docs/IDENTITY.md). All 109 Chess objects were visible across 36 views.
 
-**Upgrading?** Run `python build_native.py` and restart Python. Step 07I uses the Step 07A native interface, including `shade_colors_v1`. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
+**Upgrading?** Run `python build_native.py` and restart Python. Step 07J adds `atmosphere_v1` alongside `shade_colors_v1`. Compatible older builds use the NumPy atmosphere path. Older builds use NumPy pixel shading for meshes with vertex colors. Step 06B added `motion_normals_v1`. Use `python build_native.py --dynamic-shading` to try two-row OpenMP scheduling. Both builds support the Step 06A orbit functions. A compatible older library uses the original preview update. Step 05C requires `preview_v6` and `preview_projected_v5`. An old library triggers the NumPy fallback for automatic shading. Fast preview requires the new build.
 
 Read [the second review](docs/ROUND2.md), [reproduce the experiments](tests/round2/README.md) or [inspect the raw results](tests/round2/results/). The [first review](docs/REVIEW.md) and [original tests](tests/review/README.md) remain available. Historical verifiers check the recorded baseline, including its defects.
 

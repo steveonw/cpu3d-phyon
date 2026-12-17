@@ -19,6 +19,7 @@ from PIL import Image
 import native_backend as native
 import validation
 import procedural
+import atmosphere as medium
 from clipping import project
 from scene_records import FLAT, NO_SHADOW, TWO_SIDED, Mesh, Visibility, prepare_scene
 
@@ -978,16 +979,17 @@ def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False
         for dx, dy in product((-1, 0, 1), repeat=2):
             lit[inside] += d >= depth[(y + dy) * resolution + (x + dx)]
         return lit / 9
+    visibility.projection = (matrix, center, scale, depth, resolution)
     return visibility
 
 
-def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto"):
+def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto", *, atmosphere="off"):
     """Render one static RGB frame. The shading model is specific to this demo."""
     native.validate_size(width, height)
     env = validation.environment(env)  # Missing lights and fog get upstream defaults.
     backend = native.resolve(backend)
     shadow = _shadow_for(mesh, env, backend) if shadows else None
-    return _draw(mesh, camera, env, width, height, backend, shadow)
+    return _draw(mesh, camera, env, width, height, backend, shadow, atmosphere=atmosphere)
 
 
 def _shadow_for(mesh, env, backend):
@@ -1005,9 +1007,10 @@ class AnimatedView:
     for sequential calls. NumPy and older libraries use the original builder.
     """
 
-    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto"):
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, atmosphere="off"):
         native.validate_size(width, height)
         self._backend = native.resolve(backend)
+        self._atmosphere = medium.quality(atmosphere)
         self._base = prepare(scene)
         doc = self._base.document
         self._camera, self._env = doc["camera"], doc["environment"]
@@ -1028,7 +1031,7 @@ class AnimatedView:
         cam = self._camera if camera is None else camera
         shadow = _shadow_for(mesh, self._env, self._backend) if self._shadows else None
         return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
-                     shadow, capture=capture)
+                     shadow, capture=capture, atmosphere=self._atmosphere)
 
     def frame(self, time, camera=None):
         """Return an independent Pillow image."""
@@ -1042,7 +1045,7 @@ class AnimatedView:
 class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
-    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None):
+    def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None, atmosphere="off"):
         native.validate_size(width, height)
         self._mesh = build(scene, time=time)
         self.records = self._mesh.records
@@ -1050,6 +1053,7 @@ class StaticView:
         self._env = deepcopy(scene.get("environment", {}))
         self._camera = deepcopy(scene["camera"])
         self._backend = native.resolve(backend)
+        self._atmosphere = medium.quality(atmosphere)
         self._width, self._height = width, height
         self._shadow = _shadow_for(self._mesh, self._env, self._backend) if shadows else None
 
@@ -1057,26 +1061,36 @@ class StaticView:
         """Return an independent Pillow RGB image."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow)
+                     self._backend, self._shadow, atmosphere=self._atmosphere)
 
     def frame_with_ids(self, camera=None):
         """Return (image, visibility) using the very same camera pass."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow, capture=True)
+                     self._backend, self._shadow, capture=True, atmosphere=self._atmosphere)
 
 
-def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False):
+def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, atmosphere="off"):
+    mode = medium.quality(atmosphere)
     result = camera_pass(mesh, camera, width, height, backend)
     eye, inv, grid, _, face = result
-    image = _shade(result.draw_mesh, env, width, height, backend, shadow, eye, inv, grid,
-                   result.pieces)
+    pixels = _shade_rgb(result.draw_mesh, env, width, height, backend, shadow,
+                        eye, inv, grid, result.pieces)
+    if mode != "off" and env.get("atmosphere") is not None:
+        time = mesh.records.time if isinstance(mesh, Mesh) else 0.
+        pixels = medium.apply(pixels, result[3], camera_view(camera, height), env,
+                              shadow, time, mode, backend)
+    image = Image.fromarray(pixels)
     if capture:
         return image, Visibility(mesh.records, face.reshape(height, width))
     return image
 
 
 def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
+    return Image.fromarray(_shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face))
+
+
+def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     v, faces, normals, ids, materials = mesh
     env = validation.environment(env)
     fog = fog_params(env)
@@ -1090,7 +1104,7 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
                   for light in lights]
         frame = native.shade(mesh, width, height, eye, inv, grid, face, packed,
                              env.get("reflections") == "studio", shadow, grad, fog)
-        return Image.fromarray(frame)
+        return frame
     out = np.repeat(grad, width, axis=0)
     hits = np.flatnonzero(face >= 0)
     for i in range(0, len(hits), 65536):
@@ -1138,7 +1152,7 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
             fraction = _fog_fraction(eye-point, fog)[:, None]
             display += (fog[2:]/255 - display)*fraction
         out[p] = display
-    return Image.fromarray(np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8))
+    return np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8)
 
 
 def camera_options(parser):
@@ -1176,6 +1190,8 @@ def main():
     camera_options(parser)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
     parser.add_argument("--no-shadows", action="store_true")
+    parser.add_argument("--atmosphere", choices=medium.MODES, default="off",
+                        help="Apply the scene's water or haze after shading (default off)")
     parser.add_argument("--supersample", action="store_true",
                         help="Render at double resolution then filter for smoother edges")
     parser.add_argument("--backend", choices=("auto", "numpy", "hybrid", "native"), default="auto")
@@ -1204,8 +1220,11 @@ def main():
         camera = camera_override(mesh.records, opts)
     except ValueError as exc:
         parser.error(str(exc))
-    image = render(mesh, camera, doc["environment"],
-                   opts.width * k, opts.height * k, not opts.no_shadows, backend)
+    try:
+        image = render(mesh, camera, doc["environment"], opts.width * k, opts.height * k,
+                       not opts.no_shadows, backend, atmosphere=opts.atmosphere)
+    except ValueError as exc:
+        parser.error(str(exc))
     if opts.supersample:
         image = image.resize((opts.width, opts.height), Image.Resampling.LANCZOS)
     end = perf_counter()

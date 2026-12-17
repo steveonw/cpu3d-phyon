@@ -31,7 +31,7 @@ def main():
         out = Path(tmp) / dst.name
         try:
             subprocess.run([args.cc, *flags, str(here / "render_cpu.c"),
-                            str(here / "orbit_update.c"), "-lm", "-o", str(out)],
+                            str(here / "orbit_update.c"), str(here / "atmosphere.c"), "-lm", "-o", str(out)],
                            check=True)
         except FileNotFoundError:
             p.error("A C compiler is required for acceleration. Use GCC or run the NumPy version.")

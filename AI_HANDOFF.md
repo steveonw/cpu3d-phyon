@@ -1,12 +1,18 @@
 # CPU3D Python handoff
 
-**Plan v1.25 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07i-seagrass-and-wind) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.26 · 16 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-07j-atmospheric-lighting) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 07I is complete.** All 16 original gallery scenes load. Next is [Step 08A](#step-08a-checks), automatic framing for an AI agent. Start with [the gallery audit](tests/gallery/results/audit.json), [Seagrass comparisons](tests/seagrass/README.md) and [the test matrix](tests/seagrass/results/suite.json).
+**Step 07J is complete. Water and haze are available in shaded renders.** All 16 original gallery scenes load. Next is [Step 08A](#step-08a-checks), automatic framing for an AI agent. Start with [the atmosphere checks](tests/atmosphere/README.md), [the gallery audit](tests/gallery/results/audit.json), [Seagrass comparisons](tests/seagrass/README.md) and [the test matrix](tests/atmosphere/results/suite.json).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08A. Implement a Python camera helper that frames selected object IDs at a requested time and resolution. Use bounds to propose shots and the actual face map to verify pixels, edge margins and occlusion. Test the 16 Fair gondolas at two resolutions, a moving Seagrass target and a fully occluded target. Keep the stored camera unchanged. Preserve all 16 gallery scenes, previous image checks and both Kai models. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08A. Implement a Python camera helper that frames selected object IDs at a requested time and resolution. Use bounds to propose shots and the actual face map to verify pixels, edge margins and occlusion. Test the 16 Fair gondolas at two resolutions, a moving Seagrass target and a fully occluded target. Keep the stored camera unchanged. Verify that high atmosphere leaves selected face IDs intact. Preserve all 16 gallery scenes, previous image checks and both Kai models. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+
+## Step 07J findings
+
+- [Use the new renderer](tests/atmosphere/README.md) with `atmosphere="high"` on a shaded view. The [movie](tests/atmosphere/animate.py) uses the original camera, lights and atmosphere. Keep the default off and fast preview unchanged. The face map measures geometric visibility. A dense medium can hide detail even when a subject wins pixels.
+- [High and reference](tests/atmosphere/results/live-8.json) matched 22 JavaScript atmosphere captures at one and eight workers, with and without shaft shadows. This isolates the effect using identical buffers. Preserve the [NumPy controls](test_atmosphere.py), the 2 × 2 sample grouping and per-pixel stopping distances. The Python shaded renderer still has different surface lighting and shadow fitting.
+- [Measured frame times](tests/atmosphere/results/frames-8.json) include posing, drawing, shadows and output conversion. At 960 × 540 with eight workers, high mode took 169 ms median for a full frame, including about 13 ms for the effect. Expect offline animation. Use fast preview for camera search, then verify framing with a final draw. Keep timing separate from correctness checks.
 
 ## Step 07I findings
 
@@ -144,11 +150,11 @@
 1. Use [camera controls](README.md#camera-controls) and [scene records](scene_records.py). Accept stable object IDs, time, image size and a requested margin. Support name lookup only when unambiguous. Sample the pose first. Fit the group's current bounds at the requested aspect ratio. Return a temporary camera without mutating the document.
 2. Render with `frame_with_ids` and inspect `report()`. The `visible` flag means enabled. Count won pixels, measure the bounding box and report the smallest edge margin. Compare to a target-only control if you need to distinguish occlusion from being outside the frame. Return a useful failure for missing, hidden or fully blocked targets.
 3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
-4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
+4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks, 07J atmosphere tests and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
 ### After the camera helper
 
-Follow the [queue](docs/ROADMAP.md#after-step-07i). Step 08B adds an optional Python renderer to the reconstruction kit. Keep Node as a reference until the Kai and mug images, depths and masks match. Shaded textures, dataset export and speed profiling follow.
+Follow the [queue](docs/ROADMAP.md#after-step-07j). Step 08B adds an optional Python renderer to the reconstruction kit. Keep Node as a reference until the Kai and mug images, depths and masks match. Shaded textures, dataset export and speed profiling follow.
 
 ## Step 04 results and constraints
 
@@ -210,6 +216,7 @@ python tests/camera/render_kit.py /path/to/kit kai-output --model full --views 2
 python tests/camera/check_camera.py /path/to/cpu3d /path/to/kit --workers 8
 python tests/seagrass/check_seagrass.py /path/to/cpu3d --workers 8
 python tests/seagrass/check_shadows.py /path/to/cpu3d --workers 8
+python tests/atmosphere/check_atmosphere.py /path/to/cpu3d --workers 8 --output live-8.json
 python tests/noise/check_noise.py /path/to/cpu3d --workers 8
 python tests/profiles/check_profiles.py /path/to/cpu3d --workers 8
 python tests/fair/check_fair.py /path/to/cpu3d --workers 8
@@ -230,7 +237,7 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [370 tests](tests/seagrass/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 288 passed with exactly 82 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [389 tests](tests/atmosphere/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 306 passed with exactly 83 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

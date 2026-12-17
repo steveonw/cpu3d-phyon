@@ -7,6 +7,7 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_atmosphere.Frames.test_cached_shadow_and_seagrass",
     "test_seagrass.SeagrassDraw.test_frames_and_seeks",
     "test_seagrass.SeagrassDraw.test_shaded_frame_and_reference_shadow",
     "test_seagrass.SeagrassDraw.test_static_shadow_cache_invalidates",

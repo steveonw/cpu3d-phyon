@@ -1,0 +1,567 @@
+{
+  "upstream": "122de8a48c802065fd8a606f075f2939429d155e",
+  "workers": 8,
+  "node": "v24.24.0",
+  "pixels": 12670283,
+  "shadow_pixels": 202793,
+  "exact": [
+    "high",
+    "reference"
+  ],
+  "conditions": [
+    "shadow",
+    "no_shadow"
+  ],
+  "cases": [
+    {
+      "name": "path0",
+      "t": 0,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 4757,
+      "pixels": 518400,
+      "reference": "6356a13793ef9ebbd6d8c1237cb1402ce573216a01954c5d6c91c85fd1346e08",
+      "no_shadow": "fbe33ac4686ea04c7e18e9c780609e8f03bb0799631fd70147ed767c63518cd9",
+      "balanced": {
+        "max": 3,
+        "sum": 447483,
+        "changed": 202297,
+        "sha256": "7d961456813c6f847e2c495142ab8d20f389662ad80eb3be771e4f53bcc90bc8"
+      },
+      "economy": {
+        "max": 127,
+        "sum": 44944258,
+        "changed": 279445,
+        "sha256": "d3459efae0279eeccf258405dbaace318f3622489c70bd0b87daf7b73048bcd0"
+      }
+    },
+    {
+      "name": "path3",
+      "t": 3,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 3335,
+      "pixels": 518400,
+      "reference": "f0766d49ba5435c345f069d2f81951f10d2b3b425f10bac91e286a0ba7d9315c",
+      "no_shadow": "b94a02205c98428f5434fed5cb8a02bb12977ab0831aa7afa53c9210e8824f35",
+      "balanced": {
+        "max": 2,
+        "sum": 451853,
+        "changed": 234287,
+        "sha256": "36f1f4b1d20e26d56d70d5b724626cbbf99d19db3fd69fb3e8e51ad74250ed86"
+      },
+      "economy": {
+        "max": 128,
+        "sum": 43401580,
+        "changed": 330002,
+        "sha256": "3850b1883e7acdaf861d8f308dfbf3f9a59543ef080d9041b1c29603992c9fb5"
+      }
+    },
+    {
+      "name": "path6",
+      "t": 6,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 12105,
+      "pixels": 518400,
+      "reference": "648f0a484f80eb3002f036d0a25950ebb6caf9bc3ca059084e131b20dcf633f3",
+      "no_shadow": "f139fb629769a27d2d59be04ac14e4e1412c982932290bc9b4b0519e1a3b7d8c",
+      "balanced": {
+        "max": 3,
+        "sum": 1113590,
+        "changed": 445701,
+        "sha256": "c6bb8577280f80e200ee1146dc0dac27b548e43b6065abde21bc9ee88d2b1e9a"
+      },
+      "economy": {
+        "max": 163,
+        "sum": 105394291,
+        "changed": 501214,
+        "sha256": "0300f8fcd30e9fc17daf55ef2a57fe2a258bed5afdc95abea780a5e601766f0f"
+      }
+    },
+    {
+      "name": "path9",
+      "t": 9,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 13091,
+      "pixels": 518400,
+      "reference": "6c791e635050a404beca48db35b2c6922d121440d19ff08fb9c021ab01d80af1",
+      "no_shadow": "f4b9734b3ff37d69a31a2eb8c4c5fe47add387044cce0de5ae28e314360ef0b7",
+      "balanced": {
+        "max": 3,
+        "sum": 592895,
+        "changed": 283997,
+        "sha256": "f4769f7864bb24a24ec3eb662029ec8d61bd9135cc6e6d751bfce415b16db31e"
+      },
+      "economy": {
+        "max": 168,
+        "sum": 79665676,
+        "changed": 395379,
+        "sha256": "cc4214f1f30b2832d5afe1e95ee71108a5be034eaf8523104fb9a90d77011635"
+      }
+    },
+    {
+      "name": "path12",
+      "t": 12,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 4789,
+      "pixels": 518400,
+      "reference": "7b54db1e6efd7c67fad2389db8b6459bfe14f932fa15b89ba8d2c6f93aa0cf67",
+      "no_shadow": "4bb20713991adb261265df5599bfc93346276ba4f1dea0bb9257a50402f2bae3",
+      "balanced": {
+        "max": 3,
+        "sum": 737439,
+        "changed": 353883,
+        "sha256": "70323aff882b630694fe2c248a3b02f9b5fdae41a4806472a0f4ea387b34250e"
+      },
+      "economy": {
+        "max": 175,
+        "sum": 100978765,
+        "changed": 480393,
+        "sha256": "3585c3d8cbde36a70c7288ad20803ae86270f383563c502469165a3562ae85b1"
+      }
+    },
+    {
+      "name": "path15",
+      "t": 15,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 4561,
+      "pixels": 518400,
+      "reference": "6dabeba10b158d8c754e2c53de88ed59f2302931d41697c194f6479aff62cf6f",
+      "no_shadow": "a8bdd0dbcce2cceb61f98450babd0dab96dbc77e4c4699f7de78961b66c28384",
+      "balanced": {
+        "max": 3,
+        "sum": 807076,
+        "changed": 351911,
+        "sha256": "1a1cfa236c22556d3eb220a6736efaf074e886f368d9b2fa4a491a46ecbfe27f"
+      },
+      "economy": {
+        "max": 151,
+        "sum": 52429768,
+        "changed": 472589,
+        "sha256": "3b689f5d040da90659ce8403a10e16f92a9aa8a6f2afae48281e3818e3b5559f"
+      }
+    },
+    {
+      "name": "path18",
+      "t": 18,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 6605,
+      "pixels": 518400,
+      "reference": "394f5f3e742b544072d39fb1eadc568fbd0a320de59036efa27080087ced0c90",
+      "no_shadow": "12103cff8729622b9d2713397c3032d2c0a71138ad2fd7bdcbc3900e93fd048a",
+      "balanced": {
+        "max": 4,
+        "sum": 558471,
+        "changed": 212993,
+        "sha256": "792860c031900f61b74fbd59e6d07b2a4d524c117959c1182d587b91cc11d314"
+      },
+      "economy": {
+        "max": 138,
+        "sum": 39289445,
+        "changed": 264998,
+        "sha256": "33bfa60c656ac954f9f1218b81a45d6bdef940ca2497e1e62203d4c0eeda3380"
+      }
+    },
+    {
+      "name": "path21",
+      "t": 21,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 14914,
+      "pixels": 518400,
+      "reference": "fa6f6ad31bb0a37d946f131c972d9bffa00a350277d89f98f84073586c835e3b",
+      "no_shadow": "301eedd3e14b802c2b5b3e110b85ebc38b1273ab362526f06aa1a1b826245bc5",
+      "balanced": {
+        "max": 4,
+        "sum": 843538,
+        "changed": 313059,
+        "sha256": "7c2612ae05be4c2eea8c68514492ad0207237c38c4d86c6b9ef81e9b19f5deaf"
+      },
+      "economy": {
+        "max": 98,
+        "sum": 46978945,
+        "changed": 371496,
+        "sha256": "76149f6283b116a58542d290ff5d3efbf75e5a43bcef38449937c4ab9c506e03"
+      }
+    },
+    {
+      "name": "kelp",
+      "t": 1.37,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 9142,
+      "pixels": 518400,
+      "reference": "f025203fc7d3b27b28db521a1b1dfb59bdcedf34708afbc7c13002c40d6cb8bf",
+      "no_shadow": "2161799628dd1b386b24d5850fbb2f8474df81fe83f27159d8cdad8e97a7a722",
+      "balanced": {
+        "max": 2,
+        "sum": 453794,
+        "changed": 283025,
+        "sha256": "b9d5c1ce720444f9305810b38ce49f0964b676c57856795da82b718a78f6965d"
+      },
+      "economy": {
+        "max": 180,
+        "sum": 161770353,
+        "changed": 518400,
+        "sha256": "0208857107b8a11fb65c9296315405dfbcda678ac78ddb54a0460ad32223b5ca"
+      }
+    },
+    {
+      "name": "bed",
+      "t": 6.9,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 1496,
+      "pixels": 518400,
+      "reference": "30692d58e72e6dbca18e7e370fa861488cfee4859c5afe9d610a02362065198b",
+      "no_shadow": "289ed7617ba9f831a94577a3bcad0ce80a377d4eb50e555a410a181ba0d61393",
+      "balanced": {
+        "max": 2,
+        "sum": 557587,
+        "changed": 333984,
+        "sha256": "7c16edb017ae17cf2577ad089a4e75a68803a9557645694a66717fc9a5f3c2cc"
+      },
+      "economy": {
+        "max": 165,
+        "sum": 95048923,
+        "changed": 518400,
+        "sha256": "7a2effb7dbbdd42e8e9b75c6acfe6cb2ba1c88b47b2cedfe89aab772475a00d8"
+      }
+    },
+    {
+      "name": "seek",
+      "t": 3,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 3335,
+      "pixels": 518400,
+      "reference": "f0766d49ba5435c345f069d2f81951f10d2b3b425f10bac91e286a0ba7d9315c",
+      "no_shadow": "b94a02205c98428f5434fed5cb8a02bb12977ab0831aa7afa53c9210e8824f35",
+      "balanced": {
+        "max": 2,
+        "sum": 451853,
+        "changed": 234287,
+        "sha256": "36f1f4b1d20e26d56d70d5b724626cbbf99d19db3fd69fb3e8e51ad74250ed86"
+      },
+      "economy": {
+        "max": 128,
+        "sum": 43401580,
+        "changed": 330002,
+        "sha256": "3850b1883e7acdaf861d8f308dfbf3f9a59543ef080d9041b1c29603992c9fb5"
+      }
+    },
+    {
+      "name": "odd",
+      "t": 4.9,
+      "size": [
+        637,
+        359
+      ],
+      "steps": 10,
+      "shadow_pixels": 1389,
+      "pixels": 228683,
+      "reference": "4fb6f64abdb1e26fc0db1a814dca816e1282553eb00b35cf213dc5774d0fc4a7",
+      "no_shadow": "355b5317f19f242aa1cd2e6a0245437230991b41196c291019ef84dfb108b6a8",
+      "balanced": {
+        "max": 2,
+        "sum": 157649,
+        "changed": 83196,
+        "sha256": "c3293169b7f7e1cb4c8f1ae7581e3a4d4aa434be3ff3d1b3b6de95775b6a776b"
+      },
+      "economy": {
+        "max": 155,
+        "sum": 34123208,
+        "changed": 145185,
+        "sha256": "f208d6dc35bd06ef7542f7d0f20498fb34d7e0972045d4bd0aecad80a2d24d3b"
+      }
+    },
+    {
+      "name": "motion0",
+      "t": 6,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 10,
+      "shadow_pixels": 12160,
+      "pixels": 518400,
+      "reference": "be8cc1c81131af2ac33861058121c82bc5720f543eda46042909fb6157213815",
+      "no_shadow": "c42f6653777ad0a977e31cf511e262a0bb1f9f89a0a0ed40c503f7981b5b710b",
+      "balanced": {
+        "max": 3,
+        "sum": 1115323,
+        "changed": 446041,
+        "sha256": "b7a4108f74ce2a967ef256f003ee90480bbf201ce2483b878a28a9ae967c7364"
+      },
+      "economy": {
+        "max": 163,
+        "sum": 105372482,
+        "changed": 501146,
+        "sha256": "e50870702f08798f4c5ca8c4248274c3a533f48939e2a3f8785f677e1ae7251e"
+      }
+    },
+    {
+      "name": "motion1",
+      "t": 6.033333333333333,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7248,
+      "pixels": 518400,
+      "reference": "b676c4e8875dbc066595de86f692cdc5fa9ce7f24d0d9581ed9915eeb935987b",
+      "no_shadow": "a6e3fb522064041c2526b73369325d75447b5dbe72293fc9f3271eceb8239fa0",
+      "balanced": {
+        "max": 4,
+        "sum": 1132573,
+        "changed": 442003,
+        "sha256": "e104e3c6ee6318e67fe2590ba83025752bc4bbf3601088f8c293d914393c7137"
+      },
+      "economy": {
+        "max": 174,
+        "sum": 104701544,
+        "changed": 511430,
+        "sha256": "23c5c1beec33ce0a102ecb6f3dedaf029ad08b925b72d14be4492f41c7778251"
+      }
+    },
+    {
+      "name": "motion2",
+      "t": 6.066666666666666,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7370,
+      "pixels": 518400,
+      "reference": "c445887852bb7f7a887c685c5c8cf77471ebe2eb2e9ea356ff1a8498755ebec2",
+      "no_shadow": "2e5647e3f64edda743bbfb39ca4a5cc328da8687a15152e4128858ef5e36bf6f",
+      "balanced": {
+        "max": 4,
+        "sum": 1147989,
+        "changed": 447962,
+        "sha256": "ec64961b88336d00d518e7c9e892ce36d1ff005421b0a661673a4ef55e466124"
+      },
+      "economy": {
+        "max": 173,
+        "sum": 106046549,
+        "changed": 516016,
+        "sha256": "5c50d170891c9f186cb410db7195755fd2f32f4dc260d61c63af0097d0209297"
+      }
+    },
+    {
+      "name": "motion3",
+      "t": 6.1,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7507,
+      "pixels": 518400,
+      "reference": "54690d47c7940258059e067f64db4b669c0ef5e321f552bd1b8dc2cfca620ad4",
+      "no_shadow": "9d238abdccc4bc1ecc90483767328d028b6535ec9f859e4bd64c2d542fbcbd44",
+      "balanced": {
+        "max": 5,
+        "sum": 1164435,
+        "changed": 454239,
+        "sha256": "dd8feed92e1478455d9c08d154e5282961e248a127916405334446342d0857b9"
+      },
+      "economy": {
+        "max": 173,
+        "sum": 107252033,
+        "changed": 517718,
+        "sha256": "70fd0fa16e607b0b85359c76d2c631238a53df2278cf989ab3274f39115e2335"
+      }
+    },
+    {
+      "name": "motion4",
+      "t": 6.133333333333334,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7310,
+      "pixels": 518400,
+      "reference": "8676857e10b81e120ff01e75e2dd00fe0cce22ce0893c6c28aafb50ca95cd6da",
+      "no_shadow": "70bbb82d1353cefaa002f06ad14a7fa73cdad21d414771d703140620bb7c14f1",
+      "balanced": {
+        "max": 4,
+        "sum": 1177197,
+        "changed": 458225,
+        "sha256": "703befd1361484ea57be72c31b7ec5ca507be5943f0707d4ff2ef800e336ded8"
+      },
+      "economy": {
+        "max": 175,
+        "sum": 108698595,
+        "changed": 518254,
+        "sha256": "4202e935df05e57fd8e285f8fcd1290f0b46bc28b4bb818082b40c1a68af6579"
+      }
+    },
+    {
+      "name": "motion5",
+      "t": 6.166666666666667,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7588,
+      "pixels": 518400,
+      "reference": "44a19650d4e234294e90b2fc319ca07d0f76f57b9a1b72613599dfd3eddb51b6",
+      "no_shadow": "c857c1e714f240db6a75dbfe7fb48956ee12e333515bce3886267d1661731c51",
+      "balanced": {
+        "max": 4,
+        "sum": 1185827,
+        "changed": 461558,
+        "sha256": "2b71e20489cb67bb8d14c618cfbfee3d3b1724ad9b07333da92b1a4089406726"
+      },
+      "economy": {
+        "max": 174,
+        "sum": 109794542,
+        "changed": 518397,
+        "sha256": "b34cd90b48dac46a3204bfa38121dae6f0b5cb965b8504407fff352b19f69cf3"
+      }
+    },
+    {
+      "name": "motion6",
+      "t": 6.2,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7367,
+      "pixels": 518400,
+      "reference": "0ead4b7ff16d785892144fa282233da909d701167b0295a1885d204ef375aefe",
+      "no_shadow": "5c87cd2ad0219034c5322fbae49b08f08c7f80c7698e9598d884d1e48569dcae",
+      "balanced": {
+        "max": 4,
+        "sum": 1190106,
+        "changed": 463702,
+        "sha256": "5da8d65303eac1f4df13371070542bbace1e2896a03b65dd856134f4f7b7c65d"
+      },
+      "economy": {
+        "max": 174,
+        "sum": 111045930,
+        "changed": 518400,
+        "sha256": "9687b6826456911ff8fea165ad76de7bc8c6098ae697dc37caeea6bc503876bb"
+      }
+    },
+    {
+      "name": "motion7",
+      "t": 6.233333333333333,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7259,
+      "pixels": 518400,
+      "reference": "fd51b2cd6dd96be9a01b1275202f9abf1ce67b858f15fdc1ded0c249e271b477",
+      "no_shadow": "f340fec0ea6d7d05f57f3b71e6c4d1b3b8dbe8752481f463fd161dfa1eccdf8d",
+      "balanced": {
+        "max": 4,
+        "sum": 1192808,
+        "changed": 466064,
+        "sha256": "2b579ce91aef7db9c0b443fc764134a953bac6d5caf16826af213d1c99d6bdaa"
+      },
+      "economy": {
+        "max": 175,
+        "sum": 112396839,
+        "changed": 518400,
+        "sha256": "a0285bbeab4a0498535a31ea05d9e3c91aa13566f34446157b2cbb0a44fe8951"
+      }
+    },
+    {
+      "name": "motion8",
+      "t": 6.266666666666667,
+      "size": [
+        960,
+        540
+      ],
+      "steps": 6,
+      "shadow_pixels": 7688,
+      "pixels": 518400,
+      "reference": "1c77818e27562b822dfcb33ea25047f58758929f0b843698c5e6333670582dfe",
+      "no_shadow": "c51f08415f1083f139966bfefe223cab31854c18cf6fe4648eb1bd7d837e67e4",
+      "balanced": {
+        "max": 4,
+        "sum": 1187702,
+        "changed": 466335,
+        "sha256": "4be13f47dcf3dbbcade83be92b5af0fef3be23732049468cfc1625067e623d31"
+      },
+      "economy": {
+        "max": 175,
+        "sum": 113456137,
+        "changed": 518400,
+        "sha256": "f72b0ec5cbad2d400a1ae96e13c04e83c2ef1450e5ff492ebdea9b6674c800d1"
+      }
+    },
+    {
+      "name": "large",
+      "t": 9,
+      "size": [
+        1920,
+        1080
+      ],
+      "steps": 10,
+      "shadow_pixels": 51777,
+      "pixels": 2073600,
+      "reference": "4a837aff84deef7dec595affae7797c7edd1909437d1f3c8470845015ccf724d",
+      "no_shadow": "4caf8528c1cd8f205d9b989ca061d7de81e30cee1b2a154e9c17a869de402c9f",
+      "balanced": {
+        "max": 3,
+        "sum": 2370953,
+        "changed": 1133552,
+        "sha256": "64deec5fba85808e663dec3fdeeaac3433b17131b0ae58b6e8a991e915a55766"
+      },
+      "economy": {
+        "max": 170,
+        "sum": 318698630,
+        "changed": 1576514,
+        "sha256": "1d3f1c8e0665f0fe90705e4e434b3097dea3ec1e8e945cf90009340d32541651"
+      }
+    }
+  ]
+}

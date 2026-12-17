@@ -152,6 +152,22 @@ def camera(data):
     return camera_frame(data)[0]
 
 
+def atmosphere(data):
+    """Normalize a participating medium using the upstream scene ranges."""
+    if data is None:
+        return None
+    if not isinstance(data, dict):
+        raise ValueError("environment.atmosphere: expected an object or null")
+    out = {}
+    for key, default in (("color", "#20586a"), ("rayColor", "#bfefff")):
+        out[key] = color(data.get(key, default), "environment.atmosphere."+key)
+    for key, default, low, high in (("density", .35, 0, 20), ("rays", 1, 0, 4),
+                                    ("scale", 3, .01, 1e4), ("speed", .3, -100, 100),
+                                    ("far", 60, .1, 1e5)):
+        out[key] = number(data.get(key, default), "environment.atmosphere."+key, low, high)
+    return out
+
+
 def environment(data):
     """Return a filled copy of an environment, matching upstream's defaults."""
     if data is None:
@@ -179,6 +195,8 @@ def environment(data):
                      for i, l in enumerate(lights[:MAX_EXTRA_LIGHTS])]
     reflections = data.get("reflections", "sky")
     out["reflections"] = reflections if reflections in ("sky", "studio", "none") else "sky"
+    if "atmosphere" in data:
+        out["atmosphere"] = atmosphere(data["atmosphere"])
     fog(out)  # Check the fog distances in the filled copy.
     return out
 

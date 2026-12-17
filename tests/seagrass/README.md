@@ -1,6 +1,6 @@
 # Step 07I · Seagrass
 
-[Scene](../../seagrass.json) · [Geometry and wind](../../procedural.py) · [18 tests](../../test_seagrass.py) · [Fast frames](results/seagrass.json) · [Shadow maps](results/shadows.json) · [Builds](results/suite.json) · [Next step](../../AI_HANDOFF.md#step-08a-checks)
+[Scene](../../seagrass.json) · [Geometry and wind](../../procedural.py) · [18 tests](../../test_seagrass.py) · [Fast frames](results/seagrass.json) · [Shadow maps](results/shadows.json) · [Builds](results/suite.json) · [Step 07J lighting](../atmosphere/README.md)
 
 **All 16 original scenes now load.** Seagrass has 55 objects, 269,223 vertices, 204,162 triangles and 53 moving objects. Every object won pixels in at least 15 tested views. The seafloor and two fish schools are joined by 52 scatter objects.
 
@@ -61,6 +61,8 @@ done
 ```
 
 ## Movie
+
+The [07J movie](../atmosphere/animate.py) now uses the built-in atmosphere and original camera. The earlier comparison below is preserved.
 
 ![Python shaded water experiment](../../docs/seagrass-water.png)
 

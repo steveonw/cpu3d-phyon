@@ -135,9 +135,10 @@ class ShadowCache:
             result = np.maximum(self._map, local, out=local)
         return matrix, center, scale, result.ravel(), resolution
 
-    def render(self, mesh, camera, env, width=768, height=512, *, capture=False):
+    def render(self, mesh, camera, env, width=768, height=512, *, capture=False, atmosphere="off"):
         """Opt-in native shaded draw. Return an image, plus Visibility if requested."""
         cpu3d.native.validate_size(width, height)
         env = cpu3d.validation.environment(env)
         shadow = self.update(mesh, env)
-        return cpu3d._draw(mesh, camera, env, width, height, "native", shadow, capture=capture)
+        return cpu3d._draw(mesh, camera, env, width, height, "native", shadow,
+                           capture=capture, atmosphere=atmosphere)

@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.25 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.26 · 16 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Next comes [agent camera framing and reconstruction](ROADMAP.md#after-step-07i).
+**M3 complete.** Next comes [agent camera framing and reconstruction](ROADMAP.md#after-step-07j).
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/seagrass/results/suite.json) show 370 passes per native build. NumPy passed 288 with 82 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/atmosphere/results/suite.json) show 389 passes per native build. NumPy passed 306 with 83 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -491,7 +491,7 @@ Reject invalid wind directions, malformed pivots, invalid flow and malformed pat
 
 All 2,126 authored objects prepare intact. The [audit](../tests/gallery/results/audit.json) includes 51 flow tracks, 30 pivot swings and 49 wind tracks. Check 58 tubes, 72 sweeps, seven partial lathes and 72 fast pattern tints. Texture resolution and rendered comparisons run separately.
 
-[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/seagrass/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
+[Reproduction guide](../tests/gallery/README.md) · [Tests](../test_gallery.py) · [Build matrix](../tests/atmosphere/results/suite.json) · [Plan](ROADMAP.md#first-work-queue)
 
 ## Step 07D Desk
 
@@ -598,11 +598,28 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Scatter | Use the original seeded 32-bit draw order for clump and disk rejection, size, turn, lean and height. Rotate stored child normals. Preserve the parent ID and local triangle order. Validate nested expansion before allocation. |
 | Wind | Use local height above the patch minimum and the world XZ position. Combine the travelling wave and gust, including vertical shortening. Recompute world bounds and shadow vertices from the original positions at each absolute time. |
 | Shadows | Only the tall kelp casts among the 49 wind patches. With a shared light projection, `reference=True` matches 14 JavaScript maps. Default top-left coverage differs by one texel per full map. See [depth differences](../tests/seagrass/results/shadows.json). |
-| Atmosphere | In the 320 × 180 JavaScript control, toggling the medium changed zero fast pixels and all high-quality pixels. The Python movie adds its own water effect. High-quality parity remains open. |
+| Atmosphere | In the 320 × 180 JavaScript control, toggling the medium changed zero fast pixels and all high-quality pixels. The 07I movie uses an experimental effect. Step 07J integrates the atmosphere pass. |
 
 **Acceptance.** All 168 fast views matched for RGB, inverse depth and source face IDs at one and eight workers. Compare 35,036,400 wind vertex samples per run within 1e-12. Six shaded checkpoints matched fresh Python draws.
 
-[Reproduce](../tests/seagrass/README.md#reproduce) · [18 tests](../test_seagrass.py) · [Builds](../tests/seagrass/results/suite.json) · [Step 08A](../AI_HANDOFF.md#step-08a-checks)
+[Reproduce](../tests/seagrass/README.md#reproduce) · [18 tests](../test_seagrass.py) · [Builds](../tests/seagrass/results/suite.json) · [Step 07J](../tests/atmosphere/README.md)
+
+## Step 07J Atmospheric lighting
+
+**Opt in with `--atmosphere high`.** The regular [renderer](../cpu3d.py) now supports the [Seagrass](../seagrass.json) water and animated light shafts. This frame uses the authored camera at nine seconds.
+
+| ![Seagrass with the original atmosphere settings](atmosphere-high.png) |
+|---|
+
+| Component | Contract |
+|---|---|
+| Input | Use `environment.atmosphere` for colors, density, ray strength, scale, speed and far distance. Validate scene values and native buffers. The default is off. Preserve fast preview and all face IDs. |
+| Sampling | Stop each pixel at its own depth. March a shared ray per 2 × 2 block using ten steps. Shadow samples can block the shafts. Use absolute time so seeking restores the same image. |
+| Modes | Economy applies distance tint. Balanced interpolates a light map. High caches noise and accelerates math. Reference evaluates directly. Large grids fall back to direct sampling. NumPy works without C. |
+| Accuracy | High and reference matched 12,670,283 RGB positions across 22 JavaScript captures with and without shaft shadows, at one and eight workers. These checks share buffers. Complete shaded frames still differ. |
+| Speed | At 960 × 540 with eight workers, high mode took 12.61 ms for the effect and 169.08 ms per full frame at the median. The complete frame took 234.71 ms at 1080p. The 33.3 ms target remains open. |
+
+[Reproduce](../tests/atmosphere/README.md#reproduce) · [19 tests](../test_atmosphere.py) · [Results](../tests/atmosphere/results/live-8.json) · [Timing](../tests/atmosphere/results/frames-8.json) · [Next step](../AI_HANDOFF.md#step-08a-checks)
 
 ## Motion, lighting and speed
 
@@ -625,7 +642,7 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 
 ### M5 · Visual quality
 
-Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 procedural patterns. Add metalness, roughness, emissive materials, reflections, the key light and up to four fill lights. Then add soft shadows, ambient occlusion, atmosphere and tone mapping. Use temporal filtering in motion and progressive sampling when still.
+Start with PNG textures, planar, box, cylinder and sphere mapping, and the 11 procedural patterns. Add metalness, roughness, emissive materials, reflections, the key light and up to four fill lights. Add soft shadows, ambient occlusion and tone mapping. Keep the 07J atmosphere tests. Use temporal filtering in motion and progressive sampling when still.
 
 **Review set.** Phone tests texture alignment, Desk tests material relief, Watch tests thin edges, and Seagrass tests wind and light shafts. Compare matched exposure, resolution, sample count, camera and time. Disable adaptive resolution in comparison runs.
 
