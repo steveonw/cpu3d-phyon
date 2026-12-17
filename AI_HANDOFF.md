@@ -1,12 +1,20 @@
 # CPU3D Python handoff
 
-**Plan v1.32 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08d-dataset-export) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.33 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08e-orthographic-cameras) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08D is complete.** CPU3D Python 0.8.3 [exports datasets](tests/dataset/README.md) with matching color, depth, labels and cameras. Start [Step 09](#step-09-checks) by measuring motion on Castle, animated Chess, Fair and Seagrass.
+**Step 08E is complete.** CPU3D Python 0.8.4 supports [orthographic views](tests/ortho/README.md), unlit rendering and signed depth PNGs. Start [Step 08F](#step-08f-checks) on the reconstruction kit. Step 09 profiling follows the scoring and carving experiments.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 09. Profile 120 fixed times per scene at 960 × 540 with eight workers. Measure preview and shaded median, p95, memory and the cost of posing, shadows and drawing. Save a baseline before changing the engine. Check output against full redraws and preserve dataset replay, the model kit and all existing comparisons. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model and start Step 08F. Compare the current Kai scorer with calibrated triangle rendering. Keep the same mesh and evaluate eight held-out cameras. Report outline overlap, missing and excess pixels, signed depth bias, absolute errors, timing and visual differences. Separate camera checks from reconstruction accuracy. Leave carving unchanged. Preserve the 08E checks and all builds. Update the tests, plan, spec and handoff. With read-only access, return a proposed diff, commands, results and untested assumptions.
+
+## Step 08E findings
+
+- [Run Kai](tests/ortho/README.md#render-kai) with `--orthographic --unlit --depth-png --buffers`. It uses all supplied orientation vectors and offsets at 1280 × 1280. The original 640 × 640 jobs and all 290 legacy comparisons remain available. The kit still uses its own orthographic carving and scoring logic.
+- Orthographic rays share a direction. Interpolate axial depth before taking its reciprocal. Use affine attributes, fixed side planes and the original clipped triangle IDs. [Test controls](test_ortho.py) include all depth codes. The [dataset reader](dataset.py) keeps v1 files readable and supports v2 projection metadata.
+- [All 18 cameras](tests/ortho/results/cameras.json) recovered the exact codes of 6,566,362 reference points. The reconstructed mesh covered 6,406,379 pixels. Native and NumPy unlit frames matched. Lit preview retained the same depth and faces. See [the live check](tests/ortho/check_kai.py) and [installation results](tests/install/README.md).
+- The PNG offset is 32768 and scale is 54500. Cast before subtracting. Zero means background. Positive signed depth points toward the camera. A depth difference can be calculated only on overlapping foreground. Measure the missing and extra silhouette separately.
+- Unlit disables added light. It cannot remove shading painted into the source colors. Volumetric atmosphere currently requires a lit perspective camera. Use the orthographic image for measurements and keep the original PNGs untouched.
 
 ## Step 08D findings
 
@@ -196,6 +204,13 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
 4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks, 07J atmosphere tests and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
+## Step 08F checks
+
+1. Pin both revisions. Inspect the kit's [scorer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/kit/r2_eval.py), [point sampler](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/kit/r2_zbuf.py) and [held-out report](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/results/round2/scores/holdout_same_18_pictures.json). Use all eight actual held-out camera definitions. The current per-camera loop hardcodes the first eight training angles.
+2. Compare triangle and point-sampled masks and depths on identical geometry. Validate pixel centers, axes, depth signs, winding and crops. Keep ground and fog off. Compute per-view IoU, missing and excess counts, mean and median absolute depth errors, p90 and signed bias over hits shared by both images. Report empty views explicitly.
+3. Use a fresh output directory. Save the camera records, input hashes, timings, machine-readable scores, comparisons and error maps. Keep the old results for reference. Separate color-only inputs, paired clay inputs and true depth. Never use the held-out images to build or align the mesh.
+4. Keep the existing 3D point metrics separately labeled. For Step 08G add surface distances before comparing meshes with different vertex densities. Keep detailed face and hand checks. Retest the [08E controls](tests/ortho/README.md#reproduce-the-evidence), the [08D checks](#step-08d-checks), both installations and four builds.
+
 ## Step 09 checks
 
 1. Record the machine, compiler, flags and [benchmark settings](docs/SPECIFICATION.md#run-and-record). Sample Castle, animated Chess, Fair and Seagrass at 120 evenly spaced times over one duration, excluding the duplicate endpoint. Fix resolution at 960 × 540 with eight workers and preserve each camera path. Save the inputs and times.
@@ -220,7 +235,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available by explicit selection. Step 08B.1 makes Python the default. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08d), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08e), spec, tests and handoff.
 
 ## Step 04 results and constraints
 
@@ -306,7 +321,7 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [494 tests](tests/dataset/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 387 passed with exactly 107 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [510 tests](tests/ortho/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 401 passed with exactly 109 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 

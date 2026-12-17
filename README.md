@@ -85,7 +85,22 @@ With the installed package, use `cpu3d-dataset` instead of `python dataset.py`. 
 
 ![Inspect the same chest pixel in RGB, camera depth and object IDs](docs/dataset.png)
 
+### Match a reference camera
+
+Use `--ortho-height` to set the vertical span in scene units. Switch on `--unlit` to inspect the original base, vertex and texture colors. Try the following from a checkout.
+
+```sh
+python cpu3d.py examples/painted.json --ortho-height 4 --unlit --width 512 --height 512 -o pilot.png
+python cpu3d.py tests/ortho/ramp.json --unlit --depth-png ramp.depth.png -o ramp.png
+```
+
+The [camera guide](tests/ortho/README.md) covers Python, the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model), camera matrices, the 16-bit depth format and the interactive comparison. Keep the original reference PNGs separate for scoring.
+
+![Kai from the same orthographic camera, with light, without added light and in signed depth](docs/ortho.png)
+
 ## Release history
+
+**Step 08E · Orthographic cameras.** Version 0.8.4 adds parallel projection, unlit color and signed reference depth. All 18 distinct Kai cameras recovered their original depth codes after reprojection. Native and NumPy agreed on unlit RGB, inverse depth and triangle IDs. The existing perspective jobs are unchanged. [Measurements](tests/ortho/results/cameras.json) · [16 controls](test_ortho.py) · [Builds](tests/ortho/results/suite.json)
 
 **Step 08D · Dataset export.** Version 0.8.3 saves RGB, depth, object IDs, masks and original faces from a single camera pass. Both one and eight workers reproduced all 469 files across 19 frames byte for byte. [Frame results](tests/dataset/results/frames.json) · [16 new tests](test_dataset.py) · [Build results](tests/dataset/results/suite.json)
 
@@ -176,7 +191,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08d)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08e)
 
 ```sh
 python build_native.py
@@ -300,7 +315,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/dataset/results/suite.json) cover 494 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/ortho/results/suite.json) cover 510 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 

@@ -44,7 +44,7 @@ static inline void trim(I ax, I ay, I bx, I by, I sy, I *lo, I *hi) {
 /* Camera and shadow passes share coverage. Threads own disjoint row bands
  * and visit all the faces in submission order within each band. */
 static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const double *z,
-                        float *camera, double *shadow, int32_t *winner) {
+                        float *camera, double *shadow, int32_t *winner, int ortho) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
 #endif
@@ -102,8 +102,9 @@ static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const 
                     double d = base + zdx*lo + zdy*y;
                     for (I p=y*w+lo; p<=y*w+hi; ++p, d+=zdx) {
                         /* Compare in double. Round only when writing a winner. */
-                        if (d > camera[p]) {
-                            camera[p] = (float)d;
+                        double inv = ortho ? 1. / d : d;
+                        if (inv > camera[p]) {
+                            camera[p] = (float)inv;
                             winner[p] = t;
                         }
                     }
@@ -127,12 +128,17 @@ static void raster_impl(int w, int h, int n, const I *faces, const I *xy, const 
 
 API void raster(int w, int h, int n, const I *faces, const I *xy, const double *z,
                 double *depth, int32_t *winner) {
-    raster_impl(w, h, n, faces, xy, z, 0, depth, winner);
+    raster_impl(w, h, n, faces, xy, z, 0, depth, winner, 0);
 }
 
 API void raster_camera(int w, int h, int n, const I *faces, const I *xy, const double *z,
                        float *depth, int32_t *winner) {
-    raster_impl(w, h, n, faces, xy, z, depth, 0, winner);
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 0);
+}
+
+API void raster_ortho_v1(int w, int h, int n, const I *faces, const I *xy, const double *z,
+                         float *depth, int32_t *winner) {
+    raster_impl(w, h, n, faces, xy, z, depth, 0, winner, 1);
 }
 
 /* Fuse interpolation, lighting, shadow filtering and display conversion.
@@ -257,13 +263,14 @@ static inline Vec project_texture(const Texture *t, Vec p, Vec n) {
     return total ? mul(sum,1/total) : sum;
 }
 
-API void shade_textures_v1(int width, int height, const I *tri, const I *grid, const double *inv,
+API void shade_camera_v2(int width, int height, const I *tri, const I *grid, const double *inv,
                const int32_t *winner, const double *vertices, const double *normals,
                const I *ids, const double *materials, const double *eye,
                int nlights, const double *lights, int studio, int shadow_size,
                const double *params, const double *shadow, const uint8_t *modes,
                const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb,
-               const double *colors, const double *local, const Texture *maps) {
+               const double *colors, const double *local, const Texture *maps,
+               const double *parallel, int unlit) {
     const Vec camera = vec(eye);
     const double rim_tint[] = {.76, .86, 1.};
     const double panel_tint[] = {.88, .95, 1.};
@@ -292,13 +299,15 @@ API void shade_textures_v1(int width, int height, const I *tri, const I *grid, c
             double area = (double)(ux*vy-vx*uy);
             double b1 = (dx*vy-dy*vx)/area, b2 = (dy*ux-dx*uy)/area;
             double u = (1-b1-b2)*inv[a], v = b1*inv[b], w = b2*inv[c];
+            if (parallel) { u = 1-b1-b2; v = b1; w = b2; }
             double total = u+v+w;
             u /= total; v /= total; w /= total;
             Vec point = blend(vertices,a,b,c,u,v,w);
             Vec normal = (modes[face] & FLAT) ? vec(flat_normals+3LL*face) :
                          unit(blend(normals,a,b,c,u,v,w));
             Vec relative = add(camera,mul(point,-1));
-            Vec view = unit(relative);
+            Vec view = parallel ? vec(parallel) : unit(relative);
+            if (parallel) relative = mul(view,dot(relative,view));
             double haze = fog_fraction(relative,fog);
             if ((modes[face] & TWO_SIDED) && dot(normal,view)<0) normal = mul(normal,-1);
 
@@ -316,6 +325,11 @@ API void shade_textures_v1(int width, int height, const I *tri, const I *grid, c
                 tinted[2]=m[2]*pow(tex.z,2.2);
                 tinted[3]=m[3]; tinted[4]=m[4]; tinted[5]=m[5];
                 m = tinted;
+            }
+            if (unlit) {
+                for (int k=0; k<3; ++k)
+                    dst[k]=(uint8_t)nearbyint(255*pow(clip(m[k]),1./2.2));
+                continue;
             }
             double ambient = .10 + .18*clip(normal.y*.5+.5) + m[5];
             double color[3] = {ambient*m[0], ambient*m[1], ambient*m[2]};
@@ -349,6 +363,18 @@ API void shade_textures_v1(int width, int height, const I *tri, const I *grid, c
             }
         }
     }
+}
+
+API void shade_textures_v1(int width, int height, const I *tri, const I *grid, const double *inv,
+               const int32_t *winner, const double *vertices, const double *normals,
+               const I *ids, const double *materials, const double *eye,
+               int nlights, const double *lights, int studio, int shadow_size,
+               const double *params, const double *shadow, const uint8_t *modes,
+               const double *flat_normals, const double *fog, const uint8_t *sky, uint8_t *rgb,
+               const double *colors, const double *local, const Texture *maps) {
+    shade_camera_v2(width,height,tri,grid,inv,winner,vertices,normals,ids,materials,eye,
+                    nlights,lights,studio,shadow_size,params,shadow,modes,flat_normals,fog,sky,
+                    rgb,colors,local,maps,0,0);
 }
 
 API void shade_colors_v1(int width, int height, const I *tri, const I *grid, const double *inv,
@@ -386,9 +412,9 @@ static inline float display(const double *lut, double x) {
 
 /* For clipped frames, Python supplies the projected triangle list and the
  * original face of each fan piece. Uncut frames enter here directly from C. */
-API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *source,
+API void preview_projected_v6(int w, int h, int nf, const I *faces, const I *source,
                            const uint8_t *modes, const I *xy, const double *inv, const double *colors,
-                           const uint8_t *sky, float *depth, uint8_t *rgb, int32_t *winner) {
+                           const uint8_t *sky, float *depth, uint8_t *rgb, int32_t *winner, int ortho) {
 #ifdef _OPENMP
     #pragma omp parallel num_threads(thread_count())
 #endif
@@ -446,8 +472,9 @@ API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *sou
                 double r=base[0]+dx[0]*lo+dy[0]*y, g=base[1]+dx[1]*lo+dy[1]*y;
                 double bl=base[2]+dx[2]*lo+dy[2]*y, z=base[3]+dx[3]*lo+dy[3]*y;
                 for (I p=y*w+lo; p<=y*w+hi; ++p) {
-                    if (z > depth[p]) {
-                        depth[p]=(float)z;
+                    double value = ortho ? 1./z : z;
+                    if (value > depth[p]) {
+                        depth[p]=(float)value;
                         if (winner) winner[p]=source ? source[t] : t;
                         rgb[3*p]=(uint8_t)(int)r;
                         rgb[3*p+1]=(uint8_t)(int)g;
@@ -460,11 +487,11 @@ API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *sou
     }
 }
 
-API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
+API int preview_v7(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
                 const double *vertices, const double *attributes,
                 const double *view, const double *light, const double *lut, const double *fog,
                 const uint8_t *sky, I *xy, double *inv, double *colors, uint8_t *codes,
-                float *depth, uint8_t *rgb, int32_t *winner) {
+                float *depth, uint8_t *rgb, int32_t *winner, int ortho) {
     Vec eye = vec(view), right = vec(view+3), up = vec(view+6), back = vec(view+9);
     Vec sun = vec(light);
     int needs_clip = 0;
@@ -475,8 +502,9 @@ API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, con
     for (int i=0; i<nv; ++i) {
         Vec rel = add(eye, mul(vec(vertices+3*i),-1));
         double dist=dot(rel,back), x=dot(rel,right), y=dot(rel,up);
-        if (dist>=view[13] && dist<=view[14] && fabs(x)<=gx*dist && fabs(y)<=gy*dist) {
-            double iw = 1./dist, scale = view[12]*iw;
+        double extent = ortho ? 1. : dist;
+        if (dist>=view[13] && dist<=view[14] && fabs(x)<=gx*extent && fabs(y)<=gy*extent) {
+            double iw = ortho ? dist : 1./dist, scale = ortho ? view[12] : view[12]*iw;
             xy[2*i] = (I)floor(w*8.-scale*x+.5);
             xy[2*i+1] = (I)floor(h*8.+scale*y+.5);
             inv[i] = iw;
@@ -488,8 +516,8 @@ API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, con
                 needs_clip |= 2;
             } else {
                 codes[i] = (dist < view[13]) | ((dist > view[14]) << 1)
-                         | ((x > gx*dist) << 2) | ((x < -gx*dist) << 3)
-                         | ((y > gy*dist) << 4) | ((y < -gy*dist) << 5);
+                         | ((x > gx*extent) << 2) | ((x < -gx*extent) << 3)
+                         | ((y > gy*extent) << 4) | ((y < -gy*extent) << 5);
                 needs_clip |= 1;
             }
         }
@@ -497,6 +525,7 @@ API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, con
         const double *a = attributes+(I)stride*i;
         Vec normal = vec(a+3);
         Vec v = add(eye, mul(vec(a),-1));
+        if (ortho) v = mul(back,dot(v,back));
         int reverse = stride>=16 && a[11]!=0 && dot(normal,v)<0;
         const double *base = a + (reverse ? 12 : 6);
         double spec = 0;
@@ -521,6 +550,21 @@ API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, con
         }
     }
     if (needs_clip) return needs_clip;
-    preview_projected_v5(w,h,nf,faces,0,modes,xy,inv,colors,sky,depth,rgb,winner);
+    preview_projected_v6(w,h,nf,faces,0,modes,xy,inv,colors,sky,depth,rgb,winner,ortho);
     return 0;
+}
+
+API void preview_projected_v5(int w, int h, int nf, const I *faces, const I *source,
+                           const uint8_t *modes, const I *xy, const double *inv, const double *colors,
+                           const uint8_t *sky, float *depth, uint8_t *rgb, int32_t *winner) {
+    preview_projected_v6(w,h,nf,faces,source,modes,xy,inv,colors,sky,depth,rgb,winner,0);
+}
+
+API int preview_v6(int w, int h, int nv, int nf, int stride, const I *faces, const uint8_t *modes,
+                const double *vertices, const double *attributes,
+                const double *view, const double *light, const double *lut, const double *fog,
+                const uint8_t *sky, I *xy, double *inv, double *colors, uint8_t *codes,
+                float *depth, uint8_t *rgb, int32_t *winner) {
+    return preview_v7(w,h,nv,nf,stride,faces,modes,vertices,attributes,view,light,lut,fog,
+                      sky,xy,inv,colors,codes,depth,rgb,winner,0);
 }

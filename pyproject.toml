@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cpu3d-phyon"
-version = "0.8.3"
+version = "0.8.4"
 description = "CPU-only scene rendering, camera framing and reconstruction previews"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -39,6 +39,10 @@ print(batch.verify(redraw=True))
 
 The example reports the chest at about 6.7988 scene units along the camera axis. In the transit scene, `object_at(240, 160)` changes from the string `"7"` to the integer `7` by 0.5 seconds. Both stay in the table even when completely occluded. `mask_for` returns an empty mask for a known invisible object and raises `KeyError` for an unknown ID. A pixel has one nearest owner. These labels describe geometry even in fog or dark lighting.
 
+## Orthographic and unlit batches
+
+Version 0.8.4 also accepts orthographic cameras, `--renderer unlit` and optional `--depth-png`. These features use [dataset v2](../ortho/README.md#projection-and-depth). The following v1 rules continue to apply to perspective jobs with their original settings.
+
 ## File contract
 
 The top-level `manifest.json` identifies `cpu3d-dataset-v1`. It stores render options, raster conventions, source hashes, an ordered array of objects and one SHA-256 digest per frame record. Each object has a one-based code, original typed ID, enabled flag and half-open source face range. Codes are stable across the batch, including disabled objects. Reordering a scene can change the codes. Use original IDs for comparisons between scenes.
@@ -87,4 +91,4 @@ Open the generated HTML locally in a current browser with JavaScript and Decompr
 
 [The comparison](check_dataset.py) reproduced every file byte for byte with one and eight workers. Native shaded RGB, inverse depth, source faces and typed IDs matched a separate NumPy render of the original inputs. Preview agreed on inverse depth and faces. Both triangles from the near-plane cut mapped to face zero. Back-projecting every covered pixel and applying the saved matrices gave a maximum pixel error of 1.71 × 10⁻¹³. This measures projection consistency. Float32 depth still limits the precision of reconstructed points.
 
-[Frame results](results/frames.json) · [16 tests](../../test_dataset.py) · [Build matrix](results/suite.json) · [OpenMP install](results/openmp.json) · [Serial install](results/fallback.json) · [Kai](results/kai) · [Plan](../../docs/ROADMAP.md#after-step-08d) · [Specification](../../docs/SPECIFICATION.md#step-08d-dataset-export) · [Step 09](../../AI_HANDOFF.md#step-09-checks)
+[Frame results](results/frames.json) · [16 tests](../../test_dataset.py) · [Build matrix](results/suite.json) · [OpenMP install](results/openmp.json) · [Serial install](results/fallback.json) · [Kai](results/kai) · [Plan](../../docs/ROADMAP.md#after-step-08e) · [Specification](../../docs/SPECIFICATION.md#step-08d-dataset-export) · [Step 08E](../ortho/README.md)

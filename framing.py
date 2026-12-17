@@ -63,40 +63,47 @@ def _directions(cam, search):
 
 
 def _fit(objects, cam, w, h, margin, search):
-    """Solve the four perspective inequalities at all eight group corners."""
+    """Fit the group corners by perspective distance or orthographic span."""
     lo, hi = np.asarray([o.bounds for o in objects]).transpose(1, 0, 2)
     lo, hi = lo.min(axis=0), hi.max(axis=0)
     center = lo*.5+hi*.5
     corners = np.array(list(product(*zip(lo, hi))))-center
+    ortho = validation.orthographic(cam)
     fov = cam.get("fov", 55)
     focal = h*.5/math.tan(math.radians(fov/2))
     # Leave room for the rasterizer's 1/16 pixel grid, even at zero margin.
     half = np.array([w, h])*.5-margin-1/16
     for back, up in _directions(cam, search):
         right = np.cross(up, back)
-        spread = np.abs(corners @ np.stack([right, up], axis=1))*focal/half
+        spread = np.abs(corners @ np.stack([right, up], axis=1))
         z = corners @ back
         radius = max(float(np.max(hi-lo)), 1e-6)
-        distance = max(float(np.max(spread+z[:, None])), float(z.max())+.01*radius)
+        if ortho:
+            lens = dict(projection="orthographic", ortho_height=max(1e-9, float((spread/half).max()*h)))
+            distance = radius*2
+        else:
+            lens = dict(fov=fov)
+            distance = max(float(np.max(spread*focal/half+z[:, None])), float(z.max())+.01*radius)
         # Do not inherit an orbit near plane that could cut through a close target.
         near = min(.01, (distance-float(z.max()))*.25)
         far = max(200., distance*2+radius, cam.get("far", 0))
         yield validation.camera(dict(position=(center+distance*back).tolist(),
-                                     target=center.tolist(), up=up.tolist(), fov=fov,
+                                     target=center.tolist(), up=up.tolist(), **lens,
                                      near=near, far=far))
 
 
-def _planes(vertices, view, w, h):
+def _planes(vertices, view, w, h, ortho=False):
     """Use the real viewport, not the wider clipping guard used by the rasterizer."""
     eye, right, up, back = view[:12].reshape(4, 3)
     rel = eye-vertices
     z = rel @ back
     f, near, far = view[12:]
     x, y = (rel @ right)*f, (rel @ up)*f
+    extent = 1 if ortho else z
     crossed = []
     for key, outside in (("near", z < near), ("far", z > far),
-                         ("left", x > 8*w*z), ("right", -x > 8*w*z),
-                         ("top", -y > 8*h*z), ("bottom", y > 8*h*z)):
+                         ("left", x > 8*w*extent), ("right", -x > 8*w*extent),
+                         ("top", -y > 8*h*extent), ("bottom", y > 8*h*extent)):
         if outside.all():
             return [key], True
         if outside.any():
@@ -144,7 +151,7 @@ class Framer:
                                         self.backend, time=time)
         return self._player.records
 
-    def _measure(self, obj, view, visible, report, margin, min_visible, min_pixels):
+    def _measure(self, obj, view, visible, report, margin, min_visible, min_pixels, ortho):
         records = visible.records
         w, h = self.width, self.height
         v0, v1 = obj.vertex_range
@@ -153,14 +160,14 @@ class Framer:
         # object leaves out the ground, every neighbor and all group mates.
         vertices = records.vertices[v0:v1]
         triangles = records.faces[faces]-v0
-        xy, inv, pieces, sources, _ = project(vertices, triangles, (), view, w, h)
+        xy, plane, pieces, sources, _ = project(vertices, triangles, (), view, w, h, ortho=ortho)
         modes = self._modes[faces]
         if sources is not None:
             modes = modes[sources]
-        _, _, owner = c.rasterize(xy, inv, pieces, w, h, self.backend, modes=modes)
+        _, _, owner = c.rasterize(xy, plane, pieces, w, h, self.backend, modes=modes, ortho=ortho)
         alone = owner.reshape(h, w) >= 0
         isolated = int(alone.sum())
-        planes, outside = _planes(vertices[np.unique(triangles)], view, w, h)
+        planes, outside = _planes(vertices[np.unique(triangles)], view, w, h, ortho)
         won = report[obj.object_id]
         pixels = int(won["pixels"])
         fraction = pixels/isolated if isolated else 0.
@@ -214,7 +221,8 @@ class Framer:
             _, visible = self._player.frame_with_ids(cam)
             report = visible.report()
             view = c.camera_view(cam, h)
-            rows = [self._measure(o, view, visible, report, margin, min_visible, min_pixels)
+            rows = [self._measure(o, view, visible, report, margin, min_visible, min_pixels,
+                                  validation.orthographic(cam))
                     for o in objects]
             failures = [row["reason"] for row in rows if row["reason"]]
             total = sum(r["pixels"] for r in rows)

@@ -751,6 +751,56 @@ def camera_vectors(camera):
     return basis or _orbit_vectors(cam), near
 
 
+def calibrated_camera(record, width, height):
+    """Convert one orthographic calibration at its native resolution (Kai Round 2)."""
+    native.validate_size(width, height)
+    if not isinstance(record, dict):
+        raise ValueError("Expected a calibration record")
+    def values(name, n):
+        v = record.get(name)
+        if not isinstance(v, (tuple, list)) or len(v) != n:
+            raise ValueError(f"Expected {n} components in {name}")
+        return np.array([validation.number(x, name) for x in v], float)
+    right, down, toward = [values(name, 3) for name in ("right", "down", "toward_camera")]
+    axes = np.array([right, -down, toward])
+    if not np.allclose(axes @ axes.T, np.eye(3), atol=1e-6, rtol=0) or np.linalg.det(axes) < 0:
+        raise ValueError("Expected orthonormal right, down and toward_camera vectors")
+    scale = validation.number(record.get("pixels_per_unit"), "pixels_per_unit", 1e-12)
+    dx, dy = (np.array([width, height])*.5-values("centre_px", 2))/scale
+    center = values("origin", 3) + right*dx + down*dy
+    # The offset stays in the image plane, preserving the signed depth origin.
+    # Keep the eye close for accurate float32 reciprocals over the PNG interval.
+    return validation.camera(dict(projection="orthographic", ortho_height=height/scale,
+                                  position=(center+toward).tolist(), target=center.tolist(),
+                                  up=(-down).tolist(), near=.01, far=200.))
+
+
+def reference_depth(inverse_depth, camera):
+    """Encode Kai's unsigned PNG codes. Zero is reserved for pixels with no hit."""
+    cam, axes, _, _ = validation.camera_frame(camera)
+    if not validation.orthographic(cam):
+        raise ValueError("Reference depth requires an orthographic camera")
+    distance = math.dist(axes[:3], cam["target"]) if axes else cam["distance"]
+    inv = np.asarray(inverse_depth, dtype=float)
+    if inv.ndim != 2 or not np.isfinite(inv).all() or np.any(inv < 0):
+        raise ValueError("Expected nonnegative finite H x W inverse depths")
+    hits = inv > 0
+    codes = np.rint((distance-1./inv[hits])*54500+32768)
+    if np.any((codes < 1) | (codes > 65535)):
+        raise ValueError("Depth outside the signed 16-bit Kai range relative to target")
+    result = np.zeros(inv.shape, np.uint16)
+    result[hits] = codes.astype(np.uint16)
+    return result
+
+
+def decode_reference_depth(codes):
+    """Return float64 depth toward the camera from the target plane, NaN for sky."""
+    q = np.asarray(codes)
+    if q.ndim != 2 or q.dtype.kind not in "iu" or np.any((q < 0) | (q > 65535)):
+        raise ValueError("Expected an H x W array of unsigned 16-bit codes")
+    return np.where(q == 0, np.nan, (q.astype(float)-32768)/54500)
+
+
 def expand(first, stop):
     """Expand parallel half-open integer ranges, retaining the source row."""
     counts = np.maximum(0, stop - first)
@@ -833,12 +883,14 @@ def _camera_winners(depth, winner, p, face, d):
     np.maximum.at(winner, p[above], face[above])
 
 
-def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False, modes=None):
-    """Rasterize positive camera inverse depth or signed light-space shadow depth."""
+def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False, modes=None, ortho=False):
+    """Rasterize reciprocal perspective depth, axial ortho depth or signed shadow depth."""
+    if ortho and shadow:
+        raise ValueError("Choose either a camera or shadow pass")
     native.validate_size(w, h)
     grid = np.floor(xy * 16 + .5).astype(np.int64)
     if native.resolve(backend) != "numpy":
-        return native.raster(grid, z, faces, w, h, shadow=shadow, modes=modes)
+        return native.raster(grid, z, faces, w, h, shadow=shadow, modes=modes, ortho=ortho)
     faces = native.orient(grid, faces, shadow, modes)
     z = np.asarray(z, dtype=np.float64)
     depth = np.full(w * h, -np.inf) if shadow else np.zeros(w * h, dtype=np.float32)
@@ -865,7 +917,7 @@ def rasterize(xy, z, faces, w, h, backend="auto", *, shadow=False, modes=None):
             winner[p[keep]] = start + t[keep]
         else:
             d = _camera_samples(visible, z[batch[front]], t, x, y)
-            _camera_winners(depth, winner, p, start + front[t], d)
+            _camera_winners(depth, winner, p, start + front[t], 1 / d if ortho else d)
     return grid, depth, winner
 
 
@@ -876,11 +928,12 @@ def basis(back):
 
 
 def camera_view(camera, height):
-    """Eye, three basis vectors, focal length in subpixels, near and far."""
+    """Eye, right/up/back, scale in subpixels, near and far. Ortho scale is per scene unit."""
     cam, basis, near, far = validation.camera_frame(camera)
     vectors = basis or _orbit_vectors(cam)
     # One focal length in sixteenths of a pixel. Width sets the horizontal extent.
-    focal = height*8/math.tan(math.radians(cam.get("fov", 55)/2))
+    focal = (16*height/cam["ortho_height"] if validation.orthographic(cam) else
+             height*8/math.tan(math.radians(cam.get("fov", 55)/2)))
     view = np.array((*vectors, focal, near, far), dtype=np.float64)
     if not np.isfinite(view).all():
         raise ValueError("Nonfinite camera")
@@ -923,7 +976,8 @@ def camera_pass(mesh, camera, w, h, backend="auto", *, local=None):
         scene_faces = len(mesh.records.faces)
         order = np.r_[scene_faces:len(faces), :scene_faces]
         faces = faces[order]
-    xy, inv, triangles, sources, payload = project(v, faces, attributes, view, w, h)
+    ortho = validation.orthographic(camera)
+    xy, plane, triangles, sources, payload = project(v, faces, attributes, view, w, h, ortho=ortho)
     if order is not None:
         sources = order if sources is None else order[sources]
     draw_mesh = mesh
@@ -940,9 +994,11 @@ def camera_pass(mesh, camera, w, h, backend="auto", *, local=None):
                     colors = payload[:, 6:9]
                 draw_mesh = Mesh(draw_mesh, mesh.records, mesh.modes[sources],
                                  None if flat is None else flat[sources], colors)
-    grid, depth, pieces = rasterize(xy, inv, triangles, w, h, backend,
+    grid, depth, pieces = rasterize(xy, plane, triangles, w, h, backend, ortho=ortho,
                                     modes=getattr(draw_mesh, "modes", None))
+    inv = 1 / plane if ortho else plane
     result = CameraPass(view[:3], inv, grid, depth, pieces, draw_mesh, sources, scene_faces)
+    result.parallel = view[9:12] if ortho else None
     result.local = payload[:, -3:] if local is not None and payload is not None else local
     return result
 
@@ -1126,14 +1182,14 @@ def shadow_pass(mesh, direction, resolution, backend="numpy", *, reference=False
 
 
 def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto", *,
-           atmosphere="off", shadow_fit=None, texture_root=None):
+           atmosphere="off", shadow_fit=None, texture_root=None, unlit=False):
     """Render one static RGB frame. The shading model is specific to this demo."""
     native.validate_size(width, height)
     env = validation.environment(env)  # Missing lights and fog get upstream defaults.
     backend = native.resolve(backend)
-    shadow = _shadow_for(mesh, env, backend, shadow_fit) if shadows else None
+    shadow = _shadow_for(mesh, env, backend, shadow_fit) if shadows and not unlit else None
     return _draw(mesh, camera, env, width, height, backend, shadow, atmosphere=atmosphere,
-                 texture_root=texture_root)
+                 texture_root=texture_root, unlit=unlit)
 
 
 def _shadow_for(mesh, env, backend, shadow_fit=None):
@@ -1153,16 +1209,17 @@ class AnimatedView:
     """
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *,
-                 atmosphere="off", shadow_fit=None, texture_root=None):
+                 atmosphere="off", shadow_fit=None, texture_root=None, unlit=False):
         native.validate_size(width, height)
         self._backend = native.resolve(backend)
+        self._unlit = validation.boolean(unlit, "unlit")
         self._atmosphere = medium.quality(atmosphere)
         self._shadow_fit = tracker(shadow_fit)
         self._base = prepare(scene)
         self._textures = TexturePlan(self._base, texture_root)
         doc = self._base.document
         self._camera, self._env = doc["camera"], doc["environment"]
-        self._width, self._height, self._shadows = width, height, shadows
+        self._width, self._height, self._shadows = width, height, shadows and not unlit
         self._plan = None
         if self._backend == "native" and hasattr(native._LIB, "motion_normals_v1"):
             if __package__:
@@ -1183,7 +1240,7 @@ class AnimatedView:
         shadow = (_shadow_for(mesh, self._env, self._backend, self._shadow_fit)
                   if self._shadows else None)
         return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
-                     shadow, capture=capture, atmosphere=self._atmosphere, plan=self._textures)
+                     shadow, capture=capture, atmosphere=self._atmosphere, plan=self._textures, unlit=self._unlit)
 
     def frame(self, time, camera=None):
         """Return an independent Pillow image."""
@@ -1202,7 +1259,7 @@ class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *, time=None, atmosphere="off",
-                 shadow_fit=None, texture_root=None):
+                 shadow_fit=None, texture_root=None, unlit=False):
         native.validate_size(width, height)
         self._mesh = build(scene, time=time)
         self.records = self._mesh.records
@@ -1211,34 +1268,38 @@ class StaticView:
         self._env = deepcopy(scene.get("environment", {}))
         self._camera = deepcopy(scene["camera"])
         self._backend = native.resolve(backend)
+        self._unlit = validation.boolean(unlit, "unlit")
         self._atmosphere = medium.quality(atmosphere)
         self._width, self._height = width, height
         self._shadow = (_shadow_for(self._mesh, self._env, self._backend, shadow_fit)
-                        if shadows else None)
+                        if shadows and not unlit else None)
 
     def frame(self, camera=None):
         """Return an independent Pillow RGB image."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow, atmosphere=self._atmosphere, plan=self._textures)
+                     self._backend, self._shadow, atmosphere=self._atmosphere, plan=self._textures, unlit=self._unlit)
 
     def frame_with_ids(self, camera=None):
         """Return (image, visibility) using the very same camera pass."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
-                     self._backend, self._shadow, capture=True, atmosphere=self._atmosphere, plan=self._textures)
+                     self._backend, self._shadow, capture=True, atmosphere=self._atmosphere, plan=self._textures, unlit=self._unlit)
 
     def frame_with_buffers(self, camera=None):
         """Return owned RGB, Visibility and float32 inverse depth from one camera pass."""
         cam = self._camera if camera is None else camera
         return _draw(self._mesh, cam, self._env, self._width, self._height,
                      self._backend, self._shadow, capture="buffers",
-                     atmosphere=self._atmosphere, plan=self._textures)
+                     atmosphere=self._atmosphere, plan=self._textures, unlit=self._unlit)
 
 
 def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, atmosphere="off",
-          plan=None, texture_root=None):
+          plan=None, texture_root=None, unlit=False):
     mode = medium.quality(atmosphere)
+    validation.boolean(unlit, "unlit")
+    if mode != "off" and (unlit or validation.orthographic(camera)):
+        raise ValueError("Atmosphere requires lit perspective rendering")
     if plan is None and isinstance(mesh, Mesh):
         plan = TexturePlan(mesh.records, texture_root)
     textures = plan.bind(mesh, rotation) if plan is not None else None
@@ -1248,7 +1309,7 @@ def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, a
         textures = (result.local, textures[1])
     eye, inv, grid, _, face = result
     pixels = _shade_rgb(result.draw_mesh, env, width, height, backend, shadow,
-                        eye, inv, grid, result.pieces, textures)
+                        eye, inv, grid, result.pieces, textures, result.parallel, unlit)
     if mode != "off" and env.get("atmosphere") is not None:
         time = mesh.records.time if isinstance(mesh, Mesh) else 0.
         pixels = medium.apply(pixels, result[3], camera_view(camera, height), env,
@@ -1266,7 +1327,8 @@ def _shade(mesh, env, width, height, backend, shadow, eye, inv, grid, face):
     return Image.fromarray(_shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face))
 
 
-def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, textures=None):
+def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, textures=None,
+               parallel=None, unlit=False):
     v, faces, normals, ids, materials = mesh
     env = validation.environment(env)
     fog = fog_params(env)
@@ -1274,24 +1336,28 @@ def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, 
     key = env["light"]
     lights = [key] + env.get("lights", [])
     colors = getattr(mesh, "colors", None)
-    if (backend == "native" and (colors is None or hasattr(native._LIB, "shade_colors_v1"))
+    if (backend == "native" and (parallel is None and not unlit or hasattr(native._LIB, "shade_camera_v2"))
+            and (colors is None or hasattr(native._LIB, "shade_colors_v1"))
             and (textures is None or hasattr(native._LIB, "shade_textures_v1"))):
         packed = [np.r_[unit(np.array(light["direction"])),
                         light.get("intensity", 1) * rgb(light.get("color", "#ffffff"))**2.2]
                   for light in lights]
         frame = native.shade(mesh, width, height, eye, inv, grid, face, packed,
-                             env.get("reflections") == "studio", shadow, grad, fog, textures)
+                             env.get("reflections") == "studio", shadow, grad, fog, textures,
+                             parallel, unlit)
         return frame
     out = np.repeat(grad, width, axis=0)
     hits = np.flatnonzero(face >= 0)
     for i in range(0, len(hits), 65536):
         p = hits[i:i + 65536]
         idx = faces[face[p]]
-        weights = barycentric(grid[idx], p % width, p // width) * inv[idx]
+        weights = barycentric(grid[idx], p % width, p // width)
+        if parallel is None:
+            weights *= inv[idx]
         weights /= weights.sum(axis=1, keepdims=True)
         point = np.einsum("ij,ijk->ik", weights, v[idx])
         normal = unit(np.einsum("ij,ijk->ik", weights, normals[idx]))
-        view = unit(eye - point)
+        view = unit(eye - point) if parallel is None else np.broadcast_to(parallel, point.shape)
         if isinstance(mesh, Mesh):
             modes = mesh.modes[face[p]]
             if mesh.flat_normals is not None:
@@ -1304,6 +1370,9 @@ def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, 
                   np.einsum("ij,ijk->ik", weights, colors[idx]))
         if textures is not None:
             modulate(textures, ids[face[p]], idx, weights, normal, albedo)
+        if unlit:
+            out[p] = np.clip(albedo, 0, 1)**(1 / 2.2)
+            continue
         linear = albedo * (.10 + .18 * np.clip(normal[:, 1:2] * .5 + .5, 0, 1) + m[:, 5:6])
         for j, light in enumerate(lights):
             light_dir = unit(np.array(light["direction"]))
@@ -1328,7 +1397,10 @@ def _shade_rgb(mesh, env, width, height, backend, shadow, eye, inv, grid, face, 
         tone = np.minimum(.62, linear) + .38 * excess / (.38 + excess)
         display = np.clip(tone, 0, 1)**(1 / 2.2)
         if fog[0] >= 0:
-            fraction = _fog_fraction(eye-point, fog)[:, None]
+            relative = eye-point
+            if parallel is not None:
+                relative = view * dot(relative, view)[:, None]
+            fraction = _fog_fraction(relative, fog)[:, None]
             display += (fog[2:]/255 - display)*fraction
         out[p] = display
     return np.rint(out.reshape(height, width, 3) * 255).astype(np.uint8)
@@ -1339,7 +1411,9 @@ def camera_options(parser):
     parser.add_argument("--camera-path", action="store_true", help="Sample camera keys at --time")
     for key in ("yaw", "pitch", "distance", "near", "far"):
         parser.add_argument("--"+key, type=float)
-    parser.add_argument("--fov", type=float, help="Vertical field of view in degrees")
+    lens = parser.add_mutually_exclusive_group()
+    lens.add_argument("--fov", type=float, help="Perspective vertical field of view in degrees")
+    lens.add_argument("--ortho-height", type=float, help="Orthographic vertical span in scene units")
     parser.add_argument("--position", type=float, nargs=3, help="Replace the scene camera (looks at origin by default)")
     parser.add_argument("--target", type=float, nargs=3)
     parser.add_argument("--up", type=float, nargs=3, help="Up direction for a position camera")
@@ -1352,6 +1426,12 @@ def camera_override(records, args):
         camera = {"position": args.position}
     else:
         camera = camera_at(records, args.time) if args.camera_path else records.document["camera"]
+    if getattr(args, "ortho_height", None) is not None:
+        camera.pop("fov", None)
+        camera.update(projection="orthographic", ortho_height=args.ortho_height)
+    elif args.fov is not None:
+        camera.pop("projection", None)
+        camera.pop("ortho_height", None)
     for key in ("target", "up", "yaw", "pitch", "distance", "fov", "near", "far"):
         value = getattr(args, key)
         if value is not None:
@@ -1368,7 +1448,9 @@ def main():
     parser.add_argument("--time", type=float, default=0., help="Object animation time in seconds")
     camera_options(parser)
     parser.add_argument("--no-fog", action="store_true", help="Disable scene fog for this render")
+    parser.add_argument("--depth-png", type=Path, help="Signed orthographic depth relative to target")
     shadows = parser.add_mutually_exclusive_group()
+    shadows.add_argument("--unlit", action="store_true", help="Base color only, including PNGs and vertex colors")
     shadows.add_argument("--no-shadows", action="store_true")
     shadows.add_argument("--live-shadows", action="store_true",
                          help="Use a snapped, caster-only fit for this view")
@@ -1408,9 +1490,15 @@ def main():
         fit = "live" if opts.live_shadows else None
         if opts.shadow_times:
             fit = fit_shadow(mesh.records, opts.shadow_times)
-        image = render(mesh, camera, doc["environment"], opts.width * k, opts.height * k,
-                       not opts.no_shadows, backend, atmosphere=opts.atmosphere, shadow_fit=fit,
-                       texture_root=opts.scene.resolve().parent)
+        if opts.depth_png and (opts.supersample or opts.depth_png.resolve() == opts.output.resolve()):
+            raise ValueError("Depth PNG needs a separate file and single-sample RGB")
+        shadow = None if opts.no_shadows or opts.unlit else _shadow_for(mesh, doc["environment"], backend, fit)
+        image = _draw(mesh, camera, doc["environment"], opts.width*k, opts.height*k, backend,
+                      shadow, atmosphere=opts.atmosphere, texture_root=opts.scene.resolve().parent,
+                      unlit=opts.unlit, capture="buffers" if opts.depth_png else False)
+        if opts.depth_png:
+            image, _, inv = image
+            Image.fromarray(reference_depth(inv, camera)).save(opts.depth_png, format="PNG")
     except ValueError as exc:
         parser.error(str(exc))
     if opts.supersample:

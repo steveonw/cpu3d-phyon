@@ -39,6 +39,9 @@ if _LIB:
     _LIB.raster.restype = None
     _LIB.raster_camera.argtypes = [ct.c_int] * 3 + [_I, _I, _D, pointer(np.float32), _J]
     _LIB.raster_camera.restype = None
+    if hasattr(_LIB, "raster_ortho_v1"):
+        _LIB.raster_ortho_v1.argtypes = _LIB.raster_camera.argtypes
+        _LIB.raster_ortho_v1.restype = None
 
 
 def threads():
@@ -97,7 +100,7 @@ def orient(grid, faces, shadow, modes):
     return out
 
 
-def raster(grid, z, faces, w, h, *, shadow=False, modes=None):
+def raster(grid, z, faces, w, h, *, shadow=False, modes=None, ortho=False):
     validate_size(w, h)
     if len(faces) >= 2**29:
         raise ValueError("Invalid face count")
@@ -113,6 +116,12 @@ def raster(grid, z, faces, w, h, *, shadow=False, modes=None):
     depth = np.empty(w*h, dtype=np.float64 if shadow else np.float32)
     winner = np.empty(w*h, dtype=np.int32)
     draw = _LIB.raster if shadow else _LIB.raster_camera
+    if ortho:
+        if shadow:
+            raise ValueError("Orthographic camera and shadow passes are distinct")
+        if not hasattr(_LIB, "raster_ortho_v1"):
+            raise RuntimeError("Rebuild the native library for orthographic rendering")
+        draw = _LIB.raster_ortho_v1
     draw(w, h, len(faces), faces, grid, z, depth, winner)
     return grid, depth, winner
 
@@ -157,9 +166,13 @@ if _LIB:
     if hasattr(_LIB, "shade_textures_v1"):
         _LIB.shade_textures_v1.argtypes = _LIB.shade.argtypes + [ct.c_void_p, _D, ct.POINTER(_Texture)]
         _LIB.shade_textures_v1.restype = None
+    if hasattr(_LIB, "shade_camera_v2"):
+        _LIB.shade_camera_v2.argtypes = _LIB.shade_textures_v1.argtypes + [ct.c_void_p, ct.c_int]
+        _LIB.shade_camera_v2.restype = None
 
 
-def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog, textures=None):
+def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, gradient, fog, textures=None,
+          parallel=None, unlit=False):
     validate_size(width, height)
     v, faces, normals, ids, materials = mesh
     n, nf = len(v), len(faces)
@@ -193,7 +206,16 @@ def shade(mesh, width, height, eye, inv, grid, winner, lights, studio, shadow, g
     args = (width, height, faces, grid, inv, winner, v, normals, ids, m, eye,
             len(lights), lights, int(studio), size, params, depths, modes, flat, fog, sky, rgb)
     colors = getattr(mesh, "colors", None)
-    if textures is not None:
+    if parallel is not None or unlit:
+        back = None if parallel is None else _array(parallel, (3,))
+        local, table = v, None
+        if textures is not None:
+            local = _array(textures[0], (n, 3))
+            table = _texture_table(len(materials), textures[1])
+        values = None if colors is None else _array(colors, (n, 3))
+        _LIB.shade_camera_v2(*args, None if values is None else values.ctypes.data, local, table,
+                             None if back is None else back.ctypes.data, int(unlit))
+    elif textures is not None:
         local, maps = textures
         table = _texture_table(len(materials), maps)
         values = None if colors is None else _array(colors, (n, 3))

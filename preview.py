@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 if __package__:
+    from .validation import orthographic
     from .textures import load_png
     from .cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
                        ground_mesh, camera_at, camera_options, camera_override)
@@ -19,6 +20,7 @@ if __package__:
     from . import native_backend as native
     from .orbit_update import OrbitPlan, SmoothUpdate
 else:
+    from validation import orthographic
     from textures import load_png
     from cpu3d import (prepare, rotation, rgb, pattern_color, unit, dot, camera_view, fog_params, sky_rows,
                        ground_mesh, camera_at, camera_options, camera_override)
@@ -316,6 +318,11 @@ class Preview:
         self._projected.argtypes = ([ct.c_int]*3 + [i64, i64, u8, i64, f64, f64, u8, f32, u8,
                                                    ct.POINTER(ct.c_int32)])
         self._projected.restype = None
+        if hasattr(native._LIB, "preview_v7"):
+            native._LIB.preview_v7.argtypes = self._draw.argtypes + [ct.c_int]
+            native._LIB.preview_v7.restype = ct.c_int
+            native._LIB.preview_projected_v6.argtypes = self._projected.argtypes + [ct.c_int]
+            native._LIB.preview_projected_v6.restype = None
 
     def _block(self, records, obj):
         return _block(records, obj, self._materials[obj.material_id], *self._lighting)
@@ -401,14 +408,20 @@ class Preview:
         h, w = self.depth.shape
         self._view[:] = camera_view(cam, h)
         buf = self._buffer
-        status = self._draw(*self._args, buf.grid, buf.inv, buf.colors, buf.codes,
-                            self.depth, self._pixels, winner)
+        ortho = orthographic(cam)
+        if ortho and not hasattr(native._LIB, "preview_v7"):
+            raise RuntimeError("Rebuild the native library for orthographic preview")
+        draw = native._LIB.preview_v7 if ortho else self._draw
+        flags = (1,) if ortho else ()
+        status = draw(*self._args, buf.grid, buf.inv, buf.colors, buf.codes,
+                      self.depth, self._pixels, winner, *flags)
         if status & 2:
             raise ValueError("Nonfinite camera coordinates")
         if status:
-            faces, sources = buf.clip(self._vertices, self._faces, self._view, w, h)
-            self._projected(w, h, len(faces), faces, sources, self._modes, buf.grid, buf.inv,
-                            buf.colors, self._sky, self.depth, self._pixels, winner)
+            faces, sources = buf.clip(self._vertices, self._faces, self._view, w, h, ortho=ortho)
+            projected = native._LIB.preview_projected_v6 if ortho else self._projected
+            projected(w, h, len(faces), faces, sources, self._modes, buf.grid, buf.inv,
+                      buf.colors, self._sky, self.depth, self._pixels, winner, *flags)
         return self._pixels
 
 

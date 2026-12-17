@@ -1,0 +1,61 @@
+{
+  "camera": {
+    "projection": "orthographic",
+    "ortho_height": 2,
+    "position": [
+      0,
+      0,
+      2
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "near": 0.25,
+    "far": 4
+  },
+  "environment": {
+    "ground": false,
+    "fog": null
+  },
+  "objects": [
+    {
+      "id": "cut",
+      "shape": {
+        "type": "mesh",
+        "positions": [
+          -0.75,
+          -0.75,
+          0.4,
+          0.75,
+          -0.75,
+          -0.4,
+          -0.75,
+          0.75,
+          0
+        ],
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "colors": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "material": {
+        "color": "#ffffff",
+        "doubleSided": true
+      }
+    }
+  ]
+}

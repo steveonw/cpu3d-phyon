@@ -7,6 +7,8 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_ortho.Native.test_preview_seeks",
+    "test_ortho.Native.test_textures_ground_and_lighting",
     "test_dataset.Native.test_preview_retains_buffers",
     "test_dataset.Native.test_shaded_preview_and_numpy_ownership",
     "test_dataset.Native.test_atmosphere_keeps_geometry",

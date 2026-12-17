@@ -21,9 +21,9 @@ python -m venv ../clean
 ../clean/bin/python tests/install/check_install.py ../kit
 ```
 
-The [installation check](check_install.py) copies only the Python scripts and input files into a temporary directory and restricts PATH to the virtual environment. It tests all four commands, loads Phone and Neon textures and checks decoded color and depth hashes for 12 mug views and three calibrated Kai shots. Version 0.8.3 adds a three-frame export, replay and redraw through [cpu3d-dataset](../dataset/README.md). Both [eight-worker OpenMP](../dataset/results/openmp.json) and [serial C](../dataset/results/fallback.json) passed without Node. To exercise the fallback use a CC wrapper that rejects `-fopenmp` and passes all other arguments to GCC, then install in another fresh environment.
+The [installation check](check_install.py) copies only the Python scripts and input files into a temporary directory and restricts PATH to the virtual environment. It tests all four commands, loads Phone and Neon textures and checks decoded color and depth hashes for 12 mug views and three calibrated Kai shots. Version 0.8.3 adds a three-frame export, replay and redraw through [cpu3d-dataset](../dataset/README.md). Version 0.8.4 adds [four calibrated Kai renders](../ortho/README.md#render-kai) with unlit color, uint16 PNGs and raw reciprocal depth. Both [eight-worker OpenMP](../ortho/results/openmp.json) and [serial C](../ortho/results/fallback.json) passed without Node. To exercise the fallback use a CC wrapper that rejects `-fopenmp` and passes all other arguments to GCC, then install in another fresh environment.
 
-The [full comparison](../kit/README.md#reproduce) does require Node for the live reference. With `--installed`, the Python side runs with no Node on PATH. Both worker settings reproduced the [290-view report](../kit/results/views.json). The [current suite](../dataset/results/suite.json) passed 494 tests on each native build and 387 with 107 expected native skips on NumPy alone. [New tests](../../test_install.py) cover the package, data validation, normals and replay. The [additional Kai runs](../dataset/results/kai) compare both meshes with the previous camera sweep.
+The [full comparison](../kit/README.md#reproduce) does require Node for the live reference. With `--installed`, the Python side runs with no Node on PATH. Both worker settings reproduced the [290-view report](../kit/results/views.json). The [current suite](../ortho/results/suite.json) passed 510 tests on each native build and 401 with 109 expected native skips on NumPy alone. [New tests](../../test_install.py) cover the package, data validation, normals and replay. The [additional Kai runs](../ortho/results/kai) compare both meshes with the previous camera sweep.
 
 ## Time to the first image
 
@@ -49,4 +49,4 @@ git -C ../kit worktree add --detach ../old-kit 6cb4340cdee0066985024abf324354d5d
 ../clean/bin/python tests/install/benchmark.py ../old-engine ../old-kit ../kit ../upstream --output timings.json
 ```
 
-[Plan](../../docs/ROADMAP.md#after-step-08d) · [Specification](../../docs/SPECIFICATION.md#step-08b1-python-installation) · [Handoff](../../AI_HANDOFF.md)
+[Plan](../../docs/ROADMAP.md#after-step-08e) · [Specification](../../docs/SPECIFICATION.md#step-08b1-python-installation) · [Handoff](../../AI_HANDOFF.md)

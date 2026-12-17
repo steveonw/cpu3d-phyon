@@ -6,14 +6,14 @@ triangles enter the polygon loop. Their vertices remain grouped by source face.
 import numpy as np
 
 
-def _cut(rows, owner, axis, bound, sign):
+def _cut(rows, owner, axis, bound, sign, ortho=False):
     """One Sutherland-Hodgman pass over a packed list of polygons.
 
     Each row starts with (right, up, depth) of eye minus world position.
-    For side planes the bound is a slope times depth. The rest of the row is
+    Perspective side bounds scale with depth. Orthographic bounds stay fixed. The rest of the row is
     a payload such as RGB or world position and normal.
     """
-    plane = bound if axis == 2 else bound * rows[:, 2]
+    plane = bound if axis == 2 or ortho else bound * rows[:, 2]
     dist = sign * (rows[:, axis] - plane)
     if np.all(dist >= 0):
         return rows, owner
@@ -39,7 +39,7 @@ def _cut(rows, owner, axis, bound, sign):
     i, j = np.where(swap, j, i), np.where(swap, i, j)
     t = dist[i] / (dist[i] - dist[j])
     hit = rows[i] + (rows[j] - rows[i]) * t[:, None]
-    hit[:, axis] = bound if axis == 2 else bound * hit[:, 2]
+    hit[:, axis] = bound if axis == 2 or ortho else bound * hit[:, 2]
     out[stop[cross]-1] = hit
     return out, np.repeat(owner, counts)
 
@@ -89,29 +89,32 @@ def _coordinates(vertices, view):
     return x, y, z
 
 
-def _planes(view, w, h):
+def _planes(view, w, h, ortho=False):
     focal, near, far = view[12:]
     # The upstream guard extends to +/-8 in normalized device coordinates.
     # X and Y use eye minus vertex, so left and bottom have the positive sign.
     gx, gy = 64*w/focal, 64*h/focal
     planes = ((2, near, 1), (2, far, -1), (0, gx, -1), (0, -gx, 1),
               (1, gy, -1), (1, -gy, 1))
-    return planes
+    return tuple((*p, True) for p in planes) if ortho else planes
 
 
-def project(vertices, faces, attributes, view, w, h):
-    """Return pre-snap pixel coordinates, inverse depths, faces, sources, payload.
+def project(vertices, faces, attributes, view, w, h, *, ortho=False):
+    """Return pixels, depth planes, faces, sources and clipped attributes.
+
+    Interpolate axial depth for parallel rays and reciprocal depth for perspective.
 
     With no clipping, sources and payload are None and the caller reuses its
     original arrays. Clipping occurs before the perspective divide and snap.
     """
     x, y, z = _coordinates(vertices, view)
     focal, near, far = view[12:]
-    planes = _planes(view, w, h)
+    planes = _planes(view, w, h, ortho)
     gx, gy = planes[2][1], planes[4][1]
+    extent = 1 if ortho else z
     codes = ((z < near).astype(np.uint8) | ((z > far).astype(np.uint8) << 1)
-             | ((x > gx*z).astype(np.uint8) << 2) | ((x < -gx*z).astype(np.uint8) << 3)
-             | ((y > gy*z).astype(np.uint8) << 4) | ((y < -gy*z).astype(np.uint8) << 5))
+             | ((x > gx*extent).astype(np.uint8) << 2) | ((x < -gx*extent).astype(np.uint8) << 3)
+             | ((y > gy*extent).astype(np.uint8) << 4) | ((y < -gy*extent).astype(np.uint8) << 5))
     sources = payload = None
     if codes.any():
         data, faces, sources = _clip(x, y, z, faces, codes, planes, attributes)
@@ -119,10 +122,10 @@ def project(vertices, faces, attributes, view, w, h):
         if not np.isfinite(data).all() or np.any(z <= 0):
             raise ValueError("Invalid clipping result")
         payload = data[:, 3:]
-    inv = 1 / z
-    scale = focal * inv
+    plane = z if ortho else 1 / z
+    scale = focal if ortho else focal * plane
     xy = np.column_stack((w*8 - scale*x, h*8 + scale*y)) / 16
-    return xy, inv, faces, sources, payload
+    return xy, plane, faces, sources, payload
 
 
 class PreviewBuffer:
@@ -140,7 +143,7 @@ class PreviewBuffer:
         self.colors = np.empty((n, 3))
         self.source = np.arange(nf, dtype=np.int64)
 
-    def _append(self, rows, focal, w, h):
+    def _append(self, rows, focal, w, h, ortho):
         n = len(self.codes)
         size = n + len(rows)
         if size > len(self.grid):
@@ -154,13 +157,13 @@ class PreviewBuffer:
         x, y, z = rows[:, :3].T
         if not np.isfinite(rows).all() or np.any(z <= 0):
             raise ValueError("Invalid clipping result")
-        self.inv[n:size] = 1 / z
-        scale = focal * self.inv[n:size]
+        self.inv[n:size] = z if ortho else 1 / z
+        scale = focal if ortho else focal * self.inv[n:size]
         self.grid[n:size, 0] = np.floor(w*8 - scale*x + .5)
         self.grid[n:size, 1] = np.floor(h*8 + scale*y + .5)
         self.colors[n:size] = rows[:, 3:]
 
-    def clip(self, vertices, faces, view, w, h):
+    def clip(self, vertices, faces, view, w, h, *, ortho=False):
         """Reuse the native projection. Only mixed ranges need face tests."""
         affected = np.bitwise_or.reduceat(self.codes, self.starts)
         common = np.bitwise_and.reduceat(self.codes, self.starts)
@@ -187,9 +190,9 @@ class PreviewBuffer:
         indices = faces[crossing].ravel()
         rows = np.column_stack((*_coordinates(vertices[indices], view), self.colors[indices]))
         owner = np.repeat(np.arange(len(crossing)), 3)
-        for plane in _planes(view, w, h):
+        for plane in _planes(view, w, h, ortho):
             rows, owner = _cut(rows, owner, *plane)
-        self._append(rows, view[12], w, h)
+        self._append(rows, view[12], w, h, ortho)
 
         # Expand in submission order, then overwrite only the slots for fans.
         lengths = np.bincount(owner, minlength=len(crossing))

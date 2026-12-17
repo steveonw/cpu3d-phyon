@@ -33,6 +33,18 @@ CONVENTIONS = dict(
     masks="mask = ids > 0, coverage = inverse_depth > 0, white means true",
     bbox="left, top, right, bottom with exclusive upper limits",
     sampling="first view follows the camera, remaining views use a seeded Y orbit")
+EXTENDED = dict(CONVENTIONS,
+    camera="right-handed, +X right, +Y up, forward -Z, vertical fov degrees or ortho_height in scene units",
+    reference_depth="optional uint16 depth.png, 0 for no hit, (q-32768)/54500 toward camera from target plane")
+
+
+def _format(records, opts):
+    if (opts.get("depth_png") or opts["renderer"] == "unlit"
+            or c.validation.orthographic(opts["camera"] or records.document["camera"])):
+        return "cpu3d-dataset-v2", EXTENDED
+    return FORMAT, CONVENTIONS
+
+
 ARRAYS = {"depth": "<f4", "inverse_depth": "<f4", "ids": "<u4", "faces": "<i4"}
 
 
@@ -102,8 +114,12 @@ def _inputs(folder, digests):
 
 
 def _settings(width, height, times, views, seed, camera, renderer, backend, shadows,
-              atmosphere, instance_masks):
-    _require(renderer in ("preview", "shaded"), "Choose preview or shaded")
+              atmosphere, instance_masks, depth_png=False):
+    _require(renderer in ("preview", "shaded", "unlit"), "Choose preview, shaded or unlit")
+    _require(type(depth_png) is bool, "Expected a depth PNG flag")
+    if renderer == "unlit":
+        shadows = False
+        _require(atmosphere == "off", "Unlit output requires atmosphere off")
     limit = 8192 if renderer == "preview" else 16384
     _require(all(type(n) is int and 0 < n <= limit for n in (width, height)),
              f"Width and height must be integers from 1 to {limit}")
@@ -120,6 +136,7 @@ def _settings(width, height, times, views, seed, camera, renderer, backend, shad
         backend, shadows = "native", False
     _require(backend in ("auto", "native", "hybrid", "numpy"), "Unknown backend")
     return dict(width=width, height=height, times=times, views=views, seed=seed, camera=camera,
+                **({"depth_png": True} if depth_png else {}),
                 renderer=renderer, backend=backend, shadows=shadows,
                 atmosphere=c.medium.quality(atmosphere), instance_masks=instance_masks)
 
@@ -151,7 +168,9 @@ def _shots(records, options):
 def _calibration(camera, w, h):
     v = c.camera_view(camera, h)
     focal, near, far = v[12:]
-    return dict(camera=camera, eye=v[:3].tolist(), fov=camera.get("fov", 55),
+    lens = (dict(ortho_height=camera["ortho_height"], pixels_per_unit=focal/16)
+            if c.validation.orthographic(camera) else dict(fov=camera.get("fov", 55)))
+    return dict(camera=camera, eye=v[:3].tolist(), **lens,
                 near=near, far=far, fx=focal/16, fy=focal/16, cx=w/2, cy=h/2,
                 **matrices(camera, w, h))
 
@@ -175,7 +194,8 @@ def _player(records, root, opts):
     if opts["renderer"] == "preview":
         return Preview(records, opts["width"], opts["height"], texture_root=root)
     return c.AnimatedView(records, opts["width"], opts["height"], opts["shadows"],
-                          opts["backend"], atmosphere=opts["atmosphere"], texture_root=root)
+                          opts["backend"], atmosphere=opts["atmosphere"], texture_root=root,
+                          unlit=opts["renderer"] == "unlit")
 
 
 def _draw(player, time, camera):
@@ -193,6 +213,8 @@ def _save_frame(folder, player, shot, opts):
     arrays = dict(faces=vis.faces, ids=ids, inverse_depth=inv, depth=_linear(inv))
     folder.mkdir(parents=True)
     Image.fromarray(rgb).save(folder/"rgb.png")
+    if opts.get("depth_png"):
+        Image.fromarray(c.reference_depth(inv, cam)).save(folder/"depth.png")
     for key, dtype in ARRAYS.items():
         np.save(folder/(key+".npy"), arrays[key].astype(dtype, copy=False), allow_pickle=False)
     for name, mask in (("mask", ids > 0), ("coverage", inv > 0)):
@@ -215,10 +237,10 @@ def _save_frame(folder, player, shot, opts):
 
 def export_dataset(scene, output, *, width=640, height=480, times=(0.,), views=1, seed=0,
                    camera=None, renderer="shaded", backend="auto", shadows=True,
-                   atmosphere="off", texture_root=None, instance_masks=False):
+                   atmosphere="off", texture_root=None, instance_masks=False, depth_png=False):
     """Write a self-contained batch in a new directory. Reuse one player across views."""
     opts = _settings(width, height, times, views, seed, camera, renderer, backend, shadows,
-                     atmosphere, instance_masks)
+                     atmosphere, instance_masks, depth_png)
     opts["backend"] = c.native.resolve(opts["backend"])
     dest = Path(output).absolute()
     if dest.exists() or dest.is_symlink():
@@ -231,11 +253,14 @@ def export_dataset(scene, output, *, width=640, height=480, times=(0.,), views=1
         source = batch/"source"
         hashes = _source(scene, root, source)
         records = _inputs(source, hashes)
+        fmt, conventions = _format(records, opts)
+        if depth_png and not c.validation.orthographic(opts["camera"] or records.document["camera"]):
+            raise ValueError("Depth PNG requires an orthographic camera")
         player = _player(records, source, opts)
         frames = []
         for index, shot in enumerate(_shots(records, opts)):
             frames.append(_save_frame(batch/f"frames/{index:06d}", player, shot, opts))
-        _write_json(batch/"manifest.json", dict(format=FORMAT, conventions=CONVENTIONS, options=opts,
+        _write_json(batch/"manifest.json", dict(format=fmt, conventions=conventions, options=opts,
                     objects=_table(records), source=hashes, frames=frames))
         if dest.exists() or dest.is_symlink():
             raise FileExistsError(dest)
@@ -278,7 +303,8 @@ class Frame:
         z = float(self.depth[y, x])
         if not z:
             return None
-        point = np.array([(x+.5-m["cx"])*z/m["fx"], (m["cy"]-y-.5)*z/m["fy"], -z, 1.])
+        scale = 1. if "ortho_height" in m else z
+        point = np.array([(x+.5-m["cx"])*scale/m["fx"], (m["cy"]-y-.5)*scale/m["fy"], -z, 1.])
         return (np.linalg.inv(np.array(m["view"]).reshape(4, 4).T) @ point)[:3]
 
 
@@ -308,6 +334,12 @@ def _load_frame(folder, meta, options, objects):
                   metadata=meta, objects=objects)
     faces, ids, inv = frame.faces, frame.ids, frame.inverse_depth
     _require(np.array_equal(frame.depth, _linear(inv)), "Depth mismatch")
+    if options.get("depth_png"):
+        files.add("depth.png")
+        with Image.open(folder/"depth.png", formats=["PNG"]) as im:
+            _require(im.mode in ("I;16", "I") and im.size == size and
+                     np.array_equal(np.asarray(im), c.reference_depth(inv, meta["camera"])),
+                     "Reference depth mismatch")
     _require(np.array_equal(frame.coverage, inv > 0), "Coverage mismatch")
     _require(np.array_equal(frame.mask, ids > 0) and not (frame.mask & ~frame.coverage).any(),
              "Object mask mismatch")
@@ -346,11 +378,12 @@ class Dataset:
     def __init__(self, folder):
         self.path = Path(folder).absolute()
         self.manifest = m = json.loads((self.path/"manifest.json").read_bytes())
-        _require(m.get("format") == FORMAT and m.get("conventions") == CONVENTIONS,
-                 "Unsupported dataset format or conventions")
+        _require(m.get("format") in (FORMAT, "cpu3d-dataset-v2"), "Unsupported dataset format")
         self.options = _settings(**m["options"])
         _require(self.options == m["options"], "Inconsistent render options")
         self._records = _inputs(self.path/"source", m["source"])
+        _require(_format(self._records, self.options) == (m["format"], m.get("conventions")),
+                 "Unsupported dataset format or conventions")
         self.objects = _table(self._records)
         _require(_json(self.objects) == _json(m["objects"]), "Object table mismatch")
         _require(isinstance(m["frames"], list) and
@@ -406,10 +439,11 @@ def main():
     export.add_argument("--views", type=int, default=1, help="Views per time, including the authored camera")
     export.add_argument("--seed", type=int, default=0, help="Sets the angle offset of the additional views")
     export.add_argument("--camera", type=Path, help="Override the scene camera with a JSON camera file")
-    export.add_argument("--renderer", choices=("shaded", "preview"), default="shaded")
+    export.add_argument("--renderer", choices=("shaded", "preview", "unlit"), default="shaded")
     export.add_argument("--backend", choices=("auto", "native", "numpy", "hybrid"), default="auto")
     export.add_argument("--no-shadows", action="store_false", dest="shadows")
     export.add_argument("--atmosphere", choices=c.medium.MODES, default="off")
+    export.add_argument("--depth-png", action="store_true", help="Add signed Kai PNGs for orthographic shots")
     export.add_argument("--instance-masks", action="store_true", help="Write one PNG per winning object")
     verify = sub.add_parser("verify", help="Validate all files, calibration and pixel ownership")
     verify.add_argument("directory", type=Path)

@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.32 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.33 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–08D are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Animators can [stabilize the shadows](../tests/stability/README.md). The [model kit](../tests/kit/README.md) uses Python by default. The [shaded renderer](../tests/textures/README.md) projects PNGs in four ways. Agents can [save and replay datasets](../tests/dataset/README.md). Next, profile playback.
+**Steps 01–08E are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. Next, score reconstructions on unseen angles.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 494 tests passed in three native configurations. NumPy passed 387 with 107 native-only skips. See [the test matrix](../tests/dataset/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 510 tests passed in three native configurations. NumPy passed 401 with 109 native-only skips. See [the test matrix](../tests/ortho/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -120,33 +120,35 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 08B.1 · Complete | Install and render without Node. | [Two clean installs](../tests/install/README.md), faster loading and 290 matching views. |
 | 08C · Complete | Project PNGs on shaded models. | [12 views](../tests/textures/README.md). Native and NumPy matched. |
 | 08D · Complete | Export aligned datasets. | [19 frames](../tests/dataset/README.md). All 469 files replayed exactly. |
-| 09 · Next | Profile motion and shadows. | Measure p95, memory and pixel differences on four scenes. |
+| 08E · Complete | Match orthographic cameras. | [18 views](../tests/ortho/README.md). Every reference depth code recovered. |
+| 08F · Next | Score reconstructions. | Test eight held-out angles and publish a comparison report. |
+| 08G · Planned | Test carving and mesh repair. | Compare outline, depth, open edges and reduced GLB meshes. |
+| 09 · Planned | Profile motion and shadows. | Record p95, memory and pixel differences. Include Kai. |
+| 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
-## After Step 08D
+## After Step 08E
 
-**The camera helper is ready for Python callers.** Supply stable IDs or one unique name. Check the returned status before using a shot. An obstructed subject can still be centered in the picture. [Examples](../tests/framing/README.md) · [Camera checks](../AI_HANDOFF.md#step-08a-checks)
+**Cameras and reconstruction.** Use [fixed inputs](../tests/ortho/README.md) for comparisons. A framing search changes the camera. Keep it separate from the calibration checks.
 
-### What the first camera checks showed
+### What to preserve
 
-All 16 Fair bodies, an opposite pair and the moving kelp passed at both sizes. The [two-angle example](framing-search.png) shows why each part needs its own check. Keep calibrated kit cameras fixed during reference comparisons.
+- [08A](../tests/framing/README.md) measures visible pixels per object. The [orrery](../tests/stability/README.md) showed why a single winner cannot identify every obscured object. Live and fixed shadow fits both stopped the tested flicker.
+- [08B and 08B.1](../tests/install/README.md) install the kit renderer without Node. All 290 legacy perspectives matched the JavaScript reference. Keep the [four PNG projections](../tests/textures/README.md) and preview tints.
+- [08D](../tests/dataset/README.md) reproduced 469 files at one and eight workers. [08E](../tests/ortho/results/cameras.json) verified 18 orthographic views and 6,566,362 reference depths. Preserve v1 batches alongside the new v2 features.
 
-### What the orrery revealed
+### Next work
 
-[Live and fixed shadows](../tests/stability/README.md) both stopped the globe flicker. Study fine lines on still surfaces separately. For overlapping transits, consider a query for objects behind the nearest blocker. Preserve the current one-owner pixel counts.
+**08F · [Scoring](../AI_HANDOFF.md#step-08f-checks).** Compare the existing scorer with triangle renders on the same mesh and eight held-out views. Report missing and excess pixels, depth differences, timings and example errors. Keep scoring references out of reconstruction.
 
-### Reconstruction and image quality
+**08G · Reconstruction.** Trial signed distances with the same images and settings. Keep the detailed head, protect thin features and check the collar seam. Compare a sealed master with smaller OBJ and GLB meshes. Use surface distances to avoid penalizing lower vertex density.
 
-**08B and 08B.1 · Complete.** The [kit](../tests/install/README.md) installs the Python renderer with pip. Node is optional. The [290 comparisons](../tests/kit/results/views.json) matched on one and eight workers.
+**09 · [Performance](../AI_HANDOFF.md#step-09-checks).** Profile posing, shadow fitting and drawing. Measure median and p95 times, memory and differences versus full redraws. Seagrass took 154 ms median at 960 × 540 with eight workers and atmosphere off. The 33.3 ms shaded p95 goal remains open.
 
-**08C · Complete.** [Four PNG projections](../tests/textures/README.md) passed on Phone, Neon and Pilot. All 474,217 texture samples were within one 8-bit level of the reference before lighting. Fast preview keeps the average tint.
-
-**08D · Complete.** The [exporter](../tests/dataset/README.md) saves color, axial and inverse depth, masks, IDs and camera data. All 1,510,144 covered pixels projected back to their centers within 0.000001 pixel. Seeded replay matched at one and eight workers.
-
-**09 · [Performance](../AI_HANDOFF.md#step-09-checks).** Profile posing, shadow fitting and rasterization. Seagrass at 960 × 540 took 154 ms median even with atmosphere off and 169 ms with high mode at eight workers. Report median and p95 times, memory and image differences on the same machine. Revisit the 33.3 ms shaded p95 goal. Keep movie generators and stills in Git. Distribute new movie files separately.
+**10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
 ### How to accept a new feature
 
-Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08D](../tests/dataset/README.md), [08C](../tests/textures/README.md), [08B.1](../tests/install/README.md), [08B](../tests/kit/README.md), [08A.1](../tests/stability/README.md), [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
+Use the pinned JavaScript defaults and textures. Compare geometry and motion before pixels. Keep [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported settings explicitly.
 
 ### A motion test with a known answer
 

@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.32 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.33 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). [Playback profiling](ROADMAP.md#after-step-08d) is next.
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). The kit supports [orthographic cameras](#step-08e-orthographic-cameras). [Scoring](ROADMAP.md#after-step-08e) is next.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/dataset/results/suite.json) show 494 passes per native build. NumPy passed 387 with 107 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/ortho/results/suite.json) show 510 passes per native build. NumPy passed 401 with 109 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -734,7 +734,26 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 
 **Acceptance.** At one and eight workers, 19 frames replayed all 469 files byte for byte. Native and NumPy matched on RGB, depth and ownership. All 1,510,144 covered pixels projected back within 0.000001 pixel. Only the nearest surface contributes a label.
 
-[Format and examples](../tests/dataset/README.md) · [Frame checks](../tests/dataset/results/frames.json) · [Builds](../tests/dataset/results/suite.json) · [Step 09](../AI_HANDOFF.md#step-09-checks)
+[Format and examples](../tests/dataset/README.md) · [Frame checks](../tests/dataset/results/frames.json) · [Builds](../tests/dataset/results/suite.json) · [Orthographic cameras](#step-08e-orthographic-cameras)
+
+## Step 08E Orthographic cameras
+
+**Match a calibrated reference.** Version 0.8.4 preserves scale as objects move along the view direction. Existing scenes and kit jobs keep perspective by default.
+
+| ![Kai orthographic camera lab](ortho.png) |
+|---|
+
+| Setting | Contract |
+|---|---|
+| Camera | Set `ortho_height` in scene units. Image height divided by span gives pixels per unit. Keep target, orientation and near/far planes. A perspective FOV conflicts with this mode. |
+| Calibration | Use the supplied right, down and toward-camera vectors. Shift the target within the image plane for off-center crops. Keep pixel centers at half steps. Clip W is 1. |
+| Geometry | Clip before snapping. Interpolate axial depth and attributes linearly. Return reciprocal depth, source faces and masks from the same draw. |
+| Unlit | Preserve base, vertex and PNG colors. Skip lights, fog, shadows and tone mapping. Orthographic and unlit views require atmosphere off. |
+| Depth PNG | Reserve zero for misses. Decode other codes as `(q - 32768) / 54500` toward the eye from the target plane. Reject overflow. Keep float32 depths separately. |
+
+**Acceptance.** Across 18 views, all 6,566,362 reference samples returned to their original depth codes. Native and NumPy agreed on the reconstructed mesh over 29,491,200 pixels. Scoring the geometry is a separate comparison.
+
+[Camera guide](../tests/ortho/README.md) · [Results](../tests/ortho/results/cameras.json) · [Builds](../tests/ortho/results/suite.json) · [Step 08F](../AI_HANDOFF.md#step-08f-checks)
 
 ## Motion, lighting and speed
 

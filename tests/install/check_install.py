@@ -74,6 +74,18 @@ print(json.dumps(dict(painted_surfaces=6, version=md.version('cpu3d-phyon'), wor
     run(exe, "kit/render.py", "mug", "--buffers")
     run(exe, "kit/r2_shots.py", kit/"results/round2/kai_r2_final.obj.gz", "kai",
         "1,10,18", "--buffers")
+    run(exe, "kit/r2_shots.py", kit/"results/round2/kai_r2_final.obj.gz", "ortho",
+        "1,10,14,18", "--unlit", "--depth-png", "--buffers")
+    controls = json.loads((HERE.parent/"ortho/results/cameras.json").read_bytes())
+    names = ("R2-01", "R2-10", "R2-14", "R2-18")
+    for name in names:
+        with Image.open(temp/f"ortho/{name}.png") as im:
+            assert im.size == (1280, 1280) and sha256(im.convert("RGB").tobytes()).hexdigest() == controls[name]["unlit"]
+        with Image.open(temp/f"ortho/{name}.depth.png") as im:
+            assert im.mode == "I;16" and sha256(im.tobytes()).hexdigest() == controls[name]["depth_png"]
+        saved = (temp/f"ortho/{name}.depth").read_bytes()
+        assert sha256(saved).hexdigest() == controls[name]["inverse_depth"]
+    result["orthographic_views"] = len(names)
     reference = json.loads((HERE.parent/"kit/results/views.json").read_bytes())["cases"]
     count = 0
     for case, folder, names in (("mug", temp/"out/mug/gt/views", [f"{i:02d}" for i in range(12)]),

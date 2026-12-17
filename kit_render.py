@@ -136,7 +136,10 @@ def round1_shots():
 
 def round2_job(path):
     """Resolve paths against the caller's working directory, just like r2_render.mjs."""
-    job = json.loads(Path(path).read_bytes())
+    return _round2_job(json.loads(Path(path).read_bytes()))
+
+
+def _round2_job(job):
     if not isinstance(job, dict) or not all(type(job.get(k)) is int and 1 <= job[k] <= 8192
                                             for k in ("W", "H")):
         raise ValueError("Expected integer W and H in 1..8192")
@@ -145,14 +148,23 @@ def round2_job(path):
             raise ValueError(f"Expected a {field} path")
     if not isinstance(job.get("shots"), list) or not job["shots"]:
         raise ValueError("Expected a nonempty list of shots")
+    for key in ("depth_png", "unlit"):
+        cpu3d.validation.boolean(job.get(key, False), key)
     shots = []
     for shot in job["shots"]:
-        if not isinstance(shot, dict) or not all(k in shot for k in ("name", "pos", "target", "fov")):
-            raise ValueError("Each shot needs name, pos, target and fov")
+        if not isinstance(shot, dict) or "name" not in shot:
+            raise ValueError("Each shot needs a name")
         name = shot["name"]
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", name):
             raise ValueError("Expected a plain shot name")
-        cam = dict(position=shot["pos"], target=shot["target"], fov=shot["fov"], near=1, far=200)
+        if "calibration" in shot:
+            if any(k in shot for k in ("pos", "target", "fov")):
+                raise ValueError("Calibrated shots cannot include perspective settings")
+            cam = cpu3d.calibrated_camera(shot["calibration"], job["W"], job["H"])
+        else:
+            if job.get("depth_png") or not all(k in shot for k in ("pos", "target", "fov")):
+                raise ValueError("Expected a calibration or perspective pos, target and fov")
+            cam = dict(position=shot["pos"], target=shot["target"], fov=shot["fov"], near=1, far=200)
         cpu3d.camera_view(cam, job["H"])
         shots.append((name, cam))
     return Path(job["model"]), Path(job["out"]), job["W"], job["H"], shots
@@ -206,7 +218,7 @@ def _write_obj(records, path):
 
 
 def matrices(camera, width, height):
-    """Column-major world-to-view and perspective matrices, like the JS Camera."""
+    """Column-major world-to-view and projection matrices. NDC depth spans −1 to 1."""
     view = cpu3d.camera_view(camera, height)
     eye, *axes = view[:12].reshape(4, 3)
     matrix = np.eye(4)
@@ -215,27 +227,35 @@ def matrices(camera, width, height):
     f, n, z = view[12:]
     proj = np.array([[f/(8*width), 0, 0, 0], [0, f/(8*height), 0, 0],
                      [0, 0, (z+n)/(n-z), 2*z*n/(n-z)], [0, 0, -1, 0]])
+    if cpu3d.validation.orthographic(camera):
+        proj[2:] = [[0, 0, 2/(n-z), (z+n)/(n-z)], [0, 0, 0, 1]]
     return dict(view=matrix.T.ravel().tolist(), projection=proj.T.ravel().tolist())
 
 
-def render_shots(player, shots, out, *, buffers=False, depth=False):
+def render_shots(player, shots, out, *, buffers=False, depth=False, depth_png=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    h, w = player.depth.shape
     cameras = {}
     for name, camera in shots:
-        if buffers:
-            rgb, ids = player.frame_with_ids(camera)
-            cameras[name] = matrices(camera, w, h)
-            mask = ids.faces >= 0
-            if not np.array_equal(mask, player.depth > 0):
-                raise ValueError(f"Face coverage and depth disagree for {name}")
-            Image.fromarray(mask.astype("uint8")*255).save(out/(name+".mask.png"))
+        if buffers or depth_png:
+            rgb, ids, inverse = player.frame_with_buffers(camera)
+            h, w = inverse.shape
         else:
             rgb = player.frame(camera)
-        Image.fromarray(rgb).convert("RGBA").save(out/(name+".png"))
+            if depth:
+                inverse = player.depth
+        if depth_png:
+            codes = cpu3d.reference_depth(inverse, camera)
+            Image.fromarray(codes).save(out/(name+".depth.png"))
+        if buffers:
+            cameras[name] = matrices(camera, w, h)
+            mask = ids.faces >= 0
+            if not np.array_equal(mask, inverse > 0):
+                raise ValueError(f"Face coverage and depth disagree for {name}")
+            Image.fromarray(mask.astype("uint8")*255).save(out/(name+".mask.png"))
+        Image.fromarray(np.asarray(rgb)).convert("RGBA").save(out/(name+".png"))
         if depth or buffers:
-            player.depth.astype("<f4", copy=False).tofile(out/(name+".depth"))
+            inverse.astype("<f4", copy=False).tofile(out/(name+".depth"))
     if buffers:
         (out/"matrices.json").write_text(json.dumps(cameras, indent=2)+"\n")
 
@@ -261,9 +281,12 @@ def render_kit(mode, paths, *, buffers=False, arrays=None):
         player = KitPreview(scene, 512, 640, .75, .55)
         render_shots(player, round1_shots(), paths[1], buffers=buffers)
     elif mode == "round2":
-        model, out, w, h, shots = round2_job(paths[0])
-        player = KitPreview(kai_scene(model, arrays=arrays), w, h, .78, .6)
-        render_shots(player, shots, out, buffers=buffers)
+        job = json.loads(Path(paths[0]).read_bytes())
+        model, out, w, h, shots = _round2_job(job)
+        records = kai_scene(model, arrays=arrays)
+        player = (cpu3d.StaticView(records, w, h, unlit=True) if job.get("unlit") else
+                  KitPreview(records, w, h, .78, .6))
+        render_shots(player, shots, out, buffers=buffers, depth_png=job.get("depth_png", False))
     else:
         raise ValueError("Expected round1, round2 or mug")
 

@@ -91,6 +91,11 @@ def _direction(v, field):
     return tuple(x/length for x in v)
 
 
+def orthographic(camera):
+    return isinstance(camera, dict) and (camera.get("projection") == "orthographic"
+                                         or "ortho_height" in camera)
+
+
 def camera_frame(data):
     """Return a filled camera, explicit eye and basis (or None), near and far."""
     if data is None:
@@ -129,6 +134,14 @@ def camera_frame(data):
         out["target"] = _vec3(data.get("target", DEFAULT_CAMERA["target"]), "camera.target")
         near, far = max(.01, out["distance"]/500), max(200., float(out["distance"])*20)
 
+    if out.get("projection", "perspective") not in ("orthographic", "perspective"):
+        raise ValueError("camera.projection must be perspective or orthographic")
+    ortho = orthographic(out)
+    if ortho:
+        if "fov" in out or out.get("projection") == "perspective":
+            raise ValueError("camera.ortho_height conflicts with perspective or fov")
+        out["projection"] = "orthographic"
+        number(out.get("ortho_height"), "camera.ortho_height", 1e-12, 1e12)
     fov = number(out.get("fov", 55), "camera.fov")
     if not 0 < fov < 180:
         raise ValueError("camera.fov must be a usable vertical angle between 0 and 180 degrees")
@@ -143,7 +156,9 @@ def camera_frame(data):
     if not tangent or not math.isfinite(8192*8/tangent/near):
         raise ValueError("camera.fov is too small for the near plane")
     if basis is not None:
-        out.update(fov=fov, near=near, far=far)
+        out.update(near=near, far=far)
+        if not ortho:
+            out["fov"] = fov
     return out, basis, near, far
 
 
