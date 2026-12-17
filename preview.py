@@ -391,6 +391,11 @@ class Preview:
             faces[faces < 0] = -1
         return pixels, Visibility(self.records, faces)
 
+    def frame_with_buffers(self, camera=None, *, time=None):
+        """Return independent RGB, Visibility and float32 inverse depth, even after a seek."""
+        pixels, visible = self.frame_with_ids(camera, time=time)
+        return pixels.copy(), visible, self.depth.copy()
+
     def _frame(self, camera, winner):
         cam = self._camera if camera is None else camera
         h, w = self.depth.shape

@@ -33,7 +33,7 @@ from pathlib import Path
 import importlib.metadata as md
 import json, sys
 import cpu3d
-from cpu3d import Preview, Framer, ShadowCache, StaticView
+from cpu3d import Preview, Framer, ShadowCache, StaticView, Dataset, export_dataset
 root = Path(cpu3d.__file__).resolve().parent
 assert root.is_relative_to(Path(sys.prefix).resolve())
 assert cpu3d.native.threads() > 0
@@ -48,6 +48,8 @@ painted = json.loads((sample/"painted.json").read_bytes())
 view = StaticView(painted, 112, 104, False, texture_root=sample)
 assert len(view._textures.assets) == 6
 assert view.frame().tobytes() == StaticView(painted, 112, 104, False, "numpy", texture_root=sample).frame().tobytes()
+batch = export_dataset(painted, "api", width=112, height=104, shadows=False, texture_root=sample)
+assert Dataset("api")[0].rgb.tobytes() == view.frame().tobytes()
 print(json.dumps(dict(painted_surfaces=6, version=md.version('cpu3d-phyon'), workers=cpu3d.native.threads(),
                       scenes=len(scenes), node_on_path=False)))
 """
@@ -60,6 +62,15 @@ print(json.dumps(dict(painted_surfaces=6, version=md.version('cpu3d-phyon'), wor
         assert im.size == (160, 90)
     run("cpu3d-frame", "--help")
     run("cpu3d-kit", "--help")
+    source = run(exe, "-I", "-c", "import cpu3d, pathlib; print(pathlib.Path(cpu3d.__file__).parent / 'examples/painted.json')").strip()
+    run("cpu3d-dataset", "export", source, "pilot", "--width", "112", "--height", "104",
+        "--views", "3", "--seed", "107", "--instance-masks")
+    run("cpu3d-dataset", "replay", "pilot", "copy")
+    for batch in ("pilot", "copy"):
+        verified = json.loads(run("cpu3d-dataset", "verify", batch, "--redraw"))
+        assert verified["frames"] == 3 and verified["pixels"] == 3*112*104
+    assert (temp/"pilot/manifest.json").read_bytes() == (temp/"copy/manifest.json").read_bytes()
+    result["dataset_frames"] = verified["frames"]
     run(exe, "kit/render.py", "mug", "--buffers")
     run(exe, "kit/r2_shots.py", kit/"results/round2/kai_r2_final.obj.gz", "kai",
         "1,10,18", "--buffers")
@@ -73,7 +84,7 @@ print(json.dumps(dict(painted_surfaces=6, version=md.version('cpu3d-phyon'), wor
             if actual != reference[case]["views"][name]["rgba_depth_sha256"]:
                 raise AssertionError((case, name, actual))
             count += 1
-    result.update(verified_views=count, commands=["cpu3d", "cpu3d-frame", "cpu3d-kit"])
+    result.update(verified_views=count, commands=["cpu3d", "cpu3d-frame", "cpu3d-kit", "cpu3d-dataset"])
     return result
 
 

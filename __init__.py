@@ -6,3 +6,4 @@ from .cpu3d import (AnimatedView, CameraPass, ShadowFit, ShadowTracker, StaticVi
 from .framing import Framer
 from .preview import Preview
 from .shadow_cache import ShadowCache
+from .dataset import Dataset, export_dataset

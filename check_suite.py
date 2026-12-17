@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_dataset.Native.test_preview_retains_buffers",
+    "test_dataset.Native.test_shaded_preview_and_numpy_ownership",
+    "test_dataset.Native.test_atmosphere_keeps_geometry",
     "test_textures.Native.test_all_cameras",
     "test_textures.Native.test_pose_and_seek",
     "test_textures.Native.test_shadows_and_cached_draw",

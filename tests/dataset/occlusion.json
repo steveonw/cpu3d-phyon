@@ -1,0 +1,18 @@
+{
+  "format": "cpu3d-scene",
+  "version": 1,
+  "camera": {"yaw": 0, "pitch": 0, "distance": 5, "target": [0, 1, 0], "fov": 40},
+  "environment": {"ground": true, "fog": null, "background": {"top": "#04263a", "bottom": "#9bc6ca"}},
+  "objects": [
+    {"id": 7, "shape": {"type": "sphere", "radius": 0.57}, "position": [0, 1, 0],
+     "material": {"color": "#ff8341"}},
+    {"id": "hidden", "visible": false, "shape": {"type": "box"}, "material": {"color": "#ff0022"}},
+    {"id": "7", "shape": {"type": "box", "width": 1.28, "height": 1.35, "depth": 0.15},
+     "position": [0, 1, 1], "material": {"color": "#0bc4ce"},
+     "animation": {"ease": "linear", "keys": [
+       {"t": 0, "position": [0, 1, 1]},
+       {"t": 1, "position": [1.55, 1, 1]},
+       {"t": 2, "position": [-1.55, 1, 1]}
+     ]}}
+  ]
+}

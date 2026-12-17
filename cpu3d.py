@@ -1193,6 +1193,10 @@ class AnimatedView:
         """Return the image and original-face visibility from the same pass."""
         return self._frame(time, camera, True)
 
+    def frame_with_buffers(self, time, camera=None):
+        """Return owned RGB, Visibility and float32 inverse depth from one camera pass."""
+        return self._frame(time, camera, "buffers")
+
 
 class StaticView:
     """Prepare geometry and a shadow map once. Construct again after scene or light edits."""
@@ -1224,6 +1228,13 @@ class StaticView:
         return _draw(self._mesh, cam, self._env, self._width, self._height,
                      self._backend, self._shadow, capture=True, atmosphere=self._atmosphere, plan=self._textures)
 
+    def frame_with_buffers(self, camera=None):
+        """Return owned RGB, Visibility and float32 inverse depth from one camera pass."""
+        cam = self._camera if camera is None else camera
+        return _draw(self._mesh, cam, self._env, self._width, self._height,
+                     self._backend, self._shadow, capture="buffers",
+                     atmosphere=self._atmosphere, plan=self._textures)
+
 
 def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, atmosphere="off",
           plan=None, texture_root=None):
@@ -1244,7 +1255,10 @@ def _draw(mesh, camera, env, width, height, backend, shadow, *, capture=False, a
                               shadow, time, mode, backend)
     image = Image.fromarray(pixels)
     if capture:
-        return image, Visibility(mesh.records, face.reshape(height, width))
+        visible = Visibility(mesh.records, face.reshape(height, width))
+        if capture == "buffers":
+            return image, visible, result[3].reshape(height, width)
+        return image, visible
     return image
 
 

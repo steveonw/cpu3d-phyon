@@ -93,4 +93,4 @@ done
 python tests/textures/animate.py --poster textures.png --movie cpu3d-08c.mp4
 ```
 
-[Plan](../../docs/ROADMAP.md#after-step-08c) · [Specification](../../docs/SPECIFICATION.md#step-08c-shaded-textures) · [Next step](../../AI_HANDOFF.md#step-08d-checks)
+[Plan](../../docs/ROADMAP.md#after-step-08d) · [Specification](../../docs/SPECIFICATION.md#step-08c-shaded-textures) · [Export textures with a dataset](../dataset/README.md)

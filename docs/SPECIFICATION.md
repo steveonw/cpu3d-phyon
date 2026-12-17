@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.31 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.32 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -51,7 +51,7 @@ A malformed recipe must not partially replace a valid scene. Return a specific e
 
 Run [the Step 05A audit](../tests/castle/README.md#reproduce) against the [pinned examples](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/index.json). Each row counts successful `geometry` calls. The [results](../tests/castle/gallery.json) also report the authored triangle total for each loaded scene, excluding the optional ground. The other totals come from the upstream index.
 
-**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. [Dataset export](ROADMAP.md#after-step-08c) is next.
+**M3 complete.** Agent framing and stable shadow options are available. [The kit](../tests/kit/README.md) supports Python. [Shaded textures](#step-08c-shaded-textures) are available. Agents can [export datasets](#step-08d-dataset-export). [Playback profiling](ROADMAP.md#after-step-08d) is next.
 
 ## Identity, depth and visibility
 
@@ -196,7 +196,7 @@ The [17 box views](../tests/clipping/verified.json) and [ten close Chess views](
 |---|---|---|
 | Inputs | Validate hidden recipes, dimensions, radii, integer segments, finite vectors, material ranges and booleans. Allow zero-radius ends. | [Input tests](../test_safeguards.py) reject negative width, string visibility, invalid color and oversized lathes. [Limits](../tests/safeguards/README.md). |
 | Snapshots | Protect shared arrays, return document and material copies, preserve typed IDs. | Use `edit_copy()`. JSON from `report_rows()` retains both integer 1 and string “1”. |
-| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/textures/results/suite.json) show 478 passes per native build. NumPy passed 374 with 104 named skips. |
+| Automation | Check the native worker limit and fail on any native skip. Test NumPy in a clean checkout. | [Current results](../tests/dataset/results/suite.json) show 494 passes per native build. NumPy passed 387 with 107 named skips. |
 
 ### Step 04B · Reuse valid projected vertices
 
@@ -670,7 +670,7 @@ The [original Fair scene](../fair.json) builds 339 objects from 108 distinct rec
 | Buffers | Store reciprocal view depth as little-endian float32 with zero background. Optional white masks and column-major matrices share each view. The orthographic reference PNG uses signed depth in height units. |
 | Acceptance | At one and eight workers require exact decoded color, inverse depth and masks. Bound the absolute camera matrix error by 1e-13. Observed maximum was 2.85e-14 or less. |
 
-[Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
+[Run the kit](../tests/kit/README.md) · [17 tests](../test_kit.py) · [View report](../tests/kit/results/views.json) · [Builds](../tests/kit/results/suite.json) · [Dataset export](#step-08d-dataset-export)
 
 ## Step 08B.1 Python installation
 
@@ -696,7 +696,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
 
-[Install and reproduce](../tests/install/README.md) · [Timings](../tests/install/results/benchmark.json) · [Builds](../tests/install/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
+[Install and reproduce](../tests/install/README.md) · [Timings](../tests/install/results/benchmark.json) · [Builds](../tests/install/results/suite.json) · [Dataset export](#step-08d-dataset-export)
 
 ## Step 08C Shaded textures
 
@@ -715,7 +715,26 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 
 **Acceptance.** Twelve 480 × 270 views covered 474,217 textured pixels. Before lighting, 37,201 differed from JavaScript by one level and none by more. Depth matched. Native and NumPy shaded RGB agreed exactly with shadows off. The 162 Phone and 169 Neon fast checks retained their previous results.
 
-[Examples and limits](../tests/textures/README.md) · [Measurements](../tests/textures/results/views.json) · [Builds](../tests/textures/results/suite.json) · [Next step](../AI_HANDOFF.md#step-08d-checks)
+[Examples and limits](../tests/textures/README.md) · [Measurements](../tests/textures/results/views.json) · [Builds](../tests/textures/results/suite.json) · [Dataset export](#step-08d-dataset-export)
+
+## Step 08D Dataset export
+
+**One camera pass supplies every label.** CPU3D Python 0.8.3 writes a portable folder for each batch. Use `cpu3d-dataset export`, `verify --redraw` and `replay`. The original kit scoring files remain compatible.
+
+| ![Dataset inspector](dataset.png) |
+|---|
+
+| Record | Contract for `cpu3d-dataset-v1` |
+|---|---|
+| Batch | Save the normalized scene, enabled PNGs, options, seed and SHA-256 checksums. Keep time order. Start each time at the given camera and use a seeded Y orbit for extra views. |
+| Camera | Store eye, vertical field of view, intrinsics, near and far, column-major view and projection. Pixel centers start at (0.5, 0.5) from the top left. |
+| Color and depth | Save RGB8 and two float32 arrays. Depth is positive along camera −Z in scene units. Keep the original inverse depth. Sky has zero in both. |
+| Identity | Save uint32 object codes and int32 source faces. Preserve typed IDs and disabled slots. Clipped pieces keep the original face. Ground and sky use code 0 and face −1. |
+| Masks | Save separate object and surface masks. Only the latter includes ground. Record counts and exclusive bounds. Optionally save a PNG per visible object. |
+
+**Acceptance.** At one and eight workers, 19 frames replayed all 469 files byte for byte. Native and NumPy matched on RGB, depth and ownership. All 1,510,144 covered pixels projected back within 0.000001 pixel. Only the nearest surface contributes a label.
+
+[Format and examples](../tests/dataset/README.md) · [Frame checks](../tests/dataset/results/frames.json) · [Builds](../tests/dataset/results/suite.json) · [Step 09](../AI_HANDOFF.md#step-09-checks)
 
 ## Motion, lighting and speed
 

@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.31 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.32 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–08C are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Animators can [stabilize the shadows](../tests/stability/README.md). The [model kit](../tests/kit/README.md) uses Python by default. The [shaded renderer](../tests/textures/README.md) projects PNGs in four ways. Dataset export is next.
+**Steps 01–08D are complete.** All 16 gallery scenes load. A Python agent can now [frame a moving subject](../tests/framing/README.md) and measure its visibility. Animators can [stabilize the shadows](../tests/stability/README.md). The [model kit](../tests/kit/README.md) uses Python by default. The [shaded renderer](../tests/textures/README.md) projects PNGs in four ways. Agents can [save and replay datasets](../tests/dataset/README.md). Next, profile playback.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -30,7 +30,7 @@ Python matched JavaScript fast at 122 times on [Chess and Castle](../tests/motio
 
 ## What changed after testing
 
-All 478 tests passed in three native configurations. NumPy passed 374 with 104 native-only skips. See [the test matrix](../tests/textures/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
+All 494 tests passed in three native configurations. NumPy passed 387 with 107 native-only skips. See [the test matrix](../tests/dataset/results/suite.json), [shadow tests](../test_shadow_cache.py) and [selective clipping](../tests/selective/README.md).
 
 | Priority | Evidence | Decision |
 |---|---|---|
@@ -119,9 +119,10 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 08B · Complete | Render kit jobs from Python. | [290 views](../tests/kit/README.md). Color, inverse depth and masks matched Node. |
 | 08B.1 · Complete | Install and render without Node. | [Two clean installs](../tests/install/README.md), faster loading and 290 matching views. |
 | 08C · Complete | Project PNGs on shaded models. | [12 views](../tests/textures/README.md). Native and NumPy matched. |
-| 08D · Next | Export aligned datasets. | Verify pixel ownership, camera metadata and seeded replay. |
+| 08D · Complete | Export aligned datasets. | [19 frames](../tests/dataset/README.md). All 469 files replayed exactly. |
+| 09 · Next | Profile motion and shadows. | Measure p95, memory and pixel differences on four scenes. |
 
-## After Step 08C
+## After Step 08D
 
 **The camera helper is ready for Python callers.** Supply stable IDs or one unique name. Check the returned status before using a shot. An obstructed subject can still be centered in the picture. [Examples](../tests/framing/README.md) · [Camera checks](../AI_HANDOFF.md#step-08a-checks)
 
@@ -139,13 +140,13 @@ All 16 Fair bodies, an opposite pair and the moving kelp passed at both sizes. T
 
 **08C · Complete.** [Four PNG projections](../tests/textures/README.md) passed on Phone, Neon and Pilot. All 474,217 texture samples were within one 8-bit level of the reference before lighting. Fast preview keeps the average tint.
 
-**08D · [Dataset export](../AI_HANDOFF.md#step-08d-checks).** Save aligned RGB, depth, object IDs, masks and camera metadata. Verify pixel ownership after reload and reproduce a batch from its seed.
+**08D · Complete.** The [exporter](../tests/dataset/README.md) saves color, axial and inverse depth, masks, IDs and camera data. All 1,510,144 covered pixels projected back to their centers within 0.000001 pixel. Seeded replay matched at one and eight workers.
 
-**09 · Performance.** Profile posing, shadow fitting and rasterization. Seagrass at 960 × 540 took 154 ms median even with atmosphere off and 169 ms with high mode at eight workers. Report median and p95 times, memory and image differences on the same machine. Revisit the 33.3 ms shaded p95 goal. Keep movie generators and stills in Git. Distribute new movie files separately.
+**09 · [Performance](../AI_HANDOFF.md#step-09-checks).** Profile posing, shadow fitting and rasterization. Seagrass at 960 × 540 took 154 ms median even with atmosphere off and 169 ms with high mode at eight workers. Report median and p95 times, memory and image differences on the same machine. Revisit the 33.3 ms shaded p95 goal. Keep movie generators and stills in Git. Distribute new movie files separately.
 
 ### How to accept a new feature
 
-Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08C](../tests/textures/README.md), [08B.1](../tests/install/README.md), [08B](../tests/kit/README.md), [08A.1](../tests/stability/README.md), [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
+Load the pinned JavaScript scene with defaults and preload textures. Compare geometry and motion before whole frames. Preserve [08D](../tests/dataset/README.md), [08C](../tests/textures/README.md), [08B.1](../tests/install/README.md), [08B](../tests/kit/README.md), [08A.1](../tests/stability/README.md), [08A](../tests/framing/README.md), [07J](../tests/atmosphere/README.md), [07I](../tests/seagrass/README.md), [07H](../tests/noise/README.md), [07G pixel exceptions](../tests/profiles/results/differences.json), Fair and both Kai meshes. Reject unsupported fields explicitly.
 
 ### A motion test with a known answer
 

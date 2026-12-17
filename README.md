@@ -71,7 +71,23 @@ python cpu3d.py examples/painted.json --width 720 --height 720 --supersample -o 
 
 [Installed package example and controls](tests/textures/README.md) · [Camera comparison](tests/textures/results/views.json) · [Movie generator](tests/textures/animate.py)
 
+### Export a dataset
+
+Save 12 views of Pilot from a source checkout. The first view uses the scene camera. The seed controls the extra angles. These commands work without Node.
+
+```sh
+python dataset.py export examples/painted.json pilot-batch --width 416 --height 416 --views 12 --seed 8104 --instance-masks
+python dataset.py verify pilot-batch --redraw
+python dataset.py replay pilot-batch pilot-copy
+```
+
+With the installed package, use `cpu3d-dataset` instead of `python dataset.py`. Open `pilot-batch/frames/000000/rgb.png` or [read a pixel in Python](tests/dataset/README.md#read-one-pixel). Each new batch contains the source scene, textures and cameras needed to replay it. [File format and inspector](tests/dataset/README.md)
+
+![Inspect the same chest pixel in RGB, camera depth and object IDs](docs/dataset.png)
+
 ## Release history
+
+**Step 08D · Dataset export.** Version 0.8.3 saves RGB, depth, object IDs, masks and original faces from a single camera pass. Both one and eight workers reproduced all 469 files across 19 frames byte for byte. [Frame results](tests/dataset/results/frames.json) · [16 new tests](test_dataset.py) · [Build results](tests/dataset/results/suite.json)
 
 **Step 08C · Shaded textures.** Version 0.8.2 supports planar, box, cylinder and sphere mapping with scalar or two-axis repeat. In 12 fixed views the native and NumPy colors matched exactly. Before lighting, the largest difference from JavaScript was one level out of 255 across 474,217 textured pixels. Fast preview keeps its PNG averages. [16 new tests](test_textures.py) · [Build results](tests/textures/results/suite.json)
 
@@ -160,7 +176,7 @@ python tests/profiles/animate.py cpu3d-07g.mp4
 
 ![Fair at sixteen seconds with Python shading and shadows](docs/fair-shaded.png)
 
-[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08c)
+[Fair results](tests/fair/README.md) · [Wheel](docs/fair-wheel.png) · [Canopy](docs/fair-canopy.png) · [Track](docs/fair-rails.png) · [Movie generator](tests/fair/animate.py) · [Tests](test_fair.py) · [Roadmap](docs/ROADMAP.md#after-step-08d)
 
 ```sh
 python build_native.py
@@ -284,7 +300,7 @@ The [close-up](tests/castle/animate.py) uses the Python shaded renderer and fres
 
 **Step 04B · Faster clipped preview.** At eight workers the median for one extra crossing face fell from 9.42 to 2.33 ms. Close Chess fell from 7.92 to 2.34 ms. Ordinary fixed-camera preview was 0.12 ms slower. The 36-view orbit improved. [Measurements and raw samples](tests/selective/README.md) · [Castle projection check](tests/selective/castle.json).
 
-**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/textures/results/suite.json) cover 478 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
+**Step 04A · Scene safeguards.** The [automated checks](.github/workflows/tests.yml) require the expected backend and skip list. [Current results](tests/dataset/results/suite.json) cover 494 tests. [Input rules](tests/safeguards/README.md) · [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml).
 
 **Step 04 · Camera clipping.** Move the camera through the scene. Both renderers now clip triangles at the near and far planes while preserving the original object and face IDs. Fast RGB and camera depth matched JavaScript at every pixel in 27 new views and the original Chess orbit. [Results and timings](docs/CLIPPING.md) · [Run the tests](tests/clipping/README.md).
 

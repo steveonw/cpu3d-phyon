@@ -1,0 +1,206 @@
+{
+  "pilot": {
+    "frames": 12,
+    "pixels": 2076672,
+    "object_pixels": 917102,
+    "redraw": true,
+    "identical_replay_files": 399,
+    "width": 416,
+    "height": 416,
+    "views": [
+      {
+        "index": 0,
+        "time": 0.0,
+        "object_pixels": 82674,
+        "surface_pixels": 82674,
+        "instance_masks": 30,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "0886215fc63ff4bfcd7f5ca670ce4a5f12e9b3cf4d71be13c36828a634ddba17"
+      },
+      {
+        "index": 1,
+        "time": 0.0,
+        "object_pixels": 78570,
+        "surface_pixels": 78570,
+        "instance_masks": 28,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "6d2df1a407509efff8a39b6404776891909db7ea00ae6400af1645a20783669b"
+      },
+      {
+        "index": 2,
+        "time": 0.0,
+        "object_pixels": 69412,
+        "surface_pixels": 69412,
+        "instance_masks": 23,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "6abf72604950c410f2b7091e906da4c845e8efa7ca98aa719bae7cc055652e0c"
+      },
+      {
+        "index": 3,
+        "time": 0.0,
+        "object_pixels": 67423,
+        "surface_pixels": 67423,
+        "instance_masks": 22,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "9218f2276765231e317db51ac85944a98571217d4c4b43c617a541d8b7952be7"
+      },
+      {
+        "index": 4,
+        "time": 0.0,
+        "object_pixels": 77763,
+        "surface_pixels": 77763,
+        "instance_masks": 23,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "8e3ae2c50022571f18a1ba08ca177e64dc1bba89af8d04dc60545a9c719288a8"
+      },
+      {
+        "index": 5,
+        "time": 0.0,
+        "object_pixels": 83042,
+        "surface_pixels": 83042,
+        "instance_masks": 24,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "53cdb76d3a134648754f05ee112fb169a46ab320c420b3743970e91e35e3a40f"
+      },
+      {
+        "index": 6,
+        "time": 0.0,
+        "object_pixels": 83403,
+        "surface_pixels": 83403,
+        "instance_masks": 25,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "619efbf53e05e5088dbaafce22cbe334d01b7062aeedeb773d577d8c5a8ee915"
+      },
+      {
+        "index": 7,
+        "time": 0.0,
+        "object_pixels": 78796,
+        "surface_pixels": 78796,
+        "instance_masks": 22,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "e51491cd0a6ad05766a5e3d3a553af9d99f0c872a9eecc44cf1a13cc6fff1c62"
+      },
+      {
+        "index": 8,
+        "time": 0.0,
+        "object_pixels": 68899,
+        "surface_pixels": 68899,
+        "instance_masks": 21,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "7a278a6352d035dac4796ad66884ef8600c47700f63f0b3c6c56de84bdbbb908"
+      },
+      {
+        "index": 9,
+        "time": 0.0,
+        "object_pixels": 67818,
+        "surface_pixels": 67818,
+        "instance_masks": 22,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "97747221cf20ebac0793d3caedc55883f9c01dc23dac3c31ff0c95c0adf91c9e"
+      },
+      {
+        "index": 10,
+        "time": 0.0,
+        "object_pixels": 76479,
+        "surface_pixels": 76479,
+        "instance_masks": 28,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "18630c9f89e9646c95de2121edad570d08b142d04ba7990656c066d6f88c7ba5"
+      },
+      {
+        "index": 11,
+        "time": 0.0,
+        "object_pixels": 82823,
+        "surface_pixels": 82823,
+        "instance_masks": 30,
+        "max_projection_error": 1.7053025658242404e-13,
+        "frame_sha256": "b9bb1b5c8c083ec5b2f005b6d6a8af5d050c1a32229cbe2e3c7a2aa355534d13"
+      }
+    ]
+  },
+  "occlusion": {
+    "frames": 6,
+    "pixels": 921600,
+    "object_pixels": 151824,
+    "redraw": true,
+    "identical_replay_files": 59,
+    "width": 480,
+    "height": 320,
+    "views": [
+      {
+        "index": 0,
+        "time": 0.0,
+        "object_pixels": 21888,
+        "surface_pixels": 81696,
+        "instance_masks": 1,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "4613707554246f35fdb105a89a4d36cd61c9952e681bd8619f808183e36fd226"
+      },
+      {
+        "index": 1,
+        "time": 0.5,
+        "object_pixels": 27180,
+        "surface_pixels": 85477,
+        "instance_masks": 2,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "c8febcf2fc6705c61f66b0b7618d3b454f572306396cacd9f5c838ce32cf20bd"
+      },
+      {
+        "index": 2,
+        "time": 1.0,
+        "object_pixels": 29490,
+        "surface_pixels": 87227,
+        "instance_masks": 2,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "126751239e7df0b0acd124adeac95376d01f55c71039d4d0aebabc3b0caf7743"
+      },
+      {
+        "index": 3,
+        "time": 1.5,
+        "object_pixels": 21888,
+        "surface_pixels": 81696,
+        "instance_masks": 1,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "e317ec2d33bd645270551c8dbd9704b9393f4e3a3c31f22f63fa71264aa561ea"
+      },
+      {
+        "index": 4,
+        "time": 2.0,
+        "object_pixels": 29490,
+        "surface_pixels": 87227,
+        "instance_masks": 2,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "010296a20ed44722a533daca1835d1862a3aff7e3af793f068f988a5f8d80c76"
+      },
+      {
+        "index": 5,
+        "time": 0.0,
+        "object_pixels": 21888,
+        "surface_pixels": 81696,
+        "instance_masks": 1,
+        "max_projection_error": 1.1368683772161603e-13,
+        "frame_sha256": "4613707554246f35fdb105a89a4d36cd61c9952e681bd8619f808183e36fd226"
+      }
+    ]
+  },
+  "clipped": {
+    "frames": 1,
+    "pixels": 153600,
+    "object_pixels": 88023,
+    "redraw": true,
+    "identical_replay_files": 11,
+    "width": 480,
+    "height": 320,
+    "views": [
+      {
+        "index": 0,
+        "time": 0.0,
+        "object_pixels": 88023,
+        "surface_pixels": 88023,
+        "instance_masks": 1,
+        "max_projection_error": 7.105427357601002e-14,
+        "frame_sha256": "88ca0e4f5b52773d2e38dab2e52c99914d41e07215b7225750816b27b81b2370"
+      }
+    ]
+  }
+}

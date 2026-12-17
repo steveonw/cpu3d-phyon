@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPU3D · Dataset inspector</title>
+<style>
+:root{color-scheme:dark;--mint:#71e8cf;--text:#f5f8fc;--muted:#a5b4c7;--line:#28384b;--bg:#0a1321}
+*{box-sizing:border-box}body{font:16px/1.45 Inter,Arial,"DejaVu Sans",sans-serif;background:var(--bg);color:var(--text);margin:0}
+main{max-width:1376px;width:94%;margin:0 auto;padding:25px 0}
+nav,header,.control,.panel h2,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--mint);padding-bottom:15px;border-bottom:1px solid var(--line)}
+nav span:last-child{color:var(--muted)}h1{margin:0;font-size:clamp(28px,3.1vw,44px);letter-spacing:-.045em;line-height:1.13}
+header{margin:23px 0 19px}p{color:var(--muted);margin:6px 0 0}.tabs{background:#162336;display:flex;padding:4px;border-radius:10px;gap:2px}
+button,select{cursor:pointer;font:600 14px/1.5 Inter,Arial,"DejaVu Sans",sans-serif;color:var(--text);background:#1c2e42;border:1px solid transparent;border-radius:7px;padding:8px 15px}
+.tabs button{background:none;color:var(--muted)}button:hover,select:hover{border-color:#647f93}button[aria-pressed=true],.tabs button[aria-pressed=true]{color:#071e21;background:var(--mint)}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid white}
+.control{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:13px;font-feature-settings:"tnum";padding:12px 0;border-block:1px solid var(--line)}
+.control button{font-size:19px;line-height:1;padding:7px 14px}input{accent-color:var(--mint);width:100%;min-width:0;cursor:pointer}
+#time{color:var(--muted);font-size:14px;min-width:140px;text-align:right}
+#views{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;margin-top:16px}
+.panel{min-width:0}.panel h2{font-size:19px;letter-spacing:-.02em;margin:0 0 10px;height:36px}
+small{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:normal}
+.panel button{font-size:13px;padding:5px 10px}.tile{position:relative}canvas{border-radius:8px;display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+i{display:block;position:absolute;width:12px;height:12px;border:2px solid white;box-shadow:0 0 0 1.5px #061520,0 0 0 3px #fff6;
+border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.line{font-size:13px;color:var(--muted);margin:10px 0;min-height:24px}
+.grad{flex:1;margin:0 8px;background:linear-gradient(90deg,#ffe29a,#59e3bf,#238bc2,#443782);height:7px;border-radius:3px}
+#stats{display:grid;grid-template-columns:1fr 1fr 1.2fr .66fr 1fr;gap:15px;margin:14px 0;padding:17px 22px;border:1px solid var(--line);border-radius:10px;background:#101f32}
+#stats small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}b{font-size:19px;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+#owner{color:var(--mint);overflow-wrap:anywhere}footer{font-size:14px;color:var(--muted)}#hint{flex:1}
+@media(max-width:850px){header{align-items:start;flex-direction:column}#stats{grid-template-columns:repeat(3,1fr)}#views{gap:10px}.panel h2{font-size:15px}.panel h2 small{display:none}.line{font-size:12px;gap:4px}}
+@media(max-width:650px){main{padding-top:16px}#views{grid-template-columns:1fr}#stats{position:sticky;bottom:4px;padding:8px 14px;gap:5px;font-size:12px}#stats small{font-size:10px}b{font-size:14px}.control{grid-template-columns:auto auto 1fr auto;gap:7px}.control button{padding:7px 9px}#time{grid-column:1/-1;text-align:left}.tabs button{padding:7px 10px}footer{flex-wrap:wrap}#hint{min-width:200px}}
+</style>
+<main>
+<nav><span>CPU3D &nbsp;/&nbsp; PYTHON</span><span>STEP 08D</span></nav>
+<header><div><h1>Dataset inspector</h1><p id="subtitle">Inspect one pixel across the same camera pass.</p></div>
+<div class="tabs" aria-label="Example scene"><button data-key="pilot" aria-pressed="true">Pilot</button><button data-key="occlusion">Occlusion</button><button data-key="clipped">Clipping</button></div></header>
+<section class="control"><button aria-label="Previous frame" id="prev"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M7 1L1 7l6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><strong id="index">Frame 01 / 12</strong><input id="slide" aria-label="Frame" type="range" min="0" max="11" value="0"><button aria-label="Next frame" id="next"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M9 1l6 6-6 6M1 7h14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span id="time"></span></section>
+<div id="views">
+<section class="panel"><h2>RGB <small id="size"></small></h2><div class="tile"><canvas id="rgb"></canvas><i></i></div><div class="line"><span>Shaded render</span><span id="color"></span></div></section>
+<section class="panel"><h2>Camera depth <small>Scene units</small></h2><div class="tile"><canvas id="depth"></canvas><i></i></div><div class="line"><span id="near"></span><span class="grad"></span><span id="far"></span></div></section>
+<section class="panel"><h2><span id="mapTitle">Object IDs</span><button id="toggle" aria-pressed="false">Show mask</button></h2><div class="tile"><canvas id="labels"></canvas><i></i></div><div class="line"><span id="legend"></span><span id="count"></span></div></section>
+</div>
+<section id="stats" aria-live="polite"><div><small>Pixel (x, y)</small><b id="xy"></b></div><div><small>Depth</small><b id="z"></b></div><div><small>Object ID</small><b id="owner"></b></div><div><small>Code</small><b id="code"></b></div><div><small>Visible pixels</small><b id="pixels"></b></div></section>
+<footer><span id="hint">Move over any panel to inspect. Click to pin a pixel.</span><button id="free">Center pixel</button></footer>
+</main>
+<script>
+"use strict";
+const scenes=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll("[data-key]")];
+const panels=[...document.querySelectorAll("canvas")];
+const shades=["55d8d0","fbb65f","519cff","ff8171","bf94ff","ef73bf","b9df69","66c5fc","ffd389","45ae9a","edacdb","8795ff","ffbd8f","4985d7","81e8bd","fa925d","8da2d9","85cc50","f1d976","ed7390","75bbde","c99efa","fab056","aaeddc","cd79a1","feab75","80c5b9","ad9cff","70c8f5","93dc75","f38164","d3a5e9","529ad7"];
+const colors=shades.map(h=>h.match(/../g).map(x=>parseInt(x,16)));
+const gradient=[[255,226,154],[89,227,191],[35,139,194],[68,55,130]];
+const captions={pilot:"Rotate a painted robot and inspect its 33 parts.",occlusion:'Watch the box with ID "7" reveal the sphere with ID 7.',clipped:"The near plane splits a triangle. Both pieces retain the same owner."};
+let key="pilot",index=0,token=0,frame=null,pin=false,mask=false,point=[.5,.5],previous=-1;
+const fmt=v=>v.toLocaleString("en-US");
+async function unpack(text,Type){
+ const raw=Uint8Array.from(atob(text),v=>v.charCodeAt(0));
+ const data=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"));
+ return new Type(await new Response(data).arrayBuffer());
+}
+function draw(canvas,fn){
+ const ctx=canvas.getContext("2d"), im=ctx.createImageData(frame.w,frame.h);
+ for(let i=0;i<frame.ids.length;i++){const c=fn(i);im.data.set(c,i*4);im.data[i*4+3]=255;}
+ ctx.putImageData(im,0,0);
+}
+function map(code){
+ if(previous===code)return;
+ if(!mask && previous>=0){previous=code;return;}
+ previous=code;
+ draw(el("labels"),i=>mask ? (code && frame.ids[i]===code?[255,255,255]:[0,0,0]) :
+ frame.ids[i]?colors[(frame.ids[i]-1)%colors.length]:frame.depth[i]?[50,66,82]:[9,20,36]);
+}
+function inspect(){
+ if(!frame)return;
+ const {w,h,ids,depth,src,scene,rgb}=frame;
+ const x=Math.max(0,Math.min(w-1,Math.floor(point[0]*w))),y=Math.max(0,Math.min(h-1,Math.floor(point[1]*h)));
+ const i=x+y*w,c=ids[i],d=depth[i];
+ for(const node of document.querySelectorAll("i")){node.style.left=(100*(x+.5)/w)+"%";node.style.top=(100*(y+.5)/h)+"%";}
+ el("xy").textContent=x+", "+y;
+ el("z").textContent=d?d.toFixed(4):"—";
+ el("owner").textContent=c?JSON.stringify(scene.objects[c-1].id):d?"Ground":"Sky";
+ el("code").textContent=c;
+ el("pixels").textContent=c?fmt(src.visible.find(row=>row.code===c).pixels):"—";
+ el("color").textContent="#"+[...rgb.slice(4*i,4*i+3)].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+ el("mapTitle").textContent=mask?"Object mask":"Object IDs";
+ el("toggle").textContent=mask?"Show IDs":"Show mask";
+ el("toggle").setAttribute("aria-pressed",String(mask));
+ el("legend").textContent=mask?(c?"White marks this object":"Select an object"):"One color per object";
+ el("count").textContent=src.visible.length+" visible";
+ el("hint").textContent=pin?"Pixel pinned. Click a panel to resume tracking.":"Move over any panel to inspect. Click to pin a pixel.";
+ map(c);
+}
+async function show(i){
+ const ticket=++token,scene=scenes[key],{w,h,frames}=scene;
+ index=(i+frames.length)%frames.length;
+ const src=frames[index];
+ el("slide").value=index;
+ const img=new Image();img.src="data:image/png;base64,"+src.rgb;
+ const [depth,ids]=await Promise.all([unpack(src.depth,Float32Array),unpack(src.ids,Uint32Array),img.decode()]);
+ if(ticket!==token)return;
+ for(const canvas of panels){canvas.width=w;canvas.height=h;}
+ const ctx=el("rgb").getContext("2d");ctx.drawImage(img,0,0);
+ frame={w,h,depth,ids,src,scene,rgb:ctx.getImageData(0,0,w,h).data};
+ el("index").textContent="Frame "+String(index+1).padStart(2,"0")+" / "+String(frames.length).padStart(2,"0");
+ el("time").textContent=src.time.toFixed(2)+" s  ·  "+src.angle.toFixed(1)+"° orbit";
+ el("size").textContent=w+" × "+h;
+ const [min,max]=key==="occlusion"?[3.7,6]:key==="pilot"?[5.8,9]:[.55,1];
+ el("near").textContent="Near "+min; el("far").textContent="Far "+max;
+ draw(el("depth"),j=>{
+  if(!depth[j])return [9,20,36];
+  const v=3*Math.min(1,Math.max(0,(depth[j]-min)/(max-min))),a=Math.min(2,Math.floor(v));
+  return gradient[a].map((k,n)=>k+(v-a)*(gradient[a+1][n]-k));
+ });
+ previous=-1;inspect();
+ document.body.dataset.ready=key+"-"+index;
+}
+function load(k){
+ key=k;pin=false;mask=false;point=[.5,.5];
+ tabs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.key===k)));
+ el("subtitle").textContent=captions[k];
+ el("slide").max=scenes[k].frames.length-1;
+ for(const id of ["prev","next","slide"])el(id).disabled=scenes[k].frames.length===1;
+ show(0);
+}
+tabs.forEach(b=>b.onclick=()=>load(b.dataset.key));
+el("prev").onclick=()=>show(index-1);el("next").onclick=()=>show(index+1);
+el("slide").oninput=e=>show(Number(e.target.value));
+el("toggle").onclick=()=>{mask=!mask;previous=-1;inspect();};
+el("free").onclick=()=>{pin=false;point=[.5,.5];inspect();};
+for(const canvas of panels){
+ function move(e){const r=canvas.getBoundingClientRect();point=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];inspect();}
+ canvas.onpointermove=e=>{if(!pin)move(e);};
+ canvas.onclick=e=>{pin=!pin;move(e);};
+}
+window.addEventListener("keydown",e=>{
+ if(e.target===el("slide"))return;
+ if(e.key==="ArrowRight")show(index+1);if(e.key==="ArrowLeft")show(index-1);
+});
+window.addEventListener("unhandledrejection",e=>{el("subtitle").textContent="Could not open the data. Use a current browser with DecompressionStream support.";});
+if(scenes)load("pilot");else el("subtitle").textContent="Run viewer.py to embed the sample data first.";
+</script>
+</html>

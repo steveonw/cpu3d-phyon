@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cpu3d-phyon"
-version = "0.8.2"
+version = "0.8.3"
 description = "CPU-only scene rendering, camera framing and reconstruction previews"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,6 +18,7 @@ Repository = "https://github.com/steveonw/cpu3d-phyon"
 [project.scripts]
 cpu3d = "cpu3d.cpu3d:main"
 cpu3d-kit = "cpu3d.kit_render:main"
+cpu3d-dataset = "cpu3d.dataset:main"
 cpu3d-frame = "cpu3d.framing:main"
 
 [tool.setuptools]

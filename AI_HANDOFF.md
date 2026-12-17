@@ -1,12 +1,19 @@
 # CPU3D Python handoff
 
-**Plan v1.31 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08c-shaded-textures) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.32 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-08d-dataset-export) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 08C is complete.** Python 0.8.2 renders [shaded PNGs](tests/textures/README.md) with four projections. Start [Step 08D](#step-08d-checks) with the existing [kit buffers](tests/kit/README.md#data-contract), [visibility records](scene_records.py) and [framing checks](tests/framing/README.md).
+**Step 08D is complete.** CPU3D Python 0.8.3 [exports datasets](tests/dataset/README.md) with matching color, depth, labels and cameras. Start [Step 09](#step-09-checks) by measuring motion on Castle, animated Chess, Fair and Seagrass.
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 08D. Export aligned RGB, depth, object IDs, masks and camera metadata from Python. Verify the files after reload and reproduce a batch from its seed. Preserve shaded texture coordinates, fast preview, shadows, atmosphere, camera framing and kit compatibility. Run all four build checks and update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md and start Step 09. Profile 120 fixed times per scene at 960 × 540 with eight workers. Measure preview and shaded median, p95, memory and the cost of posing, shadows and drawing. Save a baseline before changing the engine. Check output against full redraws and preserve dataset replay, the model kit and all existing comparisons. Update tests, plan, specification and handoff. With read-only access, return a proposed diff, commands, actual results and untested assumptions.
+
+## Step 08D findings
+
+- [Export, verify and replay](tests/dataset/README.md#make-a-batch) a batch with Python. Read `Dataset(folder)[0]` to get depth, masks, camera data, `world_at(x, y)` and `object_at(x, y)`. Keep both the installed `cpu3d-dataset` command and the source script usable without Node.
+- [The exporter](dataset.py) gets RGB, original faces and inverse depth in one camera pass. Preserve the one-based code table, disabled slots and typed IDs. The center of the [occlusion fixture](tests/dataset/occlusion.json) starts at the box with ID `"7"` and reaches the sphere with ID `7` at 0.5 s. Ground and sky share code zero. Ground has positive depth.
+- [Nineteen frames](tests/dataset/results/frames.json) covered 3,151,872 positions. Replay matched all 469 files at one and eight workers. NumPy matched native shaded RGB and geometry. Fast preview matched both depth and face IDs. Only the nearest object contributes. [Check the matrices and reproduce the viewer](tests/dataset/README.md#reproduce-the-checks).
+- The installed renderer passed [OpenMP](tests/dataset/results/openmp.json) and [serial](tests/dataset/results/fallback.json) checks and the [290 kit views](tests/kit/results/views.json). Preserve the [16 new tests](test_dataset.py), [texture comparisons](tests/textures/README.md) and [Kai results](tests/dataset/results/kai).
 
 ## Step 08C findings
 
@@ -189,6 +196,13 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 3. Test [Fair](fair.json) with its 16 gondolas at 480 × 270 and 960 × 540. Check every target at the requested size and sample multiple times. Include the moving kelp in [Seagrass](seagrass.json), a deliberately occluded target, a close clipped object and a backward seek. Keep results deterministic.
 4. Preserve the original camera and path, both Kai models, all gallery and image comparisons, the 07I shadow checks, 07J atmosphere tests and the four builds. Update the plan, spec, tests and handoff. Keep the camera helper in Python. The HTTP and MCP interfaces remain future work.
 
+## Step 09 checks
+
+1. Record the machine, compiler, flags and [benchmark settings](docs/SPECIFICATION.md#run-and-record). Sample Castle, animated Chess, Fair and Seagrass at 120 evenly spaced times over one duration, excluding the duplicate endpoint. Fix resolution at 960 × 540 with eight workers and preserve each camera path. Save the inputs and times.
+2. Warm up, measure three passes and repeat the test three times. Report median and slowest p95 per scene and mode, memory, pose, shadow fitting and drawing costs. Keep encoding and disk I/O separate. Compare preview against 16.7 ms p95 and shaded against 33.3 ms p95. Record misses. Measure high atmosphere separately.
+3. Optimize the largest measured cost first. Use paired runs on the same machine. Compare RGB, inverse depth, faces, masks and object IDs with fresh renders at each time. Test backward seeks, loop boundaries, wind and moving shadow receivers. Keep a full redraw fallback.
+4. Protect [dataset replay](tests/dataset/README.md), the [08D checks](#step-08d-checks) and previous comparisons. Run the four build jobs. Update the plan, specification, tests and handoff with timings and any remaining differences.
+
 ## Step 08D checks
 
 1. Define the file layout and metadata before writing frames. Keep the original kit job format readable. Record resolution, time, seed, camera pose, projection matrices, near and far planes, axis conventions and depth units.
@@ -206,7 +220,7 @@ Completed. Keep the [reproduction guide](tests/framing/README.md#reproduce), [sa
 
 1. Inspect the [model kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model) and its current job and output formats. Keep Node available by explicit selection. Step 08B.1 makes Python the default. Use the [small Python sample](tests/camera/render_kit.py) and [34 camera checks](tests/camera/README.md) as starting points.
 2. Replay the Round 1 and Round 2 Kai and mug views with their exact camera, transform, winding, materials and image sizes. Check camera matrices, RGB, depth and masks. Label reciprocal view depth and any stored PNG conversion explicitly. Keep the tiny Z offset for R2-18. Use `inspect` for visibility diagnostics only.
-3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08c), spec, tests and handoff.
+3. Log differences per view, including affected pixel counts. Keep both Kai meshes, gallery audit, the 07I and 07J results and the 08A and 08A.1 controls. Re-run all four builds. Update [the queue](docs/ROADMAP.md#after-step-08d), spec, tests and handoff.
 
 ## Step 04 results and constraints
 
@@ -292,7 +306,7 @@ python tests/astra/summarize.py tests/astra/results --check
 python tests/astra/summarize.py tests/astra/reverse --check
 ```
 
-All [478 tests](tests/textures/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 374 passed with exactly 104 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
+All [494 tests](tests/dataset/results/suite.json) passed on serial C and OpenMP at one and eight workers. Without C, 387 passed with exactly 107 native skips. [GitHub Actions](https://github.com/steveonw/cpu3d-phyon/actions/workflows/tests.yml) runs this matrix. Run the [motion comparison](tests/motion/README.md#reproduce) and [live Castle comparisons](tests/castle/README.md#reproduce) separately. The saved-results tests do not compile the experimental shaders. The [Astra smoke checks](tests/astra/README.md) and both recorded summaries passed. Follow the [Step 04 guide](tests/clipping/README.md) for live clipping comparisons. For fresh JS comparisons use the [Step 03 commands](docs/IDENTITY.md#reproduce-the-checks) with [JavaScript 122de8a](https://github.com/alparn/cpu3d/tree/122de8a48c802065fd8a606f075f2939429d155e).
 
 ## Limits and next decisions
 
