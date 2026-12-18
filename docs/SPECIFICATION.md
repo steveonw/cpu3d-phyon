@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.43 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.44 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.43 s | 0.76 s |
+| Existing JSON job | 1.44 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1005,3 +1005,13 @@ One actual cooperative AI agent and a rule-based control received identical anon
 One pilot, cooperative separation (no conversation history, shared workspace; not OS-isolated), unequal actual source costs, no exact token/compute accounting or generalization. Exact synthetic first-hit range is not natural-image depth. Nine new private tests, 123 loadable kit tests passed, 11 historical blocked by missing scikit-image; four public policy smoke tests. Recorded decisions replayed both seals and numeric score byte for byte; not a second AI inference. The private Library archive contains the complete fixture/evaluation/reviewer and results; public repo includes policy harness, aggregate review and numeric results. No production geometry/carver/export default changed.
 
 Proposed 09A.7: preregister matched actual mask/range cost and stopping rules; improve deterministic active-view selection on separate development fixtures, then freeze and evaluate new sealed cases over multiple independent agent runs/seeds. Include noisy/calibrated masks, contradictions and unobservable regions. Report benefit per observation/cost, unnecessary requests, worst-region/axis errors, correct abstention, safety and rollback. Keep procedural CAD, negative space and adaptive resolution separate; do not advance to rigging unresolved anatomy.
+
+## Step 09A.7 Matched single observation
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d803f8939886ec869366b17f7d1d9862c3f8b35e/docs/round2/STEP_09A_7.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d803f8939886ec869366b17f7d1d9862c3f8b35e/results/round2/09a7/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d803f8939886ec869366b17f7d1d9862c3f8b35e/results/round2/09a7/summary.html).
+
+Matched single-observation pilot: 28 synthetic cases, 22 distinct public-input groups; 26 cases/20 groups per sensor quota. Incremental cells over no-observation edit: legacy 4,756 mask / 4,913 range; AI and new CPU 1,965 / 3,256; evaluator-only best 4,864 / 5,974. AI and new CPU produced identical final grids under each sensor. New ranker/AI improved 13 range cases vs legacy 11, but missed large rounded through-hole opportunities. No previously correct cell harmed among 184 frozen outcomes. Keep legacy as baseline.
+
+Separate experimental witness preflight allowed an exact two-cell atomic replacement rejected by static singleton protection; negative controls passed. Old gate remains in trial/defaults. 10 new tests; 133 loadable kit tests passed, 11 historical blocked by absent scikit-image. Replayed all choice/source/outcome seals and numeric score byte for byte. One cooperative blinded AI run, shared workspace not OS isolated, correlated template families, controlled exact synthetic range, no measured inter-sensor prices or sequential-optimality claim. Public aggregates only; private Library evidence archive includes full source/answer key.
+
+09A.8: compare sparse spot-range measurements at matched sample quotas, broaden candidate hypothesis coverage including curved/rounded passages; keep evidence and inferred geometry separate. 09A.9: artist-inspired outline/filters, local surface and triangle cues, source consistency. 09A.10: develop the user-proposed adaptive scale brush for additive/subtractive bounded proposals, using surrounding proportions, taper and depth, with gated verification, separately labeled inferred variants and exact rollback. Stage labels beyond 09A.7 provisional; no brush implemented.
