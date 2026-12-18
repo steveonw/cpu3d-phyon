@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.44 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.45 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -405,7 +405,7 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 | Reconstruction | Vertices | Triangles | Python + C | JS fast |
 |---|---|---|---|---|
 | Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
-| Calibrated | 334,644 | 668,896 | 11.44 / 33.93 | 20.48 / 34.38 |
+| Calibrated | 334,644 | 668,896 | 11.45 / 33.93 | 20.48 / 34.38 |
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.44 s | 0.76 s |
+| Existing JSON job | 1.45 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1015,3 +1015,15 @@ Matched single-observation pilot: 28 synthetic cases, 22 distinct public-input g
 Separate experimental witness preflight allowed an exact two-cell atomic replacement rejected by static singleton protection; negative controls passed. Old gate remains in trial/defaults. 10 new tests; 133 loadable kit tests passed, 11 historical blocked by absent scikit-image. Replayed all choice/source/outcome seals and numeric score byte for byte. One cooperative blinded AI run, shared workspace not OS isolated, correlated template families, controlled exact synthetic range, no measured inter-sensor prices or sequential-optimality claim. Public aggregates only; private Library evidence archive includes full source/answer key.
 
 09A.8: compare sparse spot-range measurements at matched sample quotas, broaden candidate hypothesis coverage including curved/rounded passages; keep evidence and inferred geometry separate. 09A.9: artist-inspired outline/filters, local surface and triangle cues, source consistency. 09A.10: develop the user-proposed adaptive scale brush for additive/subtractive bounded proposals, using surrounding proportions, taper and depth, with gated verification, separately labeled inferred variants and exact rollback. Stage labels beyond 09A.7 provisional; no brush implemented.
+
+## Step 09A.8 sparse exact range
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/results/round2/09a8/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/results/round2/09a8/summary.html).
+
+34 synthetic cases / 27 public groups; 32 cases / 25 groups available. At 16 pixels per case: spread 57, random 7, targeted same-camera 309, adaptive signed-camera 761 additional corrected cells. Full legacy/adaptive camera comparators: 3,593 / 4,389. Adaptive uses 0.39% of pixels and recovers 17.3% of its full-frame gain. No correct cells harmed in 646 frozen outcomes. Same-axis range reveals recessed surfaces; solid rounded bore and reverse-side recess missed. Full-frame fallback remains necessary.
+
+Separate measurement-only caliper: centers, widths, thicknesses, gap, bounded interpolation across comparable candidate donor sections. Four development sections: gap MAE 0.30 vs 0.50 cells using constant donor. This is an inferred estimate, not source evidence. Zero edits; no brush implementation.
+
+18 new tests; 151 loadable passed, 11 historical tests blocked by absent scikit-image. Request and outcome freezes and scores replayed byte for byte; corrected an overly strict identical-input audit assertion (different observed replies may differ), without changing frozen requests/outcomes. Exact synthetic range, one seed, correlated templates; no measured sensor cost, AI arm, optimality or real-image claim. Old gate unchanged; full range comparator has no separate full mask constraint.
+
+09A.9: isolate artist-inspired aligned outline overlays, contrast/color/shading filters, mesh/triangle outliers, and inconsistent-reference controls. Test false positives from genuine seams, folds and stylization; keep silhouette, shading, range and candidate-only hypotheses distinct. 09A.10: compare fixed-radius brush, adaptive proportional brush and no-change/evidence-only controls; measure along-length taper and independent depth, retain original gate, reversible inferred variants and exact rollback.
