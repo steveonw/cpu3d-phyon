@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.46 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.47 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -360,7 +360,7 @@ Each pair shows the median and worst trial p95. The last column compares current
 | Scene / workers | JS fast | Original | Current | Ratio |
 |---|---|---|---|---|
 | Chess / 1 | 12.52 / 20.55 | 13.84 / 22.11 | 5.83 / 7.94 | 0.47× |
-| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.46 | 4.81 / 10.71 | 1.03× |
+| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.47 | 4.81 / 10.71 | 1.03× |
 | Castle / 1 | 3.76 / 6.92 | — | 3.74 / 5.41 | 1.00× |
 | Castle / 8 | 3.50 / 7.93 | — | 2.30 / 4.15 | 0.66× |
 
@@ -375,7 +375,7 @@ At eight workers, pose time fell from 4.86 to 1.37 ms. Lighting fell from 3.90 t
 | Castle full | 3.69 | 2.59 | 4.00 | 12.20 |
 | Castle region | 3.85 | 0.52 | 3.94 | 11.80 |
 
-Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.46 of 16.65 on Castle. Keep full redraws as the default.
+Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.47 of 16.65 on Castle. Keep full redraws as the default.
 
 **Decision.** Measure mesh reuse and pixel scheduling separately. The following page gives the paired results and introduces Kai as the third benchmark.
 
@@ -405,7 +405,7 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 | Reconstruction | Vertices | Triangles | Python + C | JS fast |
 |---|---|---|---|---|
 | Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
-| Calibrated | 334,644 | 668,896 | 11.46 / 33.93 | 20.48 / 34.38 |
+| Calibrated | 334,644 | 668,896 | 11.47 / 33.93 | 20.48 / 34.38 |
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.46 s | 0.76 s |
+| Existing JSON job | 1.47 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1039,3 +1039,13 @@ Wireframe control: same square can contain sliver triangles (0.00231 quality); s
 25 new public tests; 176 loadable passed, 11 historical scorer tests blocked by missing scikit-image. Fresh freeze and score replay byte-for-byte. Synthetic depth-gradient RGB, supplied external fiducial correspondences (not detected automatically), simple scale/translation, controlled ternary masks and JPEG/lighting variation; one seed, correlated shapes, no AI arm, no geometry edits. Original geometry verifier unchanged. Private evidence includes full inputs/maps, evaluator-only truth and offline viewer.
 
 09A.10: test the user-proposed adaptive scale brush for bounded additive and subtractive hypotheses. Compare no-change/evidence-only, fixed size/depth, local comparative caliper and fitted centerline/taper. Use measured-free and measured-hit constraints only for verified edits; make separately labeled inferred reversible variants where evidence is incomplete. Test intentional webs/contact, missing tips, asymmetry, taper and changing thickness, visible and hidden cavities, unreliable references, rollback and independently scored harm. Do not force an inferred gap or manufacture depth from shading. Keep 09A.8 sparse measurement and 09A.9 visual diagnostics as inspection helpers.
+
+## Step 09A.10 comparative scale brush
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/results/round2/09a10/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/results/round2/09a10/summary.html).
+
+48 synthetic cases / 40 public groups / 768 shared signed exact first-hit samples. Raw fixed 5,361 corrected / 7,029 harmed; comparative caliper 5,229 / 6,853; fitted 5,087 / 7,595. Mask + 16 verified: evidence-only 1,169 corrected, fixed 1,148, caliper 1,113, fitted 1,079; all zero harm. Mask-only evidence 992, fixed 992, caliper 932, fitted 902; zero harm.
+
+Sparse inferred previews each correct 754 and harm 490 cells; all harm in two intentional enclosed cavities with identical first-hit evidence to unwanted cavities. Missing-tip cases have no bracketed donors, so abstain. Conflicts block editing. Experimental CLI exports separate NPY/OBJ variants and verifies exact rollback. Explicit stroke/part count supplied, one synthetic seed, no AI, no actual image-derived depth. 30 new tests, 206 loadable tests passed; 11 historical tests blocked by missing scikit-image. Frozen score replay byte-identical. No production geometry default changes.
+
+09A.11: compare conservative candidate variants (including no change) and use their predicted first-hit disagreement to prioritize actual calibrated observations at matched quotas. Test held-out donor cross-sections, fresh seeds and families, intentional geometry, contradictions and unobservable sealed cavities. Do not infer depth from RGB or treat candidate-only fit as source authority. If obtainable evidence cannot distinguish proposals, abstain or request different evidence. Keep verified and reversible inferred variants separate, retain the original verifier, compare against evidence-only.

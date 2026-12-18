@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.46 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.47 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0–09A.9 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09 and 09A.0–09A.10 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -134,7 +134,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.7 · Pilot complete | [Matched single-observation audit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d803f8939886ec869366b17f7d1d9862c3f8b35e/docs/round2/STEP_09A_7.md) | Legacy better total correction; no harmed cells. |
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
-| 09A.10 · Proposed | [Adaptive comparative scale brush](../AI_HANDOFF.md#step-09a10-adaptive-comparative-scale-brush) | Compare fixed vs adaptive bounded hypotheses; verified vs inferred. |
+| 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
+| 09A.11 · Proposed | [Ambiguity-driven brush selection](../AI_HANDOFF.md#step-09a11-ambiguity-driven-brush-selection) | Measure disagreements at matched cost and abstain when indistinguishable. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -173,7 +174,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.7 · Pilot complete | [Matched single-observation audit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d803f8939886ec869366b17f7d1d9862c3f8b35e/docs/round2/STEP_09A_7.md) | Legacy better total correction; no harmed cells. |
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
-| 09A.10 · Proposed | [Adaptive comparative scale brush](../AI_HANDOFF.md#step-09a10-adaptive-comparative-scale-brush) | Compare fixed vs adaptive bounded hypotheses; verified vs inferred. |
+| 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
+| 09A.11 · Proposed | [Ambiguity-driven brush selection](../AI_HANDOFF.md#step-09a11-ambiguity-driven-brush-selection) | Measure disagreements at matched cost and abstain when indistinguishable. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
@@ -208,7 +210,7 @@ Matched single-observation pilot: 28 synthetic cases, 22 distinct public-input g
 
 Separate experimental witness preflight allowed an exact two-cell atomic replacement rejected by static singleton protection; negative controls passed. Old gate remains in trial/defaults. 10 new tests; 133 loadable kit tests passed, 11 historical blocked by absent scikit-image. Replayed all choice/source/outcome seals and numeric score byte for byte. One cooperative blinded AI run, shared workspace not OS isolated, correlated template families, controlled exact synthetic range, no measured inter-sensor prices or sequential-optimality claim. Public aggregates only; private Library evidence archive includes full source/answer key.
 
-09A.8: compare sparse spot-range measurements at matched sample quotas, broaden candidate hypothesis coverage including curved/rounded passages; keep evidence and inferred geometry separate. 09A.9: artist-inspired outline/filters, local surface and triangle cues, source consistency. 09A.10: develop the user-proposed adaptive scale brush for additive/subtractive bounded proposals, using surrounding proportions, taper and depth, with gated verification, separately labeled inferred variants and exact rollback. Stage labels beyond 09A.7 provisional; no brush implemented.
+09A.8: compare sparse spot-range measurements at matched sample quotas, broaden candidate hypothesis coverage including curved/rounded passages; keep evidence and inferred geometry separate. 09A.9: artist-inspired outline/filters, local surface and triangle cues, source consistency. 09A.10: develop the user-proposed adaptive scale brush for additive/subtractive bounded proposals, using surrounding proportions, taper and depth, with gated verification, separately labeled inferred variants and exact rollback. Stage labels beyond 09A.7 were provisional at this point; see completed 09A.10 below.
 
 ### 09A.8 finding and next decision
 
@@ -229,3 +231,11 @@ Wireframe control: same square can contain sliver triangles (0.00231 quality); s
 25 new public tests; 176 loadable passed, 11 historical scorer tests blocked by missing scikit-image. Fresh freeze and score replay byte-for-byte. Synthetic depth-gradient RGB, supplied external fiducial correspondences (not detected automatically), simple scale/translation, controlled ternary masks and JPEG/lighting variation; one seed, correlated shapes, no AI arm, no geometry edits. Original geometry verifier unchanged. Private evidence includes full inputs/maps, evaluator-only truth and offline viewer.
 
 09A.10: test the user-proposed adaptive scale brush for bounded additive and subtractive hypotheses. Compare no-change/evidence-only, fixed size/depth, local comparative caliper and fitted centerline/taper. Use measured-free and measured-hit constraints only for verified edits; make separately labeled inferred reversible variants where evidence is incomplete. Test intentional webs/contact, missing tips, asymmetry, taper and changing thickness, visible and hidden cavities, unreliable references, rollback and independently scored harm. Do not force an inferred gap or manufacture depth from shading. Keep 09A.8 sparse measurement and 09A.9 visual diagnostics as inspection helpers.
+
+### 09A.10 finding and next decision
+
+48 synthetic cases / 40 public groups / 768 shared signed exact first-hit samples. Raw fixed 5,361 corrected / 7,029 harmed; comparative caliper 5,229 / 6,853; fitted 5,087 / 7,595. Mask + 16 verified: evidence-only 1,169 corrected, fixed 1,148, caliper 1,113, fitted 1,079; all zero harm. Mask-only evidence 992, fixed 992, caliper 932, fitted 902; zero harm.
+
+Sparse inferred previews each correct 754 and harm 490 cells; all harm in two intentional enclosed cavities with identical first-hit evidence to unwanted cavities. Missing-tip cases have no bracketed donors, so abstain. Conflicts block editing. Experimental CLI exports separate NPY/OBJ variants and verifies exact rollback. Explicit stroke/part count supplied, one synthetic seed, no AI, no actual image-derived depth. 30 new tests, 206 loadable tests passed; 11 historical tests blocked by missing scikit-image. Frozen score replay byte-identical. No production geometry default changes.
+
+09A.11: compare conservative candidate variants (including no change) and use their predicted first-hit disagreement to prioritize actual calibrated observations at matched quotas. Test held-out donor cross-sections, fresh seeds and families, intentional geometry, contradictions and unobservable sealed cavities. Do not infer depth from RGB or treat candidate-only fit as source authority. If obtainable evidence cannot distinguish proposals, abstain or request different evidence. Keep verified and reversible inferred variants separate, retain the original verifier, compare against evidence-only.
