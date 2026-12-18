@@ -1,6 +1,6 @@
 # CPU3D Python handoff
 
-**Plan v1.56 · 18 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a15-response-adaptive-acquisition) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.56.1 · 18 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a15-response-adaptive-acquisition) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
 **Step 09A.17 bridge complete.** [Opt-in mesh appearance tools](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/docs/round2/STEP_09A_17.md) · [Synthetic measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/results/round2/09a17/measurements.json). 09A.17 is an optional bridge to 10A: conforming local triangle refinement plus explicit image-guided RGB painting, not geometry reconstruction. Three analytic closed-box color fields reduced held-out same-plane RGB MAE by 66.31–74.04% relative to the coarse representation, with unchanged planar surface and outline. All original vertex positions retained; paint changes only colors; both array edits roll back exactly. Masks, occlusion, grazing, conflicts and invalid inputs abstain. 17 new focused tests passed, all 397 loadable suite tests passed (one historical module blocked by missing scikit-image); fresh synthetic measurements and preview reproduced byte for byte. Private character results and art stay private. No automatic camera registration, full self-intersection or natural-image geometry proof, material/UV/normal/rig transfer or renderer default change. The next development gate is 10A.1.
 
@@ -10,7 +10,7 @@
 
 ## Step 10A.0 engineering maintenance
 
-[Patch verification](docs/MAINTENANCE_10A_0.md). 442 kit tests and 45 focused renderer tests per serial/OpenMP-1/OpenMP-8 build passed. Independent agent caught a grouped-orbit singular-scale bug beyond the submitted patch; the new test exercises repeated seeks with flat/zero objects and preserved nonsingular batching. All 192 available archived views matched stored RGBA/depth hashes at both worker counts. 98 views remain unavailable; pin stays unchanged. Current public plan is the Markdown; GitHub PDFs stay at v1.55 until the next milestone. Private full PDFs are refreshed in Library.
+[Patch verification](docs/MAINTENANCE_10A_0.md). 442 kit tests and 45 focused renderer tests per serial/OpenMP-1/OpenMP-8 build passed. Independent agent caught a grouped-orbit singular-scale bug beyond the submitted patch; the new test exercises repeated seeks with flat/zero objects and preserved nonsingular batching. All 192 available archived views matched stored RGBA/depth hashes at both worker counts. The [hosted follow-up](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/actions/runs/50250400664) subsequently passed 290/290 at both worker counts; [kit pin promoted](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/commit/aa0a401e4de45755070ce84760cab874a2c273c3) to 8f327ec. Current public plan is the Markdown; GitHub PDFs stay at v1.55 until the next milestone. Private full PDFs are refreshed in Library.
 
 ## Prompt to paste into another AI
 

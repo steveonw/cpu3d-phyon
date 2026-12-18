@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.56 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.56.1 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -1146,3 +1146,6 @@ Re-rendered 192 available archived public views (82 round 1, 98 round 2 image-on
 
 
 Public PDF snapshot remains v1.55; current Markdown plan v1.56.
+
+
+**Hosted pin follow-up (18 December 2026):** [GitHub Actions](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/actions/runs/50250400664) retrieved the complete archived public kit and passed all 290/290 frozen RGBA/depth, mask and coverage checks at both one and eight OpenMP workers. Both jobs installed and verified the exact candidate archive. The [kit pin was promoted](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/commit/aa0a401e4de45755070ce84760cab874a2c273c3) from dac133f to 8f327ec after both gates passed. The partial local 192-view result above remains historical. This was a frozen-reference comparison, not a fresh live Node or camera-matrix check; no new performance claim or geometry change. Next: 10A.1.
