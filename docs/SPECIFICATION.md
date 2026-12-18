@@ -1052,7 +1052,7 @@ Sparse inferred previews each correct 754 and harm 490 cells; all harm in two in
 
 ## Step 09A.11 ambiguity-driven brush selection
 
-[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/results/round2/09a11/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/results/round2/09a11/summary.html).
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/docs/round2/STEP_09A_11.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/results/round2/09a11/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/results/round2/09a11/summary.html).
 
 48 synthetic cases / 38 public groups / two seeds / four new families. Each policy uses 4 and 16 signed exact first-hit measurements per case. Mask only 510 corrected. At 16: legacy 681, candidate-only 538, disagreement 700, donor-weighted 719, staged 598; zero verified harm across 528 outcomes. Weighted vs legacy: 5 wins, 4 losses, 39 ties; +38 cells. Weighted vs staged: 121 more corrections, same first four. Staged vs weighted 1 win, 9 losses, 38 ties.
 

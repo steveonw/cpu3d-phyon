@@ -135,7 +135,7 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
-| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
+| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
 | 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
@@ -176,7 +176,7 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
-| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
+| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
 | 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
