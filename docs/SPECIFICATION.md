@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.36 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.37 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -803,6 +803,22 @@ The original Node renderer took 0.54 s on the JSON path. These figures describe 
 | Outcome | All 1,638 render pairs matched. Fair and Seagrass still miss 16.7 ms preview and 33.3 ms shaded p95. Original Kai shaded reached 33.81 ms. Seven of 13 workloads met their goals. |
 
 [Protocol](../tests/speed/README.md) · [Times and memory](../tests/speed/results/summary.json) · [Builds](../tests/speed/results/suite.json) · [Next experiment](../AI_HANDOFF.md#step-09a-proposal)
+
+## Step 09A.0 Depth support
+
+This change lives in the [reconstruction kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md). Keep CPU3D at 0.8.5.
+
+| Item | Contract |
+|---|---|
+| Projection | Use signed float32 depth increasing toward the camera. Spread only in-frame point centers over the original square footprint. |
+| Selection | Reduce supported and unsupported points separately. Preserve the nearer depth. Trust it only when the supported depth wins strictly inside the eroded mask. Empty samples and conflicting nearest ties abstain. |
+| Independence | Duplicating or permuting samples must leave depth, support and tie masks unchanged. Cover same-pixel and adjacent-pixel collisions. |
+| Replay | Normal carving defaults to paired support. Preserve explicit legacy replay and keep the Step 08G runner on its frozen policy unless requested otherwise. No depth fit on the detailed head. |
+| Measurement | Use matching inputs, head meshes and grids. Report additions and removals separately. Compare common foreground depth, lost and recovered coverage, regional surface distances and edge counts. |
+| Evidence | Four body grids, six meshes and eight historical cameras. All 64 permutation checks and all 48 historical score replays passed. The padded signed body changed 435 cells. The padded voxel models stayed identical. |
+| Limits | The signed mesh with offset went from 378 to 379 open edges. Keep sealed exports unchanged. The fix establishes stable selection. It does not guarantee better geometry. |
+
+[Implementation](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/kit/r2_depth.py) · [Tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_depth_support.py) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) · [09A.1 fixture requirements](../AI_HANDOFF.md#step-09a1-fixtures)
 
 ## Motion, lighting and speed
 

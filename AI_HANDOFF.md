@@ -1,12 +1,26 @@
 # CPU3D Python handoff
 
-**Plan v1.36 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09-playback-performance) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.37 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a0-depth-support) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 09 is complete.** CPU3D 0.8.5 keeps the public API and changes the native camera kernel. [Results](tests/speed/README.md) cover four animated scenes and two Kai meshes. The proposed next experiment is [09A](#step-09a-proposal). Step 10 remains weighted skinning.
+**Step 09A.0 is complete.** The [kit at c4f9fe8](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md) pairs front depth with outline evidence. Renderer 0.8.5, the voxel default and the published meshes are unchanged. Start with [09A.1](#step-09a1-fixtures).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a-proposal and the model kit at https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model. For Step 09A, prototype a reversible visual correction tool in the kit. Lock cameras and keep the eight published Kai test angles out of tuning. Distinguish observed evidence from inferred hidden features. Test a mechanical part and an organic model. Compare the original, each isolated edit and the combination. Check fresh views, depth, surfaces, topology, exact rollback and timing. Keep the current defaults. Preserve Step 09's renderer checks. Update the tests, plan, specification and handoff. For read-only access return the proposed diff, commands, measured results and open questions.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a1-fixtures and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md. Build Step 09A.1 in the reconstruction kit. Create reproducible, CPU-only mechanical and simplified hand fixtures, clean controls, deliberately damaged copies and ambiguous views. Keep defect locations, truth and hidden evaluation cameras out of the inspector inputs. Show which pairs are distinguishable and which require more evidence. Test the generator and evaluator separately. Preserve 09A.0 and all historical results. Update tests, specification, plan and handoff. For read-only review return a proposed diff, commands, measurements and limitations.
+
+## Step 09A.0 findings
+
+- The old filter could use the depth of one point and the outline evidence of another. [The new rule](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/kit/r2_depth.py) accepts only strictly nearer supported samples. Mixed support at equal front depth abstains. Off-image centers cast no vote.
+- On the signed body with 1.5 px padding, 250,105 depth and point mismatches led to 19,020 changed trust decisions under the new tie rule. The early 17,582 figure used an index tie-break. The body added 121 cells and removed 314. Never equate a changed anchor with a damaged voxel.
+- [All 64 ordering checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) passed. Two of six trials improved outline and depth, two stayed identical and two declined. The offset signed mesh retained about 96.48% overlap, gained one open edge and left the measured nose unchanged. Preserve both sealed exports and the separate head pass.
+- Use [the kit tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_depth_support.py) and [report checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_support_report.py). Direct carving uses paired support. The frozen Step 08G trial command defaults to legacy support. See [both commands](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md#reproduce). The eight historical angles are for regression reporting only.
+
+## Step 09A.1 fixtures
+
+1. Create a plate with a through-hole, a blind recess and an uncut control. Add a simplified hand with separated fingers, a bridged gap and a missing protrusion. Include unchanged controls.
+2. Render calibrated input views with stable IDs and reproducible seeds. Keep corruption parameters, reference geometry and sealed views on the evaluation side. Group opposite orthographic silhouettes and their clay companions when splitting views.
+3. Include a pair that looks identical from the permitted cameras. Verify the ambiguity numerically. Provide a separate observation that resolves it where possible. Rendering a new angle of a candidate alone supplies no new evidence about the source.
+4. Check clean preservation, coverage, gap clearance, topology and hidden labels. Record timings and repeatability. Keep editing and autonomous decisions for later steps.
 
 ## Step 09 findings
 
@@ -16,6 +30,8 @@
 - [Rebuild and replay](tests/speed/README.md#reproduce) with the exact kit inputs. The kit keeps its historical engine pin. Use the source override for renderer development. [0.8.4](https://github.com/steveonw/cpu3d-phyon/tree/d87ef764dccf952f5c1304dd78a147e614c5d5af) is the reference for Step 09.
 
 ## Step 09A proposal
+
+After the fixtures, [the roadmap](docs/ROADMAP.md#next-work) separates evidence, inspection, competing explanations, reversible edits and agent evaluation.
 
 1. Register the source views and record masks, bounds, camera confidence and any symmetry assumptions. Preserve the original mesh and occupied grid. Reserve a separate validation split for selecting edits.
 2. Produce calibrated side-by-side images, unlit color, neutral shading, depth, masks and disagreements. Keep landmarks and supporting views with each proposed edit. Distinguish evidence for a through-hole from a guessed recess.
