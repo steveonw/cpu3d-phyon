@@ -1,6 +1,6 @@
 # CPU3D Python development plan
 
-**Proposal v1.54 · 18 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.55 · 18 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
@@ -142,7 +142,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.15 · Pilot complete | [Response-adaptive acquisition](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/9f33df9c1648b7593837f870148dbca77a10c0ce/docs/round2/STEP_09A_15.md) | +16 corrected cells for sequential vs frozen at the same 16-ray budget. |
 | 09A.16 · Pilot complete | [Practical transfer gate](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2839cdba6246358852fdc496b1d50b6025b500da/docs/round2/STEP_09A_16.md) | Fixed 84 vs sequential 79 cells corrected; no harm. |
 | 09A.17 · Bridge complete | [Local mesh appearance tools](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/docs/round2/STEP_09A_17.md) | Opt-in refinement and RGB brush; no geometry inference. |
-| 10A · Proposed | [Mesh readiness and controlled skinning](../AI_HANDOFF.md#step-10a-mesh-readiness-and-controlled-skinning) | Original compact Kai; skeleton, weights and controlled bends, with no production replacement. |
+| 10A · Pilot | Controlled skinning and source-preserving skinned GLB export. | [Procedural tube results](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/89f82d5dc0f10ccaa3a122ac912f181e399d8bbd/docs/round2/STEP_10A.md); private evaluation retained in Library; production promotion blocked. |
+| 10A.1 · Next | Local joint-deformation stabilization. | Matched bends, explicit attachment protection, strain and independent overlap checks; no larger animation scope without passing gates. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -188,7 +189,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.14 · Pilot complete | [Action-aware acquisition](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/ef53ff2d42c1d99fe074f2613781a7338e489fd6/docs/round2/STEP_09A_14.md) | Matched 16-ray comparison, fixed selective brush. |
 | 09A.15 · Pilot complete | [Response-adaptive acquisition](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/9f33df9c1648b7593837f870148dbca77a10c0ce/docs/round2/STEP_09A_15.md) | +16 corrected cells for sequential vs frozen at the same 16-ray budget. |
 | 09A.16 · Pilot complete | [Practical transfer gate](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2839cdba6246358852fdc496b1d50b6025b500da/docs/round2/STEP_09A_16.md) | Fixed 84 vs sequential 79 cells corrected; no harm. |
-| 10A · Proposed | [Mesh readiness and controlled skinning](../AI_HANDOFF.md#step-10a-mesh-readiness-and-controlled-skinning) | Original compact Kai; skeleton, weights and controlled bends, with no production replacement. |
+| 10A · Pilot | Controlled skinning and source-preserving skinned GLB export. | [Procedural tube results](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/89f82d5dc0f10ccaa3a122ac912f181e399d8bbd/docs/round2/STEP_10A.md); private evaluation retained in Library; production promotion blocked. |
+| 10A.1 · Next | Local joint-deformation stabilization. | Matched bends, explicit attachment protection, strain and independent overlap checks; no larger animation scope without passing gates. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
@@ -304,3 +306,7 @@ Step 10A: mesh readiness and controlled skeleton/skin pilot. Start from the arch
 ### 09A.17 appearance bridge: findings and limits
 
 09A.17 is an optional bridge to 10A: conforming local triangle refinement plus explicit image-guided RGB painting, not geometry reconstruction. Three analytic closed-box color fields reduced held-out same-plane RGB MAE by 66.31–74.04% relative to the coarse representation, with unchanged planar surface and outline. All original vertex positions retained; paint changes only colors; both array edits roll back exactly. Masks, occlusion, grazing, conflicts and invalid inputs abstain. 17 new focused tests passed, all 397 loadable suite tests passed (one historical module blocked by missing scikit-image); fresh synthetic measurements and preview reproduced byte for byte. Private character results and art stay private. No automatic camera registration, full self-intersection or natural-image geometry proof, material/UV/normal/rig transfer or renderer default change. [Protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/docs/round2/STEP_09A_17.md). [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/results/round2/09a17/measurements.json).
+
+**Step 10A · Controlled skinning pilot (public procedural arm).** [Code and protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/89f82d5dc0f10ccaa3a122ac912f181e399d8bbd/docs/round2/STEP_10A.md) · [Synthetic measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/89f82d5dc0f10ccaa3a122ac912f181e399d8bbd/results/round2/10a/synthetic-tube.json). Generic, opt-in joint transforms, finite normalized skin weights, region constraints and GLB skin/clip append preserve source geometry buffers. A procedural 338-vertex / 672-triangle two-joint closed tube passed sampled 0°, 15°, 30°, 60°, 90° bend checks, with rigid-anchor error at most 1.12e-16 and zero severe edge, collapsed triangle or normal-flip proxy warnings. Fresh synthetic report and GLB replay byte-identical. 30 focused tests passed; 427 loadable suite tests passed, one historical module blocked by missing scikit-image. Private character findings and exports remain in Library. Not a global collision or continuous deformation guarantee; no renderer defaults or production assets changed.
+
+**Next: 10A.1.** Compare linear blend skinning against a controlled alternative (e.g. dual-quaternion skinning) and/or local corrective weighting. Freeze matched moderate bend trajectories and explicit attachment constraints; validate neutral pose, region isolation, strain and independent nonincident overlap checks on sampled times. Retain blocked and passing variants; increase range only if the gates pass. No production promotion, full gait or finger articulation before stabilization.
