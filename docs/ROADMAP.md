@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.40 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.41 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0–09A.3 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09 and 09A.0–09A.4 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -128,8 +128,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.1 · Complete | [Build controlled fixtures](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md). | Four matching controls, two visible hand errors and six ambiguous plate errors. |
 | 09A.2 · Complete | [Trace observations](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/docs/round2/STEP_09A_2.md). | 64 bridge cells localized. Missing depth and hidden plate errors remained unresolved. |
 | 09A.3 · Complete | [Measure local clearance](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md). | All 15 profiles verified per seed; a hidden one-cell web remained unresolved. |
-| 09A.4 · Next | [Compare competing explanations](../AI_HANDOFF.md#step-09a4-competing-explanations). | Include no change and seek discriminating source observations. |
-| 09A.5–6 · Proposed | Test visual feedback on geometry. | Diagnose, measure, request observations, edit and compare agent choices. |
+| 09A.4 · Complete | [Compare competing explanations](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md). | 39/39 requests reduced the mask-compatible set across three seeds; zero edits. |
+| 09A.5–6 · Next / proposed | Test visual feedback on geometry. | Diagnose, measure, request observations, edit and compare agent choices. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -156,12 +156,13 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 
 - [09A.3](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md) freezes candidate-only sections and a confined gauge atlas before the reviewer reveals probe positions. Three seeds verified all 15 profiles per seed. Never equate candidate blockage with a source defect; keep the hidden web and plate worlds unresolved.
 
+- [09A.4](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md) freezes competing occupancy hypotheses and ranks source camera groups before private scoring. Three seeds, 68 hypotheses and 13 requests each; all requests reduced the compatible set, including cases outside all proposed shapes. [Public numeric review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/results/round2/09a4/summary.html).
+
 ### Next work
 
 | Stage | Experiment | Check before continuing |
 |---|---|---|
-| 09A.4 · Next | [Compare competing explanations](../AI_HANDOFF.md#step-09a4-competing-explanations) | Include no change. Ask for a discriminating reference or report uncertainty. |
-| 09A.5 | Test reversible edits | Verify subtraction, restoration, rejection and exact rollback with protected features. |
+| 09A.5 · Next | [Test reversible edits](../AI_HANDOFF.md#step-09a5-reversible-edits) | Verify subtraction, restoration, rejection and exact rollback with protected features. |
 | 09A.6 | Test agent suggestions | Compare to deterministic proposals under equal budgets and independent scoring. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.

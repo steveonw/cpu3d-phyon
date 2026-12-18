@@ -1,12 +1,26 @@
 # CPU3D Python handoff
 
-**Plan v1.40 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a3-candidate-clearance) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.41 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a4-competing-explanations) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 09A.3 is validated.** The [kit at 6e50ffd](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md) measures candidate sections and straight confined clearance independently of source intent. CPU3D remains at 0.8.5. No default carver, geometry or published Kai export changed. Start with [09A.4](#step-09a4-competing-explanations).
+**Step 09A.4 is validated on synthetic fixtures.** [Kit guide](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md) · [Public measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/results/round2/09a4/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/results/round2/09a4/summary.html). CPU3D remains at 0.8.5; no default geometry, carver or Kai export changed. Start with [09A.5](#step-09a5-reversible-edits).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a4-competing-explanations and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md. Build Step 09A.4 in the reconstruction kit. For each local concern, compare competing explanations including no change, identify which observations support or contradict each, and propose a discriminating source view or explicitly abstain. Do not infer depth from relief, mistake candidate re-rendering for new source evidence, or treat zero clearance as proof of error. Preserve all receipts, original grids, prior measurements and historical results. Give the inspector one anonymous packet and its public outputs. Freeze hypotheses before evaluating private source grids and independently withheld cameras. No geometry edits until 09A.5, and no autonomous agent comparison until 09A.6. Update tests, plan, specification and handoff.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a5-reversible-edits and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md. Build Step 09A.5 in the reconstruction kit. Use typed, bounded operation proposals and an immutable journal tied to base and evidence hashes. Authorize subtraction only where observed-empty rays certify excess; require independent localization before restoring missing material. Preserve protected features, reject harmful or unsupported changes, compare measurements before/after, and prove exact rollback. Do not treat a unique surviving hypothesis as proof of the source or permission to edit. Freeze outputs before private scoring; retain clean controls, identical-input ambiguity and outside-set cases. No default pipeline changes or autonomous agent comparison until 09A.6.
+
+## Step 09A.5 reversible edits
+
+1. Define typed operations, bounded region, preconditions, evidence IDs, protected cells, base SHA-256 and proposed result SHA-256. Do not modify the original.
+2. Test a certified bridge subtraction against clean and harmful controls. For addition require independently localized occupied evidence; keep ambiguous thumb depth unresolved. Separate exploratory hypothesis from an authorized edit.
+3. Verify geometric and observed-mask regressions, rejected actions, stale bases and exact rollback. Compare the original and result byte for byte after rollback.
+4. Freeze proposal, acceptance decision, journal and outputs before independent truth scoring. No autonomous agent evaluation until 09A.6.
+
+## Step 09A.4 results
+
+- Each of three seeds (901, 9303, 9404) had 15 cases and 68 unique per-case hypotheses. All 39 requested source views reduced the mask-consistent set. For fresh seed 9404: five requests left one, six left several, two rejected every proposed geometry. No view was requested for the two remaining cases; zero edits authorized.
+- No-change is always included. Hypotheses use only one public packet and verified frozen 09A.3 outputs. Opposite views count as one direction. Camera groups rank by mask discrimination first, controlled clay second. An additional candidate rendering is not reference evidence.
+- Hidden plate: 0/4 survive the independent view; offset web: 1/8 survives; both thumb depth placements fail. An empty set means the candidate hypothesis family is incomplete, not that the hidden truth is impossible. Material-only explanations are untested.
+- [Nine new tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/tests/test_hypotheses.py) and all 100 loadable kit tests passed; 11 historical tests were blocked by absent scikit-image. Two fresh runs matched receipts, scoring and offline review byte for byte. Node interaction harness passed, no actual browser layout test available. Full withheld-source viewer/figure remain in the private Library archive; public review is count-only.
 
 ## Step 09A.4 competing explanations
 

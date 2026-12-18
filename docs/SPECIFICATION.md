@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.40 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.41 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -870,6 +870,16 @@ Freeze an unsigned-byte atlas indexed [axis, slice, u-boundary, v-boundary]. The
 **Results.** [Seed 9303](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/measurements.json) and replays 901 and 9202 each checked 15 profiles and 2,880 section rows. Intact and thumb-loss finger gap: 4 cells. Bridge: zero, with 16 first-failing gauge blockers on observed-empty rays. Offset opening: 8 cells; one-cell web: zero at Z=33; narrow throat: 4. A larger nearby bore is excluded by the corridor. The web and six plate errors remain unresolved under supplied views. A blind recess correctly blocks its intended through-gauge. Two fresh runs matched receipts and scores. Nine new tests and all 91 loadable kit tests passed; the legacy fixture-score module is blocked locally by missing scikit-image. No autonomous agent or repair evaluated.
 
 [Reviewed viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/review.html) · [Sections](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/sections.png) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/measurements.json) · [Next experiment](../AI_HANDOFF.md#step-09a4-competing-explanations)
+
+## Step 09A.4 Competing explanations
+
+[Protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/results/round2/09a4/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/results/round2/09a4/summary.html).
+
+**Inputs and hypotheses.** Read exactly one anonymous six-file packet and verify frozen 09A.3 evidence. Retain the original candidate and no-change proposal. Enumerate bounded exploratory alternatives from observed-empty excess, minimum-hit missing rays, slab geometry and candidate aperture footprints; deduplicate by occupancy hash. Do not treat these shapes as an exhaustive family, use private probe information, or interpret simulated clay as source depth. Material-only alternatives remain untested.
+
+**Camera selection.** Eliminate hypotheses incompatible with supplied masks except conflicted/unavailable observations. Count opposite masks as one axis; rank new axis groups by pairwise mask discrimination, largest equivalence class, differing pixels and controlled clay as secondary. Request one primary source view only when useful. Freeze the report, proposal grids, original packet hashes and prior receipts. An independent scorer verifies rankings and reveals held-out source views only afterwards. Report compatible counts, including zero; a singleton is not certification or edit authorization.
+
+**Results.** Across three seeds: 15 fixtures and 68 unique per-case hypotheses per seed, 39/39 source requests reduced compatibility. Fresh seed 9404: five single, six multiple, two outside the proposed family among 13 requests; two no request. Hidden plate 0/4, offset web 1/8, thumb 0/2 after new masks. No geometry edits. Two fresh runs reproduced receipts, results and private viewer. Nine new tests, all 100 loadable kit tests passed; 11 blocked by unavailable scikit-image. Node harness only, no real-browser layout verification. Axis-aligned synthetic masks and controlled clay are not natural image reconstruction validation. [Next: 09A.5 reversible journal](../AI_HANDOFF.md#step-09a5-reversible-edits).
 
 ## Motion, lighting and speed
 
