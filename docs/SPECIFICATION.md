@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.41 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.42 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -880,6 +880,16 @@ Freeze an unsigned-byte atlas indexed [axis, slice, u-boundary, v-boundary]. The
 **Camera selection.** Eliminate hypotheses incompatible with supplied masks except conflicted/unavailable observations. Count opposite masks as one axis; rank new axis groups by pairwise mask discrimination, largest equivalence class, differing pixels and controlled clay as secondary. Request one primary source view only when useful. Freeze the report, proposal grids, original packet hashes and prior receipts. An independent scorer verifies rankings and reveals held-out source views only afterwards. Report compatible counts, including zero; a singleton is not certification or edit authorization.
 
 **Results.** Across three seeds: 15 fixtures and 68 unique per-case hypotheses per seed, 39/39 source requests reduced compatibility. Fresh seed 9404: five single, six multiple, two outside the proposed family among 13 requests; two no request. Hidden plate 0/4, offset web 1/8, thumb 0/2 after new masks. No geometry edits. Two fresh runs reproduced receipts, results and private viewer. Nine new tests, all 100 loadable kit tests passed; 11 blocked by unavailable scikit-image. Node harness only, no real-browser layout verification. Axis-aligned synthetic masks and controlled clay are not natural image reconstruction validation. [Next: 09A.5 reversible journal](../AI_HANDOFF.md#step-09a5-reversible-edits).
+
+## Step 09A.5 Reversible edits
+
+[Protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7276feaf904f840a2b73171a1dea8d72faaa8432/docs/round2/STEP_09A_5.md) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7276feaf904f840a2b73171a1dea8d72faaa8432/results/round2/09a5/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7276feaf904f840a2b73171a1dea8d72faaa8432/results/round2/09a5/summary.html).
+
+**Authority and evidence.** Immutable 64-cubed Boolean XYZ grid, one neutral six-file packet, verified prior 09A.3/4 receipts and optional separate source range JSON. Camera and native-pixel first-hit boundary code (0–64) establish empty space before the hit and one measured occupied cell; zero means entirely empty ray. They are exact synthetic range data, distinct from shading and monocular depth. Opposite masks count once. Conflicting evidence blocks commits. Interior behind a hit remains unknown.
+
+**Typed transactions.** C-order cell IDs, sorted unique, half-open XYZ ROI, maximum 4,096 changed cells. Subtract only certified empty; restore only measured hit. Validate original base hash, evidence hash, proposed-result hash, operation preconditions and ROI. Dry-run separate candidate; protect measured witnesses and singleton foreground ray supports. No newly failed mask ray, observed-free/hit cell or range sample; nonempty candidate and no increase in 6-connected solid components in this fixture suite; require strict observed improvement. Reject mask-compatible unsupported additions. Commit only the canonical supported patch. Journal proposal hash and verdict, replay through verifier, invert typed cells with hash/precondition verification, reject stale revisions and wrong-order undo. This is not a general topology or mesh/SDF guarantee.
+
+**Independent score.** Verify prior, hypothesis and edit receipts plus raw measurement hashes before opening private truth. Separately derive constraints, reproduce proposal gates, compare original and result, score true occupancy and axis masks, confirm exact rollback. Each seed: 21 cases, 5 exact corrections, 282 removed cells, 96 restored; 42/42 rejected harmful probes and 2/2 silhouette-only wrong-depth thumb variants. Six clean and ten incorrect cases retained; no correct cell harmed. Across 3 seeds: 15 repairs and exact rollbacks, 126 harmful probes rejected. Fresh seed 9505 true error 17,910 → 17,532. 14 new tests / 114 loadable passed, 11 blocked by missing scikit-image; Node reviewer tested without actual browser layout. No agent evaluated. [Next: 09A.6](../AI_HANDOFF.md#step-09a6-agent-comparison).
 
 ## Motion, lighting and speed
 
