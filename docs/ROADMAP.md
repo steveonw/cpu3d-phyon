@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.37 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.38 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09, 09A.0 and 09A.1 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -125,8 +125,9 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 08G · Complete | Test carving and mesh repair. | [14 comparisons](../tests/carving/README.md) and one closed 50k GLB. |
 | 09 · Complete | [Profile motion and shadows](../tests/speed/README.md). | 13 workloads, 1,638 exact comparisons. Heavy scenes still miss budget. |
 | 09A.0 · Complete | [Pair depth and outline support](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md). | 64 order checks passed. Historical models preserved. |
-| 09A.1 · Next | [Build controlled fixtures](../AI_HANDOFF.md#step-09a1-fixtures). | Mechanical and organic defects, clean controls and ambiguous observations. |
-| 09A.2–6 · Proposed | Test visual feedback on geometry. | Diagnose, measure, request observations, edit and compare agent choices. |
+| 09A.1 · Complete | [Build controlled fixtures](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md). | Four matching controls, two visible hand errors and six ambiguous plate errors. |
+| 09A.2 · Next | [Trace the evidence](../AI_HANDOFF.md#step-09a2-evidence). | Separate empty, uncertain, missing and conflicting evidence. |
+| 09A.3–6 · Proposed | Test visual feedback on geometry. | Diagnose, measure, request observations, edit and compare agent choices. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -147,12 +148,13 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 
 - [09A.0](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md) fixed point-order dependence in the kit. Retain the [measured comparison](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) including unchanged padded voxel results and the open edges on the trimmed signed meshes.
 
+- [09A.1](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md) produced three sets of identical inputs with different correct answers. Preserve the [fixed observations](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/measurements.json), blind controls, local clearance and [independent triangle checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/benchmark.json). Keep labels outside inspection.
+
 ### Next work
 
 | Stage | Experiment | Check before continuing |
 |---|---|---|
-| 09A.1 | [Mechanical and organic fixtures](../AI_HANDOFF.md#step-09a1-fixtures) | Isolate clean, damaged and ambiguous cases. Keep truth hidden from diagnosis. |
-| 09A.2 | Trace the evidence for each finding | Separate observed empty space, uncertain occupancy, missing material and input conflicts. |
+| 09A.2 | [Trace the evidence for each finding](../AI_HANDOFF.md#step-09a2-evidence) | Separate observed empty space, uncertain occupancy, missing material and input conflicts. |
 | 09A.3 | Measure gaps, sections and clearance | Detect local failures even when overall outline overlap changes little. |
 | 09A.4 | Compare competing explanations | Include no change. Ask for a discriminating reference or report uncertainty. |
 | 09A.5 | Test reversible edits | Verify subtraction, restoration, rejection and exact rollback with protected features. |

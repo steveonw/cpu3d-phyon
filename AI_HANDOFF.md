@@ -1,12 +1,26 @@
 # CPU3D Python handoff
 
-**Plan v1.37 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a0-depth-support) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
+**Plan v1.38 · 17 December 2026** · [One-page PDF](docs/cpu3d-ai-handoff.pdf) · [Queue](docs/ROADMAP.md#first-work-queue) · [Specification](docs/SPECIFICATION.md#step-09a1-controlled-fixtures) · [Plan and spec PDF](docs/cpu3d-plan-and-spec.pdf)
 
-**Step 09A.0 is complete.** The [kit at c4f9fe8](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md) pairs front depth with outline evidence. Renderer 0.8.5, the voxel default and the published meshes are unchanged. Start with [09A.1](#step-09a1-fixtures).
+**Step 09A.1 is complete.** The [kit at 2b776e9](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md) now has controlled examples for testing geometry inspection. CPU3D remains at 0.8.5. The existing carver, public Kai exports and historical measurements are unchanged. Start with [09A.2](#step-09a2-evidence).
 
 ## Prompt to paste into another AI
 
-> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a1-fixtures and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md. Build Step 09A.1 in the reconstruction kit. Create reproducible, CPU-only mechanical and simplified hand fixtures, clean controls, deliberately damaged copies and ambiguous views. Keep defect locations, truth and hidden evaluation cameras out of the inspector inputs. Show which pairs are distinguishable and which require more evidence. Test the generator and evaluator separately. Preserve 09A.0 and all historical results. Update tests, specification, plan and handoff. For read-only review return a proposed diff, commands, measurements and limitations.
+> Read https://github.com/steveonw/cpu3d-phyon/blob/main/AI_HANDOFF.md#step-09a2-evidence and https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md. Build Step 09A.2 in the reconstruction kit. Use one anonymous inspector packet at a time. Trace each disagreement to the contributing camera, pixels and candidate region. Distinguish observed empty space, possible missing material, conflicting observations and unknown occupancy. Keep compatible plate cases unresolved when their inputs are identical. Add tests for clean controls, contradicted masks and missing evidence. Keep truth, defect labels and independent and sealed observations outside diagnosis. Leave editing, agent evaluation and camera selection for later. Preserve the published results. Update tests, plan, specification and handoff. For read-only review, return a proposed diff, commands, measurements and limitations.
+
+## Step 09A.2 evidence
+
+1. Open only the [six-file packet](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md#separate-inspection-from-scoring). Use a fresh seed, remove the directory ID and keep the rest of the suite out of the inspector workspace. Public IDs and scores can reveal answers. Work offline.
+2. Record the original candidate hash and trace each supported or disputed finding to calibrated views, rays and pixels. Foreground means a ray hits something. It cannot prove a particular hidden cell is filled. Keep clay shading distinct from measured depth.
+3. Return a machine-readable evidence record and a labeled overlay. Preserve uncertainty. Count mirrored outlines as one direction group. Test a conflicting input and a region with no useful observation. Avoid inferring a repair from silhouette overlap alone.
+4. Verify the result on clean models, both visible hand changes and the three indistinguishable input groups. A scorer can open the answer key after predictions are frozen. Keep the sealed cameras and eight historical Kai views out of tuning. Make no geometry changes.
+
+## Step 09A.1 fixtures
+
+- [Rebuild and check](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md#reproduce) from the kit root. The [public comparator](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/fixture_views.py) sees the candidate and two calibrated mask and relief pairs. Only the [scorer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/check_fixtures.py) reads the answer key. This baseline compares supplied observations. Agent evaluation remains for 09A.6.
+- [Twelve comparisons](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/measurements.json) gave four matching controls, two visible hand errors and six plate errors compatible with the inputs. For each plate candidate the inspector receives identical files in three different worlds. A new front source view separates the designs. The recess and solid have the same outline but differ in 92 clay pixels.
+- The bridge adds 64 cells and 16 front pixels. The gauge falls from four cells to zero. Removing the thumb loses 762 cells and 114 front pixels without changing that gap. An intact bore passes a 12-cell gauge. A blind recess intentionally blocks it.
+- [Three repeats](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/benchmark.json) matched all 218 files with scores. Each CPU3D backend matched 147,456 coverage samples and 39,980 depths across 36 renders per run. The kit passed 70 tests, including [generator checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_generator.py) and [evaluator checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_score.py).
 
 ## Step 09A.0 findings
 
@@ -14,13 +28,6 @@
 - On the signed body with 1.5 px padding, 250,105 depth and point mismatches led to 19,020 changed trust decisions under the new tie rule. The early 17,582 figure used an index tie-break. The body added 121 cells and removed 314. Never equate a changed anchor with a damaged voxel.
 - [All 64 ordering checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) passed. Two of six trials improved outline and depth, two stayed identical and two declined. The offset signed mesh retained about 96.48% overlap, gained one open edge and left the measured nose unchanged. Preserve both sealed exports and the separate head pass.
 - Use [the kit tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_depth_support.py) and [report checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_support_report.py). Direct carving uses paired support. The frozen Step 08G trial command defaults to legacy support. See [both commands](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/docs/round2/STEP_09A_0.md#reproduce). The eight historical angles are for regression reporting only.
-
-## Step 09A.1 fixtures
-
-1. Create a plate with a through-hole, a blind recess and an uncut control. Add a simplified hand with separated fingers, a bridged gap and a missing protrusion. Include unchanged controls.
-2. Render calibrated input views with stable IDs and reproducible seeds. Keep corruption parameters, reference geometry and sealed views on the evaluation side. Group opposite orthographic silhouettes and their clay companions when splitting views.
-3. Include a pair that looks identical from the permitted cameras. Verify the ambiguity numerically. Provide a separate observation that resolves it where possible. Rendering a new angle of a candidate alone supplies no new evidence about the source.
-4. Check clean preservation, coverage, gap clearance, topology and hidden labels. Record timings and repeatability. Keep editing and autonomous decisions for later steps.
 
 ## Step 09 findings
 

@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.37 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.38 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -818,7 +818,25 @@ This change lives in the [reconstruction kit](https://github.com/steveonw/text-a
 | Evidence | Four body grids, six meshes and eight historical cameras. All 64 permutation checks and all 48 historical score replays passed. The padded signed body changed 435 cells. The padded voxel models stayed identical. |
 | Limits | The signed mesh with offset went from 378 to 379 open edges. Keep sealed exports unchanged. The fix establishes stable selection. It does not guarantee better geometry. |
 
-[Implementation](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/kit/r2_depth.py) · [Tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_depth_support.py) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) · [09A.1 fixture requirements](../AI_HANDOFF.md#step-09a1-fixtures)
+[Implementation](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/kit/r2_depth.py) · [Tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/tests/test_depth_support.py) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c4f9fe8643038a39cd5147ac36d63592b99dcddf/results/round2/09a0/measurements.json) · [09A.1 fixtures](../AI_HANDOFF.md#step-09a1-fixtures)
+
+## Step 09A.1 Controlled fixtures
+
+The [reconstruction kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/docs/round2/STEP_09A_1.md) supplies the benchmark. The renderer stays at 0.8.5. Keep the [generator](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/make_fixtures.py), [public comparison](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/fixture_views.py) and [scoring code](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/check_fixtures.py) separate. These examples establish what the input can reveal. No autonomous inspection or repair has been scored.
+
+**Inputs.** Seed 901 creates 64³ Boolean grids in XYZ order with 1/64 unit cells. For each direction group keep both signs, binary masks and clay images together. The 64 × 64 orthographic cameras use 64 pixels per unit. Plates begin with ±X and hands with ±Z. Withhold ±Z for the plates and ±X for the hands as separate source observations. Reserve ±Y for scoring. The inspector receives just one unmarked folder with the candidate grid, camera JSON and four PNGs. Keep reference geometry, case mapping, corruption deltas and remaining cameras outside that workspace.
+
+| Test | Required observation with seed 901 |
+|---|---|
+| Plate designs | Each fixed candidate has three byte-identical input packets. One is clean and two differ from the source. Side views cannot identify a repair. |
+| New front reference | The through-hole differs from both alternatives by 208 outline pixels. The recess and uncut face differ by zero outline and 92 relief pixels. |
+| Hand controls | The bridge adds 16 front pixels and closes the four-cell gap. A missing thumb loses 114 pixels and preserves this gap. |
+| Local geometry | Compare signed cells, lost and extra coverage, common-ray depth, components, cavities and tunnels. The centered square gauge must pass the full prescribed corridor. |
+| Reproduction | Three runs produced identical hashes over 218 files including scores. All four clean controls had zero differences. The kit passed 70 tests. |
+
+[CPU3D triangle checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/fixture_raster.py) matched the six voxel models from six directions in NumPy and native. Each backend matched all 147,456 coverage samples and 39,980 hit depths per run within 0.000001 world unit. The benchmark uses synthetic shapes, exact calibration and relief derived from local depth changes. It does not establish accuracy on photographs.
+
+[Per-case data](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/measurements.json) · [Timing and repeatability](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/benchmark.json) · [Geometry tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_generator.py) · [Scoring tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_score.py) · [Next experiment](../AI_HANDOFF.md#step-09a2-evidence)
 
 ## Motion, lighting and speed
 
