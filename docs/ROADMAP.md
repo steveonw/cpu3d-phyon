@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.42 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.43 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0–09A.5 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09 and 09A.0–09A.6 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -130,7 +130,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.3 · Complete | [Measure local clearance](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md). | All 15 profiles verified per seed; a hidden one-cell web remained unresolved. |
 | 09A.4 · Complete | [Compare competing explanations](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/3328009b50d79c36c55888c10f38bc70c4a6238f/docs/round2/STEP_09A_4.md). | 39/39 requests reduced the mask-compatible set across three seeds; zero edits. |
 | 09A.5 · Complete | [Reversible evidence-supported edits](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7276feaf904f840a2b73171a1dea8d72faaa8432/docs/round2/STEP_09A_5.md). | 15 exact corrections and 126 rejected harmful probes across three seeds. |
-| 09A.6 · Next | [Compare agent and deterministic policy](../AI_HANDOFF.md#step-09a6-agent-comparison). | Equal budgets, frozen gate, independent evaluation. |
+| 09A.6 · Pilot complete | [Paired agent comparison](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2dedef8763381684faef626f98c5bee61034ca27/docs/round2/STEP_09A_6.md). | 2 wins, 16 ties; unequal actual requests; identical matched-evidence geometry. |
+| 09A.7 · Proposed | [Matched-cost replication](../AI_HANDOFF.md#step-09a7-matched-cost-replication). | Fresh sealed cases, comparable actual sensor costs, repeated runs. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -165,7 +166,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 
 | Stage | Experiment | Check before continuing |
 |---|---|---|
-| 09A.6 · Next | [Test agent suggestions](../AI_HANDOFF.md#step-09a6-agent-comparison) | Compare to deterministic proposals under equal budgets and independent scoring. |
+| 09A.6 · Pilot complete | [Agent comparison](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2dedef8763381684faef626f98c5bee61034ca27/docs/round2/STEP_09A_6.md) | 2 wins, 16 ties; no harmed cells. |
+| 09A.7 · Proposed | [Matched-cost replication](../AI_HANDOFF.md#step-09a7-matched-cost-replication) | Compare actual cost and active-view efficiency on fresh sealed cases. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
@@ -185,3 +187,11 @@ Each flag swings 14 degrees about a base Y rotation of -30 degrees every 1.5 sec
 | 1.125 | -44.00 | -28.25 | -16.44 | -35.15 |
 
 **Keep** [Castle](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/examples/castle.json) and its [evaluator](https://github.com/alparn/cpu3d/blob/122de8a48c802065fd8a606f075f2939429d155e/src/scene.js). Check a full cycle at 1.5 s and two cycles at 3 s. Keep raw buffers outside Git.
+
+### 09A.6 pilot finding and next decision
+
+One actual cooperative AI agent and a rule-based control received identical anonymous inputs and the same maximum of one source observation and one typed edit per case. On 18 fresh synthetic cases, initial true errors were 3,029 for each; control ended at 1,553, agent at 1,457. Control improved 6 cases (4 exact), agent 8 (5 exact); 2 wins, 16 ties, no losses. Requests were 7 (6 mask, 1 ideal range) versus 13 (10 mask, 3 ideal range). Neither harmed any previously correct cell or changed a clean control; all 14 committed edits rolled back exactly. Posthoc, unchanged deterministic menu selection on the agent-acquired evidence reproduced all 16 group choices and all 18 final grids. The gain came from where to look and extra observations, not superior editing.
+
+One pilot, cooperative separation (no conversation history, shared workspace; not OS-isolated), unequal actual source costs, no exact token/compute accounting or generalization. Exact synthetic first-hit range is not natural-image depth. Nine new private tests, 123 loadable kit tests passed, 11 historical blocked by missing scikit-image; four public policy smoke tests. Recorded decisions replayed both seals and numeric score byte for byte; not a second AI inference. The private Library archive contains the complete fixture/evaluation/reviewer and results; public repo includes policy harness, aggregate review and numeric results. No production geometry/carver/export default changed.
+
+Proposed 09A.7: preregister matched actual mask/range cost and stopping rules; improve deterministic active-view selection on separate development fixtures, then freeze and evaluate new sealed cases over multiple independent agent runs/seeds. Include noisy/calibrated masks, contradictions and unobservable regions. Report benefit per observation/cost, unnecessary requests, worst-region/axis errors, correct abstention, safety and rollback. Keep procedural CAD, negative space and adaptive resolution separate; do not advance to rigging unresolved anatomy.

@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.42 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.43 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.42 s | 0.76 s |
+| Existing JSON job | 1.43 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -993,3 +993,15 @@ Record both commits, CPU, OS, compiler and flags, Python and Node versions, thre
 ### Release decision
 
 Block a release on crashes, dropped geometry, stale frames or unexplained image regressions. If a speed target fails, publish the measurements and profile the slow stage before optimizing. Require a clean Linux install with NumPy, serial C and OpenMP. Advertise macOS or Windows only after the same checks pass there. Keep both MIT notices and document unsupported features.
+
+## Step 09A.6 Paired active observation
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2dedef8763381684faef626f98c5bee61034ca27/docs/round2/STEP_09A_6.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2dedef8763381684faef626f98c5bee61034ca27/results/round2/09a6/measurements.json) · [Count-only review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2dedef8763381684faef626f98c5bee61034ca27/results/round2/09a6/summary.html).
+
+One actual cooperative AI agent and a rule-based control received identical anonymous inputs and the same maximum of one source observation and one typed edit per case. On 18 fresh synthetic cases, initial true errors were 3,029 for each; control ended at 1,553, agent at 1,457. Control improved 6 cases (4 exact), agent 8 (5 exact); 2 wins, 16 ties, no losses. Requests were 7 (6 mask, 1 ideal range) versus 13 (10 mask, 3 ideal range). Neither harmed any previously correct cell or changed a clean control; all 14 committed edits rolled back exactly. Posthoc, unchanged deterministic menu selection on the agent-acquired evidence reproduced all 16 group choices and all 18 final grids. The gain came from where to look and extra observations, not superior editing.
+
+**Gate.** Immutable base and common 09A.5 typed journal, 4,096-cell limit, explicit certified free/hit evidence, protect foreground singleton witnesses from all observed axes, no observed mask/range regression, no increased solid components, strictly positive observed improvement; freeze both arms before independent scoring. Identical inputs imply identical decisions.
+
+One pilot, cooperative separation (no conversation history, shared workspace; not OS-isolated), unequal actual source costs, no exact token/compute accounting or generalization. Exact synthetic first-hit range is not natural-image depth. Nine new private tests, 123 loadable kit tests passed, 11 historical blocked by missing scikit-image; four public policy smoke tests. Recorded decisions replayed both seals and numeric score byte for byte; not a second AI inference. The private Library archive contains the complete fixture/evaluation/reviewer and results; public repo includes policy harness, aggregate review and numeric results. No production geometry/carver/export default changed.
+
+Proposed 09A.7: preregister matched actual mask/range cost and stopping rules; improve deterministic active-view selection on separate development fixtures, then freeze and evaluate new sealed cases over multiple independent agent runs/seeds. Include noisy/calibrated masks, contradictions and unobservable regions. Report benefit per observation/cost, unnecessary requests, worst-region/axis errors, correct abstention, safety and rollback. Keep procedural CAD, negative space and adaptive resolution separate; do not advance to rigging unresolved anatomy.
