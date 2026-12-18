@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.45 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.46 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -360,7 +360,7 @@ Each pair shows the median and worst trial p95. The last column compares current
 | Scene / workers | JS fast | Original | Current | Ratio |
 |---|---|---|---|---|
 | Chess / 1 | 12.52 / 20.55 | 13.84 / 22.11 | 5.83 / 7.94 | 0.47× |
-| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.45 | 4.81 / 10.71 | 1.03× |
+| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.46 | 4.81 / 10.71 | 1.03× |
 | Castle / 1 | 3.76 / 6.92 | — | 3.74 / 5.41 | 1.00× |
 | Castle / 8 | 3.50 / 7.93 | — | 2.30 / 4.15 | 0.66× |
 
@@ -405,7 +405,7 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 | Reconstruction | Vertices | Triangles | Python + C | JS fast |
 |---|---|---|---|---|
 | Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
-| Calibrated | 334,644 | 668,896 | 11.45 / 33.93 | 20.48 / 34.38 |
+| Calibrated | 334,644 | 668,896 | 11.46 / 33.93 | 20.48 / 34.38 |
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.45 s | 0.76 s |
+| Existing JSON job | 1.46 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1027,3 +1027,15 @@ Separate measurement-only caliper: centers, widths, thicknesses, gap, bounded in
 18 new tests; 151 loadable passed, 11 historical tests blocked by absent scikit-image. Request and outcome freezes and scores replayed byte for byte; corrected an overly strict identical-input audit assertion (different observed replies may differ), without changing frozen requests/outcomes. Exact synthetic range, one seed, correlated templates; no measured sensor cost, AI arm, optimality or real-image claim. Old gate unchanged; full range comparator has no separate full mask constraint.
 
 09A.9: isolate artist-inspired aligned outline overlays, contrast/color/shading filters, mesh/triangle outliers, and inconsistent-reference controls. Test false positives from genuine seams, folds and stylization; keep silhouette, shading, range and candidate-only hypotheses distinct. 09A.10: compare fixed-radius brush, adaptive proportional brush and no-change/evidence-only controls; measure along-length taper and independent depth, retain original gate, reversible inferred variants and exact rollback.
+
+## Step 09A.9 visual diagnostics
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/results/round2/09a9/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/results/round2/09a9/summary.html).
+
+64 synthetic cases / 59 public groups / 128 signed views. True first-hit differences: 5,948 pixels. Raw RGB 2,245 true / 35,664 false; aligned RGB 2,017 / 11,553; outline 1,209 / 112; outline + filtered cues 1,628 / 2,192. All false outline flags occurred with unreliable references. Eight unregistered views, 280 conflicting world-plane rays suppressed. Visual-guided pixel requests at matched 16 quota found 306 true first-hit mismatches vs candidate-only 76 (2,048 requests per arm); 4 quota 107 vs 16. These are not cell corrections. Hidden cavity and identical-normal recess remained unresolved in neutral views.
+
+Wireframe control: same square can contain sliver triangles (0.00231 quality); shifted wrong-depth square keeps good quality (0.866). Triangle and candidate-only depth-jump signals are inspection cues, never geometry authority.
+
+25 new public tests; 176 loadable passed, 11 historical scorer tests blocked by missing scikit-image. Fresh freeze and score replay byte-for-byte. Synthetic depth-gradient RGB, supplied external fiducial correspondences (not detected automatically), simple scale/translation, controlled ternary masks and JPEG/lighting variation; one seed, correlated shapes, no AI arm, no geometry edits. Original geometry verifier unchanged. Private evidence includes full inputs/maps, evaluator-only truth and offline viewer.
+
+09A.10: test the user-proposed adaptive scale brush for bounded additive and subtractive hypotheses. Compare no-change/evidence-only, fixed size/depth, local comparative caliper and fitted centerline/taper. Use measured-free and measured-hit constraints only for verified edits; make separately labeled inferred reversible variants where evidence is incomplete. Test intentional webs/contact, missing tips, asymmetry, taper and changing thickness, visible and hidden cavities, unreliable references, rollback and independently scored harm. Do not force an inferred gap or manufacture depth from shading. Keep 09A.8 sparse measurement and 09A.9 visual diagnostics as inspection helpers.
