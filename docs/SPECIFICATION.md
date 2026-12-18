@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.39 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.40 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -858,6 +858,18 @@ The [public kit tracer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d
 The [bridge](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/overlay.png) crossed 16 empty rays, correctly localizing all 64 extra cells. The [thumb](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/missing.png) had 114 missing rays and 7,296 possible positions. The evaluator found 746 of 762 lost cells in that region. Sixteen were hidden on shared rays. This is a synthetic visibility test. It does not validate automatic repairs or uncalibrated input.
 
 [Offline viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/inspect.html) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/measurements.json) · [Public tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/tests/test_evidence.py) · [Supervisor tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/tests/test_evidence_score.py) · [Next experiment](../AI_HANDOFF.md#step-09a3-clearance)
+
+## Step 09A.3 Candidate clearance
+
+The [public measurement](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/docs/round2/STEP_09A_3.md) accepts the same anonymous calibrated six-file packet as 09A.2. Record candidate SHA-256, XYZ grid convention, slice index and world center (index + 0.5 - 32)/64, occupied section area and evidence counts. Do not infer source depth from a section of the candidate.
+
+Freeze an unsigned-byte atlas indexed [axis, slice, u-boundary, v-boundary]. There are 3 axes, 64 slice indices and 65×65 transverse boundary centers in increasing world-axis order. A square at center c and radius r covers [c-r,c+r); the side is 2r cells, r=1..12. Reject out-of-grid centers and clip the maximum width to the designated transverse bounds. A corridor query holds the center fixed across the half-open axial range, reports each width, minimum, cap, units and every bottleneck. Cap-limited results are lower bounds. Zero means even a 2-cell square fails, not necessarily every other path or probe shape.
+
+**Evidence and scoring.** Keep the public atlas, sections, 09A.2 ray/state records and packet hashes frozen. The independent evaluator verifies all 12,168,000 atlas values per seed using a separate maximum filter and scans 321 private axial positions with direct square occupancy tests. Link first-failing blocker cells to ray origins and existing camera pixel records. A physical measurement cannot establish the intended geometry; reserve the source/probe labels and source scan for evaluation. Keep conflicts and unavailable observations explicit.
+
+**Results.** [Seed 9303](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/measurements.json) and replays 901 and 9202 each checked 15 profiles and 2,880 section rows. Intact and thumb-loss finger gap: 4 cells. Bridge: zero, with 16 first-failing gauge blockers on observed-empty rays. Offset opening: 8 cells; one-cell web: zero at Z=33; narrow throat: 4. A larger nearby bore is excluded by the corridor. The web and six plate errors remain unresolved under supplied views. A blind recess correctly blocks its intended through-gauge. Two fresh runs matched receipts and scores. Nine new tests and all 91 loadable kit tests passed; the legacy fixture-score module is blocked locally by missing scikit-image. No autonomous agent or repair evaluated.
+
+[Reviewed viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/review.html) · [Sections](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/sections.png) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/6e50ffd3c59bffeee374ffe8a3958cd52b9697bd/results/round2/09a3/measurements.json) · [Next experiment](../AI_HANDOFF.md#step-09a4-competing-explanations)
 
 ## Motion, lighting and speed
 
