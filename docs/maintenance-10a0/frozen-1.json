@@ -1,0 +1,24 @@
+{
+  "all_290": false,
+  "cases": {
+    "mug": {
+      "failures": [],
+      "matches": 12,
+      "views": 12
+    },
+    "round1": {
+      "failures": [],
+      "matches": 82,
+      "views": 82
+    },
+    "small": {
+      "failures": [],
+      "matches": 98,
+      "views": 98
+    }
+  },
+  "reference": "Step 08B frozen upstream-equivalent hashes",
+  "total_matches": 192,
+  "total_views": 192,
+  "workers": 1
+}

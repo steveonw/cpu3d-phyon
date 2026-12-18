@@ -1,0 +1,520 @@
+{
+ "upstream": "alparn/cpu3d 122de8a fast mode via SceneDocument",
+ "width": 160,
+ "height": 100,
+ "cases": {
+  "zero": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a",
+      "shape": {
+       "type": "torus",
+       "radius": 0.6,
+       "tube": 0.2
+      },
+      "position": [
+       -0.5,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       0,
+       0,
+       0
+      ],
+      "material": {
+       "color": "#c84",
+       "specular": 0.5
+      }
+     }
+    ]
+   },
+   "time": 0.7,
+   "rgb": "768eaec63be19c1b57e61b49aeb27f5016e39c0272bf33e7db6c19c77af015f4",
+   "depth": "9b7e68aa18ecb9cbdf47734c28a191f6f6b7493ab7300ae9bc9684b4006e6cbd"
+  },
+  "flat": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a",
+      "shape": {
+       "type": "torus",
+       "radius": 0.6,
+       "tube": 0.2
+      },
+      "position": [
+       -0.5,
+       0,
+       0
+      ],
+      "rotation": [
+       20,
+       35,
+       -10
+      ],
+      "scale": [
+       1,
+       0,
+       1
+      ],
+      "material": {
+       "color": "#c84",
+       "specular": 0.5
+      }
+     }
+    ]
+   },
+   "time": 0.7,
+   "rgb": "ea60cb651fe56e6e0bcd8a5f203515f1668cb01a7016fa431539e0bb07da9334",
+   "depth": "b2ab9d9469762154c80ae137e39503519f8e74e150209cc674744538a72ee0f9"
+  },
+  "mirror x": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a",
+      "shape": {
+       "type": "torus",
+       "radius": 0.6,
+       "tube": 0.2
+      },
+      "position": [
+       -0.5,
+       0,
+       0
+      ],
+      "rotation": [
+       20,
+       35,
+       -10
+      ],
+      "scale": [
+       -1,
+       1,
+       1
+      ],
+      "material": {
+       "color": "#c84",
+       "specular": 0.5
+      }
+     }
+    ]
+   },
+   "time": 0.7,
+   "rgb": "59953bd81a5d209caf7f79d342f78cb14d5811419779454bbcf7a29f9d0e012f",
+   "depth": "096fedd19bced040545de45962e29d4a8afa3986031e0ffba7bc7696055e3c54"
+  },
+  "mirror all spinning": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a",
+      "shape": {
+       "type": "torus",
+       "radius": 0.6,
+       "tube": 0.2
+      },
+      "position": [
+       -0.5,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       -1,
+       -1,
+       -1
+      ],
+      "material": {
+       "color": "#c84",
+       "specular": 0.5
+      },
+      "animation": {
+       "spin": {
+        "axis": [
+         1,
+         1,
+         0
+        ],
+        "speed": 1.3
+       }
+      }
+     }
+    ]
+   },
+   "time": 0.7,
+   "rgb": "0e3f1e646814384eadeba2a22edfc7eec672f49c0328c0fade221b7340271ced",
+   "depth": "c4b67fcff94bc1eae51031b14753e7250755d8a20250bfcf8e3dd4dd61b6ec3b"
+  },
+  "mirror stretched box": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a",
+      "shape": {
+       "type": "box",
+       "size": [
+        1,
+        1,
+        1
+       ]
+      },
+      "position": [
+       -0.5,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       -1,
+       0.5,
+       2
+      ],
+      "material": {
+       "color": "#c84",
+       "specular": 0.5
+      }
+     }
+    ]
+   },
+   "time": 0.7,
+   "rgb": "a601e68bd9213a01544d3188e1ca7df5e61a002a4a0609b213e99b8d4fd691ac",
+   "depth": "821df74a02d447520dc0192a48a80f6592a17170b8f2f120bbfa4a971c1516b0"
+  },
+  "grow t=0": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "pop",
+      "shape": {
+       "type": "box",
+       "size": [
+        1,
+        1,
+        1
+       ]
+      },
+      "animation": {
+       "keys": [
+        {
+         "t": 0,
+         "scale": [
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "t": 1,
+         "scale": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "time": 0,
+   "rgb": "768eaec63be19c1b57e61b49aeb27f5016e39c0272bf33e7db6c19c77af015f4",
+   "depth": "9b7e68aa18ecb9cbdf47734c28a191f6f6b7493ab7300ae9bc9684b4006e6cbd"
+  },
+  "grow t=0.5": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "pop",
+      "shape": {
+       "type": "box",
+       "size": [
+        1,
+        1,
+        1
+       ]
+      },
+      "animation": {
+       "keys": [
+        {
+         "t": 0,
+         "scale": [
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "t": 1,
+         "scale": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "time": 0.5,
+   "rgb": "97e7d35ab7f851d9f234f93a46cefc5e6e899535e1e10ed1e1cc466105675cbf",
+   "depth": "1fa558d15db30a2e55c1b2f619bc7340333827436ef9e2199be2e051c3ef27f0"
+  },
+  "grow t=1": {
+   "scene": {
+    "camera": {
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 25,
+     "pitch": 20,
+     "distance": 6
+    },
+    "environment": {
+     "fog": null
+    },
+    "objects": [
+     {
+      "id": "b",
+      "shape": {
+       "type": "sphere",
+       "radius": 0.6
+      },
+      "position": [
+       1.3,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "pop",
+      "shape": {
+       "type": "box",
+       "size": [
+        1,
+        1,
+        1
+       ]
+      },
+      "animation": {
+       "keys": [
+        {
+         "t": 0,
+         "scale": [
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "t": 1,
+         "scale": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "time": 1,
+   "rgb": "8df5883f53b7b5df0d3622fdda9be8e63f9daf97bf59e544805b859f4ba2e414",
+   "depth": "75628c91d4b0d74375b78d168d49e657e7e8363bd9c9d9d8938ad7dce14e952f"
+  }
+ }
+}

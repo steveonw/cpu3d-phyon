@@ -7,6 +7,9 @@ import unittest
 import native_backend as native
 
 NATIVE_ONLY = {
+    "test_scale_preview.ScalePreviewTest.test_matches_upstream",
+    "test_scale_preview.ScalePreviewTest.test_reused_preview_grows_from_zero",
+    "test_scale_preview.ScalePreviewTest.test_singular_scales_in_grouped_orbits",
     "test_speed.Playback.test_wind_changes_points_only",
     "test_speed.Playback.test_relight_for_deformation_or_material_change",
     "test_speed.Playback.test_custom_lighting_gets_the_updated_points",

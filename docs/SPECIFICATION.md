@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.55 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.56 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -1124,3 +1124,25 @@ Step 10A: mesh readiness and controlled skeleton/skin pilot. Start from the arch
 ## Step 10A.1 local joint-deformation stabilization
 
 Compare linear blend skinning against a controlled alternative (e.g. dual-quaternion skinning) and/or local corrective weighting. Freeze matched moderate bend trajectories and explicit attachment constraints; validate neutral pose, region isolation, strain and independent nonincident overlap checks on sampled times. Retain blocked and passing variants; increase range only if the gates pass. No production promotion, full gait or finger articulation before stabilization.
+
+## Step 10A.0 engineering maintenance
+
+Independent user-provided patch review on renderer 65c4856 and kit 89f82d5. Applied the two contributed patches and added the missing grouped-orbit guard and regression; no mesh, renderer default selection, camera or rig geometry changed.
+
+## Renderer
+
+- Accept zero, flat and negative/mirrored scales in fast Preview. Smooth normals use the existing inverse-transpose for nonsingular scales; exactly singular transforms use a zero normal. Flat-shaded materials retain their existing world-triangle normal path.
+- Independent agent reproduced the remaining grouped-orbit divide-by-zero when two or more smooth objects share an orbit. Route exactly singular scales through the existing individual path, leaving eligible nonsingular objects batched. The new regression exercises flat and all-zero scales with two other batched instances, forward/backward/repeated seeks, finite attributes and byte-equal color/depth against fresh draws. Three native-only tests added to the explicit NumPy skip allowlist.
+- Supplied fixture: eight pinned upstream RGB/depth hash cases plus repeated grow-from-zero seeks. All pass locally. Three test methods pass in serial/OpenMP-1/OpenMP-8 within a 45-test focused suite per build. The contributor reported 244/256 matched on a broader trial, 256/256 depth; 12 rounding-sensitive singular RGB differences not independently replayed here. Extreme subnormal/tiny scales can still trigger numeric warnings or rejection; no broad claim of all finite magnitudes.
+- Full renderer CI is the separate four-configuration gate.
+
+## Kit
+
+The test path setup in 20 affected modules is now independent of discovery order; README includes the test dependency scikit-image. Installed scikit-image 0.26.0; 442 tests pass from a source staging tree verified against the public repository, without PYTHONPATH. Independent agent compared 35 local modules in fresh processes: 15 imported before, 35 after; six representative one-module checks went from import failure to 55 passing tests. Use unittest discover with a filename pattern for modules without unittest.main.
+
+## Renderer pin gate
+
+Re-rendered 192 available archived public views (82 round 1, 98 round 2 image-only, 12 mug) at one and eight OpenMP workers. Compared exact RGBA+depth digests to existing Step 08B upstream-equivalent hashes, mask/coverage and finite depth. All 192/192 matched at each worker count. The large calibrated archive (98 additional views) could not be retrieved through the available connector. This was a frozen-hash replay, not a fresh Node comparison or fresh external camera-matrix comparison. **Retain the existing kit renderer pin dac133f.** Re-run all 290 with the original archived inputs before upgrading it. See [frozen comparator](../tests/kit/check_frozen.py) and [partial results](maintenance-10a0/frozen-1.json).
+
+
+Public PDF snapshot remains v1.55; current Markdown plan v1.56.

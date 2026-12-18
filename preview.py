@@ -103,9 +103,7 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
     local, faces = records.geometries[obj.geometry_id]
     if colors is None:
         colors = records.vertex_colors.get(obj.geometry_id)
-    scale = np.asarray(obj.scale)
-    if np.any(scale <= 0):
-        raise ValueError(f"{obj.object_id}.scale: preview requires positive scale")
+    scale = np.asarray(obj.scale, dtype=float)
     v = records.vertices[slice(*obj.vertex_range)]
     if mat.get("flat", False):
         # Use the face centroid for lighting, with three distinct positions.
@@ -127,7 +125,13 @@ def _block(records, obj, mat, cache, direction, energy, fog_on, two, colors=None
             orient = np.asarray(matrix) @ orient
         if obj.world_turn is not None:
             orient = np.asarray(obj.world_turn) @ orient
-        normal = unit((local_normal / scale) @ orient.T)
+        if np.all(scale != 0):
+            # Inverse transpose of rotation times scale. Also correct for mirrored (negative) scale.
+            normal = unit((local_normal / scale) @ orient.T)
+        else:
+            # Upstream's normal matrix is all zeros when the determinant is zero
+            # (math.js normalMatrix), and raster.js leaves a zero normal at zero.
+            normal = np.zeros_like(local_normal)
         point = v
     # The fast renderer uses 8-bit sRGB lookup indices. Flat faces use the
     # mean of their three corner colors before quantization.
@@ -188,6 +192,8 @@ def _orbit_batches(records, offsets, materials, normals, two):
             if (not obj.visible or obj.wind is not None or slot in swinging or obj.orbit is None or obj.spin is not None
                     or obj.bob is not None or obj.pulse is not None or obj.track is not None
                     or obj.geometry_id in records.vertex_colors
+                    # Singular transforms use the individual zero-normal path.
+                    or any(component == 0 for component in obj.scale)
                     or mat.get("flat") or mat.get("emissive")):
                 continue
             groups.setdefault((obj.orbit, obj.rotation), []).append(slot)

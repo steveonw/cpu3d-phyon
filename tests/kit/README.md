@@ -87,3 +87,11 @@ python tests/kit/animate.py ../kit cpu3d-08b.mp4 --poster kit.png
 The 18-second demo adds an orbit around the mug outside the 12 verification views. Its depth colors show camera distance normalized over foreground pixels per frame. The raw files retain their original reciprocal depth values.
 
 [Other 36-angle Kai checks](results/kai) · [Original gallery](../gallery/results/audit.json) · [Shadow stability](../stability/README.md) · [Next step](../../AI_HANDOFF.md#step-08c-checks)
+
+### Frozen-reference alternative
+
+With the exact archived inputs and a built native renderer, compare the Python RGBA/depth hashes against the preserved Step 08B reference; no live Node checkout is required. This is a buffer regression check, not a new upstream-render or independent camera-matrix comparison. The default requires all 290 views; use explicit `--cases` for a labeled partial run (never advance the dependency pin solely from a partial run).
+
+```sh
+OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=1 python tests/kit/check_frozen.py ../kit --output frozen-8.json
+```
