@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.49 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.54 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -1111,3 +1111,7 @@ Sealed Kai: 438,352 triangles; compact: 50,000 (88.6% fewer). Both original tria
 ## Step 10A mesh readiness and controlled skinning (proposed)
 
 Step 10A: mesh readiness and controlled skeleton/skin pilot. Start from the archived original 50,000-triangle compact Kai mesh, not the coarse repaired voxel surrogate. Preserve source bytes and baseline renders; audit neutral pose, units, topology, seams, attachments and joint placement. Build a minimal explicit skeleton and nonnegative finite normalized weights, then test isolated and combined elbow/knee/shoulder/hip bends, hands/feet and attachment deformation. Compare neutral-pose geometry and controlled bends; inspect collapses, pinches, intersections, detached parts and weight leakage. Record errors, withheld views and exact rollback. Use procedural rigging as a preview, not approval of anatomy; never replace the original GLB or enable automatic repair based on 2D agreement. Keep experimental exports separate. If readiness or deformation fails, stop and report the blocking regions before broadening the animation scope.
+
+## Step 09A.17 local triangle refinement and image appearance brush
+
+09A.17 is an optional bridge to 10A: conforming local triangle refinement plus explicit image-guided RGB painting, not geometry reconstruction. Three analytic closed-box color fields reduced held-out same-plane RGB MAE by 66.31–74.04% relative to the coarse representation, with unchanged planar surface and outline. All original vertex positions retained; paint changes only colors; both array edits roll back exactly. Masks, occlusion, grazing, conflicts and invalid inputs abstain. 17 new focused tests passed, all 397 loadable suite tests passed (one historical module blocked by missing scikit-image); fresh synthetic measurements and preview reproduced byte for byte. Private character results and art stay private. No automatic camera registration, full self-intersection or natural-image geometry proof, material/UV/normal/rig transfer or renderer default change. [Protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/docs/round2/STEP_09A_17.md). [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/418947bbfdb03cca33eb72dccb6f5e67116386cf/results/round2/09a17/measurements.json). The next major stage remains Step 10A.
