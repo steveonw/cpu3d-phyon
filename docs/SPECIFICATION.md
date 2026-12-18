@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.48 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.49 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -360,7 +360,7 @@ Each pair shows the median and worst trial p95. The last column compares current
 | Scene / workers | JS fast | Original | Current | Ratio |
 |---|---|---|---|---|
 | Chess / 1 | 12.52 / 20.55 | 13.84 / 22.11 | 5.83 / 7.94 | 0.47× |
-| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.48 | 4.81 / 10.71 | 1.03× |
+| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.49 | 4.81 / 10.71 | 1.03× |
 | Castle / 1 | 3.76 / 6.92 | — | 3.74 / 5.41 | 1.00× |
 | Castle / 8 | 3.50 / 7.93 | — | 2.30 / 4.15 | 0.66× |
 
@@ -375,7 +375,7 @@ At eight workers, pose time fell from 4.86 to 1.37 ms. Lighting fell from 3.90 t
 | Castle full | 3.69 | 2.59 | 4.00 | 12.20 |
 | Castle region | 3.85 | 0.52 | 3.94 | 11.80 |
 
-Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.48 of 16.65 on Castle. Keep full redraws as the default.
+Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.49 of 16.65 on Castle. Keep full redraws as the default.
 
 **Decision.** Measure mesh reuse and pixel scheduling separately. The following page gives the paired results and introduces Kai as the third benchmark.
 
@@ -405,7 +405,7 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 | Reconstruction | Vertices | Triangles | Python + C | JS fast |
 |---|---|---|---|---|
 | Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
-| Calibrated | 334,644 | 668,896 | 11.48 / 33.93 | 20.48 / 34.38 |
+| Calibrated | 334,644 | 668,896 | 11.49 / 33.93 | 20.48 / 34.38 |
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.48 s | 0.76 s |
+| Existing JSON job | 1.49 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1059,3 +1059,13 @@ Sparse inferred previews each correct 754 and harm 490 cells; all harm in two in
 Caliper held-out donor union error 2.87%, fixed 3.56%, fitted 5.59% across 136 sections per method. After four replies: 13 no range-compatible variants, 26 one, nine two; staged frequently lost disagreement priority before sufficient certification. Four unwanted sealed cavities remain invisible to all signed first hits. One compatible variant is not proof; masks alone had three sole-compatible wrong variants. 29 new tests, 235 loadable passed (11 historical blocked); freeze replay byte-identical. Synthetic calibrated ranges, supplied stroke/part count, no AI arm or natural-image depth. All verified outputs use unchanged evidence-only gate; raw hypotheses never committed. CLI and private reviewer show calibrated requests and compatible alternatives.
 
 09A.12: distinguish, then certify. Split the observation objective into information gain (which of the candidate alternatives survives?) and direct evidence acquisition (which occupied/free cells can be verified?). Reserve a matched-budget certification phase after agreement collapses or all proposals are contradicted; retain an explicit unknown option and use conservative residual-guided priorities. On new families and seeds compare legacy, donor-weighted static, staged disagreement and two-phase certification at matched quotas. Score useful new certified cells, corrected cells, harm, abstention, inaccessible geometry and exact rollback. No unsupported edit or inference of depth from RGB; first-hit invisible interiors require different evidence or expressed intent.
+
+## Step 09A.12 distinguish then certify
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c9ec6412983891b1d143c766a643989ed90e021f/docs/round2/STEP_09A_12.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c9ec6412983891b1d143c766a643989ed90e021f/results/round2/09a12/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c9ec6412983891b1d143c766a643989ed90e021f/results/round2/09a12/summary.html).
+
+48 paired synthetic cases / 38 public groups / 12 families / two fresh seeds. At 4 rays: legacy 657; weighted, staged and both certifiers 735 correct cells. At 16: masks 613, legacy 815, weighted 940, staged 786, certify 983, no-extra-ghost 983. Zero verified harm across 528 outcomes; all 24 controls unchanged. Certify vs weighted: 9 wins, 2 losses, 37 ties. Certify vs staged: 11 wins, 2 losses, 35 ties. Extra ghost weighting ties the no-extra-weight arm in all 48 cases.
+
+New direct cell support vs masks: legacy 375, weighted 416, staged 251, certify 766, no-extra-ghost 767. In twisted ribbons, certification finds 240 new direct cell supports but corrects only 3 cells vs 190 by weighted; the unchanged topology gate rejects whole batches that create disconnected components. Two defects hidden from all six signed views; three hidden from available views. Initial 7018 wrong cells, 6035 remain after certification; 18 cases have no compatible raw alternative. 25 new tests passed, 260 loadable tests passed (11 historical scorer tests blocked by missing scikit-image); exact frozen replay. Synthetic exact range, supplied stroke/part count, no AI arm or actual photo depth. Ghost ledger partitions, never commits inferred geometry.
+
+09A.13: support-aware connected subsets. Use the simpler certifier without extra ghost weighting as acquisition baseline; compare original batch verifier with deterministic, bounded evidence-only connected subset search. Respect the original gate: no new disconnected components, no source regression, protected witnesses, exact rollback and no unauthorized additions or removals. Test split-patch and mixed add/subtract cases, intentional controls and hidden geometry on fresh seeds. Score useful committed cells as well as new support, harm, abstention and compute. Calibrated brush size/depth or chisel remains a proposal, not proof.

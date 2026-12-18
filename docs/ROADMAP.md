@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.48 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.49 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0–09A.11 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09 and 09A.0–09A.12 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -136,7 +136,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
 | 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
-| 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
+| 09A.12 · Pilot complete | [Distinguish then certify](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c9ec6412983891b1d143c766a643989ed90e021f/docs/round2/STEP_09A_12.md) | Certification improves verified corrections; topology rejects whole batches on mixed repairs. |
+| 09A.13 · Proposed | [Support-aware connected subsets](../AI_HANDOFF.md#step-09a13-support-aware-connected-subsets) | Test bounded evidence-only subsets under unchanged verification. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -177,7 +178,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
 | 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/de615bad6993e51391c858e3cb41f99103543586/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
-| 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
+| 09A.12 · Pilot complete | [Distinguish then certify](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/c9ec6412983891b1d143c766a643989ed90e021f/docs/round2/STEP_09A_12.md) | Certification improves verified corrections; topology rejects whole batches on mixed repairs. |
+| 09A.13 · Proposed | [Support-aware connected subsets](../AI_HANDOFF.md#step-09a13-support-aware-connected-subsets) | Test bounded evidence-only subsets under unchanged verification. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
@@ -249,3 +251,11 @@ Sparse inferred previews each correct 754 and harm 490 cells; all harm in two in
 Caliper held-out donor union error 2.87%, fixed 3.56%, fitted 5.59% across 136 sections per method. After four replies: 13 no range-compatible variants, 26 one, nine two; staged frequently lost disagreement priority before sufficient certification. Four unwanted sealed cavities remain invisible to all signed first hits. One compatible variant is not proof; masks alone had three sole-compatible wrong variants. 29 new tests, 235 loadable passed (11 historical blocked); freeze replay byte-identical. Synthetic calibrated ranges, supplied stroke/part count, no AI arm or natural-image depth. All verified outputs use unchanged evidence-only gate; raw hypotheses never committed. CLI and private reviewer show calibrated requests and compatible alternatives.
 
 09A.12: distinguish, then certify. Split the observation objective into information gain (which of the candidate alternatives survives?) and direct evidence acquisition (which occupied/free cells can be verified?). Reserve a matched-budget certification phase after agreement collapses or all proposals are contradicted; retain an explicit unknown option and use conservative residual-guided priorities. On new families and seeds compare legacy, donor-weighted static, staged disagreement and two-phase certification at matched quotas. Score useful new certified cells, corrected cells, harm, abstention, inaccessible geometry and exact rollback. No unsupported edit or inference of depth from RGB; first-hit invisible interiors require different evidence or expressed intent.
+
+### 09A.12 finding and next decision
+
+48 paired synthetic cases / 38 public groups / 12 families / two fresh seeds. At 4 rays: legacy 657; weighted, staged and both certifiers 735 correct cells. At 16: masks 613, legacy 815, weighted 940, staged 786, certify 983, no-extra-ghost 983. Zero verified harm across 528 outcomes; all 24 controls unchanged. Certify vs weighted: 9 wins, 2 losses, 37 ties. Certify vs staged: 11 wins, 2 losses, 35 ties. Extra ghost weighting ties the no-extra-weight arm in all 48 cases.
+
+New direct cell support vs masks: legacy 375, weighted 416, staged 251, certify 766, no-extra-ghost 767. In twisted ribbons, certification finds 240 new direct cell supports but corrects only 3 cells vs 190 by weighted; the unchanged topology gate rejects whole batches that create disconnected components. Two defects hidden from all six signed views; three hidden from available views. Initial 7018 wrong cells, 6035 remain after certification; 18 cases have no compatible raw alternative. 25 new tests passed, 260 loadable tests passed (11 historical scorer tests blocked by missing scikit-image); exact frozen replay. Synthetic exact range, supplied stroke/part count, no AI arm or actual photo depth. Ghost ledger partitions, never commits inferred geometry.
+
+09A.13: support-aware connected subsets. Use the simpler certifier without extra ghost weighting as acquisition baseline; compare original batch verifier with deterministic, bounded evidence-only connected subset search. Respect the original gate: no new disconnected components, no source regression, protected witnesses, exact rollback and no unauthorized additions or removals. Test split-patch and mixed add/subtract cases, intentional controls and hidden geometry on fresh seeds. Score useful committed cells as well as new support, harm, abstention and compute. Calibrated brush size/depth or chisel remains a proposal, not proof.
