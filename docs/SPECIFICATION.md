@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.47 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.48 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -360,7 +360,7 @@ Each pair shows the median and worst trial p95. The last column compares current
 | Scene / workers | JS fast | Original | Current | Ratio |
 |---|---|---|---|---|
 | Chess / 1 | 12.52 / 20.55 | 13.84 / 22.11 | 5.83 / 7.94 | 0.47× |
-| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.47 | 4.81 / 10.71 | 1.03× |
+| Chess / 8 | 4.69 / 9.33 | 12.32 / 21.48 | 4.81 / 10.71 | 1.03× |
 | Castle / 1 | 3.76 / 6.92 | — | 3.74 / 5.41 | 1.00× |
 | Castle / 8 | 3.50 / 7.93 | — | 2.30 / 4.15 | 0.66× |
 
@@ -375,7 +375,7 @@ At eight workers, pose time fell from 4.86 to 1.37 ms. Lighting fell from 3.90 t
 | Castle full | 3.69 | 2.59 | 4.00 | 12.20 |
 | Castle region | 3.85 | 0.52 | 3.94 | 11.80 |
 
-Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.47 of 16.65 on Castle. Keep full redraws as the default.
+Worst trial p95 was 56.30 ms for wide Chess and 39.04 ms for regional Castle. In the slowest 5% of measured frames, shading accounted for 14.02 of 22.02 extra ms on Chess and 11.48 of 16.65 on Castle. Keep full redraws as the default.
 
 **Decision.** Measure mesh reuse and pixel scheduling separately. The following page gives the paired results and introduces Kai as the third benchmark.
 
@@ -405,7 +405,7 @@ The camera circles a fixed pose. Compare vertex-colored previews against JS fast
 | Reconstruction | Vertices | Triangles | Python + C | JS fast |
 |---|---|---|---|---|
 | Image-only | 55,550 | 111,084 | 2.51 / 22.34 | 8.71 / 21.97 |
-| Calibrated | 334,644 | 668,896 | 11.47 / 33.93 | 20.48 / 34.38 |
+| Calibrated | 334,644 | 668,896 | 11.48 / 33.93 | 20.48 / 34.38 |
 
 The [Kai adapter](../tests/kai/run_kai.py) accepts two pinned OBJ files. It does not provide general OBJ import or skeletal animation. The [video](kai-mesh-test.mp4) plays at 30 fps independently of rendering speed.
 
@@ -691,7 +691,7 @@ The same detailed Kai close-up used 668,896 triangles at 640 × 640. Each median
 
 | Input | Previous Python | Installed Python |
 |---|---|---|
-| Existing JSON job | 1.47 s | 0.76 s |
+| Existing JSON job | 1.48 s | 0.76 s |
 | Colored OBJ archive | 5.09 s | 1.95 s |
 
 The original Node renderer took 0.54 s on the JSON path. These figures describe one shot and one host. They exclude installation. Compare repeated-frame rendering separately.
@@ -1049,3 +1049,13 @@ Wireframe control: same square can contain sliver triangles (0.00231 quality); s
 Sparse inferred previews each correct 754 and harm 490 cells; all harm in two intentional enclosed cavities with identical first-hit evidence to unwanted cavities. Missing-tip cases have no bracketed donors, so abstain. Conflicts block editing. Experimental CLI exports separate NPY/OBJ variants and verifies exact rollback. Explicit stroke/part count supplied, one synthetic seed, no AI, no actual image-derived depth. 30 new tests, 206 loadable tests passed; 11 historical tests blocked by missing scikit-image. Frozen score replay byte-identical. No production geometry default changes.
 
 09A.11: compare conservative candidate variants (including no change) and use their predicted first-hit disagreement to prioritize actual calibrated observations at matched quotas. Test held-out donor cross-sections, fresh seeds and families, intentional geometry, contradictions and unobservable sealed cavities. Do not infer depth from RGB or treat candidate-only fit as source authority. If obtainable evidence cannot distinguish proposals, abstain or request different evidence. Keep verified and reversible inferred variants separate, retain the original verifier, compare against evidence-only.
+
+## Step 09A.11 ambiguity-driven brush selection
+
+[Protocol and findings](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) · [Aggregate measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/results/round2/09a11/measurements.json) · [Public review](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/results/round2/09a11/summary.html).
+
+48 synthetic cases / 38 public groups / two seeds / four new families. Each policy uses 4 and 16 signed exact first-hit measurements per case. Mask only 510 corrected. At 16: legacy 681, candidate-only 538, disagreement 700, donor-weighted 719, staged 598; zero verified harm across 528 outcomes. Weighted vs legacy: 5 wins, 4 losses, 39 ties; +38 cells. Weighted vs staged: 121 more corrections, same first four. Staged vs weighted 1 win, 9 losses, 38 ties.
+
+Caliper held-out donor union error 2.87%, fixed 3.56%, fitted 5.59% across 136 sections per method. After four replies: 13 no range-compatible variants, 26 one, nine two; staged frequently lost disagreement priority before sufficient certification. Four unwanted sealed cavities remain invisible to all signed first hits. One compatible variant is not proof; masks alone had three sole-compatible wrong variants. 29 new tests, 235 loadable passed (11 historical blocked); freeze replay byte-identical. Synthetic calibrated ranges, supplied stroke/part count, no AI arm or natural-image depth. All verified outputs use unchanged evidence-only gate; raw hypotheses never committed. CLI and private reviewer show calibrated requests and compatible alternatives.
+
+09A.12: distinguish, then certify. Split the observation objective into information gain (which of the candidate alternatives survives?) and direct evidence acquisition (which occupied/free cells can be verified?). Reserve a matched-budget certification phase after agreement collapses or all proposals are contradicted; retain an explicit unknown option and use conservative residual-guided priorities. On new families and seeds compare legacy, donor-weighted static, staged disagreement and two-phase certification at matched quotas. Score useful new certified cells, corrected cells, harm, abstention, inaccessible geometry and exact rollback. No unsupported edit or inference of depth from RGB; first-hit invisible interiors require different evidence or expressed intent.

@@ -1,10 +1,10 @@
 # CPU3D Python development plan
 
-**Proposal v1.47 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.48 · 17 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## From Chess to a moving scene
 
-**Steps 01–09 and 09A.0–09A.10 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
+**Steps 01–09 and 09A.0–09A.11 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
 
 | Fast preview | Shaded view, supersampled |
 |---|---|
@@ -135,7 +135,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
-| 09A.11 · Proposed | [Ambiguity-driven brush selection](../AI_HANDOFF.md#step-09a11-ambiguity-driven-brush-selection) | Measure disagreements at matched cost and abstain when indistinguishable. |
+| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
+| 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
 | 10 · Proposed | Pose a skinned Kai. | Verify joint motion, weights and a rigged GLB. |
 
 ## After Step 09
@@ -175,7 +176,8 @@ Run [the gallery checks](../tests/gallery/README.md) for each feature, then veri
 | 09A.8 · Pilot complete | [Sparse exact range](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/b2efaedbb8ced7a030d8f6d5a754daa2672b84f5/docs/round2/STEP_09A_8.md) | Adaptive leads sparse quotas; full-view fallback. |
 | 09A.9 · Pilot complete | [Artist-inspired visual diagnostics](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/7110c4d8538d34a8825de512ff955a9f48ee3799/docs/round2/STEP_09A_9.md) | Outline tracing and visual guidance improve inspection; no edit authority. |
 | 09A.10 · Pilot complete | [Adaptive comparative scale brush](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/62d9babcb3ba1cad79bb6a2fa8e393d846fa501c/docs/round2/STEP_09A_10.md) | Evidence-only wins; raw and inferred proposals can damage intentional geometry. |
-| 09A.11 · Proposed | [Ambiguity-driven brush selection](../AI_HANDOFF.md#step-09a11-ambiguity-driven-brush-selection) | Measure disagreements at matched cost and abstain when indistinguishable. |
+| 09A.11 · Pilot complete | [Ambiguity-driven brush selection](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/a42774db9391c3b2ec4006d5a44ce3198bc99e1e/docs/round2/STEP_09A_11.md) | Weighted disagreement modestly leads; staged acquisition loses evidence coverage. |
+| 09A.12 · Proposed | [Distinguish then certify](../AI_HANDOFF.md#step-09a12-distinguish-then-certify) | Separate hypothesis information gain from direct certification. |
 
 **10 · Proposed.** Try a skeleton and weighted skinning on Kai after validating a lighter mesh. Current robot tests move rigid parts.
 
@@ -239,3 +241,11 @@ Wireframe control: same square can contain sliver triangles (0.00231 quality); s
 Sparse inferred previews each correct 754 and harm 490 cells; all harm in two intentional enclosed cavities with identical first-hit evidence to unwanted cavities. Missing-tip cases have no bracketed donors, so abstain. Conflicts block editing. Experimental CLI exports separate NPY/OBJ variants and verifies exact rollback. Explicit stroke/part count supplied, one synthetic seed, no AI, no actual image-derived depth. 30 new tests, 206 loadable tests passed; 11 historical tests blocked by missing scikit-image. Frozen score replay byte-identical. No production geometry default changes.
 
 09A.11: compare conservative candidate variants (including no change) and use their predicted first-hit disagreement to prioritize actual calibrated observations at matched quotas. Test held-out donor cross-sections, fresh seeds and families, intentional geometry, contradictions and unobservable sealed cavities. Do not infer depth from RGB or treat candidate-only fit as source authority. If obtainable evidence cannot distinguish proposals, abstain or request different evidence. Keep verified and reversible inferred variants separate, retain the original verifier, compare against evidence-only.
+
+### 09A.11 finding and next decision
+
+48 synthetic cases / 38 public groups / two seeds / four new families. Each policy uses 4 and 16 signed exact first-hit measurements per case. Mask only 510 corrected. At 16: legacy 681, candidate-only 538, disagreement 700, donor-weighted 719, staged 598; zero verified harm across 528 outcomes. Weighted vs legacy: 5 wins, 4 losses, 39 ties; +38 cells. Weighted vs staged: 121 more corrections, same first four. Staged vs weighted 1 win, 9 losses, 38 ties.
+
+Caliper held-out donor union error 2.87%, fixed 3.56%, fitted 5.59% across 136 sections per method. After four replies: 13 no range-compatible variants, 26 one, nine two; staged frequently lost disagreement priority before sufficient certification. Four unwanted sealed cavities remain invisible to all signed first hits. One compatible variant is not proof; masks alone had three sole-compatible wrong variants. 29 new tests, 235 loadable passed (11 historical blocked); freeze replay byte-identical. Synthetic calibrated ranges, supplied stroke/part count, no AI arm or natural-image depth. All verified outputs use unchanged evidence-only gate; raw hypotheses never committed. CLI and private reviewer show calibrated requests and compatible alternatives.
+
+09A.12: distinguish, then certify. Split the observation objective into information gain (which of the candidate alternatives survives?) and direct evidence acquisition (which occupied/free cells can be verified?). Reserve a matched-budget certification phase after agreement collapses or all proposals are contradicted; retain an explicit unknown option and use conservative residual-guided priorities. On new families and seeds compare legacy, donor-weighted static, staged disagreement and two-phase certification at matched quotas. Score useful new certified cells, corrected cells, harm, abstention, inaccessible geometry and exact rollback. No unsupported edit or inference of depth from RGB; first-hit invisible interiors require different evidence or expressed intent.
