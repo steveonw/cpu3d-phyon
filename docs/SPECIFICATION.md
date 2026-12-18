@@ -1,6 +1,6 @@
 # CPU3D Python technical specification
 
-**Proposal v1.38 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
+**Proposal v1.39 · 17 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
 ## Renderer spec sheet
 
@@ -837,6 +837,27 @@ The [reconstruction kit](https://github.com/steveonw/text-and-jpeg-reffence-to-3
 [CPU3D triangle checks](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/kit/fixture_raster.py) matched the six voxel models from six directions in NumPy and native. Each backend matched all 147,456 coverage samples and 39,980 hit depths per run within 0.000001 world unit. The benchmark uses synthetic shapes, exact calibration and relief derived from local depth changes. It does not establish accuracy on photographs.
 
 [Per-case data](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/measurements.json) · [Timing and repeatability](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/results/round2/09a1/benchmark.json) · [Geometry tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_generator.py) · [Scoring tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/2b776e91b0839d923e800e33d51fec58025b6504/tests/test_fixture_score.py) · [Next experiment](../AI_HANDOFF.md#step-09a2-evidence)
+
+## Step 09A.2 Evidence tracing
+
+The [public kit tracer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/kit/fixture_evidence.py) reads one 09A.1 packet and preserves the original candidate. Supply one 64³ Boolean XYZ grid, the calibrated orthographic camera JSON and two opposite mask and clay pairs. The packet carries no answer key. Count mirrored rays once and retain both camera IDs and original pixel coordinates. Use a fresh anonymous folder for each case.
+
+| Evidence | Constraint |
+|---|---|
+| Valid background | The source line is empty under exact calibration. Flag occupied candidate intervals as excess. |
+| Valid foreground and candidate hit | The line hits something. Leave each individual source cell unknown. |
+| Valid foreground and no candidate hit | A hit is missing somewhere along the line. Preserve all possible depths. |
+| Opposite masks conflict | Withhold a geometry decision on that line. Other rays remain usable. |
+| Missing observation | The 09A.2 reader accepts mask 128 with clay zero. Count one available view separately. Two unavailable views imply no constraint. |
+| Changed clay intensity | Record a relief difference on shared foreground only. Never infer cell occupancy from this brightness change. |
+
+**Outputs.** Return JSON with packet and candidate SHA-256, camera calibration, ray counts, zero-based XY pixels, XYZ ray origins and occupied runs with exclusive ends. Save a labeled overlay and a 64³ byte array of cell constraints. The [code table and example](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/docs/round2/STEP_09A_2.md#what-the-tracer-can-conclude) describe the six states. A cell query must also work on quiet rays. Keep all outputs outside the packet.
+
+**Checks.** [Freeze and validate](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/kit/check_evidence.py) before opening the scoring index and reference grids. Verify the original receipt, inputs, reports, overlays and cell arrays. Check reported pixels with the calibration vectors. On seeds 9202 and 901, each run checked 49,152 rays and 3,145,728 cells. All four controls matched. All six hidden plate errors remained unresolved. The two hand changes were visible. All 93 kit tests passed.
+
+The [bridge](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/overlay.png) crossed 16 empty rays, correctly localizing all 64 extra cells. The [thumb](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/missing.png) had 114 missing rays and 7,296 possible positions. The evaluator found 746 of 762 lost cells in that region. Sixteen were hidden on shared rays. This is a synthetic visibility test. It does not validate automatic repairs or uncalibrated input.
+
+[Offline viewer](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/inspect.html) · [Measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/results/round2/09a2/measurements.json) · [Public tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/tests/test_evidence.py) · [Supervisor tests](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/aa4324741a510f5cce641795a116e6e5ab666d63/tests/test_evidence_score.py) · [Next experiment](../AI_HANDOFF.md#step-09a3-clearance)
 
 ## Motion, lighting and speed
 
