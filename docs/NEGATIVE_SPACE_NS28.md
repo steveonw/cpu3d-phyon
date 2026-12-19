@@ -1,0 +1,9 @@
+# NS.28 — Line-aware bounded appearance operator
+
+19 December 2026 | Public synthetic research supplement | no private character inputs, decisions or scores
+
+[Kit protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/e5466d74a34bf127718a70be66e438e5630abfb4/docs/round2/STEP_NS28.md) · [Synthetic measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/e5466d74a34bf127718a70be66e438e5630abfb4/results/round2/ns28/measurements.json)
+
+Separate ordinary RGB error, signed luminance contrast error on reference-defined two-pixel interior line pairs, and excess gradient on reference-defined quiet pairs. A synthetic offset-to-blur control reduces RGB MAE 20.0 to 9.52 while line error rises from effectively zero to 100 and quiet excess rises to 6.0. On a tiny known two-vertex example the signed pair fitting term restores contrast from 94 to 115 out of a target 120 rather than filling geometry. Protected and unsupported vertices remain unchanged.
+
+Freeze source, scope, visible-ray observations, fitting and evaluation splits, budget and criteria; nominate one composition without access to evaluation views. Compare against source and deterministic comparator on the same fixed supports. No automatic authorization, target-depth inference, or promotion. View history and the previously selected comparator prevent a claim of independently validated 3D truth. Metric is contrast-sensitive, not a semantic line detector. Thirty focused tests cover line polarity, false quiet edges, fixed support, malformed arguments, protected scope, and distinct source/comparator gates. No renderer runtime changes. The next stage should investigate correspondence and edge retention on controlled references with independent target information before claiming visual or geometric repair.
