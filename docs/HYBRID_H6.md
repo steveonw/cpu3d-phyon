@@ -30,3 +30,7 @@ Next H.7: validate independently cached, image-derived surface-relief
 hypotheses with protected registration, negative-space gates and matched
 fresh validation. Inferred relief is never independent metric depth. No
 automatic promotion, engine-core or skill-default changes in H.6.
+
+## Continuation handoff and private evidence
+
+See [H.6 handoff and Library filename index](H6_HANDOFF.md) and the [one-page handoff sheet](cpu3d-h6-handoff.pdf). Full private evidence is in the owner's authorized ChatGPT Library, not committed here.
