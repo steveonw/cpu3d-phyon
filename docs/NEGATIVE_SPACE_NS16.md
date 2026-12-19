@@ -1,0 +1,13 @@
+# NS.16 — Evidence-bounded signed material brush
+
+18 December 2026 | Plan v1.68 | Experimental kit addendum; renderer runtime unchanged.
+
+[Kit code and protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/1667e8de359e68811b9dcf22cb13a96d33ad979a/docs/round2/STEP_NS16.md) · [Frozen measurements](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/1667e8de359e68811b9dcf22cb13a96d33ad979a/results/round2/ns16/measurements.json).
+
+NS.16 revisits the NS.10 exact lattice mesh path, distinct from NS.15 fixed-connectivity smoothing. A registered model-unit center and bounded radius define the candidate cell set. Removing requires two declared external calibrated range lineage/axis witnesses of empty prefix; adding requires crossed exact first-hit evidence and no contradictory or possible-hit interval. Behind the first surface stays unknown. NS.8 projection and component constraints, NS.10 exact lattice/unchanged arrays, both-sided editable face halo, oriented manifold, rescan and unaffected-ray checks remain mandatory. Topology intent must explicitly match Euler change (+2 handle loss, -2 gain) or preserve; component/cavity counts cannot change. No arbitrary mesh replacement, real sensor, or automatic application.
+
+- Fresh seed 1603026, 42 synthetic sources and 60 journals. Raw brush 40 correct / 96 wrong cell changes; bounded NS.8 mask-only 16 correct / 0 wrong. Honest simulations confirm 34 correct / 0 wrong and stage 22 correct / 0 wrong in 16 separate unapproved mesh previews (10 additions, 12 removals; 6 change Euler), 26 overlays. 18 true cells unresolved/blocked; 4,276 original faces retained, 124 removed and 116 new placeholder faces.
+- Four intentional source/packet pairs exactly identical to defective counterparts abstain correctly under truthful ranges; four false previews remain possible when two declared range sources collude. Six hidden or one-axis controls stay unresolved. 12 confirmed true changes blocked by topology intent, component count, protected adjacent region, tight scope or non-lattice source. Exact original NPZ rollback-to-copy for all 60. All 937 local kit tests pass, 39 new; frozen and fresh scores match byte for byte.
+- No renderer defaults/pin/code change, physical depth or independent sensor authentication, Kai modification, mesh application or actual AI trial. The old PDF plan remains historical; v1.68 live Markdown and private Library handoff carry this step.
+
+Next NS.17: read-only bounded non-lattice local sampling and boundary/source correspondence at matched grid resolutions, with conservative uncertainty, protected thin spaces, seam and gap stress. No silent voxel remesh or arbitrary triangle Boolean. 10A.1 remains separate.
