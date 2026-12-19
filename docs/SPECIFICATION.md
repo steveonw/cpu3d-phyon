@@ -2,6 +2,8 @@
 
 **Proposal v1.56.1 · 18 December 2026** · [Development plan](ROADMAP.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
+**NS.1 · Negative-space safety (18 December 2026).** [Independent research addendum](NEGATIVE_SPACE_NS1.md) · [Kit protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d07aa1a128a8dc06f1d588bbdc9363ae830b6a88/docs/round2/STEP_NS1.md) · [Synthetic evidence](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d07aa1a128a8dc06f1d588bbdc9363ae830b6a88/results/round2/ns1/measurements.json). Original carving remains the default; controlled flat-render proposals and explicitly supplied binary masks are opt-in. RGB resemblance does not certify empty space, and unavailable or out-of-frame rays abstain. All 458 local kit tests passed (26 new), synthetic replay byte-identical. No renderer code, pin or production asset changed. Next in this separate track: NS.2 competing local shadow/shape hypotheses. 10A.1 joint-deformation stabilization remains independently queued.
+
 ## Renderer spec sheet
 
 The Python interface owns scene data and edits. Compiled C handles projection, rasterization and shading. Preserve the NumPy implementation as an independent check and a way to render shaded stills without a compiler.

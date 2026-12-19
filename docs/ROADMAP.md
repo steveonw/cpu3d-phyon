@@ -2,6 +2,8 @@
 
 **Proposal v1.56.1 · 18 December 2026** · [Technical specification](SPECIFICATION.md) · [Combined PDF](cpu3d-plan-and-spec.pdf) · [Round 2](ROUND2.md) · [Astra results](ASTRA.md) · [Robot results](SHADOWS.md) · [AI handoff](../AI_HANDOFF.md)
 
+**NS.1 · Negative-space safety (18 December 2026).** [Independent research addendum](NEGATIVE_SPACE_NS1.md) · [Kit protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d07aa1a128a8dc06f1d588bbdc9363ae830b6a88/docs/round2/STEP_NS1.md) · [Synthetic evidence](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/d07aa1a128a8dc06f1d588bbdc9363ae830b6a88/results/round2/ns1/measurements.json). Original carving remains the default; controlled flat-render proposals and explicitly supplied binary masks are opt-in. RGB resemblance does not certify empty space, and unavailable or out-of-frame rays abstain. All 458 local kit tests passed (26 new), synthetic replay byte-identical. No renderer code, pin or production asset changed. Next in this separate track: NS.2 competing local shadow/shape hypotheses. 10A.1 joint-deformation stabilization remains independently queued.
+
 ## From Chess to a moving scene
 
 **Steps 01–09 and 09A.0–09A.17 are complete.** All 16 gallery scenes load. Agents can [frame subjects](../tests/framing/README.md), [stabilize shadows](../tests/stability/README.md) and [export datasets](../tests/dataset/README.md). The [model kit](../tests/ortho/README.md) now renders calibrated orthographic views in Python. [Eight held-out angles](../tests/holdout/README.md) now measure [signed carving and two closed exports](../tests/carving/README.md). [Playback profiling](../tests/speed/README.md) found the largest gains on Seagrass and the full Kai mesh.
