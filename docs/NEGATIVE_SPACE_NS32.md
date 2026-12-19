@@ -1,0 +1,11 @@
+# Negative space NS.32 — Optical hypotheses to guarded scale-brush preview
+
+Kit-side synthetic integration; no renderer runtime change and no production model change. NS.30 material diagnostics and NS.31 relative relief induce candidates only. Registered independent declared metric range supplies signed displacement. Absolute rim, optical/metric agreement, missing-data/provenance guards, NS.13 closed height-graph brush with protected normal halo, two nonparallel independently declared proposal range families; separately frozen source-anchored holdout and unchanged protected rays. No RGB edits. No generated view used as metric range.
+
+63 synthetic scenes across three scales. 33 requested, 27 conditional GLBs, 18 correct unapproved previews, 3 false unapproved previews with all geometry/holdout channels deliberately false, 6 holdout rejects (3 wrong shared-false proposal channels / honest holdout, 3 correct but missing holdout), 33 overlay-only, 3 no-geometry paint. All 27 conditional rollbacks exact. Correct previews: 933 vertices moved, 1,455 normals refreshed, 14,943 outside-position entries unchanged, zero other payload/connectivity/material modifications. 6,588 proposal rays, 2,124 held-out rays (360 protected), zero failures, 434 baseline discrepancies corrected. Max target error 5.98e-8 synthetic local units. Strong idealized registered truth control, not photographic reconstruction accuracy.
+
+All-false twins are a true failure even with apparently independent acquisition declarations: 3 false previews, no authorization. Independent honest holdout rejects 3 shared-false conditional previews. Never use optical shape or generated references as real metric measurements, never promote directly. No Kai edit.
+
+Next: temporary experimental prompt -> generated reference -> CPU3D mesh -> diagnose -> evidence-bounded optional repair -> verified export skill; fresh blind agent trial; retain provenance, original and candidate models, turntables, PNGs/clay/wireframe/diagnostics, receipts, metrics and replay archive. If no independent geometric witness exists, leave unsupported geometry unresolved. Existing Studio skill and production renderer unchanged. 10A.1 separate.
+
+Public kit snapshot: https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/commit/24ef340b0a9f21714832df7a97dc29a301f3d03c
