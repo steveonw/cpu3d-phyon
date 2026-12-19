@@ -1,0 +1,11 @@
+# NS.15 — Protected source-only smoothing hypotheses
+
+18 December 2026 | Live plan v1.67 | No CPU renderer runtime change.
+
+[Kit protocol](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/4f24acc7a6bdaa71180a233a768d427bd558a570/docs/round2/STEP_NS15.md) · [Frozen 39 source results](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/4f24acc7a6bdaa71180a233a768d427bd558a570/results/round2/ns15/measurements.json) · [Two matched direction controls](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/4f24acc7a6bdaa71180a233a768d427bd558a570/results/round2/ns15/carryover.json).
+
+Pin NS.14 region, estimate smooth support with nested source-only quadratic fits, preserve sharp neighbor edges and hold insignificant changes. Fit an adjusted direction and recertify the original convex patch, normal halo and scene-wide swept clearance. Extra conservative separation band around affected triangle sweeps: full-scene padded AABB and sufficient separating unit axes. This is not a physical thickness measurement. Keep all NS.13 continuous independent-declared-family range gates; no mesh material creation or arbitrary topology changes.
+
+Fresh frozen synthetic experiment: 39 source GLBs, ordinary normal-direction Laplacian improves 23 defect seeds but harms 14 of 16 clean/intentional seeds. Protected analysis yields 19 hypotheses, 4 no-change, 16 refusals; 15 improve and four harm the identical-input ambiguity controls. Two visibility refusals, 17 range requests, 25 journals. Honest evidence yields 11 correct unapproved previews and rejects every intentional feature proposal; 12 overlay-only, two deliberately false shared-range previews, all 25 exact source rollback. Two prior alternate-frame controls propose revised direction but fail swept clearance. 29 new tests and exact frozen replay. No authentic range sensor or agent, no actual model edit and no authorization.
+
+NS.16: bounded material addition/removal: distinguish height displacement from occupancy/topology changes. Include protected genuine gaps, holes and benign protrusions; use earlier lattice evidence where appropriate; retain independent geometric evidence and rollback. 10A.1 separate.
