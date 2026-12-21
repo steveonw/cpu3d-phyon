@@ -1,8 +1,11 @@
 # CPU3D Hybrid v1.0 — production workflow boundary
 
 2026-12-19 | Frozen workflow; engine runtime unchanged.
+2026-12-21 | Reference-first production clarification; engine runtime unchanged.
 
 CPU3D Hybrid v1.0 is the stable artistic model-building and scene-assembly route. The default is reference-guided parts first, localized carving where required, named modules, independent asset assembly, actual GLB and original Studio CPU raster preview. A bounded visual and export check replaces repeated research gates during routine artistic work. Difficult parts may be carved as independent inserts (face masks, clothing inserts, vent recesses, animal muzzle modules).
+
+Every new artistic asset or scene begins with at least one inspected relevant reference picture (supplied, generated, or otherwise permitted). If none can be acquired, request one before construction. One overview can guide an entire scene; additional images are optional. Reuse accepted references for revisions and rerenders; technical smoke fixtures are exempt. Compare actual-export previews against the anchor and inspect important physical contact, clearance and recognizable details, then make one bounded correction pass if useful. This is a practical visual workflow, not a new multi-view evidence gate.
 
 The production utilities and implementation notes live in the companion reference-to-model repository:
 - [Workflow and trial results](https://github.com/steveonw/text-and-jpeg-reffence-to-3d-model/blob/main/docs/CPU3D_HYBRID_V1.md)
