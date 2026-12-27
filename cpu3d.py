@@ -1197,30 +1197,46 @@ def render(mesh, camera, env, width=768, height=512, shadows=True, backend="auto
                  texture_root=texture_root, unlit=unlit)
 
 
-def _shadow_for(mesh, env, backend, shadow_fit=None):
+def _shadow_for(mesh, env, backend, shadow_fit=None, resolution=1024):
     if not len(mesh[1]):
         return None
     direction = validation.environment(env)["light"]["direction"]
-    return shadow_pass(mesh, unit(np.asarray(direction)), 1024, backend, shadow_fit=shadow_fit)
+    return shadow_pass(mesh, unit(np.asarray(direction)), resolution, backend, shadow_fit=shadow_fit)
 
 
 class AnimatedView:
     """Shaded playback in absolute seconds. Construct again after document edits.
 
     Mesh snapshots share read-only geometry and materials. Every frame performs
-    a fresh camera pass and, when enabled, a full shadow pass. Reuse one view
+    a fresh camera pass and, by default, a full shadow pass. Reuse one view
     for sequential calls. NumPy and older libraries use the original builder.
     Pass shadow_fit=fit_shadow(scene, times) to hold the light projection fixed.
+    Set shadow_updates="selective" for exact native regional updates; full is
+    the compatibility default. Moving IDs are discovered from prepared records.
+    A NumPy backend uses a full draw; unsupported regions fall back safely.
     """
 
     def __init__(self, scene, width=768, height=512, shadows=True, backend="auto", *,
-                 atmosphere="off", shadow_fit=None, texture_root=None, unlit=False):
+                 atmosphere="off", shadow_fit=None, texture_root=None, unlit=False,
+                 shadow_updates="full", shadow_resolution=1024):
         native.validate_size(width, height)
         self._backend = native.resolve(backend)
         self._unlit = validation.boolean(unlit, "unlit")
         self._atmosphere = medium.quality(atmosphere)
         self._shadow_fit = tracker(shadow_fit)
         self._base = prepare(scene)
+        if shadow_updates not in ("full", "selective"):
+            raise ValueError("shadow_updates must be full or selective")
+        native.validate_size(shadow_resolution, shadow_resolution)
+        self._shadow_resolution = shadow_resolution
+        self._shadow_cache = None
+        if shadow_updates == "selective" and self._backend == "native" and shadows and not unlit:
+            if __package__:
+                from .shadow_cache import ShadowCache
+            else:
+                from shadow_cache import ShadowCache
+            ids = [self._base.instances[i].object_id for i in self._base.motion_slots]
+            self._shadow_cache = ShadowCache(ids, shadow_fit=self._shadow_fit)
         self._textures = TexturePlan(self._base, texture_root)
         doc = self._base.document
         self._camera, self._env = doc["camera"], doc["environment"]
@@ -1242,8 +1258,12 @@ class AnimatedView:
     def _frame(self, time, camera, capture):
         mesh = self.mesh_at(time)
         cam = self._camera if camera is None else camera
-        shadow = (_shadow_for(mesh, self._env, self._backend, self._shadow_fit)
-                  if self._shadows else None)
+        shadow = None
+        if self._shadows:
+            if self._shadow_cache is not None:
+                shadow = self._shadow_cache.update(mesh, self._env, self._shadow_resolution)
+            else:
+                shadow = _shadow_for(mesh, self._env, self._backend, self._shadow_fit, self._shadow_resolution)
         return _draw(mesh, cam, self._env, self._width, self._height, self._backend,
                      shadow, capture=capture, atmosphere=self._atmosphere, plan=self._textures, unlit=self._unlit)
 
